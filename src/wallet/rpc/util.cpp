@@ -153,6 +153,15 @@ void HandleWalletError(const std::shared_ptr<CWallet>& wallet, DatabaseStatus& s
     }
 }
 
+RPCErrorCode HandleWalletErrorCode(const WalletErrorCode code)
+{
+    switch(code) {
+        case WalletErrorCode::UnlockNeeded: return RPC_WALLET_UNLOCK_NEEDED;
+        case WalletErrorCode::PassphraseIncorrect: return RPC_WALLET_PASSPHRASE_INCORRECT;
+        default: return RPC_WALLET_ERROR;
+    }
+}
+
 void AppendLastProcessedBlock(UniValue& entry, const CWallet& wallet)
 {
     AssertLockHeld(wallet.cs_wallet);
