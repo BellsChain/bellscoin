@@ -33,6 +33,8 @@ from test_framework.util import (
 from test_framework.wallet import MiniWallet
 
 TIMEOUT_INTERVAL = 20 * 60
+# Time the peer is given to answer a ping after it delivered its last block.
+POST_BLOCK_PONG_GRACE = 60
 MAX_BLOCKS_IN_TRANSIT_PER_PEER = 16
 PING_NONCE = 1
 # Number of blocks the peer asks for in a single getdata message, the maximum a peer
@@ -41,10 +43,15 @@ PING_NONCE = 1
 # from - otherwise the node would get through the entire request and answer the ping in
 # spite of the peer not reading.
 NUM_GETDATA = MAX_BLOCKS_IN_TRANSIT_PER_PEER
+# Bells: a block has to arrive within one block interval, which is 60 seconds here (600 in
+# Bitcoin), or the node drops the peer for a block download timeout. The peer serves a block
+# every BLOCK_SERVE_INTERVAL seconds.
+BLOCK_SERVE_INTERVAL = 30
 # Number of blocks the node downloads from the peer in the second subtest. Needs to
-# be more than MAX_BLOCKS_IN_TRANSIT_PER_PEER, so that the peer keeps blocks in
+# be more than the number of blocks served until the ping timeout is exceeded
+# (TIMEOUT_INTERVAL / BLOCK_SERVE_INTERVAL + 1), so that the peer keeps blocks in
 # flight while it slowly serves them one by one.
-NUM_DOWNLOAD_BLOCKS = 25
+NUM_DOWNLOAD_BLOCKS = 50
 
 
 class SlowPeer(P2PInterface):
@@ -151,7 +158,7 @@ class PingIBDTest(BitcoinTestFramework):
         node.disconnect_p2ps()
 
     def test_ping_timeout_ibd(self):
-        self.log.info("Check that a peer is disconnected over a ping timeout while it is serving blocks.")
+        self.log.info("Check that a peer isn't disconnected over a ping while it is serving blocks.")
         # The test framework uses a huge -peertimeout by default, which would disable the
         # ping timeout.
         self.restart_node(0, extra_args=["-peertimeout=1"])
@@ -159,10 +166,12 @@ class PingIBDTest(BitcoinTestFramework):
         node.setmocktime(int(time.time()))
 
         self.log.info("Prepare the blocks that the node will download from the peer")
-        blocks = create_empty_fork(node, NUM_DOWNLOAD_BLOCKS)
+        blocks = create_empty_fork(node, NUM_DOWNLOAD_BLOCKS + 1)
+        # Announced later, see below.
+        late_block = blocks.pop()
 
         start_height = node.getblockcount()
-        peer = node.add_outbound_p2p_connection(BusyPeer(blocks), p2p_idx=0)
+        peer = node.add_outbound_p2p_connection(BusyPeer(blocks + [late_block]), p2p_idx=0)
         # The node sends an initial ping as soon as it is connected. Since the peer doesn't answer it,
         # it would time out after TIMEOUT_INTERVAL.
         peer.wait_until(lambda: "ping" in peer.last_message)
@@ -173,19 +182,48 @@ class PingIBDTest(BitcoinTestFramework):
         self.wait_until(lambda: len(node.getpeerinfo()[0]["inflight"]) == MAX_BLOCKS_IN_TRANSIT_PER_PEER)
 
         self.log.info(f"Send the blocks slowly, until the timeout of {TIMEOUT_INTERVAL}s is exceeded.")
-        while node.mocktime + TIMEOUT_INTERVAL // 5 <= ping_start + TIMEOUT_INTERVAL:
-            node.bumpmocktime(TIMEOUT_INTERVAL // 5)
-            peer.serve_next_block()
-            self.wait_until(lambda: node.getblockcount() == start_height + peer.blocks_served)
-            assert peer.is_connected
+        with node.assert_debug_log([], unexpected_msgs=["ping timeout"]):
+            while node.mocktime <= ping_start + TIMEOUT_INTERVAL:
+                node.bumpmocktime(BLOCK_SERVE_INTERVAL)
+                peer.serve_next_block()
+                self.wait_until(lambda: node.getblockcount() == start_height + peer.blocks_served)
+                assert peer.is_connected
+        assert_greater_than(node.getpeerinfo()[0]["pingwait"], TIMEOUT_INTERVAL)
 
-        self.log.info("Check that the peer is disconnected even though it is serving blocks")
-        # The peer keeps serving the blocks we ask for as fast as we request them, but we
-        # still disconnect it because it didn't get around to answering our ping. A later
-        # commit changes this behavior.
         assert_greater_than(len(node.getpeerinfo()[0]["inflight"]), 0)
+
+        self.log.info("Serve the remaining blocks, so that nothing is in flight anymore")
+        while peer.blocks_served < NUM_DOWNLOAD_BLOCKS:
+            # The node only requests the next block once it processed an earlier one.
+            peer.wait_until(lambda: len(peer.getdata_requests) > 0)
+            peer.serve_next_block()
+        self.wait_until(lambda: node.getblockcount() == start_height + NUM_DOWNLOAD_BLOCKS)
+        assert_equal(node.getpeerinfo()[0]["inflight"], [])
+
+        self.log.info("Check that the grace period doesn't apply while a block is in flight")
+        # Bells: the block download timeout (60 seconds for the block that was asked for first) is
+        # as long as the grace period, so a block that is in flight since the last block arrived
+        # can't outlast the grace period. Give the node a new block to ask for when most of the
+        # grace period has passed instead.
+        node.bumpmocktime(POST_BLOCK_PONG_GRACE - 15)
+        peer.send_and_ping(msg_headers([CBlockHeader(late_block)]))
+        self.wait_until(lambda: len(node.getpeerinfo()[0]["inflight"]) == 1)
+        node.bumpmocktime(20)
+        peer.sync_with_ping()
+        assert peer.is_connected
+        peer.wait_until(lambda: len(peer.getdata_requests) > 0)
+        peer.serve_next_block()
+        self.wait_until(lambda: node.getblockcount() == start_height + NUM_DOWNLOAD_BLOCKS + 1)
+        assert_equal(node.getpeerinfo()[0]["inflight"], [])
+
+        self.log.info("Check that the peer still gets a grace period to answer the ping")
+        node.bumpmocktime(POST_BLOCK_PONG_GRACE // 2)
+        peer.sync_with_ping()
+        assert peer.is_connected
+
+        self.log.info("Check that the ping timeout applies once the grace period is over")
         with node.assert_debug_log(expected_msgs=["ping timeout"]):
-            node.bumpmocktime(TIMEOUT_INTERVAL // 5)
+            node.bumpmocktime(POST_BLOCK_PONG_GRACE)
             peer.wait_for_disconnect()
 
     def run_test(self):
