@@ -459,7 +459,7 @@ std::unique_ptr<CBlockTemplate> WaitAndCreateNewBlock(ChainstateManager& chainma
 
     // Alternate waiting for a new tip and checking if fees have risen.
     // The latter check is expensive so we only run it once per second.
-    auto now{NodeClock::now()};
+    auto now{SteadyClock::now()};
     const auto deadline = now + wait_options.timeout;
     const MillisecondsDouble tick{1000};
     const bool allow_min_difficulty{chainman.GetParams().GetConsensus().fPowAllowMinDifficultyBlocks};
@@ -491,10 +491,11 @@ std::unique_ptr<CBlockTemplate> WaitAndCreateNewBlock(ChainstateManager& chainma
         // Must release m_tip_block_mutex before locking cs_main, to avoid deadlocks.
         LOCK(::cs_main);
 
-        // On test networks return a minimum difficulty block after 20 minutes
+        // The difficulty rule requires a block timestamp strictly more
+        // than 20 minutes after the tip.
         if (!tip_changed && allow_min_difficulty) {
             const NodeClock::time_point tip_time{std::chrono::seconds{chainman.ActiveChain().Tip()->GetBlockTime()}};
-            if (now > tip_time + 20min) {
+            if (NodeClock::now() >= tip_time + 20min + 1s) {
                 tip_changed = true;
             }
         }
@@ -528,7 +529,7 @@ std::unique_ptr<CBlockTemplate> WaitAndCreateNewBlock(ChainstateManager& chainma
             if (new_fees >= current_fees + wait_options.fee_threshold) return new_tmpl;
         }
 
-        now = NodeClock::now();
+        now = SteadyClock::now();
     } while (now < deadline);
 
     return nullptr;
