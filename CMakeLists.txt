@@ -719,9 +719,6 @@ if(configure_warnings)
     message(AUTHOR_WARNING "Warnings have been encountered!")
 endif()
 
-# We want all build properties to be encapsulated properly.
-include(WarnAboutGlobalProperties)
-
 # Bells: names of the installed programs.
 # Targets keep their upstream names so that upstream build changes merge cleanly.
 foreach(bells_program_pair
