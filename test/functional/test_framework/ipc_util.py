@@ -178,6 +178,14 @@ def assert_capnp_failed(e, description_prefix):
     assert_equal(e.type, "FAILED")
 
 
+async def assert_capnp_raises(fun, description_prefix):
+    try:
+        await fun()
+        raise AssertionError(f"Function unexpectedly succeeded without raising {description_prefix!r}")
+    except capnp.lib.capnp.KjException as e:
+        assert_capnp_failed(e, description_prefix)
+
+
 async def assert_create_new_block_fails(ctx, mining, opts, expected_msg):
     """Assert that mining.createNewBlock fails with the expected remote exception."""
     try:

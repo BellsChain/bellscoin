@@ -75,6 +75,7 @@
 
 #include <any>
 #include <atomic>
+#include <compare>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
@@ -82,6 +83,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -937,6 +939,8 @@ public:
 
     std::unique_ptr<BlockTemplate> waitNext(BlockWaitOptions options) override
     {
+        // Timeout can come from an IPC client. The negated comparison also catches NaN.
+        if (!(options.timeout >= 0ms)) throw std::runtime_error("Invalid timeout: must not be negative or NaN");
         auto new_template = WaitAndCreateNewBlock(chainman(),
                                                   notifications(),
                                                   m_node.mempool.get(),
@@ -985,6 +989,8 @@ public:
 
     std::optional<BlockRef> waitTipChanged(uint256 current_tip, MillisecondsDouble timeout) override
     {
+        // Timeout can come from an IPC client. The negated comparison also catches NaN.
+        if (!(timeout >= 0ms)) throw std::runtime_error("Invalid timeout: must not be negative or NaN");
         return WaitTipChanged(chainman(), notifications(), current_tip, timeout, m_interrupt_mining);
     }
 
