@@ -99,6 +99,7 @@ add_executable(test_bitcoin
   script_standard_tests.cpp
   script_tests.cpp
   scriptnum_tests.cpp
+  scrypt_tests.cpp
   serfloat_tests.cpp
   serialize_tests.cpp
   settings_tests.cpp
