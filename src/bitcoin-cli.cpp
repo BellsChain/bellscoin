@@ -516,8 +516,9 @@ public:
         if (!batch[ID_NETWORKINFO]["error"].isNull()) return batch[ID_NETWORKINFO];
 
         const UniValue& networkinfo{batch[ID_NETWORKINFO]["result"]};
-        if (networkinfo["version"].getInt<int>() < 209900) {
-            throw std::runtime_error("-netinfo requires bellsd server to be running v0.21.0 and up");
+        // Bells 3.0.0 is the oldest release with the fields used below.
+        if (networkinfo["version"].getInt<int>() < 30000) {
+            throw std::runtime_error("-netinfo requires bellsd server to be running v3.0.0 and up");
         }
         const int64_t time_now{TicksSinceEpoch<std::chrono::seconds>(CliClock::now())};
 
