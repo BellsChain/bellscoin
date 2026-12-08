@@ -20,7 +20,7 @@
 #include <string>
 
 namespace {
-// When set in the environment, test_bitcoin acts as a mock subprocess for the
+// When set in the environment, test_bells acts as a mock subprocess for the
 // run_command test below instead of running unit tests.
 constexpr const char* MOCK_PROCESS_ENV = "BITCOIN_TEST_MOCK_PROCESS";
 

@@ -560,7 +560,7 @@ static RPCResult OpenRPCDocResult()
                             {
                                 {RPCResult::Type::STR, "name", "Result name."},
                                 {RPCResult::Type::ANY, "schema", "JSON Schema for the result. Numeric schemas may include "
-                                    "\"x-bitcoin-unit\" property: \"amount\" which denotes a Bitcoin amount in BTC."},
+                                    "\"x-bitcoin-unit\" property: \"amount\" which denotes a Bells amount in BEL."},
                             }},
                         {RPCResult::Type::STR, "x-bitcoin-category", "RPC category."},
                     }}}},

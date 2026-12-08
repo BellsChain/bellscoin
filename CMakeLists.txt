@@ -26,7 +26,7 @@ get_directory_property(precious_variables CACHE_VARIABLES)
 #=============================
 # Project / Package metadata
 #=============================
-set(CLIENT_NAME "Bitcoin Core")
+set(CLIENT_NAME "Bells Core")
 set(CLIENT_VERSION_MAJOR 32)
 set(CLIENT_VERSION_MINOR 1)
 set(CLIENT_VERSION_BUILD 0)
@@ -64,7 +64,7 @@ endif()
 
 set(COPYRIGHT_HOLDERS "The %s developers")
 set(COPYRIGHT_HOLDERS_FINAL "The ${CLIENT_NAME} developers")
-set(CLIENT_BUGREPORT "https://github.com/bitcoin/bitcoin/issues")
+set(CLIENT_BUGREPORT "https://github.com/BellsChain/bellscoin/issues")
 
 #=============================
 # Language setup
@@ -719,3 +719,28 @@ endif()
 
 # We want all build properties to be encapsulated properly.
 include(WarnAboutGlobalProperties)
+
+# Bells: names of the installed programs.
+# Targets keep their upstream names so that upstream build changes merge cleanly.
+foreach(bells_program_pair
+    "bitcoin=bells"
+    "bitcoind=bellsd"
+    "bitcoin-node=bells-node"
+    "bitcoin-cli=bells-cli"
+    "bitcoin-tx=bells-tx"
+    "bitcoin-util=bells-util"
+    "bitcoin-wallet=bells-wallet"
+    "bitcoin-chainstate=bells-chainstate"
+    "bitcoin-qt=bells-qt"
+    "bitcoin-gui=bells-gui"
+    "test_bitcoin=test_bells"
+    "test_bitcoin-qt=test_bells-qt"
+    "bench_bitcoin=bench_bells"
+)
+  string(REPLACE "=" ";" bells_program_pair "${bells_program_pair}")
+  list(GET bells_program_pair 0 bells_target)
+  list(GET bells_program_pair 1 bells_output_name)
+  if(TARGET ${bells_target})
+    set_target_properties(${bells_target} PROPERTIES OUTPUT_NAME ${bells_output_name})
+  endif()
+endforeach()

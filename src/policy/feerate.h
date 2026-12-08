@@ -16,11 +16,11 @@
 #include <string>
 #include <type_traits>
 
-inline const std::string CURRENCY_UNIT = "BTC"; // One formatted unit
+inline const std::string CURRENCY_UNIT = "BEL"; // One formatted unit
 inline const std::string CURRENCY_ATOM = "sat"; // One indivisible minimum value unit
 
 enum class FeeRateFormat {
-    BTC_KVB, //!< Use BTC/kvB fee rate unit
+    BTC_KVB, //!< Use BEL/kvB fee rate unit
     SAT_VB,  //!< Use sat/vB fee rate unit
 };
 

@@ -1522,7 +1522,7 @@ BOOST_AUTO_TEST_CASE(message_sign)
     const std::string message = "Trust no one";
 
     const std::string expected_signature =
-        "IPojfrX2dfPnH26UegfbGQQLrdK844DlHq5157/P6h57WyuS/Qsl+h/WSVGDF4MUi4rWSswW38oimDYfNNUBUOk=";
+        "IDybRl5gqJ7KfIRAAWpiE8osocbkc1IJipWVc1RZXriiMLMmWX+27E5M1l317uhXrCYkBNlOLiX4vB5gDBosTMI=";
 
     CKey privkey;
     std::string generated_signature;
@@ -1577,20 +1577,20 @@ BOOST_AUTO_TEST_CASE(message_verify)
     BOOST_CHECK_EQUAL(
         MessageVerify(
             "15CRxFdyRpGZLW9w8HnHvVduizdL5jKNbs",
-            "IPojfrX2dfPnH26UegfbGQQLrdK844DlHq5157/P6h57WyuS/Qsl+h/WSVGDF4MUi4rWSswW38oimDYfNNUBUOk=",
+            "IDybRl5gqJ7KfIRAAWpiE8osocbkc1IJipWVc1RZXriiMLMmWX+27E5M1l317uhXrCYkBNlOLiX4vB5gDBosTMI=",
             "I never signed this"),
         MessageVerificationResult::ERR_NOT_SIGNED);
 
     BOOST_CHECK_EQUAL(
         MessageVerify(
             "15CRxFdyRpGZLW9w8HnHvVduizdL5jKNbs",
-            "IPojfrX2dfPnH26UegfbGQQLrdK844DlHq5157/P6h57WyuS/Qsl+h/WSVGDF4MUi4rWSswW38oimDYfNNUBUOk=",
+            "IDybRl5gqJ7KfIRAAWpiE8osocbkc1IJipWVc1RZXriiMLMmWX+27E5M1l317uhXrCYkBNlOLiX4vB5gDBosTMI=",
             "Trust no one"),
         MessageVerificationResult::OK);
 
     BOOST_CHECK_EQUAL(
         MessageVerify(
-            "11canuhp9X2NocwCq7xNrQYTmUgZAnLK3",
+            "18AzWpG1zXrwrqSSN5bGitisjstrdeVT7c",
             "IIcaIENoYW5jZWxsb3Igb24gYnJpbmsgb2Ygc2Vjb25kIGJhaWxvdXQgZm9yIGJhbmtzIAaHRtbCeDZINyavx14=",
             "Trust me"),
         MessageVerificationResult::OK);

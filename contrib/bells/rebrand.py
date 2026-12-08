@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 The Bells Core developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or http://www.opensource.org/licenses/mit-license.php.
+"""Apply the Bells names to a Bitcoin Core source tree.
+
+Bells keeps upstream file names, CMake target names and C++ identifiers, and
+changes only what users and other software see: the names of the installed
+programs, the configuration/pid/data-directory names, the client and
+user-agent names, the signed-message prefix and the currency unit.
+
+The script is deterministic and idempotent. To merge a new upstream release,
+run it on the upstream tree first and merge the result; lines that differ only
+by these names then do not conflict.
+
+    contrib/bells/rebrand.py            # rewrite the tree in place
+    contrib/bells/rebrand.py --check    # exit 1 if anything would change
+
+The GUI (src/qt), documentation and packaging files are not covered yet.
+"""
+
+import argparse
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+# Directories whose text is rewritten by the token rules.
+SCOPE = ["src", "test"]
+SUFFIXES = {".cpp", ".h", ".py"}
+EXCLUDE = [
+    "src/crc32c/", "src/crypto/ctaes/", "src/ipc/libmultiprocess/", "src/leveldb/",
+    "src/minisketch/", "src/secp256k1/", "src/qt/", "src/test/data/",
+    "test/functional/data/", "test/lint/",
+]
+
+# Not preceded by a word character or a dot (attribute access such as
+# `paths.bitcoind` in the test framework is derived from environment variable
+# names and must stay), and not part of an upstream file name.
+_NO_FILE = r"(?!\.cpp|\.h\b|-res\.rc|\.rc\b|_|-test\.json)"
+TOKEN_RULES = [
+    (re.compile(r"(?<![\w.])(?<!\./)bitcoind\b" + _NO_FILE), "bellsd"),
+    (re.compile(r"(?<![\w.])(?<!\./)bitcoin-(cli|tx|util|wallet|node|gui|chainstate|qt)\b" + _NO_FILE), r"bells-\1"),
+    (re.compile(r"(?<![\w.])test_bitcoin\b" + _NO_FILE), "test_bells"),
+    (re.compile(r"(?<![\w.])bench_bitcoin\b" + _NO_FILE), "bench_bells"),
+    (re.compile(r"(?<![\w.])bitcoin\.conf\b"), "bells.conf"),
+    (re.compile(r"(?<=[/\"'])\.bitcoin\b(?!\.)"), ".bells"),
+    (re.compile(r"/Satoshi:"), "/Bells:"),
+    (re.compile(r"\bBTC\b"), "BEL"),
+    (re.compile(r"\bbtc/kvb\b"), "bel/kvb"),
+]
+
+# The word "bitcoin" in user-facing text of the programs. Applied only inside
+# quoted strings that contain a space, so that comments, copyright lines,
+# identifiers and one-word data strings keep their upstream text. Not applied
+# next to characters that make the word part of a URL, a file name or a
+# compound name such as "x-bitcoin-unit", and never to "Bitcoin Core".
+PROSE = re.compile(r"(?<![\w./:@-])([Bb])itcoins?(?![\w./:@-])(?! Core| kernel| Script)")
+CPP_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"')
+# Test code contains strings that are data (hash inputs, BIP32 constants), so
+# the general rule is not used there.
+PROSE_EXCLUDE = ["src/test/", "src/wallet/test/", "src/ipc/test/", "src/bench/", "test/"]
+# Only these messages, which tests compare with program output, are changed.
+TEST_PHRASES = [
+    (re.compile(r"\b([Bb])itcoin address"), r"\1ells address"),
+    (re.compile(r"safety of your Bitcoin\b"), "safety of your Bells"),
+]
+
+
+def prose(text):
+    def in_string(match):
+        if " " not in match.group(0):
+            return match.group(0)
+        return PROSE.sub(lambda m: m.group(1) + "ells", match.group(0))
+
+    lines = []
+    for line in text.split("\n"):
+        start = line.lstrip()
+        if "itcoin" in line and not start.startswith(("#include", "//", "*", "/*")):
+            line = CPP_STRING.sub(in_string, line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
+# (file, upstream text, Bells text). The upstream text must occur exactly
+# `count` times unless the Bells text is already present.
+EXACT = [
+    ("CMakeLists.txt", 'set(CLIENT_NAME "Bitcoin Core")', 'set(CLIENT_NAME "Bells Core")', 1),
+    ("CMakeLists.txt", 'set(CLIENT_BUGREPORT "https://github.com/bitcoin/bitcoin/issues")',
+     'set(CLIENT_BUGREPORT "https://github.com/BellsChain/bellscoin/issues")', 1),
+    ("src/clientversion.cpp", 'const std::string UA_NAME("Satoshi");', 'const std::string UA_NAME("Bells");', 1),
+    ("src/common/args.cpp", '/ "Bitcoin";', '/ "Bells";', 2),
+    ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),
+    ("src/common/signmessage.cpp", '"Bitcoin Signed Message:\\n"', '"Bells Signed Message:\\n"', 1),
+    ("test/functional/test_framework/util.py", '"bitcoin": "BITCOIN_BIN",', '"bells": "BITCOIN_BIN",', 1),
+    # Test vectors that depend on the signed-message prefix. The signatures are
+    # the ones Bells 3.x produces for the same keys and messages; the address of
+    # the third vector is the one its fixed signature recovers to.
+    ("src/test/util_tests.cpp",
+     "IPojfrX2dfPnH26UegfbGQQLrdK844DlHq5157/P6h57WyuS/Qsl+h/WSVGDF4MUi4rWSswW38oimDYfNNUBUOk=",
+     "IDybRl5gqJ7KfIRAAWpiE8osocbkc1IJipWVc1RZXriiMLMmWX+27E5M1l317uhXrCYkBNlOLiX4vB5gDBosTMI=", 3),
+    ("src/test/util_tests.cpp", "11canuhp9X2NocwCq7xNrQYTmUgZAnLK3", "18AzWpG1zXrwrqSSN5bGitisjstrdeVT7c", 1),
+    ("test/functional/rpc_signmessagewithprivkey.py",
+     "INbVnW4e6PeRmsv2Qgu8NuopvrVjkcxob+sX8OcZG0SALhWybUjzMLPdAsXI46YZGb0KQTRii+wWIQzRpG/U+S0=",
+     "IAjyeoXUfMHjGYmpzWePnftnFK7DVU7keR45Lf9gA6StBzCNMeWg1EgEJQ6roqSR+pa49hp7UhbjneT+hSX58v0=", 1),
+]
+
+# Appended to the top-level CMakeLists.txt: programs keep their upstream target
+# names, only the produced file names change.
+CMAKE_MARKER = "# Bells: names of the installed programs."
+CMAKE_BLOCK = CMAKE_MARKER + """
+# Targets keep their upstream names so that upstream build changes merge cleanly.
+foreach(bells_program_pair
+    "bitcoin=bells"
+    "bitcoind=bellsd"
+    "bitcoin-node=bells-node"
+    "bitcoin-cli=bells-cli"
+    "bitcoin-tx=bells-tx"
+    "bitcoin-util=bells-util"
+    "bitcoin-wallet=bells-wallet"
+    "bitcoin-chainstate=bells-chainstate"
+    "bitcoin-qt=bells-qt"
+    "bitcoin-gui=bells-gui"
+    "test_bitcoin=test_bells"
+    "test_bitcoin-qt=test_bells-qt"
+    "bench_bitcoin=bench_bells"
+)
+  string(REPLACE "=" ";" bells_program_pair "${bells_program_pair}")
+  list(GET bells_program_pair 0 bells_target)
+  list(GET bells_program_pair 1 bells_output_name)
+  if(TARGET ${bells_target})
+    set_target_properties(${bells_target} PROPERTIES OUTPUT_NAME ${bells_output_name})
+  endif()
+endforeach()
+"""
+
+
+def tracked_files():
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--"] + SCOPE,
+                         capture_output=True, text=True, check=True).stdout
+    for rel in out.splitlines():
+        if pathlib.PurePosixPath(rel).suffix not in SUFFIXES:
+            continue
+        if any(rel.startswith(prefix) for prefix in EXCLUDE):
+            continue
+        yield rel
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="report files that would change and exit 1 if any")
+    args = parser.parse_args()
+
+    changes = {}
+
+    def read(rel):
+        if rel in changes:
+            return changes[rel]
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    for rel in tracked_files():
+        if rel == "contrib/bells/rebrand.py":
+            continue
+        text = read(rel)
+        new = text
+        for pattern, replacement in TOKEN_RULES:
+            new = pattern.sub(replacement, new)
+        if any(rel.startswith(prefix) for prefix in PROSE_EXCLUDE):
+            for pattern, replacement in TEST_PHRASES:
+                new = pattern.sub(replacement, new)
+        else:
+            new = prose(new)
+        if new != text:
+            changes[rel] = new
+
+    for rel, upstream, bells, count in EXACT:
+        text = read(rel)
+        found = text.count(upstream)
+        if found == 0 and bells in text:
+            continue
+        if found != count:
+            sys.exit(f"{rel}: expected {count} occurrence(s) of {upstream!r}, found {found}")
+        changes[rel] = text.replace(upstream, bells)
+
+    cmake = read("CMakeLists.txt")
+    if CMAKE_MARKER not in cmake:
+        changes["CMakeLists.txt"] = cmake.rstrip("\n") + "\n\n" + CMAKE_BLOCK
+
+    if args.check:
+        for rel in sorted(changes):
+            print(rel)
+        sys.exit(1 if changes else 0)
+
+    for rel, text in changes.items():
+        (ROOT / rel).write_text(text, encoding="utf-8")
+    print(f"rewrote {len(changes)} files")
+
+
+if __name__ == "__main__":
+    main()
