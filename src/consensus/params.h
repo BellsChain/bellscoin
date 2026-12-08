@@ -128,6 +128,24 @@ struct Params {
         return std::chrono::seconds{nPowTargetSpacing};
     }
     int64_t DifficultyAdjustmentInterval() const { return nPowTargetTimespan / nPowTargetSpacing; }
+
+    /**
+     * Bells has two difficulty algorithms. The target of the block after a
+     * block at height h comes from the old one, which retargets once per
+     * DifficultyAdjustmentInterval(), if h <= nNewPowDiffHeight, and
+     * otherwise from the new one, which retargets every block.
+     */
+    int nNewPowDiffHeight{0};
+    /** New algorithm: number of blocks whose targets are averaged. */
+    int64_t nPowAveragingWindow{17};
+    /** New algorithm: largest decrease of difficulty in one step, in percent. */
+    int64_t nPowMaxAdjustDown{32};
+    /** New algorithm: largest increase of difficulty in one step, in percent. */
+    int64_t nPowMaxAdjustUp{16};
+
+    int64_t AveragingWindowTimespan() const { return nPowAveragingWindow * nPowTargetSpacing; }
+    int64_t MinActualTimespan() const { return (AveragingWindowTimespan() * (100 - nPowMaxAdjustUp)) / 100; }
+    int64_t MaxActualTimespan() const { return (AveragingWindowTimespan() * (100 + nPowMaxAdjustDown)) / 100; }
     /** The best chain should have at least this much work */
     uint256 nMinimumChainWork;
     /** By default assume that the signatures in ancestors of this block are valid */

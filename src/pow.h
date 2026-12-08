@@ -6,14 +6,15 @@
 #ifndef BITCOIN_POW_H
 #define BITCOIN_POW_H
 
+#include <arith_uint256.h>
 #include <consensus/params.h>
 
 #include <cstdint>
+#include <optional>
 
 class CBlockHeader;
 class CBlockIndex;
 class uint256;
-class arith_uint256;
 
 /**
  * Convert nBits value to target.
@@ -28,6 +29,23 @@ std::optional<arith_uint256> DeriveTarget(unsigned int nBits, uint256 pow_limit)
 
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params&);
 unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params&);
+
+/**
+ * The old Bells difficulty algorithm: the target changes once per
+ * DifficultyAdjustmentInterval(), by the ratio of the time the interval took
+ * to nPowTargetTimespan.
+ */
+unsigned int GetNextWorkRequiredOld(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params&);
+unsigned int CalculateNextWorkRequiredOld(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params&);
+
+/**
+ * The new Bells difficulty algorithm: the target changes every block. It is
+ * the average target of the last nPowAveragingWindow blocks, scaled by a
+ * damped ratio of the time those blocks took (between median times past) to
+ * AveragingWindowTimespan().
+ */
+unsigned int GetNextWorkRequiredNew(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params&);
+unsigned int CalculateNextWorkRequiredNew(arith_uint256 bnAvg, int64_t nLastBlockTime, int64_t nFirstBlockTime, const Consensus::Params&);
 
 /** Check whether a block hash satisfies the proof-of-work requirement specified by nBits */
 bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params&);
