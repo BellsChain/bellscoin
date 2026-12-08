@@ -6,13 +6,16 @@
 #ifndef BITCOIN_PRIMITIVES_BLOCK_H
 #define BITCOIN_PRIMITIVES_BLOCK_H
 
+#include <auxpow.h>
 #include <primitives/pureheader.h>
 #include <primitives/transaction.h>
 #include <serialize.h>
 #include <uint256.h>
 #include <util/time.h>
 
+#include <cassert>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,18 +29,62 @@
  */
 class CBlockHeader : public CPureBlockHeader
 {
+private:
+    //! Whether a stream carries the parameters that say how to serialize transactions.
+    template <typename Stream>
+    static constexpr bool HAS_TX_PARAMS{requires(const Stream& s) { s.template GetParams<TransactionSerParams>(); }};
+
 public:
+    //! The auxpow, if this is a merge-mined block. Present exactly when the auxpow flag is set in the version.
+    std::shared_ptr<CAuxPow> auxpow;
+
     CBlockHeader()
     {
         SetNull();
     }
 
-    SERIALIZE_METHODS(CBlockHeader, obj) { READWRITE(AsBase<CPureBlockHeader>(obj)); }
+    // The 80 header bytes, followed by the auxpow if the version has the
+    // auxpow flag. The auxpow holds a transaction. It is serialized as the
+    // stream says (as for the transactions of a block), and with its witness
+    // if the stream does not say, as when only headers are serialized.
+    template <typename Stream>
+    void Serialize(Stream& s) const
+    {
+        s << AsBase<CPureBlockHeader>(*this);
+        if (IsAuxpow()) {
+            assert(auxpow != nullptr);
+            if constexpr (HAS_TX_PARAMS<Stream>) {
+                s << *auxpow;
+            } else {
+                s << TX_WITH_WITNESS(*auxpow);
+            }
+        }
+    }
+
+    template <typename Stream>
+    void Unserialize(Stream& s)
+    {
+        s >> AsBase<CPureBlockHeader>(*this);
+        if (IsAuxpow()) {
+            auxpow = std::make_shared<CAuxPow>();
+            if constexpr (HAS_TX_PARAMS<Stream>) {
+                s >> *auxpow;
+            } else {
+                s >> TX_WITH_WITNESS(*auxpow);
+            }
+        } else {
+            auxpow.reset();
+        }
+    }
 
     void SetNull()
     {
         CPureBlockHeader::SetNull();
+        auxpow.reset();
     }
+
+    /** Set the block's auxpow (or unset it). This takes care of updating the version accordingly. */
+    void SetAuxpow(std::unique_ptr<CAuxPow> apow);
 };
 
 

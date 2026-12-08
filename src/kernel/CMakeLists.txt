@@ -42,6 +42,7 @@ add_library(bitcoinkernel
   ../policy/settings.cpp
   ../policy/truc_policy.cpp
   ../pow.cpp
+  ../auxpow.cpp
   ../primitives/block.cpp
   ../primitives/pureheader.cpp
   ../primitives/transaction.cpp

@@ -153,6 +153,9 @@ std::unique_ptr<CBlockTemplate> BlockAssembler::CreateNewBlock()
     // -blockversion=N to test forking scenarios
     if (chainparams.MineBlocksOnDemand()) {
         pblock->nVersion = gArgs.GetIntArg("-blockversion", pblock->nVersion);
+        // A template has no auxpow. With the auxpow flag in its version the
+        // block could not be serialized.
+        pblock->SetAuxpowVersion(false);
     }
 
     pblock->nTime = TicksSinceEpoch<std::chrono::seconds>(NodeClock::now());

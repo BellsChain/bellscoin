@@ -146,6 +146,14 @@ struct Params {
     int64_t AveragingWindowTimespan() const { return nPowAveragingWindow * nPowTargetSpacing; }
     int64_t MinActualTimespan() const { return (AveragingWindowTimespan() * (100 - nPowMaxAdjustUp)) / 100; }
     int64_t MaxActualTimespan() const { return (AveragingWindowTimespan() * (100 + nPowMaxAdjustDown)) / 100; }
+
+    /** Chain ID of this chain for merged mining. */
+    int32_t nAuxpowChainId{16};
+    /**
+     * Whether the chain ID is checked: a block with an auxpow must carry
+     * nAuxpowChainId, and the parent block of an auxpow must not.
+     */
+    bool fStrictChainId{true};
     /** The best chain should have at least this much work */
     uint256 nMinimumChainWork;
     /** By default assume that the signatures in ancestors of this block are valid */
