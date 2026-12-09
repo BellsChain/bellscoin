@@ -118,7 +118,8 @@ class RPCInterfaceTest(BitcoinTestFramework):
         ]
         results = [
             {"result": 0},
-            {"error": {"code": RPC_METHOD_NOT_FOUND, "message": "Method not found"}},
+            # Bells names the method in the message
+            {"error": {"code": RPC_METHOD_NOT_FOUND, "message": "Method not found: invalidmethod"}},
             {"result": "f97be01b640a39ac10c75da8d749bed0b065f25d9b28f51fe8070a6cdf976e1a"},
             {"error": {"code": RPC_INVALID_REQUEST, "message": "Missing method"}},
         ]

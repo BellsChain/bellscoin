@@ -873,7 +873,8 @@ UniValue CRPCTable::execute(const JSONRPCRequest &request) const
             return result;
         }
     }
-    throw JSONRPCError(RPC_METHOD_NOT_FOUND, "Method not found");
+    // With the name of the method, as in Bells 3.x.
+    throw JSONRPCError(RPC_METHOD_NOT_FOUND, "Method not found: " + request.strMethod);
 }
 
 static bool ExecuteCommand(const CRPCCommand& command, const JSONRPCRequest& request, UniValue& result, bool last_handler)
