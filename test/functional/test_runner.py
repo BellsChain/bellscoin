@@ -121,6 +121,7 @@ BASE_SCRIPTS = [
     'auxpow_compatibility.py',
     'auxpow_indexes.py',
     'feature_bells3_compat.py',
+    'feature_bells3_upgrade.py',
     'mempool_updatefromblock.py',
     'mempool_persist.py',
     # vv Tests less than 60s vv

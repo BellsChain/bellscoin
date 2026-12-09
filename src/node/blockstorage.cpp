@@ -30,6 +30,7 @@
 #include <util/check.h>
 #include <util/expected.h>
 #include <util/fs.h>
+#include <util/fs_helpers.h>
 #include <util/log.h>
 #include <util/obfuscation.h>
 #include <util/overflow.h>
@@ -1210,6 +1211,40 @@ FlatFilePos BlockManager::WriteBlock(const CBlock& block, int nHeight)
     return pos;
 }
 
+/**
+ * Whether the block file with the lowest number starts with a block that is
+ * not obfuscated: the message start of the chain and a possible block size.
+ */
+static bool FirstBlockFileIsPlain(const BlockManager::Options& opts)
+{
+    std::optional<fs::path> first_file;
+    std::string first_name;
+    for (const auto& entry : fs::directory_iterator(opts.blocks_dir)) {
+        // blk?????.dat
+        const std::string name{fs::PathToString(entry.path().filename())};
+        if (!entry.is_regular_file() || name.size() != 12 || !name.starts_with("blk") || !name.ends_with(".dat")) continue;
+        if (!std::ranges::all_of(name.substr(3, 5), [](char c) { return c >= '0' && c <= '9'; })) continue;
+        if (!first_file || name < first_name) {
+            first_file = entry.path();
+            first_name = name;
+        }
+    }
+    if (!first_file) return false;
+
+    AutoFile file{fsbridge::fopen(*first_file, "rb")};
+    if (file.IsNull()) return false;
+    MessageStartChars start;
+    uint32_t size;
+    try {
+        file >> start >> size;
+    } catch (const std::ios_base::failure&) {
+        (void)file.fclose();
+        return false;
+    }
+    (void)file.fclose();
+    return start == opts.chainparams.MessageStart() && size >= 80 && size <= MAX_BLOCK_SERIALIZED_SIZE;
+}
+
 static auto InitBlocksdirXorKey(const BlockManager::Options& opts)
 {
     // Bytes are serialized without length indicator, so this is also the exact
@@ -1239,6 +1274,28 @@ static auto InitBlocksdirXorKey(const BlockManager::Options& opts)
         // A pre-existing xor key file has priority.
         AutoFile xor_key_file{fsbridge::fopen(xor_key_path, "rb")};
         xor_key_file >> obfuscation;
+        (void)xor_key_file.fclose();
+
+        // Bells 3.0 wrote the block files without obfuscation. When such
+        // files are in a directory with a key, as after copying them into a
+        // directory that a later version had started in, nothing in them can
+        // be read with the key. Bells 3.1 then replaces the key by zeros,
+        // and so does this version, once at startup.
+        if (obfuscation != decltype(obfuscation){} && FirstBlockFileIsPlain(opts)) {
+            LogWarning("The block files are not obfuscated, but %s holds the key '%s'. Replacing the key by zeros.",
+                       fs::PathToString(xor_key_path), HexStr(obfuscation));
+            obfuscation = {};
+            const fs::path tmp_path{opts.blocks_dir / "xor.dat.tmp"};
+            AutoFile tmp_file{fsbridge::fopen(tmp_path, "wb")};
+            tmp_file << obfuscation;
+            const bool committed{tmp_file.Commit()};
+            if (tmp_file.fclose() != 0 || !committed || !RenameOver(tmp_path, xor_key_path)) {
+                throw std::runtime_error{strprintf("Error replacing the XOR key file %s: %s",
+                                                   fs::PathToString(xor_key_path),
+                                                   SysErrorString(errno))};
+            }
+            DirectoryCommit(opts.blocks_dir);
+        }
     } else {
         // Create initial or missing xor key file
         AutoFile xor_key_file{fsbridge::fopen(xor_key_path,
