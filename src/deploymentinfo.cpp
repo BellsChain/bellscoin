@@ -14,7 +14,7 @@ const std::array<VBDeploymentInfo,Consensus::MAX_VERSION_BITS_DEPLOYMENTS> Versi
         .gbt_optional_rule = true,
     },
     VBDeploymentInfo{
-        .name = "opcat",
+        .name = "quantum_bells",
         .gbt_optional_rule = true,
     },
 };

@@ -4,7 +4,7 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Exercise activation reorgs and automatic old/new chain convergence.
 
-Node 0 has the rules before the "opcat" deployment, node 1 is this build with
+Node 0 has the rules before the "quantum_bells" deployment, node 1 is this build with
 the deployment on a schedule.
 
     --bells30-bindir=DIR  node 0 is the Bells 3.0.0 bellsd of that directory
@@ -30,7 +30,14 @@ from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import Binaries, assert_equal
 
 
-SCHEDULE = "-vbparams=opcat:0:9223372036854775807:432"
+SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
+# Bells 3.1 has the same deployment under its old name
+SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
+
+
+def deployment_name(node):
+    """The name of the deployment in a 4.0 or a 3.1 node."""
+    return "quantum_bells" if node.version is None else "opcat"
 OPCODE_FLAGS = {"OP_CAT", "DEFAULT_CHECK_TEMPLATE_VERIFY_HASH", "INTERNALKEY", "CHECKSIGFROMSTACK"}
 # What TestNode needs to know to leave out options that 3.x does not have.
 BELLS3_BASE_VERSION = 280000
@@ -55,10 +62,10 @@ class OpcodeReorgTest(BitcoinTestFramework):
         # Start with the wallet if there is one, but do not create wallets
         self.uses_wallet = None
         isolated = ["-listen=0", "-connect=0", "-dnsseed=0", "-fixedseeds=0", "-discover=0"]
-        reference_args = [] if self.options.bells30_bindir else ["-vbparams=opcat:-2:9223372036854775807"]
+        reference_args = [] if self.options.bells30_bindir else ["-vbparams=quantum_bells:-2:9223372036854775807"]
         self.extra_args = [isolated + reference_args, isolated + [SCHEDULE]]
         if self.options.bells31_bindir:
-            self.extra_args.append(isolated + [SCHEDULE])
+            self.extra_args.append(isolated + [SCHEDULE_31])
 
     def setup_network(self):
         self.extra_init = [{} for _ in range(self.num_nodes)]
@@ -125,14 +132,14 @@ class OpcodeReorgTest(BitcoinTestFramework):
         self.expect_tips(tip, tip)
         for index in self.scheduled:
             info = self.nodes[index].getdeploymentinfo()
-            deployment = info["deployments"]["opcat"]
+            deployment = info["deployments"][deployment_name(self.nodes[index])]
             assert_equal(deployment["bip9"]["status"], status)
             if next_status is not None:
                 assert_equal(deployment["bip9"]["status_next"], next_status)
             flags = set(info["script_flags"])
             assert_equal(flags & OPCODE_FLAGS, OPCODE_FLAGS if status == "active" else set())
         info = self.nodes[1].getdeploymentinfo()
-        deployment = info["deployments"]["opcat"]
+        deployment = info["deployments"]["quantum_bells"]
         chains = [node.getblockchaininfo() for node in self.nodes]
         for chain in chains:
             assert_equal(chain["chainwork"], chains[0]["chainwork"])

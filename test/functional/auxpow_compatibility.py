@@ -11,7 +11,7 @@ with it. Otherwise both nodes are this build, and the test checks the
 expected results only. RPC delivery exercises decoding and consensus; this
 is not a P2P framing test.
 
-The cases run twice: in the last block before the "opcat" deployment is
+The cases run twice: in the last block before the "quantum_bells" deployment ("opcat" in Bells 3.1) is
 active on the second node, and in the first block where it is. The first node
 has the same schedule if it is Bells 3.1; Bells 3.0 does not have the
 deployment, and without --bells3-bindir the first node has it turned off.
@@ -39,7 +39,9 @@ from test_framework.util import Binaries, assert_equal
 MARKER = b"\xfa\xbemm"
 # Version that nodes report for Bells 3.x binaries, for the test framework: they are based on v28.0
 BELLS3_BASE_VERSION = 280000
-SCHEDULE = "-vbparams=opcat:0:9223372036854775807:432"
+SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
+# Bells 3.1 has the same deployment under its old name
+SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
 # The height the deployment is active from with this schedule
 ACTIVATION_HEIGHT = 432
 
@@ -113,7 +115,7 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         self.bind_to_localhost_only = False
         isolated = ["-listen=0", "-connect=0", "-dnsseed=0", "-fixedseeds=0", "-discover=0"]
         # The first node gets the schedule in setup_network if it is Bells 3.1
-        reference = [] if self.options.bells3_bindir else ["-vbparams=opcat:-2:9223372036854775807"]
+        reference = [] if self.options.bells3_bindir else ["-vbparams=quantum_bells:-2:9223372036854775807"]
         self.extra_args = [isolated + reference, isolated + [SCHEDULE]]
         # About 760 blocks are submitted, some of 4 MB
         self.rpc_timeout = 240
@@ -133,7 +135,7 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         if self.options.bells3_bindir and self.nodes[0].getnetworkinfo()["version"] >= 30100:
             self.reference_has_schedule = True
             # For this start and the later restarts
-            self.nodes[0].extra_args = self.extra_args[0] + [SCHEDULE]
+            self.nodes[0].extra_args = self.extra_args[0] + [SCHEDULE_31]
             self.restart_node(0)
 
     def block(self, label, version=0x00100100):
@@ -391,7 +393,7 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
                 block = self.block(phase + "-common", 0x20100100)
                 assert_equal(self.submit(phase + "-common", block)["accepted"], [True, True])
                 for node in scheduled:
-                    info = node.getdeploymentinfo()["deployments"]["opcat"]["bip9"]
+                    info = node.getdeploymentinfo()["deployments"]["quantum_bells" if node.version is None else "opcat"]["bip9"]
                     assert_equal(info["status"], "locked_in" if phase == "preactivation" else "active")
                     assert_equal(info["status_next"], "active")
             self.known_witness_cache_case()

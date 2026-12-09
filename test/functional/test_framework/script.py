@@ -256,7 +256,7 @@ OP_NOP10 = CScriptOp(0xb9)
 # BIP 342 opcodes (Tapscript)
 OP_CHECKSIGADD = CScriptOp(0xba)
 
-# Bells: tapscript opcodes of the "opcat" deployment (OP_CAT is 0x7e)
+# Bells: tapscript opcodes of the "quantum_bells" deployment (OP_CAT is 0x7e)
 OP_INTERNALKEY = CScriptOp(0xcb)
 OP_CHECKSIGFROMSTACK = CScriptOp(0xcc)
 
@@ -976,7 +976,7 @@ def bip119_template_hash(tx, nIn):
     return sha256(buf)
 
 def is_op_success(o):
-    # Bells: regtest enforces the "opcat" deployment from the first block
+    # Bells: regtest enforces the "quantum_bells" deployment from the first block
     if o in [OP_CAT, OP_INTERNALKEY, OP_CHECKSIGFROMSTACK]:
         return False
     return o == 0x50 or o == 0x62 or o == 0x89 or o == 0x8a or o == 0x8d or o == 0x8e or (o >= 0x7e and o <= 0x81) or (o >= 0x83 and o <= 0x86) or (o >= 0x95 and o <= 0x99) or (o >= 0xbb and o <= 0xfe)

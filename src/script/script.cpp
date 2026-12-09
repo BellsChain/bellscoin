@@ -150,7 +150,7 @@ std::string GetOpName(opcodetype opcode)
     // Opcode added by BIP 342 (Tapscript)
     case OP_CHECKSIGADD            : return "OP_CHECKSIGADD";
 
-    // Bells: opcodes of the "opcat" deployment in tapscript
+    // Bells: opcodes of the "quantum_bells" deployment in tapscript
     case OP_INTERNALKEY            : return "OP_INTERNALKEY";
     case OP_CHECKSIGFROMSTACK      : return "OP_CHECKSIGFROMSTACK";
 

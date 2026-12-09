@@ -61,7 +61,7 @@ typedef enum ScriptError_t
     SCRIPT_ERR_DISCOURAGE_UPGRADABLE_TAPROOT_VERSION,
     SCRIPT_ERR_DISCOURAGE_OP_SUCCESS,
     SCRIPT_ERR_DISCOURAGE_UPGRADABLE_PUBKEYTYPE,
-    /* Bells: OP_CAT while the "opcat" deployment is not active */
+    /* Bells: OP_CAT while the "quantum_bells" deployment is not active */
     SCRIPT_ERR_DISCOURAGE_OP_CAT,
 
     /* segregated witness */

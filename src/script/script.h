@@ -212,7 +212,7 @@ enum opcodetype
     // Opcode added by BIP 342 (Tapscript)
     OP_CHECKSIGADD = 0xba,
 
-    // Bells: opcodes of the "opcat" deployment in tapscript (OP_SUCCESS203 and OP_SUCCESS204 before)
+    // Bells: opcodes of the "quantum_bells" deployment in tapscript (OP_SUCCESS203 and OP_SUCCESS204 before)
     OP_INTERNALKEY = 0xcb,
     OP_CHECKSIGFROMSTACK = 0xcc,
 

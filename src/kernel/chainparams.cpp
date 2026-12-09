@@ -157,12 +157,12 @@ public:
         // these opcodes together with the post-quantum rules in one deployment,
         // and its schedule is not decided: until it is, this build never
         // starts the deployment on mainnet.
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 0;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 9576; // 95%
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 10080;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 9576; // 95%
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].period = 10080;
 
         ApplyDeploymentOptions(opts.dep_opts);
 
@@ -262,12 +262,12 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 240;
 
         // As in Bells 3.1. The window is over; what it led to is in the chain.
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 360000;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 180; // 75%
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 240;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 360000;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 180; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].period = 240;
 
         ApplyDeploymentOptions(opts.dep_opts);
 
@@ -399,12 +399,12 @@ public:
         // As in Bells 3.1, which gives a minimum height of 360,000. A deployment
         // becomes active only at the start of a period, and 360,864 (179 * 2016)
         // is the first period start at or after that height, so the rule is the same.
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 360864;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 1815; // 90%
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 2016;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 360864;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 1815; // 90%
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].period = 2016;
 
         ApplyDeploymentOptions(options.dep_opts);
 
@@ -504,13 +504,13 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 108; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 144; // Faster than normal for regtest (144 instead of 2016)
 
-        // Active from the first block, as in Bells 3.1; -vbparams=opcat:... gives another schedule
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 0;
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 108; // 75%
-        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 144;
+        // Active from the first block, as in Bells 3.1; -vbparams=quantum_bells:... gives another schedule
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 108; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].period = 144;
 
         consensus.nMinimumChainWork = uint256{};
         consensus.defaultAssumeValid = uint256{};

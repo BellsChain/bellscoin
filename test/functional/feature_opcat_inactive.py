@@ -2,7 +2,7 @@
 # Copyright (c) 2026 The Bells developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
-"""The opcodes of the "opcat" deployment where the deployment is not active.
+"""The opcodes of the "quantum_bells" deployment where the deployment is not active.
 
 Node 0 never starts the deployment, which is the state of mainnet in this
 build. Node 1 has it active, as regtest has by default. The nodes are not
@@ -49,7 +49,7 @@ from test_framework.script import (
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal
 
-NEVER_ACTIVE = "-vbparams=opcat:-2:9223372036854775807"
+NEVER_ACTIVE = "-vbparams=quantum_bells:-2:9223372036854775807"
 OPCODE_FLAGS = {"OP_CAT", "DEFAULT_CHECK_TEMPLATE_VERIFY_HASH", "INTERNALKEY", "CHECKSIGFROMSTACK"}
 NOP_REASON = "mempool-script-verify-flag-failed (NOPx reserved for soft-fork upgrades)"
 SUCCESS_REASON = "mempool-script-verify-flag-failed (OP_SUCCESSx reserved for soft-fork upgrades)"
@@ -85,8 +85,8 @@ class OpcatInactiveTest(BitcoinTestFramework):
     def run_test(self):
         inactive, active = self.nodes
         # A deployment that never starts is not listed
-        assert "opcat" not in inactive.getdeploymentinfo()["deployments"]
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "active")
+        assert "quantum_bells" not in inactive.getdeploymentinfo()["deployments"]
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "active")
         assert_equal(set(inactive.getdeploymentinfo()["script_flags"]) & OPCODE_FLAGS, set())
         assert_equal(set(active.getdeploymentinfo()["script_flags"]) & OPCODE_FLAGS, OPCODE_FLAGS)
 

@@ -105,7 +105,7 @@ inline constexpr unsigned int MAX_DUST_OUTPUTS_PER_TX{1};
  * for that.
  */
 /**
- * Bells: the script rules of the "opcat" deployment: OP_CAT,
+ * Bells: the script rules of the "quantum_bells" deployment: OP_CAT,
  * OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and OP_CHECKSIGFROMSTACK(VERIFY).
  * They are block rules where the deployment is active (GetBlockScriptFlags)
  * and standard for the mempool at all times. While the deployment is not

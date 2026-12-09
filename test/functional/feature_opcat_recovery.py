@@ -11,11 +11,11 @@ from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal
 
 
-DISABLED = ["-vbparams=opcat:-2:9223372036854775807"]
-SCHEDULED = ["-vbparams=opcat:0:9223372036854775807:576"]
+DISABLED = ["-vbparams=quantum_bells:-2:9223372036854775807"]
+SCHEDULED = ["-vbparams=quantum_bells:0:9223372036854775807:576"]
 # Artificial regtest schedule, not proposed mainnet activation parameters.
 FUTURE_START = 2_000_000_000
-RECOVERY_THEN_ACTIVATION = [f"-vbparams=opcat:{FUTURE_START}:9223372036854775807:720"]
+RECOVERY_THEN_ACTIVATION = [f"-vbparams=quantum_bells:{FUTURE_START}:9223372036854775807:720"]
 # What submitblock answers for a block that spends against a template hash it does not match
 TEMPLATE_MISMATCH = "block-script-verify-flag-failed (Script failed an OP_CHECKTEMPLATEVERIFY operation)"
 
@@ -76,7 +76,7 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         self.connect_nodes(0, 1)
         self.sync_blocks([recovery, active])
         assert_equal(active.getbestblockhash(), recovery.getbestblockhash())
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "defined")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "defined")
 
         self.log.info("Recovery still enforces the original sigop limit")
         bad = self.block(recovery, extra_script=large_checksig)
@@ -96,24 +96,24 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         self.log.info("The recovering binary keeps activation pending until the future MTP start")
         self.mine(active, 143 - active.getblockcount())
         self.sync_blocks([recovery, active])
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "defined")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "defined")
         assert_equal(active.getblockheader(active.getbestblockhash())["version"] & (1 << 2), 0)
 
         self.log.info("The same recovering node starts fresh signaling, then locks in")
         recovery.setmocktime(FUTURE_START + 100)
         active.setmocktime(FUTURE_START + 100)
         self.mine(active, 144)
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "started")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "started")
         self.mine(active, 144)
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "locked_in")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "locked_in")
         self.mine(active, 144)
         assert_equal(active.getblockcount(), 575)
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "locked_in")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "locked_in")
         self.mine(active, 143)
         last_recovery_rules = self.block(active, extra_script=large_nop5)
         assert_equal(active.submitblock(last_recovery_rules.serialize().hex()), None)
         assert_equal(active.getblockcount(), 719)
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "active")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "active")
 
         self.log.info("Activation follows recovery without another restart, while the legacy node follows valid blocks")
         bad = self.block(active, extra_script=large_nop5)
@@ -123,7 +123,7 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         self.mine(active, 2)
         self.sync_blocks([recovery, active])
         assert_equal(active.getblockcount(), 721)
-        assert_equal(active.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "active")
+        assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "active")
         assert_equal(active.getblockheader(active.getbestblockhash())["version"] & (1 << 2), 0)
         for flag in ["OP_CAT", "DEFAULT_CHECK_TEMPLATE_VERIFY_HASH", "INTERNALKEY", "CHECKSIGFROMSTACK"]:
             assert flag in active.getdeploymentinfo()["script_flags"]
@@ -144,17 +144,17 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         old_version = self.block(scheduled, version=3, extra_script=large_nop5)
         assert_equal(scheduled.submitblock(old_version.serialize().hex()), None)
         assert_equal(scheduled.getblockcount(), 143)
-        assert_equal(scheduled.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "started")
+        assert_equal(scheduled.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "started")
         self.mine(scheduled, 144)
-        assert_equal(scheduled.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "locked_in")
+        assert_equal(scheduled.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "locked_in")
         self.mine(scheduled, 144)
         assert_equal(scheduled.getblockcount(), 431)
-        assert_equal(scheduled.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "locked_in")
+        assert_equal(scheduled.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "locked_in")
         self.mine(scheduled, 143)
         last_old = self.block(scheduled, version=3, extra_script=large_nop5, txs=[ctv_spends[0]])
         assert_equal(scheduled.submitblock(last_old.serialize().hex()), None)
         assert_equal(scheduled.getblockcount(), 575)
-        assert_equal(scheduled.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "active")
+        assert_equal(scheduled.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "active")
 
         self.log.info("The exact activation block enforces opcode rules for every header format")
         header_versions = [(3, False), (4, False), (0x40000000, False),
@@ -168,7 +168,7 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         assert_equal(base_zero.nVersion, 0x00100100)
         assert_equal(scheduled.submitblock(base_zero.serialize().hex()), None)
         assert_equal(scheduled.getblockcount(), 576)
-        assert_equal(scheduled.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "active")
+        assert_equal(scheduled.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "active")
         for flag in ["OP_CAT", "DEFAULT_CHECK_TEMPLATE_VERIFY_HASH", "INTERNALKEY", "CHECKSIGFROMSTACK"]:
             assert flag in scheduled.getdeploymentinfo()["script_flags"]
 
@@ -192,7 +192,7 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         active_tip = scheduled.getbestblockhash()
         self.restart_node(2, extra_args=SCHEDULED)
         assert_equal(scheduled.getbestblockhash(), active_tip)
-        assert_equal(scheduled.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "active")
+        assert_equal(scheduled.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "active")
         bad = self.block(scheduled, version=0x00100100, use_auxpow=True, txs=[ctv_spends[0]])
         assert_equal(scheduled.submitblock(bad.serialize().hex()), TEMPLATE_MISMATCH)
         good = self.block(scheduled, version=0x00100100, use_auxpow=True)
@@ -201,16 +201,16 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
         self.log.info("Historical bit-2 votes before the future start cannot lock in activation")
         self.mine(no_support, 287)
         assert_equal(no_support.getblockheader(no_support.getbestblockhash())["version"] & (1 << 2), 1 << 2)
-        assert_equal(no_support.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "defined")
+        assert_equal(no_support.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "defined")
         no_support.setmocktime(FUTURE_START + 100)
         self.mine(no_support, 144)
-        assert_equal(no_support.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "started")
+        assert_equal(no_support.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "started")
 
         self.log.info("Only votes in the new STARTED period count; CTRL-style headers are non-votes")
         self.restart_node(3, extra_args=RECOVERY_THEN_ACTIVATION + ["-blockversion=536870912", f"-mocktime={FUTURE_START + 100}"])
         no_support.setmocktime(FUTURE_START + 100)
         self.mine(no_support, 144)
-        deployment = no_support.getdeploymentinfo()["deployments"]["opcat"]["bip9"]
+        deployment = no_support.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]
         assert_equal(deployment["status_next"], "started")
         assert_equal(deployment["statistics"]["count"], 0)
         # Setting bit 2 without the versionbits marker is still not a vote.
@@ -219,16 +219,16 @@ class OpcodeRecoveryTest(BitcoinTestFramework):
             assert_equal(ctrl.nVersion, version)
             assert_equal(no_support.submitblock(ctrl.serialize().hex()), None)
         self.mine(no_support, 142)
-        deployment = no_support.getdeploymentinfo()["deployments"]["opcat"]["bip9"]
+        deployment = no_support.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]
         assert_equal(deployment["status_next"], "started")
         assert_equal(deployment["statistics"]["count"], 0)
 
         self.log.info("An unsuccessful attempt expires without forced activation")
-        self.restart_node(3, extra_args=[f"-vbparams=opcat:{FUTURE_START}:{FUTURE_START + 1}:720", f"-mocktime={FUTURE_START + 100}"])
+        self.restart_node(3, extra_args=[f"-vbparams=quantum_bells:{FUTURE_START}:{FUTURE_START + 1}:720", f"-mocktime={FUTURE_START + 100}"])
         no_support.setmocktime(FUTURE_START + 100)
-        assert_equal(no_support.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "failed")
+        assert_equal(no_support.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "failed")
         self.mine(no_support, 144)
-        assert_equal(no_support.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "failed")
+        assert_equal(no_support.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status_next"], "failed")
 
 
 if __name__ == "__main__":

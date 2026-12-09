@@ -4,7 +4,7 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Compare opcode boundary blocks before and after activation with old rules.
 
-Node 0 has the rules before the "opcat" deployment, node 1 is this build with
+Node 0 has the rules before the "quantum_bells" deployment, node 1 is this build with
 the deployment on a schedule. Every block goes to every node and the test
 states for each of them whether it accepts the block.
 
@@ -44,7 +44,14 @@ SIG_ERROR = "Invalid Schnorr signature"
 VERIFY_ERROR = "Script failed an OP_CHECKSIGVERIFY operation"
 BUDGET_ERROR = "Too much signature validation relative to witness weight"
 
-SCHEDULE = "-vbparams=opcat:0:9223372036854775807:432"
+SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
+# Bells 3.1 has the same deployment under its old name
+SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
+
+
+def deployment(node):
+    """The deployment in the result of getdeploymentinfo of a 4.0 or a 3.1 node."""
+    return node.getdeploymentinfo()["deployments"]["quantum_bells" if node.version is None else "opcat"]
 # What TestNode needs to know to leave out options that 3.x does not have.
 BELLS3_BASE_VERSION = 280000
 
@@ -80,10 +87,10 @@ class OpcodeLimitsTest(BitcoinTestFramework):
         self.uses_wallet = None
         # Serial script checking preserves the precise consensus error in RPC.
         isolated = ["-listen=0", "-connect=0", "-dnsseed=0", "-fixedseeds=0", "-discover=0", "-par=1"]
-        reference = [] if self.options.bells30_bindir else ["-vbparams=opcat:-2:9223372036854775807"]
+        reference = [] if self.options.bells30_bindir else ["-vbparams=quantum_bells:-2:9223372036854775807"]
         self.extra_args = [isolated + reference, isolated + [SCHEDULE]]
         if self.options.bells31_bindir:
-            self.extra_args.append(isolated + [SCHEDULE])
+            self.extra_args.append(isolated + [SCHEDULE_31])
 
     def setup_network(self):
         self.extra_init = [{} for _ in range(self.num_nodes)]
@@ -324,13 +331,13 @@ class OpcodeLimitsTest(BitcoinTestFramework):
                 self.check_case(vector, active=False)
             assert_equal(self.deliver(self.block("last-preactivation"), "last-preactivation")["accepted"], everyone)
             for node in self.nodes[1:]:
-                assert_equal(node.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status_next"], "active")
+                assert_equal(deployment(node)["bip9"]["status_next"], "active")
             for vector in self.vectors:
                 self.check_case(vector, active=True)
             final = self.block("active-common")
             assert_equal(self.deliver(final, "active-common")["accepted"], everyone)
             for node in self.nodes[1:]:
-                assert_equal(node.getdeploymentinfo()["deployments"]["opcat"]["bip9"]["status"], "active")
+                assert_equal(deployment(node)["bip9"]["status"], "active")
             self.results.update(passed=True, vector_count=len(self.vectors), comparison_cases=2 * len(self.vectors),
                                 final_height=self.nodes[1].getblockcount(), final_tip=final.hash_hex)
         finally:

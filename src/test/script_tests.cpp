@@ -1753,7 +1753,7 @@ BOOST_AUTO_TEST_CASE(formatscriptflags)
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH | script_verify_flags::from_int(1u<<31)), "P2SH,0x80000000");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int(1u<<27)), "TAPROOT,0x08000000");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int((1u<<28) | (1ull<<58))), "TAPROOT,0x400000010000000");
-    // Bells: the six flags of the "opcat" deployment take the bits 21 to 26,
+    // Bells: the six flags of the "quantum_bells" deployment take the bits 21 to 26,
     // so the first bit without a name is 27.
     static_assert(MAX_SCRIPT_VERIFY_FLAGS_BITS == 27);
     BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<27)), "0x08000000");

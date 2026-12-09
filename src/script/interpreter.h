@@ -148,7 +148,7 @@ enum class script_verify_flag_name : uint8_t {
     // Making unknown public key versions (in BIP 342 scripts) non-standard
     SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_PUBKEYTYPE,
 
-    // Bells: the opcodes of the "opcat" deployment.
+    // Bells: the opcodes of the "quantum_bells" deployment.
     //
     // OP_CHECKTEMPLATEVERIFY (BIP 119) with a 32 byte argument; without the
     // flag it is OP_NOP4

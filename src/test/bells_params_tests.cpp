@@ -256,13 +256,13 @@ std::vector<CBlockIndex> SignalingBlocks(CBlockIndex& anchor, int count, int bit
 }
 } // namespace
 
-/** The "opcat" deployment: OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and
+/** The "quantum_bells" deployment: OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and
  *  OP_CHECKSIGFROMSTACK(VERIFY). */
 BOOST_AUTO_TEST_CASE(opcat_deployment)
 {
     using Consensus::BIP9Deployment;
-    const auto pos{Consensus::DEPLOYMENT_OP_CAT};
-    BOOST_CHECK_EQUAL(VersionBitsDeploymentInfo[pos].name, "opcat");
+    const auto pos{Consensus::DEPLOYMENT_QUANTUM_BELLS};
+    BOOST_CHECK_EQUAL(VersionBitsDeploymentInfo[pos].name, "quantum_bells");
     // Bit 2, as in Bells 3.1 (in 3.0 it was the bit of the taproot deployment)
     for (const auto chain : {ChainType::MAIN, ChainType::TESTNET, ChainType::SIGNET, ChainType::REGTEST}) {
         const auto params{CreateChainParams(*m_node.args, chain)};

@@ -2227,7 +2227,7 @@ static std::optional<bool> CheckTapscriptOpSuccess(const CScript& exec_script, s
             return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
         }
         if (IsOpSuccess(opcode)) {
-            // Bells: OP_SUCCESSx opcodes that the "opcat" deployment defines
+            // Bells: OP_SUCCESSx opcodes that the "quantum_bells" deployment defines
             // are OP_SUCCESSx until their flag is set.
             if (opcode == OP_CAT) {
                 if (flags & SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT) {

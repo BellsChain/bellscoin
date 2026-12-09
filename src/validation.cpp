@@ -1135,10 +1135,10 @@ bool MemPoolAccept::PolicyScriptChecks(Workspace& ws)
     const CTransaction& tx = *ws.m_ptx;
     TxValidationState& state = ws.m_state;
 
-    // Bells: while the "opcat" deployment is not active for the next block,
+    // Bells: while the "quantum_bells" deployment is not active for the next block,
     // its opcodes are not standard.
     script_verify_flags scriptVerifyFlags{STANDARD_SCRIPT_VERIFY_FLAGS};
-    if (!DeploymentActiveAfter(m_active_chainstate.m_chain.Tip(), m_active_chainstate.m_chainman, Consensus::DEPLOYMENT_OP_CAT)) {
+    if (!DeploymentActiveAfter(m_active_chainstate.m_chain.Tip(), m_active_chainstate.m_chainman, Consensus::DEPLOYMENT_QUANTUM_BELLS)) {
         scriptVerifyFlags |= SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT;
     }
 
@@ -2165,7 +2165,7 @@ bool CheckInputScripts(const CTransaction& tx, TxValidationState& state,
             // soft forks.
             //
             // The flags tell a mempool check from a block check. Bells: the
-            // flags of the "opcat" deployment do not, a block has them too
+            // flags of the "quantum_bells" deployment do not, a block has them too
             // where the deployment is active.
             if (flags & (STANDARD_NOT_MANDATORY_VERIFY_FLAGS & ~OPCAT_DEPLOYMENT_SCRIPT_VERIFY_FLAGS)) {
                 return state.Invalid(TxValidationResult::TX_NOT_STANDARD, strprintf("mempool-script-verify-flag-failed (%s)", ScriptErrorString(result->first)), result->second);
@@ -2339,7 +2339,7 @@ script_verify_flags GetBlockScriptFlags(const CBlockIndex& block_index, const Ch
     // Bells: enforce OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and
     // OP_CHECKSIGFROMSTACK(VERIFY). The last flag also makes
     // OP_CHECKSIGFROMSTACKVERIFY count as a signature operation.
-    if (DeploymentActiveAt(block_index, chainman, Consensus::DEPLOYMENT_OP_CAT)) {
+    if (DeploymentActiveAt(block_index, chainman, Consensus::DEPLOYMENT_QUANTUM_BELLS)) {
         flags |= OPCAT_DEPLOYMENT_SCRIPT_VERIFY_FLAGS;
     }
 
