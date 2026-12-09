@@ -973,12 +973,19 @@ private:
      * Caller must set min_pow_checked=true in order to add a new header to the
      * block index (permanent memory storage), indicating that the header is
      * known to be part of a sufficiently high-work chain (anti-dos check).
+     *
+     * With auxpow_checked=true a header that has the auxpow version and comes
+     * without auxpow is not refused for that: see
+     * ProcessNewBlockHeadersAuxpowChecked.
      */
     bool AcceptBlockHeader(
         const CBlockHeader& block,
         BlockValidationState& state,
         CBlockIndex** ppindex,
-        bool min_pow_checked) EXCLUSIVE_LOCKS_REQUIRED(cs_main);
+        bool min_pow_checked,
+        bool auxpow_checked = false) EXCLUSIVE_LOCKS_REQUIRED(cs_main);
+
+    bool ProcessNewBlockHeadersImpl(std::span<const CBlockHeader> headers, bool min_pow_checked, bool auxpow_checked, BlockValidationState& state, const CBlockIndex** ppindex) LOCKS_EXCLUDED(cs_main);
     friend Chainstate;
 
     /** Most recent headers presync progress update, for rate-limiting. */
@@ -1286,6 +1293,23 @@ public:
      * @returns false if AcceptBlockHeader fails on any of the headers, true otherwise (including if headers were already known)
      */
     bool ProcessNewBlockHeaders(std::span<const CBlockHeader> headers, bool min_pow_checked, BlockValidationState& state, const CBlockIndex** ppindex = nullptr) LOCKS_EXCLUDED(cs_main);
+
+    /**
+     * ProcessNewBlockHeaders for headers whose auxpow the caller has checked
+     * and has not kept.
+     *
+     * A header that has the auxpow version and comes without auxpow is
+     * accepted here without a check of its proof of work: that check needs
+     * the auxpow. The caller must have run CheckProofOfWork on exactly this
+     * header, with its auxpow, before. Every other check is done as in
+     * ProcessNewBlockHeaders, also the proof of work of a header without the
+     * auxpow version and of a header that does come with its auxpow.
+     *
+     * The headers redownload buffer (HeadersSyncState) is the reason: it
+     * holds thousands of headers of a peer before they are accepted, and an
+     * auxpow can be as large as a block.
+     */
+    bool ProcessNewBlockHeadersAuxpowChecked(std::span<const CBlockHeader> headers, bool min_pow_checked, BlockValidationState& state, const CBlockIndex** ppindex = nullptr) LOCKS_EXCLUDED(cs_main);
 
     /**
      * Sufficiently validate a block for disk storage (and store on disk).

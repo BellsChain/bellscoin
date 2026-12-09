@@ -4284,7 +4284,7 @@ static bool ContextualCheckBlock(const CBlock& block, BlockValidationState& stat
     return true;
 }
 
-bool ChainstateManager::AcceptBlockHeader(const CBlockHeader& block, BlockValidationState& state, CBlockIndex** ppindex, bool min_pow_checked)
+bool ChainstateManager::AcceptBlockHeader(const CBlockHeader& block, BlockValidationState& state, CBlockIndex** ppindex, bool min_pow_checked, bool auxpow_checked)
 {
     AssertLockHeld(cs_main);
 
@@ -4305,7 +4305,11 @@ bool ChainstateManager::AcceptBlockHeader(const CBlockHeader& block, BlockValida
             return true;
         }
 
-        if (!CheckBlockHeader(block, state, GetConsensus())) {
+        // The proof of work of a header whose auxpow the caller has checked
+        // and not kept cannot be checked again. Only that case is left out:
+        // a header with its auxpow, or without the auxpow version, is checked.
+        const bool auxpow_not_kept{auxpow_checked && block.IsAuxpow() && !block.auxpow};
+        if (!CheckBlockHeader(block, state, GetConsensus(), /*fCheckPOW=*/!auxpow_not_kept)) {
             LogDebug(BCLog::VALIDATION, "%s: Consensus::CheckBlockHeader: %s, %s\n", __func__, hash.ToString(), state.ToString());
             return false;
         }
@@ -4342,12 +4346,22 @@ bool ChainstateManager::AcceptBlockHeader(const CBlockHeader& block, BlockValida
 // Exposed wrapper for AcceptBlockHeader
 bool ChainstateManager::ProcessNewBlockHeaders(std::span<const CBlockHeader> headers, bool min_pow_checked, BlockValidationState& state, const CBlockIndex** ppindex)
 {
+    return ProcessNewBlockHeadersImpl(headers, min_pow_checked, /*auxpow_checked=*/false, state, ppindex);
+}
+
+bool ChainstateManager::ProcessNewBlockHeadersAuxpowChecked(std::span<const CBlockHeader> headers, bool min_pow_checked, BlockValidationState& state, const CBlockIndex** ppindex)
+{
+    return ProcessNewBlockHeadersImpl(headers, min_pow_checked, /*auxpow_checked=*/true, state, ppindex);
+}
+
+bool ChainstateManager::ProcessNewBlockHeadersImpl(std::span<const CBlockHeader> headers, bool min_pow_checked, bool auxpow_checked, BlockValidationState& state, const CBlockIndex** ppindex)
+{
     AssertLockNotHeld(cs_main);
     {
         LOCK(cs_main);
         for (const CBlockHeader& header : headers) {
             CBlockIndex *pindex = nullptr; // Use a temp pindex instead of ppindex to avoid a const_cast
-            bool accepted{AcceptBlockHeader(header, state, &pindex, min_pow_checked)};
+            bool accepted{AcceptBlockHeader(header, state, &pindex, min_pow_checked, auxpow_checked)};
             CheckBlockIndex();
 
             if (!accepted) {

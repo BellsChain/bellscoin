@@ -12,7 +12,9 @@ node that gets such a message asks for more, as it does after 2000 headers.
 - what a node sends: the messages, their sizes and where they are cut
 - what a node does with a message that was cut by size, and with one that was not
 - a new node downloads a chain with large headers
-- the same when the new node first checks the work of the chain (-minimumchainwork)
+- the same when the new node first checks the work of the chain (-minimumchainwork).
+  It then gets the headers twice and keeps those of the second time in a buffer,
+  without their auxpow. An auxpow that is refused the second time is refused.
 
 With --bells3-bindir (or BELLS3_BINDIR) the test also shows Bells 3.x on the
 first part of the chain: whether a 3.x node gets the headers from another 3.x
@@ -20,6 +22,7 @@ node (3.1 does not: the message is larger than it accepts), and that it gets
 them from this build, one message for each new block.
 """
 
+import copy
 import os
 
 from test_framework.messages import (
@@ -37,9 +40,11 @@ from test_framework.messages import (
     CTxOut,
     MERGED_MINING_HEADER,
     SEQUENCE_FINAL,
+    create_auxpow,
     from_hex,
     msg_getheaders,
     msg_headers,
+    uint256_from_compact,
 )
 from test_framework.p2p import P2PInterface
 from test_framework.test_framework import BitcoinTestFramework
@@ -241,6 +246,21 @@ class AuxpowHeadersSizeTest(BitcoinTestFramework):
         tip = source.getblockheader(source.getbestblockhash())
         self.restart_node(3, extra_args=["-debug=net", "-minimumchainwork=0x" + tip["chainwork"]])
         checker = self.nodes[3]
+
+        self.log.info("  a peer whose headers have a refused auxpow the second time")
+        # The header is the same, and its auxpow was valid the first time.
+        changed = copy.deepcopy(messages[0])
+        changed[-1].auxpow = create_auxpow(changed[-1].hash_hex, uint256_from_compact(changed[-1].nBits), valid=False)
+        assert_equal(changed[-1].hash_hex, messages[0][-1].hash_hex)
+        peer = checker.add_p2p_connection(HeadersPeer(messages + [changed]))
+        with checker.assert_debug_log(["Initial headers sync transition with peer", "header with invalid proof of work"], timeout=120):
+            peer.wait_for_disconnect(timeout=120)
+        # First the genesis block, then the header after each message, then the genesis block again
+        assert_equal(peer.requests, [int(source.getblockhash(0), 16)] + [m[-1].hash_int for m in messages[:-1]] + [int(source.getblockhash(0), 16)])
+        assert_equal(peer.batches, [])
+        assert_equal(checker.getblockchaininfo()["headers"], 0)
+
+        self.log.info("  a node with the valid chain")
         with checker.assert_debug_log(["Initial headers sync started with peer", "Initial headers sync transition with peer"], timeout=120):
             self.connect_nodes(3, 0)
             self.sync_blocks([source, checker], timeout=240)

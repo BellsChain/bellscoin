@@ -18,7 +18,12 @@
 #include <stdexcept>
 #include <vector>
 
-// A compressed CBlockHeader, which leaves out the prevhash
+// A compressed CBlockHeader, which leaves out the prevhash and the auxpow.
+//
+// The auxpow is left out because its size is not bounded by anything the
+// header commits to: the buffer of these entries would take as much memory as
+// a peer wants it to. Its proof of work is checked before the header gets
+// here, and that cannot be repeated for a header that comes out of the buffer.
 struct CompressedHeader {
     // header
     int32_t nVersion{0};
@@ -26,8 +31,6 @@ struct CompressedHeader {
     uint32_t nTime{0};
     uint32_t nBits{0};
     uint32_t nNonce{0};
-    //! Not compressed: without it the header cannot pass validation.
-    std::shared_ptr<CAuxPow> auxpow;
 
     CompressedHeader()
     {
@@ -39,8 +42,7 @@ struct CompressedHeader {
           hashMerkleRoot{header.hashMerkleRoot},
           nTime{header.nTime},
           nBits{header.nBits},
-          nNonce{header.nNonce},
-          auxpow{header.auxpow}
+          nNonce{header.nNonce}
     {
     }
 
@@ -53,7 +55,7 @@ struct CompressedHeader {
         ret.nTime = nTime;
         ret.nBits = nBits;
         ret.nNonce = nNonce;
-        ret.auxpow = auxpow;
+        // Without the auxpow, also if the version says that there is one.
         return ret;
     };
 };
@@ -173,7 +175,11 @@ public:
      * ProcessingResult.pow_validated_headers: will be filled in with any
      *                       headers that the caller can fully process and
      *                       validate now (because these returned headers are
-     *                       on a chain with sufficient work)
+     *                       on a chain with sufficient work). They come
+     *                       without their auxpow: the caller checked their
+     *                       proof of work before it passed them in, and has
+     *                       to process them with
+     *                       ChainstateManager::ProcessNewBlockHeadersAuxpowChecked.
      * ProcessingResult.success: set to false if an error is detected and the sync is
      *                       aborted; true otherwise.
      * ProcessingResult.request_more: if true, the caller is suggested to call

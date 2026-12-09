@@ -5,6 +5,7 @@
 
 #include <arith_uint256.h>
 #include <auxpow.h>
+#include <chain.h>
 #include <chainparams.h>
 #include <consensus/consensus.h>
 #include <consensus/merkle.h>
@@ -16,6 +17,7 @@
 #include <test/util/setup_common.h>
 #include <uint256.h>
 #include <util/strencodings.h>
+#include <validation.h>
 
 #include <boost/test/unit_test.hpp>
 
@@ -721,6 +723,112 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     block.SetAuxpow(builder.getUnique());
     BOOST_CHECK(!CheckProofOfWork(block, params));
     BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_HEADER);
+}
+
+// Headers whose auxpow the caller has checked and not kept, as the headers
+// sync state returns them.
+BOOST_FIXTURE_TEST_CASE(headers_with_checked_auxpow, RegTestingSetup)
+{
+    const Consensus::Params& params{Params().GetConsensus()};
+    ChainstateManager& chainman{*Assert(m_node.chainman)};
+    const CBlockIndex* const tip{WITH_LOCK(::cs_main, return chainman.ActiveChain().Tip())};
+    const auto lookup{[&](const uint256& hash) { return WITH_LOCK(::cs_main, return chainman.m_blockman.LookupBlockIndex(hash)); }};
+
+    // A header for the next block. With auxpow the proof of work is that of
+    // the parent block, valid or not; without, it is the header's own.
+    uint32_t extra{0};
+    const auto make_header{[&](bool with_auxpow, bool valid) {
+        CBlockHeader header;
+        header.SetBaseVersion(4, params.nAuxpowChainId);
+        header.hashPrevBlock = tip->GetBlockHash();
+        // Each header is another one.
+        header.hashMerkleRoot = uint256{static_cast<uint8_t>(++extra)};
+        header.nTime = tip->GetMedianTimePast() + 1;
+        header.nBits = GetNextWorkRequired(tip, &header, params);
+        if (!with_auxpow) {
+            MineHeader(header, valid, header.nBits, params);
+            return header;
+        }
+        header.SetAuxpowVersion(true);
+        CAuxpowBuilder builder(5, 42);
+        const unsigned height{3};
+        const int nonce{7};
+        const int index{CAuxPow::getExpectedIndex(nonce, params.nAuxpowChainId, height)};
+        const valtype root{builder.buildAuxpowChain(header.GetHash(), height, index)};
+        builder.setCoinbase(CScript() << CAuxpowBuilder::buildCoinbaseData(true, root, height, nonce));
+        MineHeader(builder.parentBlock, valid, header.nBits, params);
+        header.SetAuxpow(builder.getUnique());
+        return header;
+    }};
+    // The header as the headers sync state returns it
+    const auto without_auxpow{[](CBlockHeader header) {
+        header.auxpow.reset();
+        BOOST_REQUIRE(header.IsAuxpow());
+        return header;
+    }};
+
+    // Without the auxpow the header does not pass the ordinary function,
+    // although its auxpow is valid, and nothing is recorded for its hash.
+    const CBlockHeader valid{make_header(/*with_auxpow=*/true, /*valid=*/true)};
+    BOOST_REQUIRE(CheckProofOfWork(valid, params));
+    const CBlockHeader valid_stripped{without_auxpow(valid)};
+    BOOST_REQUIRE(valid_stripped.GetHash() == valid.GetHash());
+    {
+        BlockValidationState state;
+        BOOST_CHECK(!chainman.ProcessNewBlockHeaders({{valid_stripped}}, /*min_pow_checked=*/true, state));
+        BOOST_CHECK(state.GetResult() == BlockValidationResult::BLOCK_MUTATED);
+        BOOST_CHECK_EQUAL(state.GetRejectReason(), "high-hash");
+        BOOST_CHECK(lookup(valid.GetHash()) == nullptr);
+    }
+    // The function for checked headers accepts it.
+    {
+        BlockValidationState state;
+        const CBlockIndex* accepted{nullptr};
+        BOOST_CHECK(chainman.ProcessNewBlockHeadersAuxpowChecked({{valid_stripped}}, /*min_pow_checked=*/true, state, &accepted));
+        BOOST_CHECK(state.IsValid());
+        BOOST_REQUIRE(accepted != nullptr);
+        BOOST_CHECK(accepted == lookup(valid.GetHash()));
+        BOOST_CHECK(accepted->IsValid(BLOCK_VALID_TREE));
+    }
+
+    // That function leaves out nothing else. A header that comes with its
+    // auxpow has it checked.
+    const CBlockHeader bad_auxpow{make_header(/*with_auxpow=*/true, /*valid=*/false)};
+    BOOST_REQUIRE(bad_auxpow.auxpow);
+    {
+        BlockValidationState state;
+        BOOST_CHECK(!chainman.ProcessNewBlockHeadersAuxpowChecked({{bad_auxpow}}, /*min_pow_checked=*/true, state));
+        BOOST_CHECK(state.GetResult() == BlockValidationResult::BLOCK_MUTATED);
+        BOOST_CHECK_EQUAL(state.GetRejectReason(), "high-hash");
+        BOOST_CHECK(lookup(bad_auxpow.GetHash()) == nullptr);
+    }
+    // A header without the auxpow version has its own proof of work checked.
+    const CBlockHeader bad_plain{make_header(/*with_auxpow=*/false, /*valid=*/false)};
+    BOOST_REQUIRE(!bad_plain.IsAuxpow());
+    {
+        BlockValidationState state;
+        BOOST_CHECK(!chainman.ProcessNewBlockHeadersAuxpowChecked({{bad_plain}}, /*min_pow_checked=*/true, state));
+        BOOST_CHECK(state.GetResult() == BlockValidationResult::BLOCK_INVALID_HEADER);
+        BOOST_CHECK_EQUAL(state.GetRejectReason(), "high-hash");
+        BOOST_CHECK(lookup(bad_plain.GetHash()) == nullptr);
+    }
+    // The other rules for headers apply: here a wrong difficulty.
+    CBlockHeader wrong_bits{without_auxpow(make_header(/*with_auxpow=*/true, /*valid=*/true))};
+    wrong_bits.nBits -= 1;
+    {
+        BlockValidationState state;
+        BOOST_CHECK(!chainman.ProcessNewBlockHeadersAuxpowChecked({{wrong_bits}}, /*min_pow_checked=*/true, state));
+        BOOST_CHECK(state.GetResult() == BlockValidationResult::BLOCK_INVALID_HEADER);
+        BOOST_CHECK_EQUAL(state.GetRejectReason(), "bad-diffbits");
+        BOOST_CHECK(lookup(wrong_bits.GetHash()) == nullptr);
+    }
+    // A header without the auxpow version passes both functions.
+    const CBlockHeader plain{make_header(/*with_auxpow=*/false, /*valid=*/true)};
+    {
+        BlockValidationState state;
+        BOOST_CHECK(chainman.ProcessNewBlockHeadersAuxpowChecked({{plain}}, /*min_pow_checked=*/true, state));
+        BOOST_CHECK(lookup(plain.GetHash()) != nullptr);
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

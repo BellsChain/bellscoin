@@ -2,6 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <auxpow.h>
 #include <chain.h>
 #include <chainparams.h>
 #include <consensus/params.h>
@@ -221,6 +222,61 @@ BOOST_AUTO_TEST_CASE(happy_path)
             /*exp_headers_size=*/first_chain.size() - 1, /*exp_pow_validated_prev=*/first_chain.front().GetHash(),
             /*exp_locator_hash=*/std::nullopt);
     }
+}
+
+// The sync state keeps no auxpow: not while headers wait in the redownload
+// buffer, and not in the headers it gives back.
+BOOST_AUTO_TEST_CASE(auxpow_is_not_kept)
+{
+    // The first chain again, with the auxpow version and an auxpow on every
+    // header. The sync state does not check proofs of work (its caller does),
+    // so the auxpows need no work.
+    std::vector<CBlockHeader> chain;
+    uint256 prev_hash{genesis.GetHash()};
+    for (const CBlockHeader& original : FirstChain()) {
+        CBlockHeader& header{chain.emplace_back(original)};
+        header.hashPrevBlock = prev_hash;
+        header.SetBaseVersion(4, Params().GetConsensus().nAuxpowChainId);
+        CAuxPow::initAuxPow(header);
+        BOOST_REQUIRE(header.IsAuxpow());
+        BOOST_REQUIRE(header.auxpow);
+        prev_hash = header.GetHash();
+    }
+    const auto only_owner{[&](size_t count) {
+        return std::ranges::all_of(std::span{chain}.first(count), [](const CBlockHeader& header) { return header.auxpow.use_count() == 1; });
+    }};
+    BOOST_REQUIRE(only_owner(chain.size()));
+
+    HeadersSyncState hss{CreateState()};
+    const auto genesis_hash{genesis.GetHash()};
+    CHECK_RESULT(hss.ProcessNextHeaders(chain, true),
+        hss, /*exp_state=*/State::REDOWNLOAD,
+        /*exp_success=*/true, /*exp_request_more=*/true,
+        /*exp_headers_size=*/0, /*exp_pow_validated_prev=*/std::nullopt,
+        /*exp_locator_hash=*/genesis_hash);
+    BOOST_CHECK(only_owner(chain.size()));
+
+    // All of these headers are in the buffer now, and nothing has come back.
+    CHECK_RESULT(hss.ProcessNextHeaders({chain.begin(), REDOWNLOAD_BUFFER_SIZE}, true),
+        hss, /*exp_state=*/State::REDOWNLOAD,
+        /*exp_success=*/true, /*exp_request_more=*/true,
+        /*exp_headers_size=*/0, /*exp_pow_validated_prev=*/std::nullopt,
+        /*exp_locator_hash=*/chain[REDOWNLOAD_BUFFER_SIZE - 1].GetHash());
+    BOOST_CHECK(only_owner(REDOWNLOAD_BUFFER_SIZE));
+
+    // The rest completes the sync: every header comes back.
+    const auto result{hss.ProcessNextHeaders({chain.begin() + REDOWNLOAD_BUFFER_SIZE, chain.end()}, true)};
+    BOOST_REQUIRE(result.success);
+    BOOST_REQUIRE(hss.GetState() == State::FINAL);
+    BOOST_REQUIRE_EQUAL(result.pow_validated_headers.size(), chain.size());
+    for (size_t i{0}; i < chain.size(); ++i) {
+        const CBlockHeader& returned{result.pow_validated_headers[i]};
+        // The same 80 bytes, with the auxpow version, and without auxpow
+        BOOST_REQUIRE(returned.GetHash() == chain[i].GetHash());
+        BOOST_REQUIRE(returned.IsAuxpow());
+        BOOST_REQUIRE(!returned.auxpow);
+    }
+    BOOST_CHECK(only_owner(chain.size()));
 }
 
 BOOST_AUTO_TEST_CASE(too_little_work)

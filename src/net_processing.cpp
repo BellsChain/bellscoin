@@ -3267,10 +3267,16 @@ void PeerManagerImpl::ProcessHeadersMessage(CNode& pfrom, Peer& peer,
 
     // If we're in the middle of headers sync, let it do its magic.
     bool have_headers_sync = false;
+    // Whether the headers come out of the headers sync state of the peer
+    bool from_headers_sync{false};
     {
         LOCK(peer.m_headers_sync_mutex);
 
         already_validated_work = IsContinuationOfLowWorkHeadersSync(peer, pfrom, headers, full_message);
+        // The headers are then the ones that the sync state gives back:
+        // headers of earlier messages, without their auxpow. CheckHeadersPoW
+        // has checked each of them with its auxpow when its message arrived.
+        from_headers_sync = already_validated_work;
 
         // The headers we passed in may have been:
         // - untouched, perhaps if no headers-sync was in progress, or some
@@ -3344,9 +3350,9 @@ void PeerManagerImpl::ProcessHeadersMessage(CNode& pfrom, Peer& peer,
 
     // Now process all the headers.
     BlockValidationState state;
-    const bool processed{m_chainman.ProcessNewBlockHeaders(headers,
-                                                           /*min_pow_checked=*/true,
-                                                           state, &pindexLast)};
+    const bool processed{from_headers_sync
+        ? m_chainman.ProcessNewBlockHeadersAuxpowChecked(headers, /*min_pow_checked=*/true, state, &pindexLast)
+        : m_chainman.ProcessNewBlockHeaders(headers, /*min_pow_checked=*/true, state, &pindexLast)};
     if (!processed) {
         if (state.IsInvalid()) {
             if (!pfrom.IsInboundConn() && state.GetResult() == BlockValidationResult::BLOCK_CACHED_INVALID) {

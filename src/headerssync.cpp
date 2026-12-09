@@ -10,10 +10,10 @@
 #include <util/time.h>
 #include <util/vector.h>
 
-// A CompressedHeader takes this many bytes, plus the size of its auxpow if it
-// has one. The memory analysis in headerssync-params.py assumes 48 bytes and
-// no auxpow.
-static_assert(sizeof(CompressedHeader) == 64);
+// Our memory analysis in headerssync-params.py assumes this many bytes for a
+// CompressedHeader (we should re-calculate parameters if we compress further).
+// An entry owns nothing else: no auxpow.
+static_assert(sizeof(CompressedHeader) == 48);
 
 HeadersSyncState::HeadersSyncState(NodeId id,
                                    const Consensus::Params& consensus_params,
