@@ -199,8 +199,10 @@ enum opcodetype
     OP_NOP2 = OP_CHECKLOCKTIMEVERIFY,
     OP_CHECKSEQUENCEVERIFY = 0xb2,
     OP_NOP3 = OP_CHECKSEQUENCEVERIFY,
-    OP_NOP4 = 0xb3,
-    OP_NOP5 = 0xb4,
+    OP_CHECKTEMPLATEVERIFY = 0xb3,
+    OP_NOP4 = OP_CHECKTEMPLATEVERIFY,
+    OP_CHECKSIGFROMSTACKVERIFY = 0xb4,
+    OP_NOP5 = OP_CHECKSIGFROMSTACKVERIFY,
     OP_NOP6 = 0xb5,
     OP_NOP7 = 0xb6,
     OP_NOP8 = 0xb7,
@@ -209,6 +211,10 @@ enum opcodetype
 
     // Opcode added by BIP 342 (Tapscript)
     OP_CHECKSIGADD = 0xba,
+
+    // Bells: opcodes of the "opcat" deployment in tapscript (OP_SUCCESS203 and OP_SUCCESS204 before)
+    OP_INTERNALKEY = 0xcb,
+    OP_CHECKSIGFROMSTACK = 0xcc,
 
     OP_INVALIDOPCODE = 0xff,
 };
@@ -527,13 +533,15 @@ public:
      * counted more accurately, assuming they are of the form
      *  ... OP_N CHECKMULTISIG ...
      */
-    unsigned int GetSigOpCount(bool fAccurate) const;
+    // Bells: count_csfs counts OP_CHECKSIGFROMSTACKVERIFY as a signature
+    // operation. It must only be set where SCRIPT_VERIFY_CHECKSIGFROMSTACK is enforced.
+    unsigned int GetSigOpCount(bool fAccurate, bool count_csfs = false) const;
 
     /**
      * Accurately count sigOps, including sigOps in
      * pay-to-script-hash transactions:
      */
-    unsigned int GetSigOpCount(const CScript& scriptSig) const;
+    unsigned int GetSigOpCount(const CScript& scriptSig, bool count_csfs = false) const;
 
     /*
      * OP_1 <0x4e73>
@@ -543,6 +551,8 @@ public:
      */
     static bool IsPayToAnchor(int version, const std::vector<unsigned char>& program);
 
+    /** A 32 byte push followed by OP_CHECKTEMPLATEVERIFY and nothing else. */
+    bool IsPayToBareDefaultCheckTemplateVerifyHash() const;
     bool IsPayToScriptHash() const;
     bool IsPayToWitnessScriptHash() const;
     bool IsWitnessProgram(int& version, std::vector<unsigned char>& program) const;

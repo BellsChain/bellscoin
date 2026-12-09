@@ -94,7 +94,9 @@ static ScriptErrorDesc script_errors[]={
     {SCRIPT_ERR_TAPSCRIPT_EMPTY_PUBKEY, "TAPSCRIPT_EMPTY_PUBKEY"},
     {SCRIPT_ERR_OP_CODESEPARATOR, "OP_CODESEPARATOR"},
     {SCRIPT_ERR_SIG_FINDANDDELETE, "SIG_FINDANDDELETE"},
-    {SCRIPT_ERR_SCRIPTNUM, "SCRIPTNUM"}
+    {SCRIPT_ERR_SCRIPTNUM, "SCRIPTNUM"},
+    {SCRIPT_ERR_TEMPLATE_MISMATCH, "TEMPLATE_MISMATCH"},
+    {SCRIPT_ERR_DISCOURAGE_OP_CAT, "DISCOURAGE_OP_CAT"},
 };
 
 static std::string FormatScriptFlags(script_verify_flags flags)
@@ -144,6 +146,9 @@ void DoTest(const CScript& scriptPubKey, const CScript& scriptSig, const CScript
         BOOST_CHECK_MESSAGE(VerifyScript(scriptSig, scriptPubKey, &scriptWitness, combined_flags, MutableTransactionSignatureChecker(&tx, 0, txCredit.vout[0].nValue, MissingDataBehavior::ASSERT_FAIL), &err) == expect, message + strprintf(" (with flags %x)", combined_flags.as_int()));
     }
 }
+
+/** Bells: run a tapscript with the given witness stack under the OP_CAT flag. */
+void DoTapscriptTest(std::vector<unsigned char> witVerifyScript, std::vector<std::vector<unsigned char>> witData, const std::string& message, int scriptError);
 }; // struct ScriptTest
 
 void static NegateSignatureS(std::vector<unsigned char>& vchSig) {
@@ -425,6 +430,25 @@ std::string JSONPrettyPrint(const UniValue& univalue)
     return ret;
 }
 } // namespace
+
+void ScriptTest::DoTapscriptTest(std::vector<unsigned char> witVerifyScript, std::vector<std::vector<unsigned char>> witData, const std::string& message, int scriptError)
+{
+    const KeyData keys;
+    TaprootBuilder builder;
+    builder.Add(/*depth=*/0, witVerifyScript, TAPROOT_LEAF_TAPSCRIPT, /*track=*/true);
+    builder.Finalize(XOnlyPubKey(keys.key0.GetPubKey()));
+
+    CScriptWitness witness;
+    witness.stack.insert(witness.stack.begin(), witData.begin(), witData.end());
+    witness.stack.push_back(witVerifyScript);
+    auto controlblock = *(builder.GetSpendData().scripts[{witVerifyScript, TAPROOT_LEAF_TAPSCRIPT}].begin());
+    witness.stack.push_back(controlblock);
+
+    const script_verify_flags flags{SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS | SCRIPT_VERIFY_TAPROOT | SCRIPT_VERIFY_OP_CAT};
+    CScript scriptPubKey = CScript() << OP_1 << ToByteVector(builder.GetOutput());
+    CScript scriptSig = CScript(); // Script sig is always size 0 and empty in tapscript
+    DoTest(scriptPubKey, scriptSig, witness, flags, message, scriptError, /*nValue=*/1);
+}
 
 BOOST_FIXTURE_TEST_SUITE(script_tests, ScriptTest)
 
@@ -1729,7 +1753,79 @@ BOOST_AUTO_TEST_CASE(formatscriptflags)
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH | script_verify_flags::from_int(1u<<31)), "P2SH,0x80000000");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int(1u<<27)), "TAPROOT,0x08000000");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int((1u<<28) | (1ull<<58))), "TAPROOT,0x400000010000000");
-    BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<26)), "0x04000000");
+    // Bells: the six flags of the "opcat" deployment take the bits 21 to 26,
+    // so the first bit without a name is 27.
+    static_assert(MAX_SCRIPT_VERIFY_FLAGS_BITS == 27);
+    BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<27)), "0x08000000");
+    BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<26)), "DISCOURAGE_OP_CAT_DEPLOYMENT");
+    BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT), "DISCOURAGE_OP_CAT_DEPLOYMENT,P2SH");
+    BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_CHECKSIGFROMSTACK), "CHECKSIGFROMSTACK");
+    BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH | SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_CHECK_TEMPLATE_VERIFY_HASH | SCRIPT_VERIFY_OP_CAT | SCRIPT_VERIFY_INTERNALKEY),
+                      "DEFAULT_CHECK_TEMPLATE_VERIFY_HASH,DISCOURAGE_UPGRADABLE_CHECK_TEMPLATE_VERIFY_HASH,INTERNALKEY,OP_CAT");
+}
+
+BOOST_AUTO_TEST_CASE(cat_simple)
+{
+    std::vector<std::vector<unsigned char>> witData;
+    witData.push_back(ParseHex("aa"));
+    witData.push_back(ParseHex("bbbb"));
+    std::vector<unsigned char> witVerifyScript = {OP_CAT, OP_PUSHDATA1, 0x03, 0xaa, 0xbb, 0xbb, OP_EQUAL};
+    DoTapscriptTest(witVerifyScript, witData, "Simple CAT", SCRIPT_ERR_OK);
+}
+
+BOOST_AUTO_TEST_CASE(cat_empty_stack)
+{
+    // Ensures that OP_CAT successfully handles concatenating two empty stack elements
+    std::vector<std::vector<unsigned char>> witData;
+    witData.push_back({});
+    witData.push_back({});
+    std::vector<unsigned char> witVerifyScript = {OP_CAT, OP_PUSHDATA1, 0x00,OP_EQUAL};
+    DoTapscriptTest(witVerifyScript, witData, "CAT empty stack", SCRIPT_ERR_OK);
+}
+
+BOOST_AUTO_TEST_CASE(cat_dup_test)
+{
+    // CAT DUP exhaustion attacks using all element sizes from 1 to 522
+    // with CAT DUP repetitions up to 10. Ensures the correct error is thrown
+    // or not thrown, as appropriate.
+    //
+    // Bells 3.1 has this test with a loop that leaves before the first check
+    // of the error and after the first check without error. Here every size
+    // is doubled until the limit is passed, and that step is checked too.
+    unsigned int maxElementSize = 522;
+    unsigned int maxDupsToCheck = 10;
+    unsigned int checked_ok{0}, checked_error{0};
+
+    std::vector<std::vector<unsigned char>> witData;
+    witData.push_back({});
+    for (unsigned int elementSize = 1; elementSize <= maxElementSize; elementSize++) {
+        std::vector<unsigned char> witVerifyScript;
+        // increase the size of stack element by one byte
+        witData.at(0).push_back(0x1A);
+        for (unsigned int dups = 1; dups <= maxDupsToCheck; dups++) {
+            witVerifyScript.push_back(OP_DUP);
+            witVerifyScript.push_back(OP_CAT);
+            int expectedErr = SCRIPT_ERR_OK;
+            unsigned int catedStackElementSize = witData.at(0).size()<<dups;
+            if (catedStackElementSize > MAX_SCRIPT_ELEMENT_SIZE || elementSize > MAX_SCRIPT_ELEMENT_SIZE){
+                expectedErr = SCRIPT_ERR_PUSH_SIZE;
+            }
+            DoTapscriptTest(witVerifyScript, witData, "CAT DUP test", expectedErr);
+            ++(expectedErr == SCRIPT_ERR_OK ? checked_ok : checked_error);
+            // Once we hit the stack element size limit, break
+            if (expectedErr != SCRIPT_ERR_OK)
+                break;
+        }
+    }
+    // One failing step for every size, and one passing step for every doubling
+    // that stays within the limit.
+    unsigned int doublings_within_limit{0};
+    for (unsigned int size = 1; size <= maxElementSize; ++size) {
+        for (unsigned int doubled = size * 2; doubled <= MAX_SCRIPT_ELEMENT_SIZE; doubled *= 2) ++doublings_within_limit;
+    }
+    BOOST_CHECK_EQUAL(checked_error, maxElementSize);
+    BOOST_CHECK_EQUAL(checked_ok, doublings_within_limit);
+    BOOST_CHECK_GT(checked_ok, 500U);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -31,6 +31,7 @@ enum class TxoutType {
     WITNESS_V0_SCRIPTHASH,
     WITNESS_V0_KEYHASH,
     WITNESS_V1_TAPROOT,
+    TX_BARE_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH, //!< Bells: a 32 byte push and OP_CHECKTEMPLATEVERIFY
     WITNESS_UNKNOWN, //!< Only for Witness versions not already defined above
 };
 

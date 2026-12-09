@@ -9,6 +9,7 @@
 #include <consensus/amount.h>
 #include <hash.h>
 #include <primitives/transaction.h>
+#include <pubkey.h>
 #include <script/script.h>
 #include <script/script_error.h>
 #include <script/verify_flags.h>
@@ -146,6 +147,29 @@ enum class script_verify_flag_name : uint8_t {
     // Making unknown public key versions (in BIP 342 scripts) non-standard
     SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_PUBKEYTYPE,
 
+    // Bells: the opcodes of the "opcat" deployment.
+    //
+    // OP_CHECKTEMPLATEVERIFY (BIP 119) with a 32 byte argument; without the
+    // flag it is OP_NOP4
+    SCRIPT_VERIFY_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH,
+
+    // Making OP_CHECKTEMPLATEVERIFY with an argument of another size non-standard
+    SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_CHECK_TEMPLATE_VERIFY_HASH,
+
+    // OP_CAT in tapscript (BIP 347); without the flag it is OP_SUCCESS126
+    SCRIPT_VERIFY_OP_CAT,
+
+    // OP_INTERNALKEY in tapscript (BIP 349); without the flag it is OP_SUCCESS203
+    SCRIPT_VERIFY_INTERNALKEY,
+
+    // OP_CHECKSIGFROMSTACK in tapscript and OP_CHECKSIGFROMSTACKVERIFY in
+    // every script (BIP 348); without the flag they are OP_SUCCESS204 and OP_NOP5
+    SCRIPT_VERIFY_CHECKSIGFROMSTACK,
+
+    // Making the opcodes above non-standard. Set for the mempool while the
+    // deployment is not active.
+    SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT,
+
     // Constants to point to the highest flag in use. Add new flags above this line.
     //
     SCRIPT_VERIFY_END_MARKER
@@ -173,6 +197,12 @@ struct PrecomputedTransactionData
     //! Whether the 5 fields above are initialized.
     bool m_bip341_taproot_ready = false;
 
+    // BIP119 precomputed data (single SHA256). Null when no input has a
+    // scriptSig: the template hash then leaves this field out.
+    uint256 m_scriptSigs_single_hash;
+    //! Whether m_scriptSigs_single_hash and the prevouts, sequences and outputs hashes above are initialized.
+    bool m_bip119_ctv_ready = false;
+
     // BIP143 precomputed data (double-SHA256).
     uint256 hashPrevouts, hashSequence, hashOutputs;
     //! Whether the 3 fields above are initialized.
@@ -197,6 +227,13 @@ struct PrecomputedTransactionData
     template <class T>
     explicit PrecomputedTransactionData(const T& tx);
 };
+
+/** The hash that OP_CHECKTEMPLATEVERIFY (BIP 119) compares its argument with,
+ *  for input input_index of tx. outputs_hash and sequences_hash are the single
+ *  SHA256 of the outputs and of the sequence numbers of tx. */
+template<typename TxType>
+uint256 GetDefaultCheckTemplateVerifyHash(const TxType& tx, const uint256& outputs_hash, const uint256& sequences_hash,
+                                          const uint32_t input_index);
 
 enum class SigVersion
 {
@@ -232,6 +269,9 @@ struct ScriptExecutionData
 
     //! The hash of the corresponding output
     std::optional<uint256> m_output_hash;
+
+    //! The taproot internal key, set when a script path is verified.
+    std::optional<XOnlyPubKey> m_internal_key;
 };
 
 /** Signature hash sizes */
@@ -295,6 +335,11 @@ public:
          return false;
     }
 
+    virtual bool CheckDefaultCheckTemplateVerifyHash(std::span<const unsigned char> hash) const
+    {
+        return false;
+    }
+
     virtual ~BaseSignatureChecker() = default;
 };
 
@@ -332,6 +377,7 @@ public:
     bool CheckSchnorrSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, SigVersion sigversion, ScriptExecutionData& execdata, ScriptError* serror = nullptr) const override;
     bool CheckLockTime(const CScriptNum& nLockTime) const override;
     bool CheckSequence(const CScriptNum& nSequence) const override;
+    bool CheckDefaultCheckTemplateVerifyHash(std::span<const unsigned char> hash) const override;
 };
 
 using TransactionSignatureChecker = GenericTransactionSignatureChecker<CTransaction>;
