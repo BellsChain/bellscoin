@@ -16,6 +16,7 @@
 #include <node/kernel_notifications.h>
 #include <node/warnings.h>
 #include <policy/fees/estimator_man.h>
+#include <rpc/auxpow_miner.h>
 #include <scheduler.h>
 #include <torcontrol.h>
 #include <txmempool.h>
@@ -23,6 +24,6 @@
 #include <validationinterface.h>
 
 namespace node {
-NodeContext::NodeContext() = default;
+NodeContext::NodeContext() : auxpow_miner{std::make_unique<AuxpowMiner>()} {}
 NodeContext::~NodeContext() = default;
 } // namespace node

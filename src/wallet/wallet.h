@@ -716,6 +716,20 @@ public:
     /** Updates wallet birth time if 'time' is below it */
     void MaybeUpdateBirthTime(int64_t time);
 
+    /**
+     * The script that the blocks handed out by the RPC getauxblock pay to,
+     * and the hashes of those that build on the current tip. It is dropped
+     * when one of the blocks is accepted, so that the next block pays to a
+     * new address.
+     */
+    struct AuxMiningScript {
+        CScript script;
+        //! The tip that the blocks below build on.
+        std::string tip;
+        std::set<std::string> block_hashes;
+    };
+    std::optional<AuxMiningScript> m_aux_mining_script GUARDED_BY(cs_wallet);
+
     unsigned int m_confirm_target{DEFAULT_TX_CONFIRM_TARGET};
     /** Allow Coin Selection to pick unconfirmed UTXOs that were sent from our own wallet if it
      * cannot fund the transaction otherwise. */

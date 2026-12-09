@@ -106,6 +106,13 @@ public:
      */
     bool check(const uint256& hashAuxBlock, int nChainId, const Consensus::Params& params) const;
 
+    /** Read access to the parts, for display. */
+    const CTransaction& GetCoinbaseTx() const { return *coinbaseTx; }
+    const std::vector<uint256>& GetMerkleBranch() const { return vMerkleBranch; }
+    const std::vector<uint256>& GetChainMerkleBranch() const { return vChainMerkleBranch; }
+    int GetChainIndex() const { return nChainIndex; }
+    const CPureBlockHeader& GetParentBlock() const { return parentBlock; }
+
     /** The proof-of-work hash of the parent block. */
     uint256 getParentBlockHash() const
     {

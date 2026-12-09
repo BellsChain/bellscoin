@@ -51,6 +51,7 @@
 #include <policy/rbf.h>
 #include <primitives/block.h>
 #include <primitives/transaction.h>
+#include <rpc/auxpow_miner.h>
 #include <rpc/blockchain.h>
 #include <rpc/protocol.h>
 #include <rpc/request.h>
@@ -809,6 +810,8 @@ public:
         return std::make_unique<RpcHandlerImpl>(command);
     }
     bool rpcEnableDeprecated(const std::string& method) override { return IsDeprecatedRPCEnabled(method); }
+    UniValue createAuxBlock(const CScript& coinbase_script) override { return CreateAuxBlock(m_node, coinbase_script); }
+    bool submitAuxBlock(const std::string& hash_hex, const std::string& auxpow_hex) override { return SubmitAuxBlock(m_node, hash_hex, auxpow_hex); }
     common::SettingsValue getSetting(const std::string& name) override
     {
         return args().GetSetting(name);

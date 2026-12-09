@@ -7,6 +7,7 @@
 #include <rpc/register.h> // IWYU pragma: associated
 
 #include <arith_uint256.h>
+#include <auxpow.h>
 #include <blockfilter.h>
 #include <chain.h>
 #include <chainparams.h>
@@ -239,6 +240,35 @@ UniValue coinbaseTxToJSON(const CTransaction& coinbase_tx)
     return coinbase_tx_obj;
 }
 
+/** The auxpow of a merge-mined block, with the fields and their order as in Bells 3.x. */
+static UniValue AuxpowToJSON(const CAuxPow& auxpow)
+{
+    UniValue result(UniValue::VOBJ);
+
+    UniValue tx(UniValue::VOBJ);
+    tx.pushKV("hex", EncodeHexTx(auxpow.GetCoinbaseTx()));
+    TxToUniv(auxpow.GetCoinbaseTx(), /*block_hash=*/uint256(), /*entry=*/tx);
+    // The block of the other chain.
+    tx.pushKV("blockhash", auxpow.GetParentBlock().GetHash().GetHex());
+    result.pushKV("tx", std::move(tx));
+
+    result.pushKV("chainindex", auxpow.GetChainIndex());
+
+    UniValue merkle_branch(UniValue::VARR);
+    for (const uint256& node : auxpow.GetMerkleBranch()) merkle_branch.push_back(node.GetHex());
+    result.pushKV("merklebranch", std::move(merkle_branch));
+
+    UniValue chain_merkle_branch(UniValue::VARR);
+    for (const uint256& node : auxpow.GetChainMerkleBranch()) chain_merkle_branch.push_back(node.GetHex());
+    result.pushKV("chainmerklebranch", std::move(chain_merkle_branch));
+
+    DataStream parent;
+    parent << auxpow.GetParentBlock();
+    result.pushKV("parentblock", HexStr(parent));
+
+    return result;
+}
+
 UniValue blockToJSON(BlockManager& blockman, const CBlock& block, const CBlockIndex& tip, const CBlockIndex& blockindex, TxVerbosity verbosity, const uint256 pow_limit)
 {
     UniValue result = blockheaderToJSON(tip, blockindex, pow_limit);
@@ -280,6 +310,8 @@ UniValue blockToJSON(BlockManager& blockman, const CBlock& block, const CBlockIn
     }
 
     result.pushKV("tx", std::move(txs));
+
+    if (block.auxpow) result.pushKV("auxpow", AuxpowToJSON(*block.auxpow));
 
     return result;
 }
@@ -831,6 +863,20 @@ static std::vector<RPCResult> GetBlockFields(RPCResult tx_result, std::optional<
         }
         fields = std::move(new_fields);
     }
+    fields.emplace_back(RPCResult{RPCResult::Type::OBJ, "auxpow", /*optional=*/true, "The auxpow of the block, if it is merge-mined",
+        {
+            {RPCResult::Type::OBJ, "tx", "The coinbase transaction of the block of the other chain",
+                Cat(TxDoc({.elision_mode = ElisionMode::WithSummary,
+                           .elision_summary = "The transaction in hex and decoded, as from decoderawtransaction",
+                           .hex = true}),
+                    {{RPCResult::Type::STR_HEX, "blockhash", "The hash of the block of the other chain"}})},
+            {RPCResult::Type::NUM, "chainindex", "Position of this chain in the merkle tree of merge-mined chains"},
+            {RPCResult::Type::ARR, "merklebranch", "Merkle branch of the coinbase transaction in the block of the other chain",
+                {{RPCResult::Type::STR_HEX, "", "A hash of the branch"}}},
+            {RPCResult::Type::ARR, "chainmerklebranch", "Merkle branch of this block's hash in the merkle tree of merge-mined chains",
+                {{RPCResult::Type::STR_HEX, "", "A hash of the branch"}}},
+            {RPCResult::Type::STR_HEX, "parentblock", "The header of the block of the other chain, serialized"},
+        }});
     return fields;
 }
 

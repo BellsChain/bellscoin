@@ -35,6 +35,7 @@ from test_framework.util import (
     Binaries,
     assert_equal,
     assert_greater_than,
+    assert_raises_rpc_error,
 )
 from test_framework.wallet import MiniWallet
 
@@ -52,6 +53,8 @@ class Bells3CompatTest(BitcoinTestFramework):
         self.setup_clean_chain = True
         # A reorg below must not be refused as too deep for a peer's fork point check
         self.extra_args = [[], [], []]
+        # Start with the wallet if there is one, but do not create wallets
+        self.uses_wallet = None
 
     def skip_test_if_missing_module(self):
         if not self.options.bells3_bindir:
@@ -82,19 +85,22 @@ class Bells3CompatTest(BitcoinTestFramework):
         block = node.getblock(node.getblockhash(height), 2)
         return sum(out["value"] for out in block["tx"][0]["vout"])
 
-    def mine_auxpow_block_on_bells3(self):
-        """Have the 3.x node build a block and give it a proof of work from another chain."""
-        old = self.nodes[1]
-        work = old.createauxblock(old.get_deterministic_priv_key().address)
-        assert_equal(work["chainid"], CHAIN_ID)
-        auxpow = create_auxpow(work["hash"], uint256_from_compact(int(work["bits"], 16)))
-        assert_equal(old.submitauxblock(work["hash"], auxpow.serialize().hex()), True)
-        assert_equal(old.getbestblockhash(), work["hash"])
+    def mine_auxpow_block(self, node):
+        """Mine a block through the merged mining RPCs of the node."""
+        work = node.createauxblock(self.mining_address)
+        target = int.from_bytes(bytes.fromhex(work["_target"]), "little")
+        assert_equal(target, uint256_from_compact(int(work["bits"], 16)))
+        auxpow = create_auxpow(work["hash"], target)
+        assert_equal(node.submitauxblock(work["hash"], auxpow.serialize().hex()), True)
+        assert_equal(node.getbestblockhash(), work["hash"])
+        self.sync_blocks()
         return work["hash"]
 
     def run_test(self):
         new, old, new_behind_old = self.nodes
         wallet = MiniWallet(new)
+
+        self.mining_address = self.nodes[0].get_deterministic_priv_key().address
 
         self.log.info("Versions")
         self.log.info(f"  node 0 and 2: {new.getnetworkinfo()['subversion']}")
@@ -169,7 +175,7 @@ class Bells3CompatTest(BitcoinTestFramework):
         assert_equal(new_behind_old.getbestblockhash(), long[-1])
 
         self.log.info("A merge-mined block made by 3.x")
-        auxpow_block = self.mine_auxpow_block_on_bells3()
+        auxpow_block = self.mine_auxpow_block(old)
         height = self.assert_same_chain()
         for node in (new, new_behind_old):
             header = node.getblockheader(auxpow_block)
@@ -184,8 +190,96 @@ class Bells3CompatTest(BitcoinTestFramework):
         self.generate(new, 2)
         self.assert_same_chain()
         for _ in range(5):
-            self.mine_auxpow_block_on_bells3()
+            self.mine_auxpow_block(old)
         self.assert_same_chain()
+
+        self.log.info("Both describe the work for a merged miner in the same way")
+        work_new = new.createauxblock(self.mining_address)
+        work_old = old.createauxblock(self.mining_address)
+        assert_equal(list(work_new), list(work_old))
+        assert_equal(list(work_new), ["hash", "chainid", "previousblockhash", "coinbasevalue", "bits", "height", "_target"])
+        for field in ("chainid", "previousblockhash", "coinbasevalue", "bits", "height", "_target"):
+            assert_equal(work_new[field], work_old[field])
+        assert_equal(work_new["chainid"], CHAIN_ID)
+        assert_equal(work_new["height"], new.getblockcount() + 1)
+        # The same work until something changes
+        assert_equal(new.createauxblock(self.mining_address), work_new)
+
+        self.log.info("Both refuse the same bad submissions")
+        for node in (new, old):
+            work = node.createauxblock(self.mining_address)
+            target = int.from_bytes(bytes.fromhex(work["_target"]), "little")
+            tip = node.getbestblockhash()
+            assert_raises_rpc_error(-8, "block hash unknown", node.submitauxblock, "00" * 32, create_auxpow(work["hash"], target).serialize().hex())
+            assert_raises_rpc_error(-8, "block hash unknown", node.submitauxblock, "x", "00")
+            # Proof of work of the other chain's block not sufficient
+            assert_equal(node.submitauxblock(work["hash"], create_auxpow(work["hash"], target, valid=False).serialize().hex()), False)
+            # An auxpow that commits to another block
+            assert_equal(node.submitauxblock(work["hash"], create_auxpow(tip, target).serialize().hex()), False)
+            assert_equal(node.getbestblockhash(), tip)
+            assert_raises_rpc_error(-5, "Invalid coinbase payout address", node.createauxblock, "this_an_invalid_address")
+
+        self.log.info("Both keep work for several addresses, and work for the previous tip until asked again")
+        other_address = self.nodes[1].get_deterministic_priv_key().address
+        for node in (new, old):
+            work_1 = node.createauxblock(self.mining_address)
+            work_2 = node.createauxblock(other_address)
+            assert work_1["hash"] != work_2["hash"]
+            assert_equal(node.createauxblock(self.mining_address), work_1)
+            target = int.from_bytes(bytes.fromhex(work_1["_target"]), "little")
+            assert_equal(node.submitauxblock(work_2["hash"], create_auxpow(work_2["hash"], target).serialize().hex()), True)
+            assert_equal(node.getbestblockhash(), work_2["hash"])
+            assert_equal(node.submitauxblock(work_1["hash"], create_auxpow(work_1["hash"], target).serialize().hex()), True)
+            assert_equal(node.getbestblockhash(), work_2["hash"])
+            assert_equal([tip["status"] for tip in node.getchaintips() if tip["hash"] == work_1["hash"]], ["valid-headers"])
+            node.createauxblock(self.mining_address)
+            assert_raises_rpc_error(-8, "block hash unknown", node.submitauxblock, work_1["hash"], create_auxpow(work_1["hash"], target).serialize().hex())
+            self.sync_blocks()
+            self.assert_same_chain()
+
+        if self.is_wallet_compiled():
+            self.log.info("Both wallets hand out work that pays to a new address of the wallet after each block")
+            payout_types = []
+            for node in (new, old):
+                node.createwallet(wallet_name="mining")
+                wallet_rpc = node.get_wallet_rpc("mining")
+                work = wallet_rpc.getauxblock()
+                assert_equal(list(work), ["hash", "chainid", "previousblockhash", "coinbasevalue", "bits", "height", "_target"])
+                assert_equal(wallet_rpc.getauxblock(), work)
+                target = int.from_bytes(bytes.fromhex(work["_target"]), "little")
+                assert_equal(wallet_rpc.getauxblock(work["hash"], create_auxpow(work["hash"], target, valid=False).serialize().hex()), False)
+                assert_equal(wallet_rpc.getauxblock(), work)
+                assert_equal(wallet_rpc.getauxblock(work["hash"], create_auxpow(work["hash"], target).serialize().hex()), True)
+                assert_equal(node.getbestblockhash(), work["hash"])
+                work_next = wallet_rpc.getauxblock()
+                assert_equal(wallet_rpc.getauxblock(work_next["hash"], create_auxpow(work_next["hash"], target).serialize().hex()), True)
+                payouts = [node.getblock(h, 2)["tx"][0]["vout"][0]["scriptPubKey"] for h in (work["hash"], work_next["hash"])]
+                assert payouts[0]["address"] != payouts[1]["address"]
+                for payout in payouts:
+                    assert_equal(wallet_rpc.getaddressinfo(payout["address"])["ismine"], True)
+                payout_types.append(payouts[0]["type"])
+                assert_raises_rpc_error(-8, "block hash unknown", wallet_rpc.getauxblock, "00" * 32, "00")
+                wallet_rpc.unloadwallet()
+                self.sync_blocks()
+                self.assert_same_chain()
+            assert_equal(payout_types[0], payout_types[1])
+
+        self.log.info("Merge-mined blocks made by this build, and both show their auxpow in the same way")
+        self.generate(new, 1)
+        for node in (new, old, new, new):
+            block_hash = self.mine_auxpow_block(node)
+            self.assert_same_chain()
+            for verbosity in (1, 2):
+                block_new = new.getblock(block_hash, verbosity)
+                block_old = old.getblock(block_hash, verbosity)
+                assert_equal(list(block_new["auxpow"]), ["tx", "chainindex", "merklebranch", "chainmerklebranch", "parentblock"])
+                assert_equal(block_new["auxpow"], block_old["auxpow"])
+                assert_equal(list(block_new["auxpow"]["tx"]), list(block_old["auxpow"]["tx"]))
+            assert_equal(new.getblock(block_hash, 0), old.getblock(block_hash, 0))
+        # A block without auxpow has no such field
+        plain = self.generate(new, 1)[0]
+        assert "auxpow" not in new.getblock(plain)
+        assert "auxpow" not in old.getblock(plain)
 
         self.log.info("A merge-mined block that 3.x gets from this build")
         tip = new.getbestblockhash()

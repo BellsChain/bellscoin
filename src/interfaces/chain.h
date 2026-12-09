@@ -28,6 +28,7 @@ class CBlock;
 class CFeeRate;
 class CRPCCommand;
 class CScheduler;
+class CScript;
 class Coin;
 class uint256;
 enum class MemPoolRemovalReason;
@@ -343,6 +344,16 @@ public:
 
     //! Check if deprecated RPC is enabled.
     virtual bool rpcEnableDeprecated(const std::string& method) = 0;
+
+    //! Build a block for merged mining that pays to the script, or return
+    //! the one built before. The result is that of the RPC createauxblock.
+    //! Throws a JSONRPCError UniValue if the node is not ready to mine.
+    virtual UniValue createAuxBlock(const CScript& coinbase_script) = 0;
+
+    //! Attach the serialized auxpow to the block that createAuxBlock
+    //! returned with this hash and process the block. Returns whether it
+    //! was accepted. Throws a JSONRPCError UniValue for an unknown hash.
+    virtual bool submitAuxBlock(const std::string& hash_hex, const std::string& auxpow_hex) = 0;
 
     //! Get settings value.
     virtual common::SettingsValue getSetting(const std::string& arg) = 0;
