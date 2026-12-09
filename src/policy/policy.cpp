@@ -52,7 +52,15 @@ CAmount GetDustThreshold(const CTxOut& txout, const CFeeRate& dustRelayFeeIn)
     // satisfaction is lower (a single BIP340 signature) but this computation was
     // kept to not further reduce the dust level.
     // See discussion in https://github.com/bitcoin/bitcoin/pull/22779 for details.
-    if (txout.scriptPubKey.IsWitnessProgram(witnessversion, witnessprogram)) {
+    if (txout.scriptPubKey.IsWitnessProgram(witnessversion, witnessprogram) && witnessversion == 2 && witnessprogram.size() == WITNESS_V2_SCRIPTHASH_SIZE) {
+        // Bells: a PQ output. The input that spends it is counted with one
+        // ML-DSA-44 key, the default of the wallet: the number of witness
+        // items (1), a signature of 2420 bytes with its hash type byte and its
+        // length (3), and a script of a key push (3 + 1313) and OP_CHECKSIG
+        // with its length (3). 3,060 satoshis at the default rate of 3000 sat/kvB.
+        constexpr uint64_t witness_size{1 + (3 + 2421) + (3 + 3 + 1313 + 1)};
+        nSize += (32 + 4 + 1 + (witness_size / WITNESS_SCALE_FACTOR) + 4);
+    } else if (txout.scriptPubKey.IsWitnessProgram(witnessversion, witnessprogram)) {
         // sum the sizes of the parts of a transaction input
         // with 75% segwit discount applied to the script size.
         nSize += (32 + 4 + 1 + (107 / WITNESS_SCALE_FACTOR) + 4);
@@ -325,6 +333,16 @@ bool IsWitnessStandard(const CTransaction& tx, const CCoinsViewCache& mapInputs)
             for (unsigned int j = 0; j < sizeWitnessStack; j++) {
                 if (tx.vin[i].scriptWitness.stack[j].size() > MAX_STANDARD_P2WSH_STACK_ITEM_SIZE)
                     return false;
+            }
+        }
+
+        // Bells: the limits of a spend of a PQ output (not P2SH-wrapped, version 2, program size 32)
+        if (witnessversion == 2 && witnessprogram.size() == WITNESS_V2_SCRIPTHASH_SIZE && !p2sh) {
+            const auto& stack{tx.vin[i].scriptWitness.stack};
+            if (stack.back().size() > MAX_STANDARD_QUANTUM_SCRIPT_SIZE) return false;
+            if (stack.size() - 1 > MAX_STANDARD_QUANTUM_STACK_ITEMS) return false;
+            for (size_t j = 0; j + 1 < stack.size(); ++j) {
+                if (stack[j].size() > MAX_STANDARD_QUANTUM_STACK_ITEM_SIZE) return false;
             }
         }
 

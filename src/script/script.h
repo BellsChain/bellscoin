@@ -40,6 +40,11 @@ inline constexpr unsigned int MAX_PUBKEYS_PER_MULTI_A = 999;
 // Maximum script length in bytes
 inline constexpr int MAX_SCRIPT_SIZE{10'000};
 
+// Bells: the two limits above inside the PQ output type (witness version 2).
+// The largest public key there is 2593 bytes and the largest signature 4628.
+inline constexpr unsigned int MAX_QUANTUM_SCRIPT_ELEMENT_SIZE = 8192;
+inline constexpr int MAX_QUANTUM_SCRIPT_SIZE{65'536};
+
 // Maximum number of values on script interpreter stack
 inline constexpr int MAX_STACK_SIZE = 1000;
 

@@ -56,6 +56,12 @@ inline constexpr bool DEFAULT_PERMIT_BAREMULTISIG{true};
 inline constexpr unsigned int MAX_STANDARD_P2WSH_STACK_ITEMS{100};
 /** The maximum size in bytes of each witness stack item in a standard P2WSH script */
 inline constexpr unsigned int MAX_STANDARD_P2WSH_STACK_ITEM_SIZE{80};
+/** Bells: the maximum number of witness stack items in a standard spend of a PQ output (witness version 2) */
+inline constexpr unsigned int MAX_STANDARD_QUANTUM_STACK_ITEMS{100};
+/** Bells: the maximum size in bytes of each of these items. The longest signature with its hash type byte is 4,628 bytes. */
+inline constexpr unsigned int MAX_STANDARD_QUANTUM_STACK_ITEM_SIZE{5000};
+/** Bells: the maximum size in bytes of the script of such a spend; the consensus limit */
+inline constexpr unsigned int MAX_STANDARD_QUANTUM_SCRIPT_SIZE{MAX_QUANTUM_SCRIPT_SIZE};
 /** The maximum size in bytes of each witness stack item in a standard BIP 342 script (Taproot, leaf version 0xc0) */
 inline constexpr unsigned int MAX_STANDARD_TAPSCRIPT_STACK_ITEM_SIZE{80};
 /** The maximum size in bytes of a standard witnessScript */
@@ -106,16 +112,18 @@ inline constexpr unsigned int MAX_DUST_OUTPUTS_PER_TX{1};
  */
 /**
  * Bells: the script rules of the "quantum_bells" deployment: OP_CAT,
- * OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and OP_CHECKSIGFROMSTACK(VERIFY).
+ * OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY, OP_CHECKSIGFROMSTACK(VERIFY) and
+ * the PQ output type (witness version 2).
  * They are block rules where the deployment is active (GetBlockScriptFlags)
  * and standard for the mempool at all times. While the deployment is not
  * active the mempool adds SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT, which
- * refuses every use of these opcodes.
+ * refuses every use of these opcodes and every spend of a PQ output.
  */
 inline constexpr script_verify_flags OPCAT_DEPLOYMENT_SCRIPT_VERIFY_FLAGS{SCRIPT_VERIFY_OP_CAT |
                                                                           SCRIPT_VERIFY_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH |
                                                                           SCRIPT_VERIFY_INTERNALKEY |
-                                                                          SCRIPT_VERIFY_CHECKSIGFROMSTACK};
+                                                                          SCRIPT_VERIFY_CHECKSIGFROMSTACK |
+                                                                          SCRIPT_VERIFY_QUANTUM};
 
 inline constexpr script_verify_flags MANDATORY_SCRIPT_VERIFY_FLAGS{SCRIPT_VERIFY_P2SH |
                                                              SCRIPT_VERIFY_DERSIG |

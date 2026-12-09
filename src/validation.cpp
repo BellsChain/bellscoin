@@ -1136,7 +1136,7 @@ bool MemPoolAccept::PolicyScriptChecks(Workspace& ws)
     TxValidationState& state = ws.m_state;
 
     // Bells: while the "quantum_bells" deployment is not active for the next block,
-    // its opcodes are not standard.
+    // its opcodes and a spend of a PQ output are not standard.
     script_verify_flags scriptVerifyFlags{STANDARD_SCRIPT_VERIFY_FLAGS};
     if (!DeploymentActiveAfter(m_active_chainstate.m_chain.Tip(), m_active_chainstate.m_chainman, Consensus::DEPLOYMENT_QUANTUM_BELLS)) {
         scriptVerifyFlags |= SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT;
@@ -2336,9 +2336,11 @@ script_verify_flags GetBlockScriptFlags(const CBlockIndex& block_index, const Ch
         flags |= SCRIPT_VERIFY_NULLDUMMY;
     }
 
-    // Bells: enforce OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and
-    // OP_CHECKSIGFROMSTACK(VERIFY). The last flag also makes
-    // OP_CHECKSIGFROMSTACKVERIFY count as a signature operation.
+    // Bells: enforce OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY,
+    // OP_CHECKSIGFROMSTACK(VERIFY) and the PQ output type. The flag of
+    // OP_CHECKSIGFROMSTACK also makes OP_CHECKSIGFROMSTACKVERIFY count as a
+    // signature operation, and the flag of the PQ output type makes the
+    // signature operations of its scripts count.
     if (DeploymentActiveAt(block_index, chainman, Consensus::DEPLOYMENT_QUANTUM_BELLS)) {
         flags |= OPCAT_DEPLOYMENT_SCRIPT_VERIFY_FLAGS;
     }

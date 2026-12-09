@@ -9,6 +9,7 @@
 #include <crypto/sha1.h>
 #include <crypto/sha256.h>
 #include <crypto/sha512.h>
+#include <pq/pq_api.h>
 #include <prevector.h>
 #include <pubkey.h>
 #include <script/script.h>
@@ -452,6 +453,67 @@ static bool EvalChecksigFromStack(const valtype& sig, const valtype& msg, const 
  * A return value of false means the script fails entirely. When true is returned, the
  * success variable indicates whether the signature check itself succeeded.
  */
+/** The opcodes that the PQ output type reserves for upgrades: those of tapscript
+ *  and OP_CHECKSIGADD, which has no meaning in a PQ script yet. */
+static bool IsQuantumOpSuccess(opcodetype opcode)
+{
+    return IsOpSuccess(opcode) || opcode == OP_CHECKSIGADD;
+}
+
+QuantumKeyForm ClassifyQuantumPubKey(std::span<const unsigned char> pubkey)
+{
+    if (pubkey.empty()) return QuantumKeyForm::INVALID;
+    if (pubkey.size() == 32) return QuantumKeyForm::SCHNORR;
+    if (pubkey.size() == 33) return (pubkey[0] == 0x02 || pubkey[0] == 0x03) ? QuantumKeyForm::ECDSA : QuantumKeyForm::INVALID;
+    // The size of an uncompressed ECDSA key, which no script version after the first accepts.
+    if (pubkey.size() == 65) return QuantumKeyForm::INVALID;
+    if (const pq::SchemeInfo* info = pq::SchemeFromPrefix(pubkey[0])) {
+        return pubkey.size() == info->pubkey_bytes + 1 ? QuantumKeyForm::PQ : QuantumKeyForm::INVALID;
+    }
+    return QuantumKeyForm::RESERVED;
+}
+
+uint256 QuantumECMessage(const uint512& sighash)
+{
+    uint256 msg;
+    CSHA256().Write(sighash.begin(), sighash.size()).Finalize(msg.begin());
+    return msg;
+}
+
+/** The form of a key of a PQ script, or an error if the script must fail because of the key. */
+static bool CheckQuantumPubKey(const valtype& pubkey, script_verify_flags flags, ScriptError* serror, QuantumKeyForm& form)
+{
+    form = ClassifyQuantumPubKey(pubkey);
+    if (form == QuantumKeyForm::INVALID) return set_error(serror, SCRIPT_ERR_QUANTUM_PUBKEY);
+    if (form == QuantumKeyForm::RESERVED && (flags & SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_PUBKEYTYPE)) {
+        return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_PUBKEYTYPE);
+    }
+    return true;
+}
+
+/** Whether sig is a signature of the key in a PQ script. An empty signature never is one. */
+static bool IsQuantumSignatureOfKey(const valtype& sig, const valtype& pubkey, QuantumKeyForm form, const CScript& scriptCode, const BaseSignatureChecker& checker)
+{
+    if (sig.empty()) return false;
+    // A key form without a meaning has no signature rules yet.
+    if (form == QuantumKeyForm::RESERVED) return true;
+    return checker.CheckQuantumSignature(sig, pubkey, scriptCode);
+}
+
+static bool EvalChecksigQuantum(const valtype& sig, const valtype& pubkey, CScript::const_iterator pbegincodehash, CScript::const_iterator pend, script_verify_flags flags, const BaseSignatureChecker& checker, ScriptError* serror, bool& success)
+{
+    QuantumKeyForm form;
+    if (!CheckQuantumPubKey(pubkey, flags, serror, form)) return false;
+
+    // Subset of script starting at the most recent codeseparator
+    const CScript scriptCode(pbegincodehash, pend);
+    success = IsQuantumSignatureOfKey(sig, pubkey, form, scriptCode, checker);
+
+    // A signature that is present must be valid. Only the empty item stands for "no signature".
+    if (!success && !sig.empty()) return set_error(serror, SCRIPT_ERR_SIG_NULLFAIL);
+    return true;
+}
+
 static bool EvalChecksig(const valtype& sig, const valtype& pubkey, CScript::const_iterator pbegincodehash, CScript::const_iterator pend, ScriptExecutionData& execdata, script_verify_flags flags, const BaseSignatureChecker& checker, SigVersion sigversion, ScriptError* serror, bool& success)
 {
     switch (sigversion) {
@@ -460,6 +522,8 @@ static bool EvalChecksig(const valtype& sig, const valtype& pubkey, CScript::con
         return EvalChecksigPreTapscript(sig, pubkey, pbegincodehash, pend, flags, checker, sigversion, serror, success);
     case SigVersion::TAPSCRIPT:
         return EvalChecksigTapscript(sig, pubkey, execdata, flags, checker, sigversion, serror, success);
+    case SigVersion::QUANTUM:
+        return EvalChecksigQuantum(sig, pubkey, pbegincodehash, pend, flags, checker, serror, success);
     case SigVersion::TAPROOT:
         // Key path spending in Taproot has no script, so this is unreachable.
         break;
@@ -478,7 +542,9 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
     static const valtype vchTrue(1, 1);
 
     // sigversion cannot be TAPROOT here, as it admits no script execution.
-    assert(sigversion == SigVersion::BASE || sigversion == SigVersion::WITNESS_V0 || sigversion == SigVersion::TAPSCRIPT);
+    assert(sigversion == SigVersion::BASE || sigversion == SigVersion::WITNESS_V0 || sigversion == SigVersion::TAPSCRIPT || sigversion == SigVersion::QUANTUM);
+    const bool quantum{sigversion == SigVersion::QUANTUM};
+    const unsigned int max_element_size{quantum ? MAX_QUANTUM_SCRIPT_ELEMENT_SIZE : MAX_SCRIPT_ELEMENT_SIZE};
 
     CScript::const_iterator pc = script.begin();
     CScript::const_iterator pend = script.end();
@@ -489,6 +555,9 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
     std::vector<valtype> altstack;
     set_error(serror, SCRIPT_ERR_UNKNOWN_ERROR);
     if ((sigversion == SigVersion::BASE || sigversion == SigVersion::WITNESS_V0) && script.size() > MAX_SCRIPT_SIZE) {
+        return set_error(serror, SCRIPT_ERR_SCRIPT_SIZE);
+    }
+    if (quantum && script.size() > MAX_QUANTUM_SCRIPT_SIZE) {
         return set_error(serror, SCRIPT_ERR_SCRIPT_SIZE);
     }
     int nOpCount = 0;
@@ -507,8 +576,17 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
             //
             if (!script.GetOp(pc, opcode, vchPushValue))
                 return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
-            if (vchPushValue.size() > MAX_SCRIPT_ELEMENT_SIZE)
+            if (vchPushValue.size() > max_element_size)
                 return set_error(serror, SCRIPT_ERR_PUSH_SIZE);
+
+            if (quantum) {
+                // The opcodes that are reserved for upgrades make the whole script valid
+                // before it runs (CheckQuantumOpSuccess), so none of them can be met here.
+                if (IsQuantumOpSuccess(opcode)) return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
+                if (opcode > OP_16 && ++nOpCount > MAX_OPS_PER_SCRIPT) {
+                    return set_error(serror, SCRIPT_ERR_OP_COUNT);
+                }
+            }
 
             if (sigversion == SigVersion::BASE || sigversion == SigVersion::WITNESS_V0) {
                 // Note how OP_RESERVED does not count towards the opcode limit.
@@ -734,6 +812,10 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                             if (vch.size() > 1 || (vch.size() == 1 && vch[0] != 1)) {
                                 return set_error(serror, SCRIPT_ERR_TAPSCRIPT_MINIMALIF);
                             }
+                        }
+                        // Bells: a consensus rule in the PQ output type as well.
+                        if (quantum && (vch.size() > 1 || (vch.size() == 1 && vch[0] != 1))) {
+                            return set_error(serror, SCRIPT_ERR_MINIMALIF);
                         }
                         // Under witness v0 rules it is only a policy rule, enabled through SCRIPT_VERIFY_MINIMALIF.
                         if (sigversion == SigVersion::WITNESS_V0 && (flags & SCRIPT_VERIFY_MINIMALIF)) {
@@ -1201,7 +1283,7 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                 case OP_CHECKSIGADD:
                 {
                     // OP_CHECKSIGADD is only available in Tapscript
-                    if (sigversion == SigVersion::BASE || sigversion == SigVersion::WITNESS_V0) return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
+                    if (sigversion == SigVersion::BASE || sigversion == SigVersion::WITNESS_V0 || quantum) return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
 
                     // (sig num pubkey -- num)
                     if (stack.size() < 3) return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
@@ -1266,12 +1348,31 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                         }
                     }
 
+                    // Bells: in the PQ output type the keys can be of different schemes.
+                    // All of them are looked at first, so that the result does not
+                    // depend on which keys the signatures are tried with.
+                    std::vector<QuantumKeyForm> key_forms;
+                    if (quantum) {
+                        key_forms.resize(nKeysCount);
+                        for (int k = 0; k < nKeysCount; k++) {
+                            if (!CheckQuantumPubKey(stacktop(-ikey-k), flags, serror, key_forms[k])) return false;
+                        }
+                    }
+                    const int first_key{ikey};
+
                     bool fSuccess = true;
                     while (fSuccess && nSigsCount > 0)
                     {
                         valtype& vchSig    = stacktop(-isig);
                         valtype& vchPubKey = stacktop(-ikey);
 
+                        bool fOk;
+                        if (quantum) {
+                            // A signature that does not fit this key, for whatever reason, is
+                            // tried with the next key. No encoding is an error by itself here:
+                            // a signature of one scheme is not a signature of another.
+                            fOk = IsQuantumSignatureOfKey(vchSig, vchPubKey, key_forms[ikey - first_key], scriptCode, checker);
+                        } else {
                         // Note how this makes the exact order of pubkey/signature evaluation
                         // distinguishable by CHECKMULTISIG NOT if the STRICTENC flag is set.
                         // See the script_(in)valid tests for details.
@@ -1281,7 +1382,8 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                         }
 
                         // Check signature
-                        bool fOk = checker.CheckECDSASignature(vchSig, vchPubKey, scriptCode, sigversion);
+                        fOk = checker.CheckECDSASignature(vchSig, vchPubKey, scriptCode, sigversion);
+                        }
 
                         if (fOk) {
                             isig++;
@@ -1300,7 +1402,7 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                     // Clean up stack of actual arguments
                     while (i-- > 1) {
                         // If the operation failed, we require that all signatures must be empty vector
-                        if (!fSuccess && (flags & SCRIPT_VERIFY_NULLFAIL) && !ikey2 && stacktop(-1).size())
+                        if (!fSuccess && (quantum || (flags & SCRIPT_VERIFY_NULLFAIL)) && !ikey2 && stacktop(-1).size())
                             return set_error(serror, SCRIPT_ERR_SIG_NULLFAIL);
                         if (ikey2 > 0)
                             ikey2--;
@@ -1315,7 +1417,7 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                     // to removing it from the stack.
                     if (stack.size() < 1)
                         return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
-                    if ((flags & SCRIPT_VERIFY_NULLDUMMY) && stacktop(-1).size())
+                    if ((quantum || (flags & SCRIPT_VERIFY_NULLDUMMY)) && stacktop(-1).size())
                         return set_error(serror, SCRIPT_ERR_SIG_NULLDUMMY);
                     popstack(stack);
 
@@ -1344,6 +1446,13 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                 case OP_CHECKSIGFROMSTACK:
                 case OP_CHECKSIGFROMSTACKVERIFY:
                 {
+                    if (quantum) {
+                        // OP_CHECKSIGFROMSTACK is reserved in the PQ output type and not met here.
+                        if (opcode == OP_CHECKSIGFROMSTACK) return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
+                        // OP_CHECKSIGFROMSTACKVERIFY is OP_NOP5 there.
+                        if (flags & SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_NOPS) return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_NOPS);
+                        break;
+                    }
                     if (opcode == OP_CHECKSIGFROMSTACKVERIFY) {
                         if (flags & SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT) return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_NOPS);
                         // Without the flag OP_CHECKSIGFROMSTACKVERIFY is OP_NOP5
@@ -2109,6 +2218,48 @@ bool GenericTransactionSignatureChecker<T>::CheckSchnorrSignature(std::span<cons
 }
 
 template <class T>
+bool GenericTransactionSignatureChecker<T>::VerifyQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> prefixed_pubkey, const uint512& sighash) const
+{
+    return pq::VerifyPrefixed(std::span<const unsigned char>{sighash.begin(), sighash.size()}, sig, prefixed_pubkey);
+}
+
+template <class T>
+bool GenericTransactionSignatureChecker<T>::CheckQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const
+{
+    if (sig.empty()) return false;
+    // The last byte says which parts of the transaction are signed.
+    const uint8_t hash_type{sig.back()};
+    const std::span<const unsigned char> body{sig.first(sig.size() - 1)};
+
+    if (!this->txdata || !this->txdata->m_quantum_ready) return HandleMissingData(m_mdb);
+    uint512 sighash;
+    if (!SignatureHashQuantum(sighash, scriptCode, *txTo, nIn, hash_type, *this->txdata)) return false;
+
+    switch (ClassifyQuantumPubKey(pubkey)) {
+    case QuantumKeyForm::PQ:
+        return VerifyQuantumSignature(body, pubkey, sighash);
+    case QuantumKeyForm::ECDSA: {
+        // One encoding only: strict DER and the lower of the two S values.
+        const std::vector<unsigned char> with_hash_type(sig.begin(), sig.end());
+        if (!IsValidSignatureEncoding(with_hash_type)) return false;
+        const std::vector<unsigned char> der(body.begin(), body.end());
+        if (!CPubKey::CheckLowS(der)) return false;
+        const CPubKey key{pubkey};
+        if (!key.IsValid()) return false;
+        return VerifyECDSASignature(der, key, QuantumECMessage(sighash));
+    }
+    case QuantumKeyForm::SCHNORR:
+        // 64 bytes and the hash type byte. The form of 64 bytes without it does not exist here.
+        if (body.size() != 64) return false;
+        return VerifySchnorrSignature(body, XOnlyPubKey{pubkey}, QuantumECMessage(sighash));
+    case QuantumKeyForm::RESERVED:
+    case QuantumKeyForm::INVALID:
+        break;
+    }
+    return false;
+}
+
+template <class T>
 bool GenericTransactionSignatureChecker<T>::CheckLockTime(const CScriptNum& nLockTime) const
 {
     // There are two kinds of nLockTime: lock-by-blockheight
@@ -2255,6 +2406,27 @@ static std::optional<bool> CheckTapscriptOpSuccess(const CScript& exec_script, s
     return std::nullopt;
 }
 
+/** A PQ script with an opcode that is reserved for upgrades is valid whatever
+ *  else it contains. Returns nothing if the script has no such opcode. */
+static std::optional<bool> CheckQuantumOpSuccess(const CScript& exec_script, script_verify_flags flags, ScriptError* serror)
+{
+    CScript::const_iterator pc = exec_script.begin();
+    while (pc < exec_script.end()) {
+        opcodetype opcode;
+        if (!exec_script.GetOp(pc, opcode)) {
+            // Note how this condition would not be reached if an unknown OP_SUCCESSx was found
+            return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
+        }
+        if (IsQuantumOpSuccess(opcode)) {
+            if (flags & SCRIPT_VERIFY_DISCOURAGE_OP_SUCCESS) {
+                return set_error(serror, SCRIPT_ERR_DISCOURAGE_OP_SUCCESS);
+            }
+            return set_success(serror);
+        }
+    }
+    return std::nullopt;
+}
+
 static bool ExecuteWitnessScript(const std::span<const valtype>& stack_span, const CScript& exec_script, script_verify_flags flags, SigVersion sigversion, const BaseSignatureChecker& checker, ScriptExecutionData& execdata, ScriptError* serror)
 {
     std::vector<valtype> stack{stack_span.begin(), stack_span.end()};
@@ -2265,10 +2437,17 @@ static bool ExecuteWitnessScript(const std::span<const valtype>& stack_span, con
         // Tapscript enforces initial stack size limits (altstack is empty here)
         if (stack.size() > MAX_STACK_SIZE) return set_error(serror, SCRIPT_ERR_STACK_SIZE);
     }
+    if (sigversion == SigVersion::QUANTUM) {
+        // As in tapscript, this comes before every limit: a script with a reserved
+        // opcode has no rules at all, so an upgrade is free to give it any.
+        if (const auto result{CheckQuantumOpSuccess(exec_script, flags, serror)}) return *result;
+        if (stack.size() > MAX_STACK_SIZE) return set_error(serror, SCRIPT_ERR_STACK_SIZE);
+    }
 
     // Disallow stack item size > MAX_SCRIPT_ELEMENT_SIZE in witness stack
+    const unsigned int max_element_size{sigversion == SigVersion::QUANTUM ? MAX_QUANTUM_SCRIPT_ELEMENT_SIZE : MAX_SCRIPT_ELEMENT_SIZE};
     for (const valtype& elem : stack) {
-        if (elem.size() > MAX_SCRIPT_ELEMENT_SIZE) return set_error(serror, SCRIPT_ERR_PUSH_SIZE);
+        if (elem.size() > max_element_size) return set_error(serror, SCRIPT_ERR_PUSH_SIZE);
     }
 
     // Run the script interpreter.
@@ -2400,6 +2579,23 @@ static bool VerifyWitnessProgram(const CScriptWitness& witness, int witversion, 
             }
             return set_success(serror);
         }
+    } else if (witversion == 2 && program.size() == WITNESS_V2_SCRIPTHASH_SIZE && !is_p2sh && (flags & SCRIPT_VERIFY_QUANTUM)) {
+        // Bells: the PQ output type. The program is the SHA256 of the script,
+        // which is the last witness item. Without the flag the output is one
+        // of the witness programs without a meaning, which are handled below.
+        if (flags & SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT) {
+            // The mempool before the activation: a block would not check the spend.
+            return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_WITNESS_PROGRAM);
+        }
+        if (stack.size() == 0) return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_WITNESS_EMPTY);
+        const valtype& script_bytes = SpanPopBack(stack);
+        exec_script = CScript(script_bytes.begin(), script_bytes.end());
+        uint256 hash_exec_script;
+        CSHA256().Write(exec_script.data(), exec_script.size()).Finalize(hash_exec_script.begin());
+        if (memcmp(hash_exec_script.begin(), program.data(), 32)) {
+            return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_MISMATCH);
+        }
+        return ExecuteWitnessScript(stack, exec_script, flags, SigVersion::QUANTUM, checker, execdata, serror);
     } else if (!is_p2sh && CScript::IsPayToAnchor(witversion, program)) {
         return true;
     } else {
@@ -2533,7 +2729,7 @@ bool VerifyScript(const CScript& scriptSig, const CScript& scriptPubKey, const C
     return set_success(serror);
 }
 
-size_t static WitnessSigOps(int witversion, const std::vector<unsigned char>& witprogram, const CScriptWitness& witness, script_verify_flags flags)
+size_t static WitnessSigOps(int witversion, const std::vector<unsigned char>& witprogram, const CScriptWitness& witness, script_verify_flags flags, bool is_p2sh)
 {
     if (witversion == 0) {
         if (witprogram.size() == WITNESS_V0_KEYHASH_SIZE)
@@ -2543,6 +2739,12 @@ size_t static WitnessSigOps(int witversion, const std::vector<unsigned char>& wi
             CScript subscript(witness.stack.back().begin(), witness.stack.back().end());
             return subscript.GetSigOpCount(true, /*count_csfs=*/(flags & SCRIPT_VERIFY_CHECKSIGFROMSTACK) != 0);
         }
+    }
+
+    // Bells: the PQ output type counts as a witness v0 script does. It does not exist inside P2SH.
+    if (witversion == 2 && witprogram.size() == WITNESS_V2_SCRIPTHASH_SIZE && !is_p2sh && (flags & SCRIPT_VERIFY_QUANTUM) && witness.stack.size() > 0) {
+        CScript subscript(witness.stack.back().begin(), witness.stack.back().end());
+        return subscript.GetSigOpCount(true);
     }
 
     // Future flags may be implemented here.
@@ -2559,7 +2761,7 @@ size_t CountWitnessSigOps(const CScript& scriptSig, const CScript& scriptPubKey,
     int witnessversion;
     std::vector<unsigned char> witnessprogram;
     if (scriptPubKey.IsWitnessProgram(witnessversion, witnessprogram)) {
-        return WitnessSigOps(witnessversion, witnessprogram, witness, flags);
+        return WitnessSigOps(witnessversion, witnessprogram, witness, flags, /*is_p2sh=*/false);
     }
 
     if (scriptPubKey.IsPayToScriptHash() && scriptSig.IsPushOnly()) {
@@ -2571,7 +2773,7 @@ size_t CountWitnessSigOps(const CScript& scriptSig, const CScript& scriptPubKey,
         }
         CScript subscript(data.begin(), data.end());
         if (subscript.IsWitnessProgram(witnessversion, witnessprogram)) {
-            return WitnessSigOps(witnessversion, witnessprogram, witness, flags);
+            return WitnessSigOps(witnessversion, witnessprogram, witness, flags, /*is_p2sh=*/true);
         }
     }
 
@@ -2609,6 +2811,7 @@ const std::map<std::string, script_verify_flag_name>& ScriptFlagNamesToEnum()
         FLAG_NAME(INTERNALKEY),
         FLAG_NAME(CHECKSIGFROMSTACK),
         FLAG_NAME(DISCOURAGE_OP_CAT_DEPLOYMENT),
+        FLAG_NAME(QUANTUM),
     };
 #undef FLAG_NAME
     return g_names_to_enum;

@@ -167,9 +167,14 @@ enum class script_verify_flag_name : uint8_t {
     // every script (BIP 348); without the flag they are OP_SUCCESS204 and OP_NOP5
     SCRIPT_VERIFY_CHECKSIGFROMSTACK,
 
-    // Making the opcodes above non-standard. Set for the mempool while the
-    // deployment is not active.
+    // Making the opcodes above, and a spend of a PQ output (SCRIPT_VERIFY_QUANTUM),
+    // non-standard. Set for the mempool while the deployment is not active.
     SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT,
+
+    // Bells: the PQ output type. A witness version 2 program of 32 bytes is
+    // the SHA256 of a script that runs with SigVersion::QUANTUM. Without the
+    // flag such an output can be spent by anyone.
+    SCRIPT_VERIFY_QUANTUM,
 
     // Constants to point to the highest flag in use. Add new flags above this line.
     //
@@ -248,6 +253,7 @@ enum class SigVersion
     WITNESS_V0 = 1,  //!< Witness v0 (P2WPKH and P2WSH); see BIP 141
     TAPROOT = 2,     //!< Witness v1 with 32-byte program, not BIP16 P2SH-wrapped, key path spending; see BIP 341
     TAPSCRIPT = 3,   //!< Witness v1 with 32-byte program, not BIP16 P2SH-wrapped, script path spending, leaf version 0xc0; see BIP 342
+    QUANTUM = 4,     //!< Bells: witness v2 with 32-byte program, not BIP16 P2SH-wrapped: the PQ output type
 };
 
 struct ScriptExecutionData
@@ -319,6 +325,19 @@ public:
 /** Witness program size of the PQ output type (witness version 2): the SHA256 of the witness script. */
 static constexpr size_t WITNESS_V2_SCRIPTHASH_SIZE = 32;
 
+/** What the bytes of a public key in a PQ script stand for. */
+enum class QuantumKeyForm {
+    PQ,       //!< Scheme prefix 0x07 to 0x0B and the exact key length of that scheme
+    ECDSA,    //!< 33 bytes starting with 0x02 or 0x03
+    SCHNORR,  //!< 32 bytes
+    RESERVED, //!< A form with no meaning yet. Its signature check passes, so that a soft fork can give it one.
+    INVALID,  //!< Empty; a PQ prefix with a wrong length; 33 bytes with another first byte; 65 bytes. The script fails.
+};
+QuantumKeyForm ClassifyQuantumPubKey(std::span<const unsigned char> pubkey);
+
+/** The 32-byte message that an ECDSA or a Schnorr key signs in a PQ script: the SHA256 of the signature hash. */
+uint256 QuantumECMessage(const uint512& sighash);
+
 /** Signature hash of the PQ output type.
  *
  * It is 512 bits long and covers the amounts and scripts of all spent outputs.
@@ -341,6 +360,14 @@ public:
     }
 
     virtual bool CheckSchnorrSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, SigVersion sigversion, ScriptExecutionData& execdata, ScriptError* serror = nullptr) const
+    {
+        return false;
+    }
+
+    /** Check a signature of a PQ script. sig ends with the hash type byte and is not empty.
+     *  pubkey has the form PQ, ECDSA or SCHNORR. All rules about the encoding of the
+     *  signature are part of the check: a signature that breaks one is not valid. */
+    virtual bool CheckQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const
     {
         return false;
     }
@@ -389,12 +416,15 @@ private:
 protected:
     virtual bool VerifyECDSASignature(const std::vector<unsigned char>& vchSig, const CPubKey& vchPubKey, const uint256& sighash) const;
     virtual bool VerifySchnorrSignature(std::span<const unsigned char> sig, const XOnlyPubKey& pubkey, const uint256& sighash) const;
+    /** Verify a signature of one of the five PQ schemes. prefixed_pubkey starts with the scheme prefix. */
+    virtual bool VerifyQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> prefixed_pubkey, const uint512& sighash) const;
 
 public:
     GenericTransactionSignatureChecker(const T* txToIn, unsigned int nInIn, const CAmount& amountIn, MissingDataBehavior mdb) : txTo(txToIn), m_mdb(mdb), nIn(nInIn), amount(amountIn), txdata(nullptr) {}
     GenericTransactionSignatureChecker(const T* txToIn, unsigned int nInIn, const CAmount& amountIn, const PrecomputedTransactionData& txdataIn, MissingDataBehavior mdb) : txTo(txToIn), m_mdb(mdb), nIn(nInIn), amount(amountIn), txdata(&txdataIn) {}
     bool CheckECDSASignature(const std::vector<unsigned char>& scriptSig, const std::vector<unsigned char>& vchPubKey, const CScript& scriptCode, SigVersion sigversion) const override;
     bool CheckSchnorrSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, SigVersion sigversion, ScriptExecutionData& execdata, ScriptError* serror = nullptr) const override;
+    bool CheckQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const override;
     bool CheckLockTime(const CScriptNum& nLockTime) const override;
     bool CheckSequence(const CScriptNum& nSequence) const override;
     bool CheckDefaultCheckTemplateVerifyHash(std::span<const unsigned char> hash) const override;
@@ -419,6 +449,11 @@ public:
     bool CheckSchnorrSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, SigVersion sigversion, ScriptExecutionData& execdata, ScriptError* serror = nullptr) const override
     {
         return m_checker.CheckSchnorrSignature(sig, pubkey, sigversion, execdata, serror);
+    }
+
+    bool CheckQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const override
+    {
+        return m_checker.CheckQuantumSignature(sig, pubkey, scriptCode);
     }
 
     bool CheckLockTime(const CScriptNum& nLockTime) const override

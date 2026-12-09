@@ -94,6 +94,7 @@ static ScriptErrorDesc script_errors[]={
     {SCRIPT_ERR_TAPSCRIPT_EMPTY_PUBKEY, "TAPSCRIPT_EMPTY_PUBKEY"},
     {SCRIPT_ERR_OP_CODESEPARATOR, "OP_CODESEPARATOR"},
     {SCRIPT_ERR_SIG_FINDANDDELETE, "SIG_FINDANDDELETE"},
+    {SCRIPT_ERR_QUANTUM_PUBKEY, "QUANTUM_PUBKEY"},
     {SCRIPT_ERR_SCRIPTNUM, "SCRIPTNUM"},
     {SCRIPT_ERR_TEMPLATE_MISMATCH, "TEMPLATE_MISMATCH"},
     {SCRIPT_ERR_DISCOURAGE_OP_CAT, "DISCOURAGE_OP_CAT"},
@@ -1751,12 +1752,13 @@ BOOST_AUTO_TEST_CASE(formatscriptflags)
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH), "P2SH");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_TAPROOT), "P2SH,TAPROOT");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH | script_verify_flags::from_int(1u<<31)), "P2SH,0x80000000");
-    BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int(1u<<27)), "TAPROOT,0x08000000");
+    BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int(1u<<29)), "TAPROOT,0x20000000");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_TAPROOT | script_verify_flags::from_int((1u<<28) | (1ull<<58))), "TAPROOT,0x400000010000000");
-    // Bells: the six flags of the "quantum_bells" deployment take the bits 21 to 26,
-    // so the first bit without a name is 27.
-    static_assert(MAX_SCRIPT_VERIFY_FLAGS_BITS == 27);
-    BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<27)), "0x08000000");
+    // Bells: the seven flags of the "quantum_bells" deployment take the bits 21 to 27,
+    // so the first bit without a name is 28.
+    static_assert(MAX_SCRIPT_VERIFY_FLAGS_BITS == 28);
+    BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<28)), "0x10000000");
+    BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<27)), "QUANTUM");
     BOOST_CHECK_EQUAL(FormatScriptFlags(script_verify_flags::from_int(1u<<26)), "DISCOURAGE_OP_CAT_DEPLOYMENT");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT), "DISCOURAGE_OP_CAT_DEPLOYMENT,P2SH");
     BOOST_CHECK_EQUAL(FormatScriptFlags(SCRIPT_VERIFY_CHECKSIGFROMSTACK), "CHECKSIGFROMSTACK");

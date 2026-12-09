@@ -49,6 +49,8 @@ add_library(bitcoinkernel
   ../pubkey.cpp
   ../random.cpp
   ../randomenv.cpp
+  ../pq/randombytes.cpp
+  $<TARGET_OBJECTS:bells_quantum_c>
   ../script/interpreter.cpp
   ../script/script.cpp
   ../script/script_error.cpp

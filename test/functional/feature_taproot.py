@@ -854,6 +854,9 @@ def spenders_taproot_active():
     for p2sh in [False, True]:
         for witver in range(1, 17):
             for witlen in [20, 31, 32, 33]:
+                if not p2sh and witver == 2 and witlen == 32:
+                    # Bells: the PQ output type, which has rules of its own (feature_quantum_script.py)
+                    continue
                 def mutate(spk):
                     prog = spk[2:]
                     assert_equal(len(prog), 32)

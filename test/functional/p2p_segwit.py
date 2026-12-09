@@ -55,6 +55,7 @@ from test_framework.script import (
     OP_0,
     OP_1,
     OP_2,
+    OP_3,
     OP_16,
     OP_2DROP,
     OP_CHECKMULTISIG,
@@ -1352,8 +1353,9 @@ class SegWitTest(BitcoinTestFramework):
         assert_equal(len(self.nodes[1].getrawmempool()), 0)
         for version in list(range(OP_1, OP_16 + 1)) + [OP_0]:
             # First try to spend to a future version segwit script_pubkey.
-            if version == OP_1:
+            if version in (OP_1, OP_2):
                 # Don't use 32-byte v1 witness (used by Taproot; see BIP 341)
+                # Bells: nor 32-byte v2 witness (the PQ output type; see feature_quantum_script.py)
                 script_pubkey = CScript([CScriptOp(version), witness_hash + b'\x00'])
             else:
                 script_pubkey = CScript([CScriptOp(version), witness_hash])
@@ -1389,7 +1391,10 @@ class SegWitTest(BitcoinTestFramework):
             tx3.wit.vtxinwit.append(CTxInWitness())
             total_value += i.nValue
         tx3.wit.vtxinwit[-1].scriptWitness.stack = [witness_script]
-        tx3.vout.append(CTxOut(total_value - 1000, script_pubkey))
+        # Bells: the version 2 output of tx2 is a PQ output. Its script is OP_TRUE, so the
+        # witness above spends it under the PQ rules as well. The output of tx3 is
+        # spent without a witness by later tests, so it has a version without rules.
+        tx3.vout.append(CTxOut(total_value - 1000, CScript([CScriptOp(OP_3), witness_hash])))
 
         # First we test this transaction against std_node
         # making sure the txid is added to the reject filter

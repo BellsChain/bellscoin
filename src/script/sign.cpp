@@ -655,6 +655,7 @@ static bool SignStep(const SigningProvider& provider, const BaseSignatureCreator
     case TxoutType::NONSTANDARD:
     case TxoutType::NULL_DATA:
     case TxoutType::WITNESS_UNKNOWN:
+    case TxoutType::WITNESS_V2_SCRIPTHASH: // Bells: signing comes with the PQ wallet
     case TxoutType::TX_BARE_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH:
         return false;
     case TxoutType::PUBKEY:
@@ -802,7 +803,7 @@ bool ProduceSignature(const SigningProvider& provider, const BaseSignatureCreato
             sigdata.scriptWitness.stack = std::move(result);
         }
         result.clear();
-    } else if (solved && whichType == TxoutType::WITNESS_UNKNOWN) {
+    } else if (solved && (whichType == TxoutType::WITNESS_UNKNOWN || whichType == TxoutType::WITNESS_V2_SCRIPTHASH)) {
         sigdata.witness = true;
     }
 

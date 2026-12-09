@@ -87,6 +87,8 @@ target_link_libraries(bitcoin_consensus
     core_interface
     bitcoin_crypto
     secp256k1
+  PUBLIC
+    bells_quantum
 )
 
 if(WITH_ZMQ)

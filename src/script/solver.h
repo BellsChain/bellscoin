@@ -32,6 +32,7 @@ enum class TxoutType {
     WITNESS_V0_KEYHASH,
     WITNESS_V1_TAPROOT,
     TX_BARE_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH, //!< Bells: a 32 byte push and OP_CHECKTEMPLATEVERIFY
+    WITNESS_V2_SCRIPTHASH, //!< Bells: the PQ output type, witness version 2 with the SHA256 of a script
     WITNESS_UNKNOWN, //!< Only for Witness versions not already defined above
 };
 

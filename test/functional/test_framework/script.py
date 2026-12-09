@@ -8,6 +8,7 @@ This file is modified from python-bitcoinlib.
 """
 
 from collections import namedtuple
+import hashlib
 import unittest
 
 from .key import TaggedHash, tweak_add_pubkey, compute_xonly_pubkey
@@ -803,6 +804,21 @@ class TestFrameworkScript(unittest.TestCase):
                 self.assertEqual(multisig_script.GetSigOpCount(fAccurate=False), 20)
                 self.assertEqual(multisig_script.GetSigOpCount(fAccurate=True), n)
 
+    def test_quantum_signature_hash(self):
+        # Two of the vectors of src/test/quantum_sighash_tests.cpp
+        from .messages import COutPoint, CTxIn
+        tx = CTransaction()
+        tx.version = 2
+        tx.nLockTime = 17
+        tx.vin = [CTxIn(COutPoint(1, 0), nSequence=0xfffffffe), CTxIn(COutPoint(2, 1), nSequence=0xfffffffd)]
+        tx.vout = [CTxOut(700, bytes([0x51])), CTxOut(500, bytes([0x52]))]
+        spent = [CTxOut(1000, bytes([0x51])), CTxOut(2000, bytes([0x52]))]
+        script_code = bytes([0x21]) + bytes(range(2, 35)) + bytes([0xac])
+        self.assertEqual(QuantumSignatureHash(script_code, tx, 0, 0x01, spent).hex(),
+                         "39795e8ee5352e929819f51674e202b042f4dafdd0e4d1c7e5fe743c05897e1359309c2c9c71868cbae3a4c9d29c4f9e1c1fee67481dabe483f9afc6a482fa93")
+        self.assertEqual(QuantumSignatureHash(script_code, tx, 0, 0x02, spent).hex(),
+                         "29a4cfa01d2e01ac0e51e13bf9f9e967be56eafc2b2293cc126bdffb468faae9958d85af3818193a6ab93e081dbe118193cd9985d5c8e544d7b4eec148abc900")
+
 def BIP341_sha_prevouts(txTo):
     return sha256(b"".join(i.prevout.serialize() for i in txTo.vin))
 
@@ -943,6 +959,55 @@ def taproot_construct(pubkey, scripts=None, treat_internal_as_infinity=False):
         tweaked, negated = tweak_add_pubkey(pubkey, tweak)
     leaves = dict((name, TaprootLeafInfo(script, version, merklebranch, leaf)) for name, version, script, merklebranch, leaf in ret)
     return TaprootInfo(CScript([OP_1, tweaked]), pubkey, negated + 0, tweak, leaves, h, tweaked)
+
+QUANTUM_SIGHASH_TAG = b"Bells/QuantumSighash/v1"
+QUANTUM_HASH_TYPES = (0x01, 0x02, 0x03, 0x81, 0x82, 0x83)
+
+def QuantumSignatureHash(script_code, txTo, input_index, hash_type, spent_utxos):
+    """The 64-byte signature hash of the PQ output type (witness version 2).
+
+    A key of a PQ scheme signs these 64 bytes. An ECDSA or a Schnorr key in a
+    PQ script signs their SHA256 (QuantumECMessage)."""
+    assert hash_type in QUANTUM_HASH_TYPES
+    assert_equal(len(spent_utxos), len(txTo.vin))
+    def sha512(data):
+        return hashlib.sha512(data).digest()
+    base = hash_type & 0x1f
+    anyone_can_pay = bool(hash_type & SIGHASH_ANYONECANPAY)
+    zero = bytes(64)
+    hash_prevouts = zero if anyone_can_pay else sha512(b"".join(i.prevout.serialize() for i in txTo.vin))
+    if anyone_can_pay or base in (SIGHASH_NONE, SIGHASH_SINGLE):
+        hash_sequences = zero
+    else:
+        hash_sequences = sha512(b"".join(i.nSequence.to_bytes(4, "little") for i in txTo.vin))
+    if base == SIGHASH_ALL:
+        hash_outputs = sha512(b"".join(o.serialize() for o in txTo.vout))
+    elif base == SIGHASH_SINGLE:
+        assert input_index < len(txTo.vout)
+        hash_outputs = sha512(txTo.vout[input_index].serialize())
+    else:
+        hash_outputs = zero
+    tag_hash = sha512(QUANTUM_SIGHASH_TAG)
+    msg = tag_hash + tag_hash
+    msg += txTo.version.to_bytes(4, "little")
+    msg += hash_prevouts
+    if not anyone_can_pay:
+        msg += sha512(b"".join(u.nValue.to_bytes(8, "little", signed=True) for u in spent_utxos))
+        msg += sha512(b"".join(ser_string(u.scriptPubKey) for u in spent_utxos))
+    msg += hash_sequences
+    msg += txTo.vin[input_index].prevout.serialize()
+    msg += ser_string(bytes(script_code))
+    msg += spent_utxos[input_index].nValue.to_bytes(8, "little", signed=True)
+    msg += txTo.vin[input_index].nSequence.to_bytes(4, "little")
+    msg += hash_outputs
+    msg += txTo.nLockTime.to_bytes(4, "little")
+    msg += hash_type.to_bytes(4, "little")
+    return sha512(msg)
+
+def QuantumECMessage(sighash):
+    """What an ECDSA or a Schnorr key signs in a PQ script."""
+    assert_equal(len(sighash), 64)
+    return sha256(sighash)
 
 def bip119_template_hash(tx, nIn):
     """Compute the default OP_CHECKTEMPLATEVERIFY standard template hash (BIP119) for tx at input index nIn.

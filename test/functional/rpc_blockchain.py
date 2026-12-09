@@ -220,7 +220,7 @@ class BlockchainTest(BitcoinTestFramework):
           "hash": blockhash,
           "height": height,
           # Regtest has the "quantum_bells" deployment active from the first block
-          "script_flags": ["CHECKLOCKTIMEVERIFY","CHECKSEQUENCEVERIFY","CHECKSIGFROMSTACK","DEFAULT_CHECK_TEMPLATE_VERIFY_HASH","DERSIG","INTERNALKEY","NULLDUMMY","OP_CAT","P2SH","TAPROOT","WITNESS"],
+          "script_flags": ["CHECKLOCKTIMEVERIFY","CHECKSEQUENCEVERIFY","CHECKSIGFROMSTACK","DEFAULT_CHECK_TEMPLATE_VERIFY_HASH","DERSIG","INTERNALKEY","NULLDUMMY","OP_CAT","P2SH","QUANTUM","TAPROOT","WITNESS"],
           "deployments": {
             'bip34': {'type': 'buried', 'active': True, 'height': 2},
             'bip66': {'type': 'buried', 'active': True, 'height': 3},
