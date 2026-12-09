@@ -279,8 +279,11 @@ void TestGUI(interfaces::Node& node, const std::shared_ptr<CWallet>& wallet)
     // Send two transactions, and verify they are added to transaction list.
     TransactionTableModel* transactionTableModel = walletModel.getTransactionTableModel();
     QCOMPARE(transactionTableModel->rowCount({}), 105);
-    Txid txid1 = SendCoins(*wallet.get(), sendCoinsDialog, PKHash(), 5 * COIN);
-    Txid txid2 = SendCoins(*wallet.get(), sendCoinsDialog, PKHash(), 10 * COIN);
+    // VerifyUseAvailableBalance() left two coinbase outputs selected. On this chain
+    // they are 2 BEL each (Bitcoin's test sends 5 and 10 from two outputs of 50), so
+    // the first payment must fit into 4 BEL. The dialog clears the selection after it.
+    Txid txid1 = SendCoins(*wallet.get(), sendCoinsDialog, PKHash(), 1 * COIN);
+    Txid txid2 = SendCoins(*wallet.get(), sendCoinsDialog, PKHash(), 3 * COIN);
     // Transaction table model updates on a QueuedConnection, so process events to ensure it's updated.
     qApp->processEvents();
     QCOMPARE(transactionTableModel->rowCount({}), 107);
