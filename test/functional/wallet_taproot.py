@@ -11,6 +11,7 @@ from decimal import Decimal
 from test_framework.address import output_key_to_p2tr
 from test_framework.key import H_POINT, compute_xonly_pubkey
 from test_framework.test_framework import BitcoinTestFramework
+from test_framework.mempool_util import DEFAULT_MIN_RELAY_TX_FEE
 from test_framework.util import assert_equal
 from test_framework.descriptors import descsum_create
 from test_framework.extendedkey import ExtendedPrivateKey
@@ -167,7 +168,9 @@ class WalletTaprootTest(BitcoinTestFramework):
 
         # Match the framework fallbackfee; otherwise the underestimated taproot
         # script-path spend size can produce an effective feerate below min relay.
-        txid = rpc_online.sendall(recipients=[self.boring.getnewaddress()], fee_rate=20)["txid"]
+        # That is 20 sat/vB with upstream's minimum relay fee of 100 sat/kvB,
+        # and in the same proportion with the minimum of this chain.
+        txid = rpc_online.sendall(recipients=[self.boring.getnewaddress()], fee_rate=20 * DEFAULT_MIN_RELAY_TX_FEE // 100)["txid"]
         self.generatetoaddress(self.nodes[0], 1, self.boring.getnewaddress(), sync_fun=self.no_op)
         assert rpc_online.gettransaction(txid)["confirmations"] > 0
         rpc_online.unloadwallet()
@@ -241,7 +244,7 @@ class WalletTaprootTest(BitcoinTestFramework):
 
         # Match the framework fallbackfee; otherwise the underestimated taproot
         # script-path spend size can produce an effective feerate below min relay.
-        psbt = psbt_online.sendall(recipients=[self.boring.getnewaddress()], psbt=True, fee_rate=20)["psbt"]
+        psbt = psbt_online.sendall(recipients=[self.boring.getnewaddress()], psbt=True, fee_rate=20 * DEFAULT_MIN_RELAY_TX_FEE // 100)["psbt"]
         res = psbt_offline.walletprocesspsbt(psbt=psbt, finalize=False)
         rawtx = self.nodes[0].finalizepsbt(res['psbt'])['hex']
         txid = self.nodes[0].sendrawtransaction(rawtx)

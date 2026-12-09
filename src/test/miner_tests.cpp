@@ -314,7 +314,13 @@ void MinerTestingSetup::TestPackageSelection(const CScript& scriptPubKey, const 
     // This tx can't be mined by itself
     tx.vin[0].prevout.hash = hashFreeTx2;
     tx.vout.resize(1);
-    feeToUse = blockMinFeeRate.GetFee(freeTxSize);
+    // On its own it has the block minimum feerate, with its parent it has less.
+    // The fee is for its own size: it kept the padded output of the parent, so
+    // it is larger than freeTxSize. (With upstream's minimum of 1 satoshi per
+    // kvB both sizes give a fee of 1 satoshi.)
+    const auto low_fee_tx_size{GetVirtualTransactionSize(CTransaction{tx})};
+    feeToUse = blockMinFeeRate.GetFee(low_fee_tx_size);
+    BOOST_REQUIRE(feeToUse < blockMinFeeRate.GetFee(low_fee_tx_size + GetVirtualTransactionSize(*Assert(tx_mempool.get(hashFreeTx2)))));
     tx.vout[0].nValue = 200000000LL - 100000000 - feeToUse;
     Txid hashLowFeeTx2 = tx.GetHash();
     TryAddToMempool(tx_mempool, entry.Fee(feeToUse).SpendsCoinbase(false).FromTx(tx));

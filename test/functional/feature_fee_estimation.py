@@ -528,10 +528,29 @@ class EstimateFeeTest(BitcoinTestFramework):
     def test_sub_1s_per_vb_estimates(self):
         feerate_0_5_s_per_vb = MIN_BUCKET_FEERATE * 5
         feerate_1_s_per_vb = Decimal(1000) / Decimal(COIN)
+        # The default minimum relay fee and block minimum fee of Bells are
+        # 1 sat/vB. Nodes take transactions below that, mine them and give an
+        # estimate below it only with lower settings. The estimates of node 0
+        # were cleared just before.
+        assert_greater_than(self.nodes[0].getmempoolinfo()["minrelaytxfee"], feerate_0_5_s_per_vb)
+        assert_greater_than(self.nodes[0].getmininginfo()["blockmintxfee"], feerate_0_5_s_per_vb)
+        low_fees = [f"-minrelaytxfee={MIN_BUCKET_FEERATE:.8f}", f"-blockmintxfee={MIN_BUCKET_FEERATE:.8f}"]
+        for i in range(self.num_nodes):
+            self.restart_node(i, extra_args=self.extra_args[i] + low_fees)
+        self.connect_nodes(0, 1)
+        self.connect_nodes(0, 2)
+        self.sync_blocks()
         for i in range(6):
             self.broadcast_and_maybe_mine(self.nodes[1], feerate_0_5_s_per_vb, TXS_COUNT)
             self.broadcast_and_maybe_mine(self.nodes[1], feerate_1_s_per_vb, TXS_COUNT, 1, self.nodes[2])
         assert_equal(feerate_0_5_s_per_vb, self.nodes[0].estimatesmartfee(1, "economical", {"fee_rate_estimator": "block_policy"})["feerate"])
+        # Back to the default: the estimate is not below what the node relays
+        for i in range(self.num_nodes):
+            self.restart_node(i, extra_args=self.extra_args[i])
+        self.connect_nodes(0, 1)
+        self.connect_nodes(0, 2)
+        self.sync_blocks()
+        assert_equal(self.nodes[0].getmempoolinfo()["minrelaytxfee"], self.nodes[0].estimatesmartfee(1, "economical", {"fee_rate_estimator": "block_policy"})["feerate"])
 
 
     def test_estimatesmartfee_return_mempool_estimates(self):

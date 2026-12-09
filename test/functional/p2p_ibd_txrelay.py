@@ -12,6 +12,7 @@ from decimal import Decimal
 import time
 
 from test_framework.blocktools import create_block
+from test_framework.mempool_util import DEFAULT_MIN_RELAY_TX_FEE
 from test_framework.messages import (
     CInv,
     COIN,
@@ -29,8 +30,21 @@ from test_framework.p2p import (
 )
 from test_framework.test_framework import BitcoinTestFramework
 
-MAX_FEE_FILTER = Decimal(9936506) / COIN
-NORMAL_FEE_FILTER = Decimal(10) / COIN
+
+
+def largest_fee_filter():
+    """The largest value of FeeFilterRounder: its values start at half of the
+    default minimum relay fee and grow by a tenth up to 1e7 sat/kvB.
+    9936506 with upstream's default of 100, 9170997 with 1000."""
+    value = max(1.0, DEFAULT_MIN_RELAY_TX_FEE / 2)
+    while value * 1.1 <= 1e7:
+        value *= 1.1
+    return int(value)
+
+
+MAX_FEE_FILTER = Decimal(largest_fee_filter()) / COIN
+# A tenth of the default minimum relay fee
+NORMAL_FEE_FILTER = Decimal(DEFAULT_MIN_RELAY_TX_FEE // 10) / COIN
 
 
 class P2PIBDTxRelayTest(BitcoinTestFramework):

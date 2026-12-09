@@ -61,7 +61,7 @@ VERSIONBITS_TOP_BITS = 0x20000000
 # Difficulty 1 is the target DIFF_1_TARGET. Rounded as in the checks below: 4.0E-9 (Bitcoin regtest: 5E-10)
 REGTEST_DIFFICULTY = round(Decimal(DIFF_1_TARGET) / Decimal(REGTEST_TARGET), 10)
 VERSIONBITS_DEPLOYMENT_TESTDUMMY_BIT = 28
-DEFAULT_BLOCK_MIN_TX_FEE = 1 # default `-blockmintxfee` setting [sat/kvB]
+DEFAULT_BLOCK_MIN_TX_FEE = 1000 # default `-blockmintxfee` setting [sat/kvB]
 
 class MiningTest(BitcoinTestFramework):
     def set_test_params(self):
@@ -156,7 +156,9 @@ class MiningTest(BitcoinTestFramework):
         node = self.nodes[0]
 
         # test default (no parameter), zero and a bunch of arbitrary blockmintxfee rates [sat/kvB]
-        for blockmintxfee_sat_kvb in (DEFAULT_BLOCK_MIN_TX_FEE, 0, 5, 10, 50, 100, 500, 1000, 2500, 5000, 21000, 333333, 2500000):
+        # The default comes first and once: only then does the node run without a minimum relay fee.
+        other_rates = [rate for rate in (0, 1, 5, 10, 50, 100, 500, 1000, 2500, 5000, 21000, 333333, 2500000) if rate != DEFAULT_BLOCK_MIN_TX_FEE]
+        for blockmintxfee_sat_kvb in (DEFAULT_BLOCK_MIN_TX_FEE, *other_rates):
             blockmintxfee_btc_kvb = blockmintxfee_sat_kvb / Decimal(COIN)
             if blockmintxfee_sat_kvb == DEFAULT_BLOCK_MIN_TX_FEE:
                 self.log.info(f"-> Default -blockmintxfee setting ({blockmintxfee_sat_kvb} sat/kvB)...")

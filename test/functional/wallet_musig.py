@@ -9,6 +9,7 @@ from test_framework.descriptors import descsum_create
 from test_framework.key import H_POINT
 from test_framework.script import hash160
 from test_framework.test_framework import BitcoinTestFramework
+from test_framework.mempool_util import DEFAULT_MIN_RELAY_TX_FEE
 from test_framework.util import (
     assert_equal,
     assert_greater_than,
@@ -251,7 +252,11 @@ class WalletMuSigTest(BitcoinTestFramework):
                 utxo = wallet.listunspent()[0]
             else:
                 assert_equal(utxo, wallet.listunspent()[0])
-        psbt = wallets[0].walletcreatefundedpsbt(outputs=[{self.def_wallet.getnewaddress(): 5}], inputs=[utxo], change_type="bech32m", changePosition=1, locktime=self.nodes[0].getblockcount())["psbt"]
+        # The wallet takes a script path spend for smaller than it is. At the
+        # lowest feerate it uses, which on this chain is the minimum relay
+        # feerate too, the transaction would not be relayed. Pay twice that.
+        fee_rate = 2 * DEFAULT_MIN_RELAY_TX_FEE // 1000
+        psbt = wallets[0].walletcreatefundedpsbt(outputs=[{self.def_wallet.getnewaddress(): 5}], inputs=[utxo], change_type="bech32m", changePosition=1, locktime=self.nodes[0].getblockcount(), fee_rate=fee_rate)["psbt"]
 
         dec_psbt = self.nodes[0].decodepsbt(psbt)
         assert_equal(len(dec_psbt["inputs"]), 1)

@@ -9,6 +9,7 @@ from decimal import Decimal
 from test_framework.mempool_util import (
     DEFAULT_CLUSTER_LIMIT,
     DEFAULT_CLUSTER_SIZE_LIMIT_KVB,
+    DEFAULT_MIN_RELAY_TX_FEE,
 )
 from test_framework.messages import (
     COIN,
@@ -101,7 +102,8 @@ class MempoolClusterTest(BitcoinTestFramework):
 
         # It should also limit cluster sizes during replacement
         utxo_to_double_spend = self.wallet.get_utxo(confirmed_only=True)
-        fee = Decimal("0.000001")
+        # As many satoshis as the minimum relay feerate has per kvB, for a transaction of about 100 vB
+        fee = Decimal(DEFAULT_MIN_RELAY_TX_FEE) / COIN
         tx_to_replace = self.wallet.create_self_transfer(utxo_to_spend=utxo_to_double_spend, fee=fee)
         node.sendrawtransaction(tx_to_replace["hex"])
 
@@ -229,11 +231,14 @@ class MempoolClusterTest(BitcoinTestFramework):
             utxos_to_merge.append(singleton["new_utxo"])
 
         assert_equal(len(utxos_to_merge), max_cluster_count)
-        tx_merger = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge)
+        # The fee MiniWallet takes for an output without regard to size, 1000
+        # satoshis, is below the minimum relay fee for these many inputs.
+        merger_fee = 1000 * DEFAULT_MIN_RELAY_TX_FEE // 100
+        tx_merger = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge, fee_per_output=merger_fee)
         assert_raises_rpc_error(-26, "too-large-cluster", node.sendrawtransaction, tx_merger["hex"])
 
         # Spending from 1 fewer cluster should work
-        tx_merger_all_but_one = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge[:-1])
+        tx_merger_all_but_one = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge[:-1], fee_per_output=merger_fee)
         node.sendrawtransaction(tx_merger_all_but_one["hex"])
         assert tx_merger_all_but_one["txid"] in node.getrawmempool()
 
@@ -255,12 +260,16 @@ class MempoolClusterTest(BitcoinTestFramework):
 
         assert_greater_than_or_equal(vsize_remaining, 500)
 
+        # A fee that is above the minimum relay fee for a transaction of this size:
+        # 10000 satoshis with upstream's minimum of 100 sat/kvB, in proportion here.
+        merger_fee = 10000 * DEFAULT_MIN_RELAY_TX_FEE // 100
+
         # Create a transaction spending from all clusters that exceeds the cluster size limit.
-        tx_merger_too_big = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge, target_vsize=vsize_remaining + 4, fee_per_output=10000)
+        tx_merger_too_big = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge, target_vsize=vsize_remaining + 4, fee_per_output=merger_fee)
         assert_raises_rpc_error(-26, "too-large-cluster", node.sendrawtransaction, tx_merger_too_big["hex"])
 
         # A transaction that is slightly smaller should work.
-        tx_merger_small = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge[:-1], target_vsize=vsize_remaining - 4, fee_per_output=10000)
+        tx_merger_small = self.wallet.create_self_transfer_multi(utxos_to_spend=utxos_to_merge[:-1], target_vsize=vsize_remaining - 4, fee_per_output=merger_fee)
         node.sendrawtransaction(tx_merger_small["hex"])
         assert tx_merger_small["txid"] in node.getrawmempool()
 
@@ -360,7 +369,9 @@ class MempoolClusterTest(BitcoinTestFramework):
         assert_equal(first_chunk_info, {'clusterweight': first_chunk_tx["tx"].get_weight(), 'txcount': 1, 'chunks': [{'chunkfee': first_chunk_tx["fee"], 'chunkweight': first_chunk_tx["tx"].get_weight(), 'txs': [first_chunk_tx["txid"]]}]})
 
         # Second connected tx, lower fee
-        second_chunk_tx = self.wallet.send_self_transfer(from_node=node, utxo_to_spend=first_chunk_tx["new_utxo"], fee_rate=Decimal("0.000002"))
+        # Twice the minimum relay fee, and below it the minimum itself
+        min_relay_feerate = Decimal(DEFAULT_MIN_RELAY_TX_FEE) / COIN
+        second_chunk_tx = self.wallet.send_self_transfer(from_node=node, utxo_to_spend=first_chunk_tx["new_utxo"], fee_rate=2 * min_relay_feerate)
         first_chunk_info = node.getmempoolcluster(first_chunk_tx["txid"])
         # output is same across same cluster transactions
         assert_equal(first_chunk_info, node.getmempoolcluster(second_chunk_tx["txid"]))
@@ -369,7 +380,7 @@ class MempoolClusterTest(BitcoinTestFramework):
         assert_equal(first_chunk_info, {'clusterweight': first_chunkweight + second_chunkweight, 'txcount': 2, 'chunks': [{'chunkfee': first_chunk_tx["fee"], 'chunkweight': first_chunkweight, 'txs': [first_chunk_tx["txid"]]}, {'chunkfee': second_chunk_tx["fee"], 'chunkweight': second_chunkweight, 'txs': [second_chunk_tx["txid"]]}]})
 
         # Third connected tx, even lower fee
-        third_chunk_tx = self.wallet.send_self_transfer(from_node=node, utxo_to_spend=second_chunk_tx["new_utxo"], fee_rate=Decimal("0.000001"))
+        third_chunk_tx = self.wallet.send_self_transfer(from_node=node, utxo_to_spend=second_chunk_tx["new_utxo"], fee_rate=min_relay_feerate)
         first_chunk_info = node.getmempoolcluster(first_chunk_tx["txid"])
         # output is same across same cluster transactions
         assert_equal(first_chunk_info, node.getmempoolcluster(third_chunk_tx["txid"]))

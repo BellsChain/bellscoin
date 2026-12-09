@@ -20,6 +20,7 @@ from test_framework.blocktools import (
 )
 from test_framework.descriptors import descsum_create
 from test_framework.extendedkey import ExtendedPrivateKey
+from test_framework.mempool_util import DEFAULT_INCREMENTAL_RELAY_FEE
 from test_framework.messages import (
     MAX_BIP125_RBF_SEQUENCE,
     MAX_SEQUENCE_NONFINAL,
@@ -828,10 +829,11 @@ def test_bumpfee_with_feerate_ignores_walletincrementalrelayfee(self, rbf_node, 
 
     # Ensure you can not fee bump if the fee_rate is more than original fee_rate but the additional fee does
     # not cover incrementalrelayfee for the size of the replacement transaction
-    assert_raises_rpc_error(-8, "Insufficient total fee", rbf_node.bumpfee, tx["txid"], {"fee_rate": 2.09})
+    incremental_sat_vb = Decimal(DEFAULT_INCREMENTAL_RELAY_FEE) / 1000
+    assert_raises_rpc_error(-8, "Insufficient total fee", rbf_node.bumpfee, tx["txid"], {"fee_rate": 2 + incremental_sat_vb - Decimal("0.01")})
 
     # You can fee bump as long as the new fee set from fee_rate is at least (original fee + incrementalrelayfee)
-    rbf_node.bumpfee(tx["txid"], {"fee_rate": 2.1})
+    rbf_node.bumpfee(tx["txid"], {"fee_rate": 2 + incremental_sat_vb})
     self.clear_mempool()
 
 

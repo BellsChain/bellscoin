@@ -10,8 +10,9 @@ from test_framework.messages import (
     MAX_BIP125_RBF_SEQUENCE,
 )
 from test_framework.test_framework import BitcoinTestFramework
-from test_framework.mempool_util import fill_mempool
+from test_framework.mempool_util import DEFAULT_INCREMENTAL_RELAY_FEE, fill_mempool
 from test_framework.util import (
+    get_fee,
     assert_greater_than_or_equal,
     assert_equal,
 )
@@ -159,7 +160,8 @@ class PackageRBFTest(BitcoinTestFramework):
         self.log.info("Check replacement pays for incremental bandwidth")
         _, placeholder_txns3 = self.create_simple_package(coin)
         package_3_size = sum([tx.get_vsize() for tx in placeholder_txns3])
-        incremental_sats_required = (Decimal(package_3_size * 0.1) / COIN).quantize(Decimal("0.00000001"))
+        # The incremental relay fee for the size of the package, rounded up as the node does
+        incremental_sats_required = get_fee(package_3_size, Decimal(DEFAULT_INCREMENTAL_RELAY_FEE) / COIN)
         incremental_sats_short = incremental_sats_required - Decimal("0.00000005")
         # Recreate the package with slightly higher fee once we know the size of the new package, but still short of required fee
         failure_package_hex3, failure_package_txns3 = self.create_simple_package(coin, parent_fee=DEFAULT_FEE, child_fee=DEFAULT_CHILD_FEE + incremental_sats_short)
