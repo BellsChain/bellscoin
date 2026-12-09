@@ -19,8 +19,10 @@
 #include <node/blockstorage.h>
 #include <primitives/block.h>
 #include <script/script.h>
+#include <serialize.h>
 #include <streams.h>
 #include <sync.h>
+#include <test/util/mining.h>
 #include <test/util/setup_common.h>
 #include <util/byte_units.h>
 #include <util/check.h>
@@ -348,6 +350,48 @@ BOOST_FIXTURE_TEST_CASE(txindex_reorg_keeps_stale_entries, TestChain100Setup)
     const auto reorg_bucket{BucketPositions(db, prefix)};
     BOOST_REQUIRE_EQUAL(reorg_bucket.size(), 2U);
     BOOST_CHECK(reorg_bucket.front() == original_bucket.front());
+
+    txindex.Stop();
+}
+
+// The header of a merge-mined block is followed on disk by its auxpow, so its
+// transactions do not start 80 bytes into the block.
+BOOST_FIXTURE_TEST_CASE(txindex_merge_mined_block, TestChain100Setup)
+{
+    ChainstateManager& chainman{*Assert(m_node.chainman)};
+    const CScript script{GetScriptForDestination(PKHash(coinbaseKey.GetPubKey()))};
+
+    const auto mine_merge_mined_block{[&](int first_coinbase) {
+        std::vector<CMutableTransaction> txns;
+        for (int i{first_coinbase}; i < first_coinbase + 3; ++i) {
+            txns.push_back(CreateValidMempoolTransaction(m_coinbase_txns[i], /*input_vout=*/0, /*input_height=*/i + 1, coinbaseKey, script, m_coinbase_txns[i]->vout[0].nValue - 10000, /*submit=*/false));
+        }
+        CBlock block{CreateBlock(txns, script)};
+        MineAuxpow(block, Params().GetConsensus());
+        BOOST_REQUIRE(block.auxpow);
+        BOOST_REQUIRE_EQUAL(block.vtx.size(), 4U);
+        BOOST_CHECK_GT(GetSerializeSize(static_cast<const CBlockHeader&>(block)), txindex::BLOCK_HEADER_SIZE);
+        BOOST_REQUIRE(chainman.ProcessNewBlock(std::make_shared<const CBlock>(block), /*force_processing=*/true, /*min_pow_checked=*/true, /*new_block=*/nullptr));
+        BOOST_REQUIRE(WITH_LOCK(cs_main, return chainman.ActiveTip()->GetBlockHash()) == block.GetHash());
+        return block;
+    }};
+
+    // One merge-mined block is in the chain when the index starts, one arrives later.
+    const CBlock before{mine_merge_mined_block(0)};
+    const CBlock plain_between{CreateAndProcessBlock({}, script)};
+
+    TxIndex txindex(interfaces::MakeChain(m_node), /*n_cache_size=*/1_MiB, /*f_memory=*/true);
+    BOOST_REQUIRE(txindex.Init());
+    txindex.Sync();
+
+    const CBlock after{mine_merge_mined_block(3)};
+    BOOST_CHECK(txindex.BlockUntilSyncedToCurrentChain());
+
+    for (const CBlock* block : {&before, &plain_between, &after}) {
+        for (const auto& tx : block->vtx) {
+            BOOST_CHECK(LookupTx(txindex, tx->GetHash()) == block->GetHash());
+        }
+    }
 
     txindex.Stop();
 }

@@ -11,14 +11,25 @@
 #include <vector>
 
 class CBlock;
+class CBlockHeader;
 class CBlockIndex;
 class CChainParams;
 class COutPoint;
 class CScript;
+namespace Consensus {
+struct Params;
+} // namespace Consensus
 namespace node {
 struct BlockCreateOptions;
 struct NodeContext;
 } // namespace node
+
+/**
+ * Give the block a valid proof of work as a merge-mined block: set the auxpow
+ * flag in its version and attach a minimal auxpow whose parent block meets
+ * the block's target. Everything else in the block must be final.
+ */
+void MineAuxpow(CBlockHeader& header, const Consensus::Params& params);
 
 /** Create a blockchain, starting from genesis */
 std::vector<std::shared_ptr<CBlock>> CreateBlockChain(size_t total_height, const CChainParams& params);

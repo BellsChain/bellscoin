@@ -44,7 +44,8 @@ constexpr uint8_t DB_TXINDEX{'t'};
 //! Empty value of a hashed txindex row, whose position is encoded in its key.
 inline constexpr std::array<std::byte, 0> EMPTY_VALUE{};
 
-//! Serialized size of a block header, the offset of the first byte after it.
+//! Serialized size of a block header that is not merge-mined, the offset of
+//! the first byte after it. A merge-mined block has its auxpow there.
 constexpr uint32_t BLOCK_HEADER_SIZE{80};
 
 //! The location of a transaction: the sequence number of the block that contains it

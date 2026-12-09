@@ -119,6 +119,7 @@ BASE_SCRIPTS = [
     'auxpow_invalidpow.py',
     'auxpow_zerohash.py',
     'auxpow_compatibility.py',
+    'auxpow_indexes.py',
     'feature_bells3_compat.py',
     'mempool_updatefromblock.py',
     'mempool_persist.py',

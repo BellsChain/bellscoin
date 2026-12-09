@@ -5,6 +5,7 @@
 #include <test/util/mining.h>
 
 #include <addresstype.h>
+#include <auxpow.h>
 #include <chain.h>
 #include <chainparams.h>
 #include <consensus/merkle.h>
@@ -16,6 +17,8 @@
 #include <primitives/block.h>
 #include <primitives/transaction.h>
 #include <script/script.h>
+#include <serialize.h>
+#include <streams.h>
 #include <sync.h>
 #include <test/util/script.h>
 #include <uint256.h>
@@ -24,7 +27,9 @@
 #include <validationinterface.h>
 #include <versionbits.h>
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -183,4 +188,41 @@ std::shared_ptr<CBlock> PrepareBlock(const NodeContext& node,
     block->hashMerkleRoot = BlockMerkleRoot(*block);
 
     return block;
+}
+
+void MineAuxpow(CBlockHeader& header, const Consensus::Params& params)
+{
+    header.SetAuxpowVersion(true);
+
+    // The coinbase of the parent block commits to the hash of this block: the
+    // merged mining header, the hash in the byte order it is displayed in, a
+    // merkle tree of size 1 and nonce 0.
+    const uint256 hash{header.GetHash()};
+    std::vector<unsigned char> commitment{std::begin(pchMergedMiningHeader), std::end(pchMergedMiningHeader)};
+    std::reverse_copy(hash.begin(), hash.end(), std::back_inserter(commitment));
+    const unsigned char size_and_nonce[]{1, 0, 0, 0, 0, 0, 0, 0};
+    commitment.insert(commitment.end(), std::begin(size_and_nonce), std::end(size_and_nonce));
+
+    CMutableTransaction coinbase;
+    coinbase.vin.resize(1);
+    coinbase.vin[0].prevout.SetNull();
+    coinbase.vin[0].scriptSig = CScript() << commitment;
+
+    CPureBlockHeader parent;
+    parent.nVersion = 1;
+    parent.hashMerkleRoot = coinbase.GetHash().ToUint256();
+    while (!CheckProofOfWork(parent.GetPoWHash(), header.nBits, params)) ++parent.nNonce;
+
+    // An auxpow is built from its serialized form: the transaction, an unused
+    // hash, the merkle branch of the transaction and its index, the merkle
+    // branch of this chain and its index, the parent block header.
+    DataStream stream;
+    stream << TX_WITH_WITNESS(CTransaction{coinbase}) << uint256{} << std::vector<uint256>{} << int32_t{0}
+           << std::vector<uint256>{} << int32_t{0} << parent;
+    auto auxpow{std::make_unique<CAuxPow>()};
+    stream >> TX_WITH_WITNESS(*auxpow);
+    Assert(stream.empty());
+    header.SetAuxpow(std::move(auxpow));
+    Assert(header.GetHash() == hash);
+    Assert(CheckProofOfWork(header, params));
 }
