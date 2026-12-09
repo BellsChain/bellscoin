@@ -91,6 +91,9 @@ EXACT = [
     ("CMakeLists.txt", 'set(CLIENT_NAME "Bitcoin Core")', 'set(CLIENT_NAME "Bells Core")', 1),
     ("CMakeLists.txt", 'set(CLIENT_BUGREPORT "https://github.com/bitcoin/bitcoin/issues")',
      'set(CLIENT_BUGREPORT "https://github.com/BellsChain/bellscoin/issues")', 1),
+    # Shown by --version: home page as in Bells 3.x, source at the repository of this tree.
+    ("CMakeLists.txt", 'HOMEPAGE_URL "https://bitcoincore.org/"', 'HOMEPAGE_URL "https://bellscoin.com/"', 1),
+    ("src/common/license_info.cpp", '"<https://github.com/bitcoin/bitcoin>"', '"<https://github.com/BellsChain/bellscoin>"', 1),
     ("src/clientversion.cpp", 'const std::string UA_NAME("Satoshi");', 'const std::string UA_NAME("Bells");', 1),
     ("src/common/args.cpp", '/ "Bitcoin";', '/ "Bells";', 2),
     ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),

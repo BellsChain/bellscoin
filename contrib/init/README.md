@@ -1,11 +1,11 @@
 Sample configuration files for:
 ```
-systemd: bitcoind.service
-Upstart: bitcoind.conf
-OpenRC:  bitcoind.openrc
-         bitcoind.openrcconf
-CentOS:  bitcoind.init
-macOS:   org.bitcoin.bitcoind.plist
+systemd: bellsd.service
+Upstart: bellsd.conf
+OpenRC:  bellsd.openrc
+         bellsd.openrcconf
+CentOS:  bellsd.init
+macOS:   org.bells.bellsd.plist
 ```
 have been made available to assist packagers in creating node packages here.
 
