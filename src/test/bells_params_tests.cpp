@@ -4,6 +4,7 @@
 
 #include <addresstype.h>
 #include <chainparams.h>
+#include <chainparamsbase.h>
 #include <consensus/amount.h>
 #include <consensus/consensus.h>
 #include <consensus/params.h>
@@ -181,6 +182,23 @@ BOOST_AUTO_TEST_CASE(fixed_seeds)
     const auto main_seeds{seeds_of(ChainType::MAIN).first};
     BOOST_CHECK_EQUAL(main_seeds.front().ToStringAddrPort(), "3.212.41.153:19919");
     BOOST_CHECK_EQUAL(main_seeds.back().ToStringAddrPort(), "64.20.53.98:19919");
+}
+
+/** Where a node keeps the data of each chain, and the default RPC ports: as in
+ *  Bells 3.x, so that a node that is upgraded finds its chain and wallets. */
+BOOST_AUTO_TEST_CASE(data_directories_and_rpc_ports)
+{
+    struct Expected { ChainType chain; std::string data_dir; uint16_t rpc_port; };
+    for (const auto& [chain, data_dir, rpc_port] : {
+             Expected{ChainType::MAIN, "", 8332},
+             Expected{ChainType::TESTNET, "testnet", 18332}, // the base has "testnet3"
+             Expected{ChainType::SIGNET, "signet", 38332},
+             Expected{ChainType::REGTEST, "regtest", 18443},
+         }) {
+        const auto base_params{CreateBaseChainParams(chain)};
+        BOOST_CHECK_EQUAL(base_params->DataDir(), data_dir);
+        BOOST_CHECK_EQUAL(base_params->RPCPort(), rpc_port);
+    }
 }
 
 BOOST_AUTO_TEST_CASE(consensus_parameters)

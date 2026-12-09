@@ -504,7 +504,7 @@ class ConfArgsTest(BitcoinTestFramework):
         self.log.info("Test -acceptstalefeeestimates option support")
         conf_file = self.nodes[0].datadir_path / "bells.conf"
         # signet and testnet4 are refused before this option is looked at: see test_available_chains
-        for chain, chain_name in {("main", ""), ("test", "testnet3")}:
+        for chain, chain_name in {("main", ""), ("test", "testnet")}:
             util.write_config(conf_file, n=0, chain=chain_name, extra_config='acceptstalefeeestimates=1\n')
             self.nodes[0].assert_start_raises_init_error(expected_msg=f'Error: acceptstalefeeestimates is not supported on {chain} chain.')
         util.write_config(conf_file, n=0, chain="regtest")  # Reset to regtest
@@ -514,7 +514,7 @@ class ConfArgsTest(BitcoinTestFramework):
         t3_warning_log = "Support for testnet3 is deprecated"
 
         self.log.debug("A testnet node starts, without Bitcoin's testnet3 deprecation warning")
-        self.nodes[0].chain = 'testnet3'
+        self.nodes[0].chain = 'testnet'
         self.nodes[0].replace_in_config([('regtest=', 'testnet='), ('[regtest]', '[test]')])
         with self.nodes[0].assert_debug_log([], unexpected_msgs=[t3_warning_log]):
             self.start_node(0)
