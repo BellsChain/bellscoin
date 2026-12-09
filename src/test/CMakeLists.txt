@@ -87,6 +87,8 @@ add_executable(test_bitcoin
   pool_tests.cpp
   pow_tests.cpp
   pq_library_tests.cpp
+  pqhd_kdf_tests.cpp
+  pqhd_keygen_tests.cpp
   prevector_tests.cpp
   quantum_script_tests.cpp
   quantum_sighash_tests.cpp

@@ -137,6 +137,8 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   policy/feerate.cpp
   policy/policy.cpp
   pow.cpp
+  pq/pqhd_kdf.cpp
+  pq/pqhd_keygen.cpp
   protocol.cpp
   psbt.cpp
   rpc/rawtransaction_util.cpp

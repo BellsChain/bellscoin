@@ -28,4 +28,10 @@ It needs no network.
   `bells_quantum`.
 - The C files are compiled with their own set of options (`pq_c_interface` in
   `CMakeLists.txt`), because the rest of the build compiles C only inside secp256k1.
-- The key derivation of the wallet (`pqhd_*` in Tidecoin) is not part of this directory yet.
+- The key derivation of the wallet (`pqhd_kdf.*`, `pqhd_keygen.*`, `pqhd_params.h`) is
+  Tidecoin's construction with other fixed inputs: the five labels that go into the
+  hashes start with "Bells" instead of "Tidecoin", the coin type is 762 (Bells in
+  SLIP-0044; 1 on test networks), and there is one purpose number, 10002, because
+  PQ keys are used by one output type. The same seed therefore gives other keys than
+  in a Tidecoin wallet. The declarations of the key generation are in
+  `pqhd_keygen.h`, not in `pq_api.h`, which the script interpreter includes.
