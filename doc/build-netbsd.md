@@ -2,7 +2,7 @@
 
 Bitcoin Core is supported on all [supported NetBSD releases](https://www.netbsd.org/releases/).
 
-This guide describes how to build bitcoind, command-line utilities, and GUI on the latest release.
+This guide describes how to build bellsd, command-line utilities, and GUI on the latest release.
 
 ## Preparation
 

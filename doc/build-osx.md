@@ -2,7 +2,7 @@
 
 **Updated for MacOS [26](https://www.apple.com/os/macos/)**
 
-This guide describes how to build bitcoind, command-line utilities, and GUI on macOS.
+This guide describes how to build bellsd, command-line utilities, and GUI on macOS.
 
 ## Preparation
 
@@ -185,14 +185,14 @@ cmake --build build --target deploy
 
 ## Running Bitcoin Core
 
-Bitcoin Core should now be available at `./build/bin/bitcoind`.
-If you compiled support for the GUI, it should be available at `./build/bin/bitcoin-qt`.
+Bitcoin Core should now be available at `./build/bin/bellsd`.
+If you compiled support for the GUI, it should be available at `./build/bin/bells-qt`.
 
 There is also a multifunction command line interface at `./build/bin/bitcoin`
 supporting subcommands like `bitcoin node`, `bitcoin gui`, `bitcoin rpc`, and
 others that can be listed with `bitcoin help`.
 
-The first time you run `bitcoind` or `bitcoin-qt`, it will start downloading the blockchain.
+The first time you run `bellsd` or `bells-qt`, it will start downloading the blockchain.
 This process could take many hours, or even days on slower than average systems.
 
 By default, blockchain and wallet data files will be stored in:
@@ -206,9 +206,9 @@ Before running, you may create an empty configuration file:
 ```shell
 mkdir -p "/Users/${USER}/Library/Application Support/Bitcoin"
 
-touch "/Users/${USER}/Library/Application Support/Bitcoin/bitcoin.conf"
+touch "/Users/${USER}/Library/Application Support/Bitcoin/bells.conf"
 
-chmod 600 "/Users/${USER}/Library/Application Support/Bitcoin/bitcoin.conf"
+chmod 600 "/Users/${USER}/Library/Application Support/Bitcoin/bells.conf"
 ```
 
 You can monitor the download process by looking at the debug.log file:
@@ -220,8 +220,8 @@ tail -f $HOME/Library/Application\ Support/Bitcoin/debug.log
 ## Other commands:
 
 ```shell
-./build/bin/bitcoind -daemon      # Starts the bitcoin daemon.
-./build/bin/bitcoin-cli --help    # Outputs a list of command-line options.
-./build/bin/bitcoin-cli help      # Outputs a list of RPC commands when the daemon is running.
-./build/bin/bitcoin-qt -server # Starts the bitcoin-qt server mode, allows bitcoin-cli control
+./build/bin/bellsd -daemon      # Starts the bitcoin daemon.
+./build/bin/bells-cli --help    # Outputs a list of command-line options.
+./build/bin/bells-cli help      # Outputs a list of RPC commands when the daemon is running.
+./build/bin/bells-qt -server # Starts the bells-qt server mode, allows bells-cli control
 ```

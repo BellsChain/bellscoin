@@ -13,10 +13,10 @@ When using a hardware wallet, consult the manufacturer website for (alternative)
 Start Bitcoin Core:
 
 ```sh
-bitcoind -signer=../HWI/hwi.py
+bellsd -signer=../HWI/hwi.py
 ```
 
-`bitcoin node` can also be substituted for `bitcoind`.
+`bitcoin node` can also be substituted for `bellsd`.
 
 ### Device setup
 
@@ -27,7 +27,7 @@ Follow the hardware manufacturers instructions for the initial device setup, as 
 Get a list of signing devices / services:
 
 ```sh
-bitcoin-cli enumeratesigners
+bells-cli enumeratesigners
 ```
 
 ```
@@ -49,15 +49,15 @@ Create a wallet, this automatically imports the public keys:
 bitcoin rpc createwallet wallet_name="hww2" disable_private_keys=true descriptors=true external_signer=true
 ```
 
-Creation of the external wallet can be confirmed with `getwalletinfo`, which will report `"external_signer": true`. These commands can also be executed using `bitcoin-qt` Debug Console instead of using `bitcoin rpc` or `bitcoin-cli`.
+Creation of the external wallet can be confirmed with `getwalletinfo`, which will report `"external_signer": true`. These commands can also be executed using `bells-qt` Debug Console instead of using `bitcoin rpc` or `bells-cli`.
 
 ### Verify an address
 
 Display an address on the device:
 
 ```sh
-bitcoin-cli -rpcwallet=<walletname> getnewaddress
-bitcoin-cli -rpcwallet=<walletname> walletdisplayaddress <address>
+bells-cli -rpcwallet=<walletname> getnewaddress
+bells-cli -rpcwallet=<walletname> walletdisplayaddress <address>
 ```
 
 Replace `<address>` with the result of `getnewaddress`.

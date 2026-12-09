@@ -2,7 +2,7 @@
 
 Bitcoin Core is supported on all [supported FreeBSD releases](https://www.freebsd.org/security/#sup).
 
-This guide describes how to build bitcoind, command-line utilities, and GUI on the most recent production release.
+This guide describes how to build bellsd, command-line utilities, and GUI on the most recent production release.
 
 ## Preparation
 

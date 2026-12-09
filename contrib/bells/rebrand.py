@@ -18,7 +18,8 @@ by these names then do not conflict.
 
 The GUI is covered except for its translations (src/qt/locale): a translated
 text whose English source changed is shown in English until it is translated
-again. Documentation under doc/ is not covered.
+again. In the documentation under doc/ only the names of programs, files and
+the currency unit are changed; its text is still that of the upstream project.
 """
 
 import argparse
@@ -37,6 +38,12 @@ EXCLUDE = [
     "src/minisketch/", "src/secp256k1/", "src/qt/locale/", "src/test/data/",
     "test/functional/data/", "test/lint/",
 ]
+
+# Documentation: only the token rules are applied (no prose rule), because a
+# sentence about the upstream project does not become true by changing a name.
+DOC_SCOPE = ["doc"]
+DOC_SUFFIXES = {".md", ".txt"}
+DOC_EXCLUDE = ["doc/release-notes", "doc/man/"]
 
 # Not preceded by a word character or a dot (attribute access such as
 # `paths.bitcoind` in the test framework is derived from environment variable
@@ -196,6 +203,17 @@ def tracked_files():
         yield rel
 
 
+def doc_files():
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--"] + DOC_SCOPE,
+                         capture_output=True, text=True, check=True).stdout
+    for rel in out.splitlines():
+        if pathlib.PurePosixPath(rel).suffix not in DOC_SUFFIXES:
+            continue
+        if any(rel.startswith(prefix) for prefix in DOC_EXCLUDE):
+            continue
+        yield rel
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="report files that would change and exit 1 if any")
@@ -227,6 +245,14 @@ def main():
             new = PROSE.sub(lambda m: m.group(1) + "ells", new)
         else:
             new = prose(new)
+        if new != text:
+            changes[rel] = new
+
+    for rel in doc_files():
+        text = read(rel)
+        new = text
+        for pattern, replacement in TOKEN_RULES:
+            new = pattern.sub(replacement, new)
         if new != text:
             changes[rel] = new
 

@@ -115,7 +115,7 @@ Coins received by the wallet must have at least 1 confirmation before they can b
 ```bash
 receiving_address=$(./build/bin/bitcoin rpc -signet -rpcwallet="multisig_wallet_01" getnewaddress)
 
-./contrib/signet/getcoins.py -c ./build/bin/bitcoin-cli -a $receiving_address
+./contrib/signet/getcoins.py -c ./build/bin/bells-cli -a $receiving_address
 ```
 
 To copy the receiving address onto the clipboard, use the following command. This can be useful when getting coins via the signet faucet mentioned above.

@@ -62,7 +62,7 @@ for use in the upcoming release.
 
 The ASMap version is the SHA256 hash of the encoded data, so it matches the
 output of `sha256sum` on the file and the hash attested in the asmap-data
-repository. On startup, `bitcoind` logs the version of the ASMap it is using:
+repository. On startup, `bellsd` logs the version of the ASMap it is using:
 
 ```
 Using asmap version <hash> for IP bucketing

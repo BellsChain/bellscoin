@@ -2,7 +2,7 @@
 
 Bitcoin Core is supported on [the two most recent OpenBSD releases](https://www.openbsd.org/faq/faq5.html#Flavors).
 
-This guide describes how to build bitcoind, command-line utilities, and GUI on the latest release.
+This guide describes how to build bellsd, command-line utilities, and GUI on the latest release.
 
 ## Preparation
 

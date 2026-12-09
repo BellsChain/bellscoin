@@ -77,7 +77,7 @@ CJDNS peers than Tor or IP ones. Therefore, using CJDNS alone without other
 networks is discouraged: a node may be unable to fill its outbound connection slots
 but will repeatedly try the few addresses it knows and is more susceptible to
 [Sybil attacks](https://en.bitcoin.it/wiki/Weaknesses#Sybil_attack).
-You can use `bitcoin-cli -addrinfo` to see the
+You can use `bells-cli -addrinfo` to see the
 number of CJDNS addresses known to your node.
 
 In general, a node can be run with both an onion service and CJDNS (or any/all
@@ -92,9 +92,9 @@ There are several ways to see your CJDNS address in Bitcoin Core:
 - in the "Local addresses" output of CLI `-netinfo`
 - in the "localaddresses" output of RPC `getnetworkinfo`
 
-To see which CJDNS peers your node is connected to, use `bitcoin-cli -netinfo 4`
-or the `getpeerinfo` RPC (i.e. `bitcoin-cli getpeerinfo`).
+To see which CJDNS peers your node is connected to, use `bells-cli -netinfo 4`
+or the `getpeerinfo` RPC (i.e. `bells-cli getpeerinfo`).
 
-You can use the `getnodeaddresses` RPC to fetch a number of CJDNS peers known to your node; run `bitcoin-cli help getnodeaddresses` for details.
+You can use the `getnodeaddresses` RPC to fetch a number of CJDNS peers known to your node; run `bells-cli help getnodeaddresses` for details.
 
-`bitcoin rpc` can also be substituted for `bitcoin-cli`.
+`bitcoin rpc` can also be substituted for `bells-cli`.
