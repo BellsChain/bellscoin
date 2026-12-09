@@ -111,6 +111,10 @@ EXACT = [
     # Shown by --version: home page as in Bells 3.x, source at the repository of this tree.
     ("CMakeLists.txt", 'HOMEPAGE_URL "https://bitcoincore.org/"', 'HOMEPAGE_URL "https://bellscoin.com/"', 1),
     ("src/common/license_info.cpp", '"<https://github.com/bitcoin/bitcoin>"', '"<https://github.com/BellsChain/bellscoin>"', 1),
+    # Name of the unit test module, shown in its summary line.
+    ("src/test/main.cpp", '#define BOOST_TEST_MODULE Bitcoin Core Test Suite', '#define BOOST_TEST_MODULE Bells Core Test Suite', 1),
+    # Shown when a tool ends with an unexpected error: "<name> in WalletAppInit()".
+    ("src/util/exception.cpp", 'const char* pszModule = "bitcoin";', 'const char* pszModule = "bells";', 1),
     ("src/clientversion.cpp", 'const std::string UA_NAME("Satoshi");', 'const std::string UA_NAME("Bells");', 1),
     ("src/common/args.cpp", '/ "Bitcoin";', '/ "Bells";', 2),
     ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),

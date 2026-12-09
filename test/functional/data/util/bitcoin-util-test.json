@@ -53,16 +53,16 @@
   {
     "exec": "./bitcoin-util",
     "args": ["-signet", "getchainparams"],
-    "return_code": 0,
-    "output_cmp": "getchainparams-signet.json",
-    "description": "getchainparams returns signet info"
+    "return_code": 1,
+    "error_txt": "Error: The signet chain is not available in Bells. Use -testnet or -regtest.",
+    "description": "signet is refused: Bells has no signet"
   },
   {
     "exec": "./bitcoin-util",
     "args": ["-signet", "-signetchallenge=512102f7561d208dd9ae99bf497273e16f389bdbd6c4742ddb8e6b216e64fa2928ad8f51ae", "getchainparams"],
-    "return_code": 0,
-    "output_cmp": "getchainparams-signet-custom.json",
-    "description": "getchainparams returns custom signet info"
+    "return_code": 1,
+    "error_txt": "Error: The signet chain is not available in Bells. Use -testnet or -regtest.",
+    "description": "signet with a custom challenge is refused: Bells has no signet"
   },
   {
     "exec": "./bitcoin-util",

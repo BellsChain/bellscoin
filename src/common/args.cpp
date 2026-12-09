@@ -909,7 +909,14 @@ void ArgsManager::SetConfigFilePath(fs::path path)
 ChainType ArgsManager::GetChainType() const
 {
     std::variant<ChainType, std::string> arg = GetChainArg();
-    if (auto* parsed = std::get_if<ChainType>(&arg)) return *parsed;
+    if (auto* parsed = std::get_if<ChainType>(&arg)) {
+        // Bells has no signet. The options stay known so that a configuration
+        // which asks for signet gets this error and not another chain.
+        if (*parsed == ChainType::SIGNET) {
+            throw std::runtime_error("The signet chain is not available in Bells. Use -testnet or -regtest.");
+        }
+        return *parsed;
+    }
     throw std::runtime_error(strprintf("Unknown chain %s.", std::get<std::string>(arg)));
 }
 

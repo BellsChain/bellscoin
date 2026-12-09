@@ -527,10 +527,14 @@ class ConfArgsTest(BitcoinTestFramework):
         self.nodes[0].replace_in_config([('testnet=1', 'chain=testnet4')])
         self.nodes[0].assert_start_raises_init_error(expected_msg='Error: Unknown chain testnet4.')
 
-        self.log.debug("Bitcoin's signet has no valid proof of work under scrypt: the node refuses it")
+        self.log.debug("Bells has no signet: the node refuses it, asked for as signet=1 or as chain=signet")
+        no_signet = 'Error: The signet chain is not available in Bells. Use -testnet or -regtest.'
         self.nodes[0].chain = 'signet'
         self.nodes[0].replace_in_config([('chain=testnet4', 'signet=1'), ('[test]', '[signet]')])
-        self.nodes[0].assert_start_raises_init_error(expected_msg='Error: The signet chain is not available in Bells. Use -testnet or -regtest.')
+        self.nodes[0].assert_start_raises_init_error(expected_msg=no_signet)
+        self.nodes[0].replace_in_config([('signet=1', 'chain=signet')])
+        self.nodes[0].assert_start_raises_init_error(expected_msg=no_signet)
+        self.nodes[0].replace_in_config([('chain=signet', 'signet=1')])
 
         self.log.debug("Reset to regtest")
         self.nodes[0].chain = 'regtest'

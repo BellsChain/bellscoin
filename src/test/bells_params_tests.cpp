@@ -6,6 +6,7 @@
 #include <chainparams.h>
 #include <chain.h>
 #include <chainparamsbase.h>
+#include <common/args.h>
 #include <consensus/amount.h>
 #include <consensus/consensus.h>
 #include <consensus/params.h>
@@ -202,6 +203,41 @@ BOOST_AUTO_TEST_CASE(data_directories_and_rpc_ports)
         BOOST_CHECK_EQUAL(base_params->DataDir(), data_dir);
         BOOST_CHECK_EQUAL(base_params->RPCPort(), rpc_port);
     }
+}
+
+/** Bells has no signet. Every program selects its chain with
+ *  ArgsManager::GetChainType(), which refuses it however it is asked for. */
+BOOST_AUTO_TEST_CASE(signet_is_refused)
+{
+    const auto chain_of = [](const std::vector<const char*>& options) {
+        ArgsManager args;
+        SetupChainParamsBaseOptions(args);
+        std::vector<const char*> argv{"test"};
+        argv.insert(argv.end(), options.begin(), options.end());
+        std::string error;
+        BOOST_REQUIRE_MESSAGE(args.ParseParameters(argv.size(), argv.data(), error), error);
+        return args.GetChainType();
+    };
+    const auto refused = [](const std::runtime_error& e) {
+        return std::string{e.what()} == "The signet chain is not available in Bells. Use -testnet or -regtest.";
+    };
+    BOOST_CHECK_EXCEPTION(chain_of({"-signet"}), std::runtime_error, refused);
+    BOOST_CHECK_EXCEPTION(chain_of({"-chain=signet"}), std::runtime_error, refused);
+    BOOST_CHECK_EXCEPTION(chain_of({"-signet", "-signetchallenge=51"}), std::runtime_error, refused);
+
+    // The other chains are selected as before.
+    BOOST_CHECK(chain_of({}) == ChainType::MAIN);
+    BOOST_CHECK(chain_of({"-testnet"}) == ChainType::TESTNET);
+    BOOST_CHECK(chain_of({"-chain=test"}) == ChainType::TESTNET);
+    BOOST_CHECK(chain_of({"-regtest"}) == ChainType::REGTEST);
+    // An option of signet alone does not select a chain.
+    BOOST_CHECK(chain_of({"-signetchallenge=51"}) == ChainType::MAIN);
+
+    // Not advertised: the help of the chain options does not name signet.
+    ArgsManager args;
+    SetupChainParamsBaseOptions(args);
+    BOOST_CHECK(args.GetHelpMessage().find("signet") == std::string::npos);
+    BOOST_CHECK(args.GetHelpMessage().find("-testnet") != std::string::npos);
 }
 
 namespace {

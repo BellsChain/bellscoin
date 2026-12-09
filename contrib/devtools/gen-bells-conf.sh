@@ -76,9 +76,6 @@ cat >> "${EXAMPLE_CONF_FILE}" << 'EOF'
 # Options for testnet
 [test]
 
-# Options for signet
-[signet]
-
 # Options for regtest
 [regtest]
 EOF
