@@ -1,79 +1,43 @@
-Bitcoin Core integration/staging tree
-=====================================
+<h1 align="center">
+Bells Core [BEL]
+</h1>
 
-https://bitcoincore.org
+<div align="center">
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+[![BellsBadge](https://img.shields.io/badge/Bells-Coin-blue)](https://bellscoin.com)
+[![MuchWow](https://img.shields.io/badge/OG-Coin-yellow.svg)](https://bellscoin.com)
 
-What is Bitcoin Core?
----------------------
+</div>
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+## This branch contains Bells Core 4.0, in development. It is not released.
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+## What is Bells?
+Bells is a joke cryptocurrency referencing the "Bells" currency in Animal Crossing. Created by Billy Markus in 2013 right before Dogecoin and revived in 2023, it's Dogecoin's older brother. The shared "Nintondo" mention - a playful nod to Nintendo - in both genesis blocks underscores their sibling connection. 
 
-License
--------
+[Visit blockchain explorer](https://nintondo.io/bells/mainnet/explorer)
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/license/MIT.
+## Development and contributions
+Developers work in their own trees, then submit pull requests when they think their feature or bug fix is ready.
 
-Development Process
--------------------
+## Usage 💻
+To start your journey with Bells Core, see the [installation guide](INSTALL.md).
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+The JSON-RPC API provided by Bells Core is self-documenting and can be browsed with `bells-cli help`, while detailed information for each command can be viewed with `bells-cli help <command>`. Alternatively, see the [Bitcoin Core documentation](https://developer.bitcoin.org/reference/rpc/) - which implements a similar protocol - to get a browsable version.
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+## Frequently Asked Questions
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+### How many Bells can exist?
+Infinite.
 
-Testing
--------
+But supply is effectively capped by the low block reward. Currently, with the block subsidy at only 2 BEL per block and a circulating supply of approximately 61M BEL, about 1M BEL are produced per year. At this rate, it would take around 430 years to reach a supply of 500M BEL.
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+### Ports
+| Function | mainnet | testnet | regtest |
+| :------- |--------:| ------: | ------: |
+| P2P      |   19919 |   29919 |   18444 |
+| RPC      |    8332 |   18332 |   18443 |
 
-### Automated Testing
-
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
-
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
-
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
-
-### Manual Quality Assurance (QA) Testing
-
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+## License ⚖️
+Bells Core is released under the terms of the MIT license. See
+[COPYING](COPYING) for more information or see
+[opensource.org](https://opensource.org/licenses/MIT)
