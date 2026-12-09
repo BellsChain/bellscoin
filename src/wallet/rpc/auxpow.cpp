@@ -9,6 +9,8 @@
 #include <rpc/util.h>
 #include <script/script.h>
 #include <sync.h>
+#include <uint256.h>
+#include <util/check.h>
 #include <wallet/rpc/util.h>
 #include <wallet/wallet.h>
 #include <wallet/walletutil.h>
@@ -94,12 +96,12 @@ RPCMethod getauxblock()
         if (pwallet->m_aux_mining_script && pwallet->m_aux_mining_script->script == script) {
             auto& mining_script{*pwallet->m_aux_mining_script};
             // Blocks for an earlier tip can no longer be submitted.
-            const std::string& tip{result["previousblockhash"].get_str()};
+            const uint256 tip{*CHECK_NONFATAL(uint256::FromHex(result["previousblockhash"].get_str()))};
             if (mining_script.tip != tip) {
                 mining_script.block_hashes.clear();
                 mining_script.tip = tip;
             }
-            mining_script.block_hashes.insert(result["hash"].get_str());
+            mining_script.block_hashes.insert(*CHECK_NONFATAL(uint256::FromHex(result["hash"].get_str())));
         }
         return result;
     }
@@ -108,8 +110,11 @@ RPCMethod getauxblock()
     const bool accepted{pwallet->chain().submitAuxBlock(hash, request.params[1].get_str())};
     if (accepted) {
         // The address has received a payment; the next block gets a new one.
+        // The node reads the hash as a number, in any letter case, so the
+        // comparison here is of numbers too.
+        const uint256 block_hash{*CHECK_NONFATAL(uint256::FromHex(hash))};
         LOCK(pwallet->cs_wallet);
-        if (pwallet->m_aux_mining_script && pwallet->m_aux_mining_script->block_hashes.contains(hash)) {
+        if (pwallet->m_aux_mining_script && pwallet->m_aux_mining_script->block_hashes.contains(block_hash)) {
             pwallet->m_aux_mining_script.reset();
         }
     }

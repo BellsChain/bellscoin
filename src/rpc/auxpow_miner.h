@@ -31,7 +31,8 @@ struct NodeContext;
  * submitauxblock finds the block a solved auxpow belongs to.
  *
  * A miner that asks again gets the same block, until the tip changes or, at
- * the earliest a minute after the last block was built, the mempool does.
+ * the earliest a minute after that block was built, the mempool does. Each
+ * coinbase script has its own block and its own minute.
  * All blocks built on the current tip can be submitted.
  */
 class AuxpowMiner
@@ -61,13 +62,17 @@ private:
     mutable Mutex m_mutex;
     //! Every block built on m_tip, by hash.
     std::map<uint256, Work> m_blocks GUARDED_BY(m_mutex);
+    struct Current {
+        Work work;
+        //! State of the mempool before the block was built
+        unsigned int transactions_updated{0};
+        //! Time when the block was built
+        int64_t time{0};
+    };
     //! The latest block per coinbase script.
-    std::map<CScript, Work> m_current GUARDED_BY(m_mutex);
+    std::map<CScript, Current> m_current GUARDED_BY(m_mutex);
     //! The block that the blocks above build on.
     uint256 m_tip GUARDED_BY(m_mutex);
-    //! State of the mempool and time when the last block was built.
-    unsigned int m_transactions_updated_last GUARDED_BY(m_mutex){0};
-    int64_t m_start_time GUARDED_BY(m_mutex){0};
 };
 
 /**

@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from test_framework.messages import (
     CHAIN_ID,
+    COIN,
     create_auxpow,
 )
 from test_framework.test_framework import BitcoinTestFramework
@@ -58,6 +59,7 @@ class AuxpowMiningTest(BitcoinTestFramework):
     def run_test(self):
         self.test_getauxblock()
         self.test_create_submit_auxblock()
+        self.test_block_per_address_is_refreshed()
 
     def test_common(self, create, submit):
         """The part shared by getauxblock and the createauxblock / submitauxblock pair."""
@@ -190,6 +192,19 @@ class AuxpowMiningTest(BitcoinTestFramework):
         assert addr3 not in (addr1, addr2)
         assert self.nodes[0].getaddressinfo(addr3)["ismine"]
 
+        # The hash of a submission can be written in upper case. The block
+        # is accepted, so the next one pays to another address.
+        auxblock = create()
+        assert auxblock["hash"].upper() != auxblock["hash"]
+        assert_equal(submit(auxblock["hash"].upper(), compute_auxpow(auxblock, True)), True)
+        assert_equal(self.nodes[0].getbestblockhash(), auxblock["hash"])
+        hash5 = mine_auxpow_block(create, submit)
+        self.sync_all()
+        addr4 = get_coinbase_addr(self.nodes[1], auxblock["hash"])
+        addr5 = get_coinbase_addr(self.nodes[1], hash5)
+        assert addr4 != addr5
+        assert addr4 not in (addr1, addr2, addr3)
+
         # A hash alone is neither a request for work nor a submission
         assert_raises_rpc_error(-8, "getauxblock takes either no arguments, or the hash and the auxpow", self.nodes[0].getauxblock, hash3)
 
@@ -243,6 +258,60 @@ class AuxpowMiningTest(BitcoinTestFramework):
         assert_equal(fork[0]["status"], "valid-headers")
         self.nodes[0].createauxblock(addr1)
         assert_raises_rpc_error(-8, "block hash unknown", submit, auxblock1["hash"], compute_auxpow(auxblock1, True))
+
+    def test_block_per_address_is_refreshed(self):
+        self.log.info("createauxblock: the block of each address follows the mempool")
+        node = self.nodes[0]
+        addr1 = node.get_deterministic_priv_key().address
+        addr2 = self.nodes[1].get_deterministic_priv_key().address
+        self.generate(node, 1)
+        now = node.getblockheader(node.getbestblockhash())["time"] + 10
+        node.setmocktime(now)
+
+        first = node.createauxblock(addr1)
+        txid = node.sendtoaddress(addr2, 1)
+        fee = -node.gettransaction(txid)["fee"]
+        assert fee > 0
+        # A new transaction alone does not make a new block in the first minute.
+        node.setmocktime(now + 60)
+        assert_equal(node.createauxblock(addr1), first)
+
+        # After that, another address gets a block with the transaction ...
+        node.setmocktime(now + 61)
+        other = node.createauxblock(addr2)
+        assert_equal(other["coinbasevalue"], first["coinbasevalue"] + int(fee * COIN))
+        # ... and so does the first address. That the other address has a
+        # block as new as the mempool says nothing about this one.
+        second = node.createauxblock(addr1)
+        assert second["hash"] != first["hash"]
+        assert_equal(second["coinbasevalue"], other["coinbasevalue"])
+
+        # Without a change in the mempool the blocks stay, however long it takes.
+        node.setmocktime(now + 1000)
+        assert_equal(node.createauxblock(addr1), second)
+        assert_equal(node.createauxblock(addr2), other)
+
+        # The minute of an address starts with its own block. After another
+        # transaction, the address whose block is old enough gets a new one,
+        # and the address that got its block 40 seconds ago does not.
+        addr3 = self.nodes[1].getnewaddress()
+        node.setmocktime(now + 1030)
+        third = node.createauxblock(addr3)
+        assert_equal(third["coinbasevalue"], second["coinbasevalue"])
+        txid2 = node.sendtoaddress(addr2, 1)
+        fee2 = -node.gettransaction(txid2)["fee"]
+        node.setmocktime(now + 1070)
+        refreshed = node.createauxblock(addr1)
+        assert_equal(refreshed["coinbasevalue"], second["coinbasevalue"] + int(fee2 * COIN))
+        assert_equal(node.createauxblock(addr3), third)
+        node.setmocktime(now + 1091)
+        assert_equal(node.createauxblock(addr3)["coinbasevalue"], refreshed["coinbasevalue"])
+
+        # Every block handed out for this tip can still be submitted.
+        assert_equal(node.submitauxblock(first["hash"], compute_auxpow(first, True)), True)
+        assert_equal(node.getbestblockhash(), first["hash"])
+        node.setmocktime(0)
+        self.sync_all()
 
 
 if __name__ == '__main__':

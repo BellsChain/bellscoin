@@ -44,10 +44,13 @@ AuxpowMiner::Work AuxpowMiner::GetCurrentBlock(ChainstateManager& chainman, inte
         m_tip = tip;
     }
 
+    // Read before the block is built: a transaction that comes in while the
+    // block is built may not be in it, and has to count as a change.
+    const unsigned int transactions_updated{mempool.GetTransactionsUpdated()};
     const auto current{m_current.find(coinbase_script)};
     if (current != m_current.end() &&
-        (mempool.GetTransactionsUpdated() == m_transactions_updated_last || GetTime() - m_start_time <= 60)) {
-        return current->second;
+        (transactions_updated == current->second.transactions_updated || GetTime() - current->second.time <= 60)) {
+        return current->second.work;
     }
 
     auto block_template{mining.createNewBlock({.coinbase_output_script = coinbase_script}, /*cooldown=*/false)};
@@ -60,8 +63,6 @@ AuxpowMiner::Work AuxpowMiner::GetCurrentBlock(ChainstateManager& chainman, inte
         m_current.clear();
         m_tip = block.hashPrevBlock;
     }
-    m_transactions_updated_last = mempool.GetTransactionsUpdated();
-    m_start_time = GetTime();
 
     block.hashMerkleRoot = BlockMerkleRoot(block);
     block.SetAuxpowVersion(true);
@@ -70,7 +71,7 @@ AuxpowMiner::Work AuxpowMiner::GetCurrentBlock(ChainstateManager& chainman, inte
     work.height = WITH_LOCK(::cs_main, return Assert(chainman.m_blockman.LookupBlockIndex(block.hashPrevBlock))->nHeight + 1);
     work.block = std::make_shared<const CBlock>(std::move(block));
     m_blocks[work.block->GetHash()] = work;
-    m_current[coinbase_script] = work;
+    m_current[coinbase_script] = {.work = work, .transactions_updated = transactions_updated, .time = GetTime()};
     return work;
 }
 

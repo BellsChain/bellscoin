@@ -26,6 +26,13 @@ class RPCGenerateTest(BitcoinTestFramework):
     def test_generatetoaddress(self):
         self.generatetoaddress(self.nodes[0], 1, 'mneYUmWYsuk7kySiURxCi3AGxrAqZxLgPZ')
         assert_raises_rpc_error(-5, "Invalid address", self.generatetoaddress, self.nodes[0], 1, '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy')
+        # maxtries is a number of tries: not negative, and not limited to 31 bits
+        address = 'mneYUmWYsuk7kySiURxCi3AGxrAqZxLgPZ'
+        assert_raises_rpc_error(-1, "JSON integer out of range", self.generatetoaddress, self.nodes[0], 1, address, -1)
+        assert_equal(len(self.generatetoaddress(self.nodes[0], 1, address, 2**31)), 1)
+        assert_equal(len(self.generatetoaddress(self.nodes[0], 1, address, 2**64 - 1)), 1)
+        assert_raises_rpc_error(-1, "JSON integer out of range", self.generatetoaddress, self.nodes[0], 1, address, 2**64)
+        assert_equal(self.generatetoaddress(self.nodes[0], 1, address, 0), [])
 
     def test_generateblock(self):
         node = self.nodes[0]

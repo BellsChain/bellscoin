@@ -725,8 +725,8 @@ public:
     struct AuxMiningScript {
         CScript script;
         //! The tip that the blocks below build on.
-        std::string tip;
-        std::set<std::string> block_hashes;
+        uint256 tip;
+        std::set<uint256> block_hashes;
     };
     std::optional<AuxMiningScript> m_aux_mining_script GUARDED_BY(cs_wallet);
 
