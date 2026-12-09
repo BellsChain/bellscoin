@@ -792,6 +792,24 @@ class CAuxPow:
             % (repr(self.coinbase_tx), self.vMerkleBranch, self.vChainMerkleBranch, self.nChainIndex, repr(self.parent_block))
 
 
+def create_auxpow(block_hash_hex, target, *, valid=True):
+    """The smallest auxpow for the block with this hash: a parent block whose
+    coinbase commits to the hash directly (a merkle tree of size 1, nonce 0),
+    and whose scrypt hash meets the target, or does not if valid is False."""
+    commitment = MERGED_MINING_HEADER + bytes.fromhex(block_hash_hex) + (1).to_bytes(4, "little") + (0).to_bytes(4, "little")
+    coinbase = CTransaction()
+    coinbase.vin = [CTxIn(COutPoint(0, 0xffffffff), bytes([len(commitment)]) + commitment, SEQUENCE_FINAL)]
+    coinbase.vout = []
+    auxpow = CAuxPow()
+    auxpow.coinbase_tx = coinbase
+    parent = auxpow.parent_block
+    parent.nVersion = 1
+    parent.hashMerkleRoot = coinbase.txid_int
+    while (parent.pow_hash_int <= target) != valid:
+        parent.nNonce += 1
+    return auxpow
+
+
 class CBlockHeader:
     __slots__ = ("hashMerkleRoot", "hashPrevBlock", "nBits", "nNonce",
                  "nTime", "nVersion", "auxpow")
@@ -890,18 +908,7 @@ class CBlockHeader:
             while self.pow_hash_int > target:
                 self.nNonce += 1
             return
-        # Merkle tree of size 1, nonce 0: the commitment is the block hash itself.
-        commitment = MERGED_MINING_HEADER + bytes.fromhex(self.hash_hex) + (1).to_bytes(4, "little") + (0).to_bytes(4, "little")
-        coinbase = CTransaction()
-        coinbase.vin = [CTxIn(COutPoint(0, 0xffffffff), bytes([len(commitment)]) + commitment, SEQUENCE_FINAL)]
-        coinbase.vout = []
-        self.auxpow = CAuxPow()
-        self.auxpow.coinbase_tx = coinbase
-        parent = self.auxpow.parent_block
-        parent.nVersion = 1
-        parent.hashMerkleRoot = coinbase.txid_int
-        while parent.pow_hash_int > target:
-            parent.nNonce += 1
+        self.auxpow = create_auxpow(self.hash_hex, target)
 
     def __repr__(self):
         return "CBlockHeader(nVersion=%i hashPrevBlock=%064x hashMerkleRoot=%064x nTime=%s nBits=%08x nNonce=%08x)" \
