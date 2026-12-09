@@ -16,7 +16,10 @@
 #include <node/blockstorage.h>
 #include <node/types.h>
 #include <policy/policy.h>
+#include <rpc/request.h>
 #include <rpc/server.h>
+#include <rpc/util.h>
+#include <scheduler.h>
 #include <script/solver.h>
 #include <test/util/common.h>
 #include <test/util/logging.h>
@@ -41,6 +44,7 @@
 using node::MAX_BLOCKFILE_SIZE;
 
 namespace wallet {
+RPCMethod walletpassphrase();
 
 // Ensure that fee levels defined in the wallet are at least as high
 // as the default levels for node policy.
@@ -249,6 +253,88 @@ BOOST_FIXTURE_TEST_CASE(add_descriptor_key_database_failure, EncryptionFailureSe
         BOOST_CHECK( has_key());
         BOOST_CHECK( fail_db->HasRecordType(record_type));
     }
+}
+
+namespace {
+//! An encrypted wallet that is reached through its RPC methods, with the scheduler that locks it again
+struct UnlockRpcSetup : EncryptionFailureSetup {
+    CScheduler scheduler;
+
+    UnlockRpcSetup()
+    {
+        context.scheduler = &scheduler;
+        BOOST_REQUIRE(AddWallet(context, wallet));
+        BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+        BOOST_REQUIRE(wallet->IsLocked());
+    }
+
+    ~UnlockRpcSetup() { RemoveWallet(context, wallet, /*load_on_start=*/std::nullopt); }
+
+    void WalletPassphrase(const std::string& passphrase, int64_t timeout)
+    {
+        JSONRPCRequest request;
+        request.context = &context;
+        request.params = UniValue{UniValue::VARR};
+        request.params.push_back(passphrase);
+        request.params.push_back(timeout);
+        walletpassphrase().HandleRequest(request);
+    }
+
+    int64_t RelockTime() { return WITH_LOCK(wallet->cs_wallet, return wallet->nRelockTime); }
+
+    size_t ScheduledTasks()
+    {
+        std::chrono::steady_clock::time_point first, last;
+        return scheduler.getQueueInfo(first, last);
+    }
+
+    //! Run the tasks that are due within the given time
+    void RunScheduler(std::chrono::seconds time)
+    {
+        scheduler.MockForward(time);
+        scheduler.StopWhenDrained();
+        scheduler.serviceQueue();
+    }
+};
+} // namespace
+
+BOOST_FIXTURE_TEST_CASE(walletpassphrase_failure_after_unlock, UnlockRpcSetup)
+{
+    const auto top_up_failed{HasReason{"Error during descriptors keypool top up. Cannot commit changes"}};
+
+    // After unlocking, the call refills the key pool. When that fails the call reports the error,
+    // and a wallet that was locked before must be locked again: no time was set for locking it.
+    fail_db->FailNextCommit();
+    BOOST_CHECK_EXCEPTION(WalletPassphrase("passphrase", 600), std::runtime_error, top_up_failed);
+    BOOST_CHECK(wallet->IsLocked());
+    BOOST_CHECK_EQUAL(RelockTime(), 0);
+    BOOST_CHECK_EQUAL(ScheduledTasks(), 0U);
+
+    // A wrong passphrase leaves it locked as well
+    BOOST_CHECK_THROW(WalletPassphrase("wrong", 600), UniValue);
+    BOOST_CHECK(wallet->IsLocked());
+    BOOST_CHECK_EQUAL(ScheduledTasks(), 0U);
+
+    // The same call works once the database does
+    WalletPassphrase("passphrase", 600);
+    BOOST_CHECK(!wallet->IsLocked());
+    const int64_t relock_time{RelockTime()};
+    BOOST_CHECK_EQUAL(relock_time, GetTime() + 600);
+    BOOST_CHECK_EQUAL(ScheduledTasks(), 1U);
+
+    // A wallet that is unlocked already stays unlocked until the time that was set for it, whether
+    // the call that should have extended the time fails in the database or on the passphrase
+    fail_db->FailNextCommit();
+    BOOST_CHECK_EXCEPTION(WalletPassphrase("passphrase", 1200), std::runtime_error, top_up_failed);
+    BOOST_CHECK_THROW(WalletPassphrase("wrong", 1200), UniValue);
+    BOOST_CHECK(!wallet->IsLocked());
+    BOOST_CHECK_EQUAL(RelockTime(), relock_time);
+    BOOST_CHECK_EQUAL(ScheduledTasks(), 1U);
+
+    RunScheduler(600s);
+    BOOST_CHECK(wallet->IsLocked());
+    BOOST_CHECK_EQUAL(RelockTime(), 0);
+    BOOST_CHECK_EQUAL(ScheduledTasks(), 0U);
 }
 
 BOOST_FIXTURE_TEST_CASE(update_non_range_descriptor, TestingSetup)

@@ -8,6 +8,7 @@
 #include <wallet/rpc/util.h>
 #include <wallet/wallet.h>
 
+#include <exception>
 
 namespace wallet {
 RPCMethod walletpassphrase()
@@ -39,7 +40,9 @@ RPCMethod walletpassphrase()
     CWallet* const pwallet = wallet.get();
 
     int64_t nSleepTime;
-    int64_t relock_time;
+    int64_t relock_time{0};
+    // Set when the wallet was locked before this call and the call failed after unlocking it
+    std::exception_ptr failed_after_unlock;
     // Prevent concurrent calls to walletpassphrase with the same wallet.
     LOCK(pwallet->m_unlock_mutex);
     {
@@ -70,14 +73,30 @@ RPCMethod walletpassphrase()
             throw JSONRPCError(RPC_INVALID_PARAMETER, "passphrase cannot be empty");
         }
 
-        if (auto unlocked{pwallet->Unlock(strWalletPass)}; !unlocked) {
-            throw JSONRPCError(HandleWalletErrorCode(unlocked.error().code), unlocked.error().message.original);
+        const bool was_locked{pwallet->IsLocked()};
+        try {
+            if (auto unlocked{pwallet->Unlock(strWalletPass)}; !unlocked) {
+                throw JSONRPCError(HandleWalletErrorCode(unlocked.error().code), unlocked.error().message.original);
+            }
+
+            pwallet->TopUpKeyPool();
+        } catch (...) {
+            // A wallet that was unlocked before keeps the time that was set for locking it
+            if (!was_locked || pwallet->IsLocked()) throw;
+            failed_after_unlock = std::current_exception();
         }
 
-        pwallet->TopUpKeyPool();
+        if (!failed_after_unlock) {
+            pwallet->nRelockTime = GetTime() + nSleepTime;
+            relock_time = pwallet->nRelockTime;
+        }
+    }
 
-        pwallet->nRelockTime = GetTime() + nSleepTime;
-        relock_time = pwallet->nRelockTime;
+    if (failed_after_unlock) {
+        // Nothing is scheduled to lock this wallet, so it must not stay unlocked. Lock() takes
+        // m_relock_mutex, which is taken before cs_wallet everywhere, hence not in the block above.
+        pwallet->Lock();
+        std::rethrow_exception(failed_after_unlock);
     }
 
     // Get wallet scheduler to queue up the relock callback in the future.
