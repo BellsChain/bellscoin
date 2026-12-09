@@ -86,7 +86,7 @@ Prerequisite knowledge:
 
 ### Flag `--chain <name>` (required except for `enumerate`)
 
-With `<name>` one of `main`, `test`, `signet`, `regtest`, `testnet4`.
+With `<name>` one of `main`, `test`, `signet`, `regtest`.
 
 Bitcoin Core passes this flag to commands that operate on a chain-specific signer, for example `getdescriptors`, `displayaddress` and `signtx`.
 

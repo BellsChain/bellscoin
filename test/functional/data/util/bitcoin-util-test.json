@@ -52,13 +52,6 @@
   },
   {
     "exec": "./bitcoin-util",
-    "args": ["-testnet4", "getchainparams"],
-    "return_code": 0,
-    "output_cmp": "getchainparams-testnet4.json",
-    "description": "getchainparams returns testnet4 info"
-  },
-  {
-    "exec": "./bitcoin-util",
     "args": ["-signet", "getchainparams"],
     "return_code": 0,
     "output_cmp": "getchainparams-signet.json",

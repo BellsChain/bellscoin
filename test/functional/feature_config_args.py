@@ -503,7 +503,7 @@ class ConfArgsTest(BitcoinTestFramework):
     def test_acceptstalefeeestimates_arg_support(self):
         self.log.info("Test -acceptstalefeeestimates option support")
         conf_file = self.nodes[0].datadir_path / "bells.conf"
-        # signet and testnet4 are refused before this option is looked at: see test_available_chains
+        # signet is refused before this option is looked at: see test_available_chains
         for chain, chain_name in {("main", ""), ("test", "testnet")}:
             util.write_config(conf_file, n=0, chain=chain_name, extra_config='acceptstalefeeestimates=1\n')
             self.nodes[0].assert_start_raises_init_error(expected_msg=f'Error: acceptstalefeeestimates is not supported on {chain} chain.')
@@ -520,12 +520,16 @@ class ConfArgsTest(BitcoinTestFramework):
             self.start_node(0)
         self.stop_node(0)
 
-        self.log.debug("Bitcoin's testnet4 and signet have no valid proof of work under scrypt: the node refuses them")
-        self.nodes[0].chain = 'testnet4'
-        self.nodes[0].replace_in_config([('testnet=', 'testnet4='), ('[test]', '[testnet4]')])
-        self.nodes[0].assert_start_raises_init_error(expected_msg='Error: The testnet4 chain is not available in Bells. Use -testnet or -regtest.')
+        self.log.debug("Bitcoin's testnet4 is not a chain of this node, as in Bells 3.x")
+        self.nodes[0].assert_start_raises_init_error(
+            extra_args=['-testnet4'],
+            expected_msg='Error: Error parsing command line arguments: Invalid parameter -testnet4')
+        self.nodes[0].replace_in_config([('testnet=1', 'chain=testnet4')])
+        self.nodes[0].assert_start_raises_init_error(expected_msg='Error: Unknown chain testnet4.')
+
+        self.log.debug("Bitcoin's signet has no valid proof of work under scrypt: the node refuses it")
         self.nodes[0].chain = 'signet'
-        self.nodes[0].replace_in_config([('testnet4=', 'signet='), ('[testnet4]', '[signet]')])
+        self.nodes[0].replace_in_config([('chain=testnet4', 'signet=1'), ('[test]', '[signet]')])
         self.nodes[0].assert_start_raises_init_error(expected_msg='Error: The signet chain is not available in Bells. Use -testnet or -regtest.')
 
         self.log.debug("Reset to regtest")

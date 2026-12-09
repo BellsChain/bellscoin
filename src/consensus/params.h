@@ -117,8 +117,9 @@ struct Params {
     uint256 powLimit;
     bool fPowAllowMinDifficultyBlocks;
     /**
-      * Enforce BIP94 timewarp attack mitigation. On testnet4 this also enforces
-      * the block storm mitigation.
+      * Enforce BIP94 timewarp attack mitigation. Set on regtest only, as in
+      * Bells 3.x. (In the base it also selects the block storm mitigation of
+      * Bitcoin's testnet4, a chain this node does not have.)
       */
     bool enforce_BIP94{false};
     bool fPowNoRetargeting;

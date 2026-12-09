@@ -177,7 +177,7 @@ BOOST_AUTO_TEST_CASE(fixed_seeds)
         }
         BOOST_CHECK_EQUAL(different.size(), count);
     }
-    for (const auto chain : {ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST}) {
+    for (const auto chain : {ChainType::SIGNET, ChainType::REGTEST}) {
         BOOST_CHECK(seeds_of(chain).first.empty());
     }
 

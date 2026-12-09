@@ -100,7 +100,6 @@ TX_MAX_STANDARD_VERSION = 3
 MAGIC_BYTES = {
     "mainnet": b"\xc0\xc0\xc0\xc0",
     "testnet": b"\xc3\xc3\xc3\xc3",
-    "testnet4": b"\x1c\x16\x3f\x28",
     "regtest": b"\xfa\xbf\xb5\xda",
     "signet": b"\x0a\x03\xcf\x40",
 }
