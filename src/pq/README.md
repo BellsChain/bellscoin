@@ -31,7 +31,7 @@ It needs no network.
 - The key derivation of the wallet (`pqhd_kdf.*`, `pqhd_keygen.*`, `pqhd_params.h`) is
   Tidecoin's construction with other fixed inputs: the five labels that go into the
   hashes start with "Bells" instead of "Tidecoin", the coin type is 762 (Bells in
-  SLIP-0044; 1 on test networks), and there is one purpose number, 10002, because
-  PQ keys are used by one output type. The same seed therefore gives other keys than
+  SLIP-0044; 1 on test networks), and the purpose numbers are 10002 for addresses
+  with one PQ key and 10003 for addresses with a PQ key and an elliptic-curve key. The same seed therefore gives other keys than
   in a Tidecoin wallet. The declarations of the key generation are in
   `pqhd_keygen.h`, not in `pq_api.h`, which the script interpreter includes.

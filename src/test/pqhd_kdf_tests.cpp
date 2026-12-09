@@ -245,7 +245,7 @@ BOOST_AUTO_TEST_CASE(validate_v1_leaf_path_rejects_wrong_shape)
     BOOST_CHECK(!pqhd::ValidateV1LeafPath(bad_len));
 
     auto bad_purpose = good;
-    bad_purpose[0] = HARDENED | (pqhd::PURPOSE_QUANTUM + 1U);
+    bad_purpose[0] = HARDENED | (pqhd::PURPOSE_QUANTUM_HYBRID + 1U);
     BOOST_CHECK(!pqhd::ValidateV1LeafPath(bad_purpose));
 
     auto bad_coin = good;
@@ -331,24 +331,42 @@ BOOST_AUTO_TEST_CASE(networks_derive_distinct_keys)
 
     constexpr uint32_t HARDENED = 0x80000000U;
     BOOST_CHECK_EQUAL(pqhd::PURPOSE_QUANTUM, 10002U);
+    BOOST_CHECK_EQUAL(pqhd::PURPOSE_QUANTUM_HYBRID, 10003U);
     BOOST_CHECK_EQUAL(pqhd::COIN_TYPE_MAIN, 762U);
     BOOST_CHECK_EQUAL(pqhd::COIN_TYPE_TEST, 1U);
 
     std::set<std::vector<uint8_t>> leaves;
-    for (const uint32_t coin_type : {pqhd::COIN_TYPE_MAIN, pqhd::COIN_TYPE_TEST}) {
+    for (const uint32_t purpose : {pqhd::PURPOSE_QUANTUM, pqhd::PURPOSE_QUANTUM_HYBRID}) {
+        for (const uint32_t coin_type : {pqhd::COIN_TYPE_MAIN, pqhd::COIN_TYPE_TEST}) {
+            const std::array<uint32_t, 6> path{
+                HARDENED | purpose, HARDENED | coin_type, HARDENED | 9U, HARDENED | 0U, HARDENED | 0U, HARDENED | 0U,
+            };
+            BOOST_CHECK(pqhd::ValidateV1LeafPath(path));
+            const auto leaf = pqhd::DerivePath(master, path);
+            BOOST_REQUIRE(leaf);
+            leaves.emplace(leaf->node_secret.begin(), leaf->node_secret.end());
+        }
+    }
+    // Same seed, scheme and index: each kind of address and each network gets its own key.
+    BOOST_CHECK_EQUAL(leaves.size(), 4U);
+
+    // The first key of the combined address type, with values from the separate program.
+    {
         const std::array<uint32_t, 6> path{
-            HARDENED | pqhd::PURPOSE_QUANTUM, HARDENED | coin_type, HARDENED | 9U, HARDENED | 0U, HARDENED | 0U, HARDENED | 0U,
+            HARDENED | pqhd::PURPOSE_QUANTUM_HYBRID, HARDENED | pqhd::COIN_TYPE_MAIN, HARDENED | 9U, HARDENED | 0U, HARDENED | 0U, HARDENED | 0U,
         };
-        BOOST_CHECK(pqhd::ValidateV1LeafPath(path));
         const auto leaf = pqhd::DerivePath(master, path);
         BOOST_REQUIRE(leaf);
-        leaves.emplace(leaf->node_secret.begin(), leaf->node_secret.end());
+        BOOST_CHECK_EQUAL(HexStr(leaf->node_secret), "819701307a691b60671b1aa1a34f0e19ed1592bbcfea2c6335e6d0126c089a33");
+        const auto stream_key = pqhd::DeriveKeygenStreamKey(std::span<const uint8_t, 32>(leaf->node_secret), path);
+        BOOST_REQUIRE(stream_key);
+        BOOST_CHECK_EQUAL(HexStr(stream_key->Span()),
+                          "50c5a6a7a1e718820e8c051ff7100859cb33a7f1595c37e55c177b59656e2042"
+                          "7c2e77731eba795d0881ea8f64a070e35763a6ba76b8eeb739ae990c316de009");
     }
-    // Same seed, scheme and index: each network gets its own key.
-    BOOST_CHECK_EQUAL(leaves.size(), 2U);
 
     // The numbers of Tidecoin and of Bitcoin are not valid here.
-    for (const uint32_t purpose : {10007U, 10044U, 10049U, 10084U, 10087U, 44U, 84U, 86U}) {
+    for (const uint32_t purpose : {10007U, 10044U, 10049U, 10084U, 10087U, 44U, 84U, 86U, 10001U, 10004U}) {
         const std::array<uint32_t, 6> path{
             HARDENED | purpose, HARDENED | pqhd::COIN_TYPE_MAIN, HARDENED | 9U, HARDENED | 0U, HARDENED | 0U, HARDENED | 0U,
         };

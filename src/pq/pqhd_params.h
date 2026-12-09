@@ -17,12 +17,16 @@
  */
 namespace pqhd {
 
-/** Keys of the PQ output type (witness version 2, 32-byte program). */
+/** PQ keys of addresses that need one PQ signature (address type "quantum"). */
 constexpr uint32_t PURPOSE_QUANTUM{10002};
+/** PQ keys of addresses that need a PQ signature and an elliptic-curve signature
+ *  (address type "quantum-hybrid"). A purpose of their own, so that no key is used
+ *  by both kinds of address. */
+constexpr uint32_t PURPOSE_QUANTUM_HYBRID{10003};
 
 constexpr bool IsKnownPurpose(uint32_t purpose)
 {
-    return purpose == PURPOSE_QUANTUM;
+    return purpose == PURPOSE_QUANTUM || purpose == PURPOSE_QUANTUM_HYBRID;
 }
 
 /** The number of Bells in SLIP-0044. */
