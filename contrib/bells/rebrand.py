@@ -16,7 +16,9 @@ by these names then do not conflict.
     contrib/bells/rebrand.py            # rewrite the tree in place
     contrib/bells/rebrand.py --check    # exit 1 if anything would change
 
-The GUI (src/qt), documentation and packaging files are not covered yet.
+The GUI is covered except for its translations (src/qt/locale): a translated
+text whose English source changed is shown in English until it is translated
+again. Documentation under doc/ is not covered.
 """
 
 import argparse
@@ -29,10 +31,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Directories whose text is rewritten by the token rules.
 SCOPE = ["src", "test"]
-SUFFIXES = {".cpp", ".h", ".py"}
+SUFFIXES = {".cpp", ".h", ".py", ".mm", ".rc", ".ui"}
 EXCLUDE = [
     "src/crc32c/", "src/crypto/ctaes/", "src/ipc/libmultiprocess/", "src/leveldb/",
-    "src/minisketch/", "src/secp256k1/", "src/qt/", "src/test/data/",
+    "src/minisketch/", "src/secp256k1/", "src/qt/locale/", "src/test/data/",
     "test/functional/data/", "test/lint/",
 ]
 
@@ -48,7 +50,8 @@ TOKEN_RULES = [
     (re.compile(r"(?<![\w.])bitcoin\.conf\b"), "bells.conf"),
     (re.compile(r"(?<=[/\"'])\.bitcoin\b(?!\.)"), ".bells"),
     (re.compile(r"/Satoshi:"), "/Bells:"),
-    (re.compile(r"\bBTC\b"), "BEL"),
+    # Not the enumerator BitcoinUnit::BTC of the GUI: C++ identifiers stay.
+    (re.compile(r"(?<!::)\bBTC\b(?!,\n)"), "BEL"),
     (re.compile(r"(?<=\d)BTC\b"), "BEL"),  # "1BTC/kvB"
     (re.compile(r"\bbtc/kvb\b"), "bel/kvb"),
 ]
@@ -62,7 +65,14 @@ PROSE = re.compile(r"(?<![\w./:@-])([Bb])itcoins?(?![\w./:@-])(?! Core| kernel| 
 CPP_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"')
 # Test code contains strings that are data (hash inputs, BIP32 constants), so
 # the general rule is not used there.
-PROSE_EXCLUDE = ["src/test/", "src/wallet/test/", "src/ipc/test/", "src/bench/", "test/"]
+PROSE_EXCLUDE = ["src/test/", "src/wallet/test/", "src/ipc/test/", "src/qt/test/", "src/bench/", "test/"]
+
+# The GUI: the scheme of payment URIs (BIP 21) is "bells:" as in Bells 3.x.
+# Every "bitcoin:" under src/qt is that scheme.
+QT_PREFIX = "src/qt/"
+QT_RULES = [
+    (re.compile(r"\bbitcoin:"), "bells:"),
+]
 # Only these messages, which tests compare with program output, are changed.
 TEST_PHRASES = [
     (re.compile(r"\b([Bb])itcoin address"), r"\1ells address"),
@@ -99,6 +109,40 @@ EXACT = [
     ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),
     ("src/common/signmessage.cpp", '"Bitcoin Signed Message:\\n"', '"Bells Signed Message:\\n"', 1),
     ("test/functional/test_framework/util.py", '"bitcoin": "BITCOIN_BIN",', '"bells": "BITCOIN_BIN",', 1),
+    # --- Windows version resources of the programs
+    ("src/bitcoin-res.rc", '"InternalName",       "bitcoin"', '"InternalName",       "bells"', 1),
+    ("src/bitcoin-res.rc", '"OriginalFilename",   "bitcoin.exe"', '"OriginalFilename",   "bells.exe"', 1),
+    ("src/bitcoin-res.rc", '"ProductName",        "bitcoin"', '"ProductName",        "bells"', 1),
+    # --- GUI. Organization and application names decide where the GUI keeps its
+    # settings; they are those of Bells 3.x, so an upgraded GUI finds them.
+    ("src/qt/guiconstants.h", '#define QAPP_ORG_NAME "Bitcoin"', '#define QAPP_ORG_NAME "Bells"', 1),
+    ("src/qt/guiconstants.h", '#define QAPP_ORG_DOMAIN "bitcoin.org"', '#define QAPP_ORG_DOMAIN "bellscoin.com"', 1),
+    ("src/qt/guiconstants.h", '#define QAPP_APP_NAME_DEFAULT "Bitcoin-Qt"', '#define QAPP_APP_NAME_DEFAULT "Bells-Qt"', 1),
+    ("src/qt/guiconstants.h", '#define QAPP_APP_NAME_TESTNET "Bitcoin-Qt-testnet"', '#define QAPP_APP_NAME_TESTNET "Bells-Qt-testnet"', 1),
+    ("src/qt/guiconstants.h", '#define QAPP_APP_NAME_SIGNET "Bitcoin-Qt-signet"', '#define QAPP_APP_NAME_SIGNET "Bells-Qt-signet"', 1),
+    ("src/qt/guiconstants.h", '#define QAPP_APP_NAME_REGTEST "Bitcoin-Qt-regtest"', '#define QAPP_APP_NAME_REGTEST "Bells-Qt-regtest"', 1),
+    ("src/qt/guiutil.cpp", 'uri.scheme() != QString("bitcoin")', 'uri.scheme() != QString("bells")', 1),
+    # Example addresses with a wrong checksum, as in Bells 3.x
+    ("src/qt/guiutil.cpp", '"bc1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tq2jku9f"',
+     '"bel1pmjx3spmf8n0t0ekjlwmgj52meuar2udsprve45g8wqw892u5tklqrg5w7k"', 1),
+    ("src/qt/guiutil.cpp", '"tb1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqa6qnlg"',
+     '"tbel1pmjx3spmf8n0t0ekjlwmgj52meuar2udsprve45g8wqw892u5tklqg8sspr"', 1),
+    ("src/qt/guiutil.cpp", '/ "Bitcoin.lnk";', '/ "Bells.lnk";', 1),
+    ("src/qt/guiutil.cpp", '/ "bitcoin.desktop";', '/ "bells.desktop";', 1),
+    ("src/qt/guiutil.cpp", 'strprintf("bitcoin-%s.desktop"', 'strprintf("bells-%s.desktop"', 1),
+    ("src/qt/guiutil.cpp", '"Name=Bitcoin\\n"', '"Name=Bells\\n"', 1),
+    ("src/qt/bitcoinunits.cpp", 'return QString("mBTC");', 'return QString("mBEL");', 1),
+    ("src/qt/bitcoinunits.cpp", 'QString::fromUtf8("µBTC (bits)")', 'QString::fromUtf8("µBEL (bits)")', 1),
+    ("src/qt/bitcoinunits.cpp", 'return QString("Bitcoins");', 'return QString("Bells");', 1),
+    ("src/qt/bitcoinunits.cpp", 'QString("Milli-Bitcoins (1 / 1"', 'QString("Milli-Bells (1 / 1"', 1),
+    ("src/qt/bitcoinunits.cpp", 'QString("Micro-Bitcoins (bits) (1 / 1"', 'QString("Micro-Bells (bits) (1 / 1"', 1),
+    ("src/qt/askpassphrasedialog.cpp", "<b>LOSE ALL OF YOUR BITCOINS</b>", "<b>LOSE ALL OF YOUR BELLS</b>", 1),
+    # Year of the first block and name of the chain in the first-start dialog
+    ("src/qt/intro.cpp", '        .arg(2009)\n        .arg(tr("Bitcoin"))', '        .arg(2023)\n        .arg(tr("Bells"))', 1),
+    ("src/qt/intro.cpp", "nPowTargetSpacing = 10 * 60;", "nPowTargetSpacing = 60;", 1),
+    ("src/qt/paymentserver.cpp", 'QString name("BitcoinQt");', 'QString name("BellsQt");', 1),
+    ("src/qt/macnotificationhandler.mm", '@"org.bitcoinfoundation.Bitcoin-Qt"', '@"org.bellscoinfoundation.Bells-Qt"', 1),
+    ("src/qt/forms/receiverequestdialog.ui", "bells:BC1…", "bells:BEL1…", 1),
     # Test vectors that depend on the signed-message prefix. The signatures are
     # the ones Bells 3.x produces for the same keys and messages; the address of
     # the third vector is the one its fixed signature recovers to.
@@ -171,9 +215,16 @@ def main():
         new = text
         for pattern, replacement in TOKEN_RULES:
             new = pattern.sub(replacement, new)
+        if rel.startswith(QT_PREFIX):
+            for pattern, replacement in QT_RULES:
+                new = pattern.sub(replacement, new)
         if any(rel.startswith(prefix) for prefix in PROSE_EXCLUDE):
             for pattern, replacement in TEST_PHRASES:
                 new = pattern.sub(replacement, new)
+        elif rel.endswith(".ui"):
+            # Designer forms are XML: the texts are not quoted. Widget and class
+            # names are protected by the word boundaries of the rule.
+            new = PROSE.sub(lambda m: m.group(1) + "ells", new)
         else:
             new = prose(new)
         if new != text:
