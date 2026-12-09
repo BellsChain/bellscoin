@@ -7,6 +7,7 @@
 #include <consensus/consensus.h>
 #include <consensus/tx_verify.h>
 #include <key.h>
+#include <policy/policy.h>
 #include <pubkey.h>
 #include <script/interpreter.h>
 #include <script/script.h>
@@ -228,6 +229,88 @@ BOOST_AUTO_TEST_CASE(GetTxSigOpCost)
         assert(GetTransactionSigOpCost(CTransaction(spendingTx), coins, flags) == 2);
         assert(VerifyWithFlag(CTransaction(creationTx), spendingTx, flags) == SCRIPT_ERR_CHECKMULTISIGVERIFY);
     }
+}
+
+// Bells: OP_CHECKSIGFROMSTACKVERIFY (OP_NOP5) as a signature operation
+
+BOOST_AUTO_TEST_CASE(p2sh_csfs_standardness_limit)
+{
+    // Standardness counts CSFSVERIFY even before deployment. Consensus costs
+    // still follow the activation flags. Use unexecuted opcodes so both
+    // sides of the policy boundary remain valid scripts under either rule set.
+    struct Counts { unsigned int csfs; unsigned int checksig; };
+    for (const auto counts : {Counts{15, 0}, Counts{16, 0}, Counts{1, 14},
+                              Counts{2, 14}, Counts{0, 15}, Counts{0, 16}}) {
+        BOOST_TEST_CONTEXT("CSFSVERIFY=" << counts.csfs << " CHECKSIG=" << counts.checksig) {
+            CScript redeem = CScript() << OP_0 << OP_IF;
+            for (unsigned int i = 0; i < counts.csfs; ++i) redeem << OP_CHECKSIGFROMSTACKVERIFY;
+            for (unsigned int i = 0; i < counts.checksig; ++i) redeem << OP_CHECKSIG;
+            redeem << OP_ENDIF << OP_TRUE;
+
+            CCoinsViewCache coins{&CoinsViewEmpty::Get()};
+            CMutableTransaction funding, spending;
+            BuildTxs(spending, coins, funding, GetScriptForDestination(ScriptHash(redeem)),
+                     CScript() << ToByteVector(redeem), CScriptWitness());
+            const CTransaction tx{spending};
+            const auto total = counts.csfs + counts.checksig;
+            BOOST_CHECK_EQUAL(ValidateInputsStandardness(tx, coins).IsValid(), total <= MAX_P2SH_SIGOPS);
+
+            const script_verify_flags before{SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS};
+            const script_verify_flags after{before | SCRIPT_VERIFY_CHECKSIGFROMSTACK};
+            BOOST_CHECK_EQUAL(GetTransactionSigOpCost(tx, coins, before), counts.checksig * WITNESS_SCALE_FACTOR);
+            BOOST_CHECK_EQUAL(GetTransactionSigOpCost(tx, coins, after), total * WITNESS_SCALE_FACTOR);
+            BOOST_CHECK_EQUAL(VerifyWithFlag(CTransaction(funding), spending, before), SCRIPT_ERR_OK);
+            BOOST_CHECK_EQUAL(VerifyWithFlag(CTransaction(funding), spending, after), SCRIPT_ERR_OK);
+        }
+    }
+}
+
+BOOST_AUTO_TEST_CASE(csfs_sigops_follow_activation)
+{
+    const script_verify_flags before{SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS};
+    const script_verify_flags after{before | SCRIPT_VERIFY_CHECKSIGFROMSTACK};
+    // Even unexecuted NOP5s must keep their historical cost before activation.
+    const CScript script = CScript() << OP_0 << OP_IF << OP_NOP5 << OP_ENDIF << OP_TRUE;
+    BOOST_CHECK_EQUAL(script.GetSigOpCount(false), 0U);
+    BOOST_CHECK_EQUAL(script.GetSigOpCount(true, true), 1U);
+
+    CCoinsViewCache coins{&CoinsViewEmpty::Get()};
+    CMutableTransaction funding, spending;
+
+    BuildTxs(spending, coins, funding, script, CScript(), CScriptWitness());
+    BOOST_CHECK_EQUAL(GetLegacySigOpCount(CTransaction(funding)), 0U);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(funding), coins, before), 0);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(funding), coins, after), 4);
+
+    const CScript p2sh = GetScriptForDestination(ScriptHash(script));
+    BuildTxs(spending, coins, funding, p2sh, CScript() << ToByteVector(script), CScriptWitness());
+    BOOST_CHECK_EQUAL(GetP2SHSigOpCount(CTransaction(spending), coins), 0U);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(spending), coins, before), 0);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(spending), coins, after), 4);
+    BOOST_CHECK_EQUAL(VerifyWithFlag(CTransaction(funding), spending, before), SCRIPT_ERR_OK);
+    BOOST_CHECK_EQUAL(VerifyWithFlag(CTransaction(funding), spending, after), SCRIPT_ERR_OK);
+
+    const CScript p2wsh = GetScriptForDestination(WitnessV0ScriptHash(script));
+    CScriptWitness witness;
+    witness.stack.emplace_back(script.begin(), script.end());
+    BuildTxs(spending, coins, funding, p2wsh, CScript(), witness);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(spending), coins, before), 0);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(spending), coins, after), 1);
+    BOOST_CHECK_EQUAL(VerifyWithFlag(CTransaction(funding), spending, before), SCRIPT_ERR_OK);
+    BOOST_CHECK_EQUAL(VerifyWithFlag(CTransaction(funding), spending, after), SCRIPT_ERR_OK);
+
+    const CScript nested = GetScriptForDestination(ScriptHash(p2wsh));
+    BuildTxs(spending, coins, funding, nested, CScript() << ToByteVector(p2wsh), witness);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(spending), coins, before), 0);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(spending), coins, after), 1);
+
+    // Regression: a zero-value, unspendable output could split main and dev
+    // without executing any new opcode or reaching a BIP9 activation boundary.
+    CScript oversized = CScript() << OP_RETURN;
+    for (unsigned i = 0; i <= MAX_BLOCK_SIGOPS_COST / WITNESS_SCALE_FACTOR; ++i) oversized << OP_NOP5;
+    BuildTxs(spending, coins, funding, oversized, CScript(), CScriptWitness());
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(funding), coins, before), 0);
+    BOOST_CHECK_EQUAL(GetTransactionSigOpCost(CTransaction(funding), coins, after), MAX_BLOCK_SIGOPS_COST + WITNESS_SCALE_FACTOR);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

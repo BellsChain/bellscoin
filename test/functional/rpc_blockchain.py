@@ -219,7 +219,8 @@ class BlockchainTest(BitcoinTestFramework):
         assert_equal(gdi_result, {
           "hash": blockhash,
           "height": height,
-          "script_flags": ["CHECKLOCKTIMEVERIFY","CHECKSEQUENCEVERIFY","DERSIG","NULLDUMMY","P2SH","TAPROOT","WITNESS"],
+          # Regtest has the "opcat" deployment active from the first block
+          "script_flags": ["CHECKLOCKTIMEVERIFY","CHECKSEQUENCEVERIFY","CHECKSIGFROMSTACK","DEFAULT_CHECK_TEMPLATE_VERIFY_HASH","DERSIG","INTERNALKEY","NULLDUMMY","OP_CAT","P2SH","TAPROOT","WITNESS"],
           "deployments": {
             'bip34': {'type': 'buried', 'active': True, 'height': 2},
             'bip66': {'type': 'buried', 'active': True, 'height': 3},
@@ -246,6 +247,19 @@ class BlockchainTest(BitcoinTestFramework):
                     'signalling': '#'*(height-143),
                 },
                 'active': False
+            },
+            'opcat': {
+                'type': 'bip9',
+                'bip9': {
+                    'start_time': -1,
+                    'timeout': 0x7fffffffffffffff,
+                    'min_activation_height': 0,
+                    'status': 'active',
+                    'status_next': 'active',
+                    'since': 0,
+                },
+                'height': 0,
+                'active': True
             },
           }
         })

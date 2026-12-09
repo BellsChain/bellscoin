@@ -182,8 +182,9 @@ static bool CheckSigopsBIP54(const CTransaction& tx, const CCoinsViewCache& inpu
         // `fAccurate` means correctly accounting sigops for CHECKMULTISIGs(VERIFY) with 16 pubkeys
         // or fewer. This method of accounting was introduced by BIP16, and BIP54 reuses it.
         // The GetSigOpCount call on the previous scriptPubKey counts both bare and P2SH sigops.
-        sigops += txin.scriptSig.GetSigOpCount(/*fAccurate=*/true);
-        sigops += prev_txo.scriptPubKey.GetSigOpCount(txin.scriptSig);
+        // Bells: policy counts OP_CHECKSIGFROMSTACKVERIFY, as STANDARD_SCRIPT_VERIFY_FLAGS does.
+        sigops += txin.scriptSig.GetSigOpCount(/*fAccurate=*/true, /*count_csfs=*/true);
+        sigops += prev_txo.scriptPubKey.GetSigOpCount(txin.scriptSig, /*count_csfs=*/true);
 
         if (sigops > MAX_TX_LEGACY_SIGOPS) {
             return false;
@@ -251,9 +252,18 @@ TxValidationState ValidateInputsStandardness(const CTransaction& tx, const CCoin
                 return state;
             }
             CScript subscript(stack.back().begin(), stack.back().end());
-            unsigned int sigop_count = subscript.GetSigOpCount(true);
+            // Bells: policy counts OP_CHECKSIGFROMSTACKVERIFY, as STANDARD_SCRIPT_VERIFY_FLAGS does.
+            unsigned int sigop_count = subscript.GetSigOpCount(true, /*count_csfs=*/true);
             if (sigop_count > MAX_P2SH_SIGOPS) {
                 state.Invalid(TxValidationResult::TX_INPUTS_NOT_STANDARD, "bad-txns-nonstandard-inputs", strprintf("p2sh redeemscript sigops exceed limit (input %u: %u > %u)", i, sigop_count, MAX_P2SH_SIGOPS));
+                return state;
+            }
+        } else if (whichType == TxoutType::TX_BARE_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH) {
+            // Bells: a bare template hash is spent with an empty scriptSig.
+            // While the deployment is not active the interpreter refuses the
+            // opcode for the mempool (SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT).
+            if (tx.vin[i].scriptSig.size() != 0) {
+                state.Invalid(TxValidationResult::TX_INPUTS_NOT_STANDARD, "bad-txns-nonstandard-inputs", strprintf("input %u spends a bare template hash with a scriptSig", i));
                 return state;
             }
         }

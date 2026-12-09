@@ -1135,7 +1135,12 @@ bool MemPoolAccept::PolicyScriptChecks(Workspace& ws)
     const CTransaction& tx = *ws.m_ptx;
     TxValidationState& state = ws.m_state;
 
-    constexpr script_verify_flags scriptVerifyFlags = STANDARD_SCRIPT_VERIFY_FLAGS;
+    // Bells: while the "opcat" deployment is not active for the next block,
+    // its opcodes are not standard.
+    script_verify_flags scriptVerifyFlags{STANDARD_SCRIPT_VERIFY_FLAGS};
+    if (!DeploymentActiveAfter(m_active_chainstate.m_chain.Tip(), m_active_chainstate.m_chainman, Consensus::DEPLOYMENT_OP_CAT)) {
+        scriptVerifyFlags |= SCRIPT_VERIFY_DISCOURAGE_OP_CAT_DEPLOYMENT;
+    }
 
     // Check input scripts and signatures.
     // This is done last to help prevent CPU exhaustion denial-of-service attacks.
@@ -2158,7 +2163,11 @@ bool CheckInputScripts(const CTransaction& tx, TxValidationState& state,
             // non-standard DER encodings or non-null dummy
             // arguments) or due to new consensus rules introduced in
             // soft forks.
-            if (flags & STANDARD_NOT_MANDATORY_VERIFY_FLAGS) {
+            //
+            // The flags tell a mempool check from a block check. Bells: the
+            // flags of the "opcat" deployment do not, a block has them too
+            // where the deployment is active.
+            if (flags & (STANDARD_NOT_MANDATORY_VERIFY_FLAGS & ~OPCAT_DEPLOYMENT_SCRIPT_VERIFY_FLAGS)) {
                 return state.Invalid(TxValidationResult::TX_NOT_STANDARD, strprintf("mempool-script-verify-flag-failed (%s)", ScriptErrorString(result->first)), result->second);
             } else {
                 return state.Invalid(TxValidationResult::TX_CONSENSUS, strprintf("block-script-verify-flag-failed (%s)", ScriptErrorString(result->first)), result->second);
@@ -2325,6 +2334,13 @@ script_verify_flags GetBlockScriptFlags(const CBlockIndex& block_index, const Ch
     // Enforce BIP147 NULLDUMMY (activated simultaneously with segwit)
     if (DeploymentActiveAt(block_index, chainman, Consensus::DEPLOYMENT_SEGWIT)) {
         flags |= SCRIPT_VERIFY_NULLDUMMY;
+    }
+
+    // Bells: enforce OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and
+    // OP_CHECKSIGFROMSTACK(VERIFY). The last flag also makes
+    // OP_CHECKSIGFROMSTACKVERIFY count as a signature operation.
+    if (DeploymentActiveAt(block_index, chainman, Consensus::DEPLOYMENT_OP_CAT)) {
+        flags |= OPCAT_DEPLOYMENT_SCRIPT_VERIFY_FLAGS;
     }
 
     return flags;

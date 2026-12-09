@@ -245,7 +245,7 @@ OP_CHECKMULTISIGVERIFY = CScriptOp(0xaf)
 OP_NOP1 = CScriptOp(0xb0)
 OP_CHECKLOCKTIMEVERIFY = CScriptOp(0xb1)
 OP_CHECKSEQUENCEVERIFY = CScriptOp(0xb2)
-OP_NOP4 = CScriptOp(0xb3)
+OP_CHECKTEMPLATEVERIFY = CScriptOp(0xb3)
 OP_NOP5 = CScriptOp(0xb4)
 OP_NOP6 = CScriptOp(0xb5)
 OP_NOP7 = CScriptOp(0xb6)
@@ -255,6 +255,10 @@ OP_NOP10 = CScriptOp(0xb9)
 
 # BIP 342 opcodes (Tapscript)
 OP_CHECKSIGADD = CScriptOp(0xba)
+
+# Bells: tapscript opcodes of the "opcat" deployment (OP_CAT is 0x7e)
+OP_INTERNALKEY = CScriptOp(0xcb)
+OP_CHECKSIGFROMSTACK = CScriptOp(0xcc)
 
 OP_INVALIDOPCODE = CScriptOp(0xff)
 
@@ -363,7 +367,7 @@ OPCODE_NAMES.update({
     OP_NOP1: 'OP_NOP1',
     OP_CHECKLOCKTIMEVERIFY: 'OP_CHECKLOCKTIMEVERIFY',
     OP_CHECKSEQUENCEVERIFY: 'OP_CHECKSEQUENCEVERIFY',
-    OP_NOP4: 'OP_NOP4',
+    OP_CHECKTEMPLATEVERIFY: 'OP_CHECKTEMPLATEVERIFY',
     OP_NOP5: 'OP_NOP5',
     OP_NOP6: 'OP_NOP6',
     OP_NOP7: 'OP_NOP7',
@@ -940,5 +944,39 @@ def taproot_construct(pubkey, scripts=None, treat_internal_as_infinity=False):
     leaves = dict((name, TaprootLeafInfo(script, version, merklebranch, leaf)) for name, version, script, merklebranch, leaf in ret)
     return TaprootInfo(CScript([OP_1, tweaked]), pubkey, negated + 0, tweak, leaves, h, tweaked)
 
+def bip119_template_hash(tx, nIn):
+    """Compute the default OP_CHECKTEMPLATEVERIFY standard template hash (BIP119) for tx at input index nIn.
+
+    Hash = SHA256(nVersion || nLockTime || [scriptSigHash?] || vin_count || sequences_hash || vout_count || outputs_hash || nIn)
+    where:
+      - outputs_hash = SHA256(concat(serialized CTxOut))
+      - sequences_hash = SHA256(concat(nSequence (4-byte LE) for each vin))
+      - scriptSig_hash = SHA256(concat(ser_string(scriptSig) for each vin)) if any scriptSig is non-empty
+    """
+    # outputs_hash
+    outputs_ser = b"".join(out.serialize() for out in tx.vout)
+    outputs_hash = sha256(outputs_ser)
+    # sequences_hash
+    sequences_ser = b"".join(vin.nSequence.to_bytes(4, "little", signed=False) for vin in tx.vin)
+    sequences_hash = sha256(sequences_ser)
+    # scriptsigs
+    has_scriptsigs = any(vin.scriptSig for vin in tx.vin)
+    buf = b""
+    buf += tx.version.to_bytes(4, "little", signed=True)
+    buf += tx.nLockTime.to_bytes(4, "little", signed=False)
+    if has_scriptsigs:
+        scriptsigs_ser = b"".join(ser_string(vin.scriptSig) for vin in tx.vin)
+        scriptSigs_hash = sha256(scriptsigs_ser)
+        buf += scriptSigs_hash
+    buf += len(tx.vin).to_bytes(4, "little", signed=False)
+    buf += sequences_hash
+    buf += len(tx.vout).to_bytes(4, "little", signed=False)
+    buf += outputs_hash
+    buf += int(nIn).to_bytes(4, "little", signed=False)
+    return sha256(buf)
+
 def is_op_success(o):
+    # Bells: regtest enforces the "opcat" deployment from the first block
+    if o in [OP_CAT, OP_INTERNALKEY, OP_CHECKSIGFROMSTACK]:
+        return False
     return o == 0x50 or o == 0x62 or o == 0x89 or o == 0x8a or o == 0x8d or o == 0x8e or (o >= 0x7e and o <= 0x81) or (o >= 0x83 and o <= 0x86) or (o >= 0x95 and o <= 0x99) or (o >= 0xbb and o <= 0xfe)

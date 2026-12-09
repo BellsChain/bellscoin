@@ -4,10 +4,12 @@
 
 #include <addresstype.h>
 #include <chainparams.h>
+#include <chain.h>
 #include <chainparamsbase.h>
 #include <consensus/amount.h>
 #include <consensus/consensus.h>
 #include <consensus/params.h>
+#include <deploymentinfo.h>
 #include <key.h>
 #include <key_io.h>
 #include <kernel/chainparams.h>
@@ -20,6 +22,7 @@
 #include <uint256.h>
 #include <util/chaintype.h>
 #include <util/strencodings.h>
+#include <versionbits.h>
 
 #include <boost/test/unit_test.hpp>
 
@@ -198,6 +201,119 @@ BOOST_AUTO_TEST_CASE(data_directories_and_rpc_ports)
         const auto base_params{CreateBaseChainParams(chain)};
         BOOST_CHECK_EQUAL(base_params->DataDir(), data_dir);
         BOOST_CHECK_EQUAL(base_params->RPCPort(), rpc_port);
+    }
+}
+
+namespace {
+/** A chain of count blocks after anchor in which every block signals the bit. */
+std::vector<CBlockIndex> SignalingBlocks(CBlockIndex& anchor, int count, int bit, int64_t first_time)
+{
+    std::vector<CBlockIndex> blocks(count);
+    for (int i = 0; i < count; ++i) {
+        CBlockIndex& block{blocks[i]};
+        block.pprev = i == 0 ? &anchor : &blocks[i - 1];
+        block.nHeight = anchor.nHeight + i + 1;
+        block.nTime = first_time + i * 60;
+        block.nVersion = VERSIONBITS_TOP_BITS | (1 << bit);
+    }
+    return blocks;
+}
+} // namespace
+
+/** The "opcat" deployment: OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and
+ *  OP_CHECKSIGFROMSTACK(VERIFY). */
+BOOST_AUTO_TEST_CASE(opcat_deployment)
+{
+    using Consensus::BIP9Deployment;
+    const auto pos{Consensus::DEPLOYMENT_OP_CAT};
+    BOOST_CHECK_EQUAL(VersionBitsDeploymentInfo[pos].name, "opcat");
+    // Bit 2, as in Bells 3.1 (in 3.0 it was the bit of the taproot deployment)
+    for (const auto chain : {ChainType::MAIN, ChainType::TESTNET, ChainType::SIGNET, ChainType::REGTEST}) {
+        const auto params{CreateChainParams(*m_node.args, chain)};
+        const BIP9Deployment& deployment{params->GetConsensus().vDeployments[pos]};
+        BOOST_CHECK_EQUAL(deployment.bit, 2);
+        // A deployment can only become active at the start of a period
+        BOOST_CHECK_EQUAL(deployment.min_activation_height % deployment.period, 0U);
+    }
+
+    // Regtest: active from the first block
+    {
+        const auto params{CreateChainParams(*m_node.args, ChainType::REGTEST)};
+        BOOST_CHECK_EQUAL(params->GetConsensus().vDeployments[pos].nStartTime, BIP9Deployment::ALWAYS_ACTIVE);
+        VersionBitsCache cache;
+        BOOST_CHECK(cache.IsActiveAfter(nullptr, params->GetConsensus(), pos));
+    }
+
+    // Mainnet: the schedule of Bells 4.0 is not decided, and until it is the
+    // deployment never starts, whatever the blocks signal. The times are
+    // inside the window that Bells 3.1.1rc2 has (2026-10-01 to 2027-04-01).
+    {
+        const auto params{CreateChainParams(*m_node.args, ChainType::MAIN)};
+        const Consensus::Params& consensus{params->GetConsensus()};
+        const BIP9Deployment& deployment{consensus.vDeployments[pos]};
+        BOOST_CHECK_EQUAL(deployment.nStartTime, BIP9Deployment::NEVER_ACTIVE);
+        BOOST_CHECK_EQUAL(deployment.period, 10080U);
+        BOOST_CHECK_EQUAL(deployment.threshold, 9576U);
+        const int period{static_cast<int>(deployment.period)};
+        CBlockIndex anchor;
+        anchor.nHeight = 1300320 - 4 * period - 1;
+        anchor.nTime = 1790812800 - 1;
+        anchor.nVersion = VERSIONBITS_TOP_BITS | (1 << deployment.bit);
+        auto blocks{SignalingBlocks(anchor, 4 * period, deployment.bit, 1790812800 + 60)};
+        VersionBitsCache cache;
+        for (int i = period - 1; i < 4 * period; i += period) {
+            BOOST_CHECK_EQUAL(cache.Info(blocks[i], consensus, pos).next_state, "failed");
+            BOOST_CHECK(!cache.IsActiveAfter(&blocks[i], consensus, pos));
+            BOOST_CHECK_EQUAL(cache.ComputeBlockVersion(&blocks[i], consensus) & (1 << deployment.bit), 0);
+        }
+        BOOST_CHECK_EQUAL(blocks.back().nHeight + 1, 1300320);
+    }
+
+    // Testnet: the schedule of Bells 3.1
+    {
+        const auto params{CreateChainParams(*m_node.args, ChainType::TESTNET)};
+        const Consensus::Params& consensus{params->GetConsensus()};
+        const BIP9Deployment& deployment{consensus.vDeployments[pos]};
+        BOOST_CHECK_EQUAL(deployment.nStartTime, 1747267200);
+        BOOST_CHECK_EQUAL(deployment.nTimeout, 1772658000);
+        BOOST_CHECK_EQUAL(deployment.min_activation_height, 360000);
+        BOOST_CHECK_EQUAL(deployment.period, 240U);
+        BOOST_CHECK_EQUAL(deployment.threshold, 180U);
+
+        // Four periods that end right before the minimum height, all of them
+        // signaling: started, locked in, held back by the minimum height, active.
+        const int period{static_cast<int>(deployment.period)};
+        CBlockIndex anchor;
+        anchor.nHeight = deployment.min_activation_height - 4 * period - 1;
+        anchor.nTime = deployment.nStartTime - 1;
+        anchor.nVersion = VERSIONBITS_TOP_BITS | (1 << deployment.bit);
+        auto blocks{SignalingBlocks(anchor, 4 * period, deployment.bit, deployment.nStartTime + 60)};
+        BOOST_REQUIRE_LT(blocks.back().GetBlockTime(), deployment.nTimeout);
+        VersionBitsCache cache;
+        BOOST_CHECK_EQUAL(cache.Info(anchor, consensus, pos).next_state, "defined");
+        // Not started: a block does not signal yet
+        BOOST_CHECK_EQUAL(cache.ComputeBlockVersion(&anchor, consensus) & (1 << deployment.bit), 0);
+        const std::string expected[]{"started", "locked_in", "locked_in", "active"};
+        for (int n = 0; n < 4; ++n) {
+            const CBlockIndex& last_of_period{blocks[(n + 1) * period - 1]};
+            BOOST_CHECK_EQUAL(cache.Info(last_of_period, consensus, pos).next_state, expected[n]);
+            BOOST_CHECK_EQUAL(cache.IsActiveAfter(&last_of_period, consensus, pos), n == 3);
+            // Blocks signal while the deployment is started or locked in
+            BOOST_CHECK_EQUAL((cache.ComputeBlockVersion(&last_of_period, consensus) & (1 << deployment.bit)) != 0, n < 3);
+        }
+        BOOST_CHECK_EQUAL(blocks.back().nHeight + 1, deployment.min_activation_height);
+    }
+
+    // Signet: Bells 3.1 gives a minimum height of 360,000 with a period of 2016.
+    // The first period start at or after that height is the same rule.
+    {
+        const auto params{CreateChainParams(*m_node.args, ChainType::SIGNET)};
+        const BIP9Deployment& deployment{params->GetConsensus().vDeployments[pos]};
+        BOOST_CHECK_EQUAL(deployment.nStartTime, 1747267200);
+        BOOST_CHECK_EQUAL(deployment.nTimeout, 1772658000);
+        BOOST_CHECK_EQUAL(deployment.period, 2016U);
+        BOOST_CHECK_EQUAL(deployment.threshold, 1815U);
+        BOOST_CHECK_EQUAL(deployment.min_activation_height, (360000 + 2015) / 2016 * 2016);
     }
 }
 

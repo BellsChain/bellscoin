@@ -151,6 +151,19 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 9576; // 95%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 10080; // one week of blocks
 
+        // OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and OP_CHECKSIGFROMSTACK(VERIFY).
+        // Bells 3.1.1rc2 has this deployment on the same bit from 2026-10-01 to
+        // 2027-04-01 with a minimum height of 1,300,320. Bells 4.0 activates
+        // these opcodes together with the post-quantum rules in one deployment,
+        // and its schedule is not decided: until it is, this build never
+        // starts the deployment on mainnet.
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 9576; // 95%
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 10080;
+
         ApplyDeploymentOptions(opts.dep_opts);
 
         consensus.nMinimumChainWork = uint256{"000000000000000000000000000000000000000000000fba441d3034461e8eb4"};
@@ -248,6 +261,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 180; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 240;
 
+        // As in Bells 3.1. The window is over; what it led to is in the chain.
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 360000;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 180; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 240;
+
         ApplyDeploymentOptions(opts.dep_opts);
 
         consensus.nMinimumChainWork = uint256{"0000000000000000000000000000000000000000000000000081344733b462c7"};
@@ -337,6 +358,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
+
+        // Bitcoin's testnet4 is not a network of Bells
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 2016;
 
         ApplyDeploymentOptions(opts.dep_opts);
 
@@ -486,6 +515,16 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1815; // 90%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
 
+        // As in Bells 3.1, which gives a minimum height of 360,000. A deployment
+        // becomes active only at the start of a period, and 360,864 (179 * 2016)
+        // is the first period start at or after that height, so the rule is the same.
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 360864;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 1815; // 90%
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 2016;
+
         ApplyDeploymentOptions(options.dep_opts);
 
         // message start is defined as the first 4 bytes of the sha256d of the block script
@@ -583,6 +622,14 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0; // No activation delay
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 108; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 144; // Faster than normal for regtest (144 instead of 2016)
+
+        // Active from the first block, as in Bells 3.1; -vbparams=opcat:... gives another schedule
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].bit = 2;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].threshold = 108; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_OP_CAT].period = 144;
 
         consensus.nMinimumChainWork = uint256{};
         consensus.defaultAssumeValid = uint256{};

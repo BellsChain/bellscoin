@@ -35,8 +35,12 @@ namespace Consensus {
  * Count ECDSA signature operations the old-fashioned (pre-0.6) way
  * @return number of sigops this transaction's outputs will produce when spent
  * @see CTransaction::FetchInputs
+ *
+ * Bells: count_csfs counts OP_CHECKSIGFROMSTACKVERIFY too. Checks that do not
+ * know the block's place in the chain leave it false; the others take it from
+ * the script flags of the block (GetTransactionSigOpCost).
  */
-unsigned int GetLegacySigOpCount(const CTransaction& tx);
+unsigned int GetLegacySigOpCount(const CTransaction& tx, bool count_csfs = false);
 
 /**
  * Count ECDSA signature operations in pay-to-script-hash inputs.
@@ -45,7 +49,7 @@ unsigned int GetLegacySigOpCount(const CTransaction& tx);
  * @return maximum number of sigops required to validate this transaction's inputs
  * @see CTransaction::FetchInputs
  */
-unsigned int GetP2SHSigOpCount(const CTransaction& tx, const CCoinsViewCache& mapInputs);
+unsigned int GetP2SHSigOpCount(const CTransaction& tx, const CCoinsViewCache& mapInputs, bool count_csfs = false);
 
 /**
  * Compute total signature operation cost of a transaction.
