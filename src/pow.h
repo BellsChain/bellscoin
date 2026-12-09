@@ -62,20 +62,4 @@ bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params&
 bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params&);
 bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Params&);
 
-/**
- * Return false if the proof-of-work requirement specified by new_nbits at a
- * given height is not possible, given the proof-of-work on the prior block as
- * specified by old_nbits.
- *
- * Under the old algorithm (heights up to nNewPowDiffHeight) the value must be
- * within a factor of 4 of the old one at the adjustment interval, and equal to
- * it elsewhere. Under the new algorithm it must be within the square of the
- * maximum adjustment of the old one. A valid chain can exceed this bound; the
- * caller must have another way to accept it.
- *
- * Always returns true on networks where min difficulty blocks are allowed,
- * such as regtest/testnet.
- */
-bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t height, uint32_t old_nbits, uint32_t new_nbits);
-
 #endif // BITCOIN_POW_H

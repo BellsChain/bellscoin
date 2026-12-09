@@ -264,6 +264,26 @@ private:
      *  m_redownloaded_headers */
     std::deque<CompressedHeader> m_redownloaded_headers;
 
+    /** The most recent headers of the current download, as block index
+     *  entries that continue the block index at m_chain_start. They are not
+     *  part of the block index. With them the difficulty of the next header
+     *  is computed by the function that block validation uses, which reads
+     *  targets and times of earlier blocks.
+     *
+     *  Memory is bounded: see m_recent_headers_limit. */
+    std::deque<CBlockIndex> m_recent_headers;
+
+    /** How many entries m_recent_headers keeps: more than the difficulty
+     *  algorithms look back. */
+    const size_t m_recent_headers_limit;
+
+    /** Whether the header has the difficulty that the consensus rules
+     *  require after the last header of the current download. */
+    bool HasRequiredDifficulty(const CBlockHeader& header) const;
+
+    /** Record a header of the current download in m_recent_headers. */
+    void AddRecentHeader(const CBlockHeader& header);
+
     /** Height of last header in m_redownloaded_headers */
     int64_t m_redownload_buffer_last_height{0};
 

@@ -29,7 +29,11 @@ HeadersSyncState::HeadersSyncState(NodeId id,
       m_minimum_required_work(minimum_required_work),
       m_current_chain_work(chain_start.nChainWork),
       m_last_header_received(m_chain_start.GetPureHeader()),
-      m_current_height(chain_start.nHeight)
+      m_current_height(chain_start.nHeight),
+      // The old algorithm reads the block one adjustment interval before the
+      // last one. The new one reads the median time past of the block one
+      // averaging window before the last one.
+      m_recent_headers_limit(consensus_params.DifficultyAdjustmentInterval() + consensus_params.nPowAveragingWindow + CBlockIndex::nMedianTimeSpan + 1)
 {
     // Estimate the number of blocks that could possibly exist on the peer's
     // chain *right now* using 6 blocks/second (fastest blockrate given the MTP
@@ -63,6 +67,7 @@ void HeadersSyncState::Finalize()
     ClearShrink(m_header_commitments);
     m_last_header_received.SetNull();
     ClearShrink(m_redownloaded_headers);
+    m_recent_headers.clear();
     m_redownload_buffer_last_hash.SetNull();
     m_redownload_buffer_first_prev_hash.SetNull();
     m_process_all_remaining_headers = false;
@@ -173,6 +178,8 @@ bool HeadersSyncState::ValidateAndStoreHeadersCommitments(std::span<const CBlock
 
     if (m_current_chain_work >= m_minimum_required_work) {
         m_redownloaded_headers.clear();
+        // The second download starts from m_chain_start again.
+        m_recent_headers.clear();
         m_redownload_buffer_last_height = m_chain_start.nHeight;
         m_redownload_buffer_first_prev_hash = m_chain_start.GetBlockHash();
         m_redownload_buffer_last_hash = m_chain_start.GetBlockHash();
@@ -190,13 +197,11 @@ bool HeadersSyncState::ValidateAndProcessSingleHeader(const CBlockHeader& curren
 
     int next_height = m_current_height + 1;
 
-    // Verify that the difficulty isn't growing too fast; an adversary with
-    // limited hashing capability has a greater chance of producing a high
-    // work chain if they compress the work into as few blocks as possible,
-    // so don't let anyone give a chain that would violate the difficulty
-    // adjustment maximum.
-    if (!PermittedDifficultyTransition(m_consensus_params, next_height,
-                m_last_header_received.nBits, current.nBits)) {
+    // Verify the difficulty; an adversary with limited hashing capability has
+    // a greater chance of producing a high work chain if they compress the
+    // work into as few blocks as possible, so don't let anyone give a chain
+    // whose difficulty is not the one the consensus rules require.
+    if (!HasRequiredDifficulty(current)) {
         LogDebug(BCLog::NET, "Initial headers sync aborted with peer=%d: invalid difficulty transition at height=%i (presync phase)\n", m_id, next_height);
         return false;
     }
@@ -217,6 +222,7 @@ bool HeadersSyncState::ValidateAndProcessSingleHeader(const CBlockHeader& curren
     m_current_chain_work += GetBlockProof(current);
     m_last_header_received = current;
     m_current_height = next_height;
+    AddRecentHeader(current);
 
     return true;
 }
@@ -235,16 +241,8 @@ bool HeadersSyncState::ValidateAndStoreRedownloadedHeader(const CBlockHeader& he
         return false;
     }
 
-    // Check that the difficulty adjustments are within our tolerance:
-    uint32_t previous_nBits{0};
-    if (!m_redownloaded_headers.empty()) {
-        previous_nBits = m_redownloaded_headers.back().nBits;
-    } else {
-        previous_nBits = m_chain_start.nBits;
-    }
-
-    if (!PermittedDifficultyTransition(m_consensus_params, next_height,
-                previous_nBits, header.nBits)) {
+    // Check the difficulty, as in the first download:
+    if (!HasRequiredDifficulty(header)) {
         LogDebug(BCLog::NET, "Initial headers sync aborted with peer=%d: invalid difficulty transition at height=%i (redownload phase)\n", m_id, next_height);
         return false;
     }
@@ -282,8 +280,31 @@ bool HeadersSyncState::ValidateAndStoreRedownloadedHeader(const CBlockHeader& he
     m_redownloaded_headers.emplace_back(header);
     m_redownload_buffer_last_height = next_height;
     m_redownload_buffer_last_hash = header.GetHash();
+    AddRecentHeader(header);
 
     return true;
+}
+
+bool HeadersSyncState::HasRequiredDifficulty(const CBlockHeader& header) const
+{
+    const CBlockIndex& last{m_recent_headers.empty() ? m_chain_start : m_recent_headers.back()};
+    return header.nBits == GetNextWorkRequired(&last, &header, m_consensus_params);
+}
+
+void HeadersSyncState::AddRecentHeader(const CBlockHeader& header)
+{
+    // The entries of the block index are not modified through this pointer.
+    CBlockIndex* const last{m_recent_headers.empty() ? const_cast<CBlockIndex*>(&m_chain_start) : &m_recent_headers.back()};
+    CBlockIndex& entry{m_recent_headers.emplace_back(header)};
+    entry.pprev = last;
+    entry.nHeight = last->nHeight + 1;
+
+    if (m_recent_headers.size() > m_recent_headers_limit) {
+        m_recent_headers.pop_front();
+        // Nothing may look further back than the limit. If something did, it
+        // would find the end of the chain here, not freed memory.
+        m_recent_headers.front().pprev = nullptr;
+    }
 }
 
 std::vector<CBlockHeader> HeadersSyncState::PopHeadersReadyForAcceptance()
