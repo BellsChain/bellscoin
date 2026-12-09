@@ -953,6 +953,12 @@ bool AppInitParameterInteraction(const ArgsManager& args)
 
     // also see: InitParameterInteraction()
 
+    // Bitcoin's testnet4 and signet are chains with SHA256d proof of work.
+    // Their genesis blocks are not valid under the scrypt proof of work rule.
+    if (chainparams.GetChainType() == ChainType::TESTNET4 || chainparams.GetChainType() == ChainType::SIGNET) {
+        return InitError(Untranslated(strprintf("The %s chain is not available in Bells. Use -testnet or -regtest.", chainparams.GetChainTypeString())));
+    }
+
     // We removed checkpoints but keep the option to warn users who still have it in their config.
     if (args.IsArgSet("-checkpoints")) {
         InitWarning(_("Option '-checkpoints' is set but checkpoints were removed. This option has no effect."));
@@ -978,11 +984,6 @@ bool AppInitParameterInteraction(const ArgsManager& args)
 
     if (!errors.empty()) {
         return InitError(errors);
-    }
-
-    // Testnet3 deprecation warning
-    if (chain == ChainType::TESTNET) {
-        LogInfo("Warning: Support for testnet3 is deprecated and will be removed in an upcoming release. Consider switching to testnet4.\n");
     }
 
     // Warn if unrecognized section name are present in the config file.

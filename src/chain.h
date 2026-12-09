@@ -182,9 +182,14 @@ public:
         return ret;
     }
 
-    CBlockHeader GetBlockHeader() const
+    /**
+     * The 80-byte header of this block. The block index does not hold the
+     * auxpow: for the header of a block with its auxpow, as it goes to peers
+     * and into files, use node::BlockManager::ReadBlockHeader().
+     */
+    CPureBlockHeader GetPureHeader() const
     {
-        CBlockHeader block;
+        CPureBlockHeader block;
         block.nVersion = nVersion;
         if (pprev)
             block.hashPrevBlock = pprev->GetBlockHash();

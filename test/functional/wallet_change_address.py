@@ -47,8 +47,9 @@ class WalletChangeAddressTest(BitcoinTestFramework):
 
     def run_test(self):
         self.log.info("Setting up")
-        # Mine some coins
-        self.generate(self.nodes[0], COINBASE_MATURITY + 1)
+        # Mine some coins: node 0 sends 9 + 6.2 BEL below, and the coinbases
+        # of the first 100 blocks are 2 BEL each, so make 10 of them mature
+        self.generate(self.nodes[0], COINBASE_MATURITY + 10)
 
         # Get some addresses from the two nodes
         addr1 = [self.nodes[1].getnewaddress() for _ in range(3)]

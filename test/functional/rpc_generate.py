@@ -70,14 +70,16 @@ class RPCGenerateTest(BitcoinTestFramework):
             miniwallet.send_self_transfer(from_node=node)
 
         self.log.info('Generate block with txid')
-        txid = miniwallet.send_self_transfer(from_node=node)['txid']
+        # Bells: the coinbases are not all of the same value, so the largest utxo of the MiniWallet can be an output
+        # of one of the mempool transactions above. Spend a confirmed one, as the block is to contain only this tx.
+        txid = miniwallet.send_self_transfer(from_node=node, confirmed_only=True)['txid']
         hash = self.generateblock(node, address, [txid])['hash']
         block = node.getblock(hash, 1)
         assert_equal(len(block['tx']), 2)
         assert_equal(block['tx'][1], txid)
 
         self.log.info('Generate block with raw tx')
-        rawtx = miniwallet.create_self_transfer()['hex']
+        rawtx = miniwallet.create_self_transfer(confirmed_only=True)['hex']
         hash = self.generateblock(node, address, [rawtx])['hash']
 
         block = node.getblock(hash, 1)

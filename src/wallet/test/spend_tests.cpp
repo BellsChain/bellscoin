@@ -42,9 +42,13 @@ BOOST_FIXTURE_TEST_CASE(SubtractFee, TestChain100Setup)
     // be uneconomical to add and spend the output), and make sure it pays the
     // leftover input amount which would have been change to the recipient
     // instead of the miner.
-    auto check_tx = [&wallet](CAmount leftover_input_amount) {
-        CRecipient recipient{PubKeyDestination({}), 50 * COIN - leftover_input_amount, /*subtract_fee=*/true};
+    // The wallet has many mature coinbase outputs (maturity is 30 blocks, the
+    // chain has 101), each of 2 BEL. Spend one of them.
+    auto check_tx = [&wallet, this](CAmount leftover_input_amount) {
+        CRecipient recipient{PubKeyDestination({}), 2 * COIN - leftover_input_amount, /*subtract_fee=*/true};
         CCoinControl coin_control;
+        coin_control.Select(COutPoint{m_coinbase_txns[0]->GetHash(), 0});
+        coin_control.m_allow_other_inputs = false;
         coin_control.m_feerate.emplace(10000);
         coin_control.fOverrideFeeRate = true;
         // We need to use a change type with high cost of change so that the leftover amount will be dropped to fee instead of added as a change output

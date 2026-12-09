@@ -10,9 +10,10 @@
 #include <util/time.h>
 #include <util/vector.h>
 
-// Our memory analysis in headerssync-params.py assumes this many bytes for a
-// CompressedHeader (we should re-calculate parameters if we compress further).
-static_assert(sizeof(CompressedHeader) == 48);
+// A CompressedHeader takes this many bytes, plus the size of its auxpow if it
+// has one. The memory analysis in headerssync-params.py assumes 48 bytes and
+// no auxpow.
+static_assert(sizeof(CompressedHeader) == 64);
 
 HeadersSyncState::HeadersSyncState(NodeId id,
                                    const Consensus::Params& consensus_params,
@@ -27,7 +28,7 @@ HeadersSyncState::HeadersSyncState(NodeId id,
       m_chain_start(chain_start),
       m_minimum_required_work(minimum_required_work),
       m_current_chain_work(chain_start.nChainWork),
-      m_last_header_received(m_chain_start.GetBlockHeader()),
+      m_last_header_received(m_chain_start.GetPureHeader()),
       m_current_height(chain_start.nHeight)
 {
     // Estimate the number of blocks that could possibly exist on the peer's

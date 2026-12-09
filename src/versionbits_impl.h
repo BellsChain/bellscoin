@@ -78,7 +78,8 @@ public:
 
     bool Condition(int32_t nVersion) const
     {
-        return (((nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) && (nVersion & Mask()) != 0);
+        // The auxpow flag and the chain ID are not signals.
+        return (((nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) && (CPureBlockHeader::GetBaseVersion(nVersion) & Mask()) != 0);
     }
 };
 

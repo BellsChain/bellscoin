@@ -110,6 +110,7 @@ from test_framework.key import (
 )
 from test_framework.crypto import secp256k1
 from test_framework.address import (
+    ADDRESS_BCRT1_UNSPENDABLE,
     hash160,
     program_to_witness,
 )
@@ -1414,6 +1415,10 @@ def dump_json_test(tx, input_utxos, idx, success, failure):
 UTXOData = namedtuple('UTXOData', 'outpoint,output,spender')
 
 
+# Height of the block with the coinbase that the BIP341 test vectors spend
+VECTOR_COINBASE_HEIGHT = 101
+
+
 class TaprootTest(BitcoinTestFramework):
     def add_options(self, parser):
         parser.add_argument("--dumptests", dest="dump_tests", default=False, action="store_true",
@@ -1422,6 +1427,8 @@ class TaprootTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
         self.setup_clean_chain = True
+        # The coinbase of the BIP341 test vectors has no BIP34 height in its input script.
+        self.extra_args = [[f"-testactivationheight=bip34@{VECTOR_COINBASE_HEIGHT + 1}"]]
 
     def block_submit(self, node, txs, msg, err_msg, cb_pubkey=None, fees=0, sigops_weight=0, witness=False, accept=False):
 
@@ -1660,8 +1667,11 @@ class TaprootTest(BitcoinTestFramework):
 
         self.log.info("Unit test scenario...")
 
-        # Deterministically mine coins to OP_TRUE in block 1
+        # Deterministically mine coins to OP_TRUE. The test vectors spend a
+        # coinbase of 50 coins. The first block that may pay that much is at
+        # height 101 (the subsidy is 2 BEL up to height 100).
         assert_equal(self.nodes[0].getblockcount(), 0)
+        self.generatetoaddress(self.nodes[0], VECTOR_COINBASE_HEIGHT - 1, ADDRESS_BCRT1_UNSPENDABLE)
         coinbase = CTransaction()
         coinbase.version = 1
         coinbase.vin = [CTxIn(COutPoint(0, 0xffffffff), CScript([OP_1, OP_1]), SEQUENCE_FINAL)]
@@ -1672,7 +1682,7 @@ class TaprootTest(BitcoinTestFramework):
         block = create_block(hashprev=int(self.nodes[0].getbestblockhash(), 16), coinbase=coinbase)
         block.solve()
         self.nodes[0].submitblock(block.serialize().hex())
-        assert_equal(self.nodes[0].getblockcount(), 1)
+        assert_equal(self.nodes[0].getblockcount(), VECTOR_COINBASE_HEIGHT)
         self.generatetoaddress(self.nodes[0], COINBASE_MATURITY, self.nodesigner.getnewaddress()[2])
 
         SEED = 317

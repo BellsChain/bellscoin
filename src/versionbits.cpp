@@ -302,17 +302,18 @@ private:
     const Consensus::Params& m_params;
     std::array<ThresholdConditionCache, Consensus::MAX_VERSION_BITS_DEPLOYMENTS>& m_caches;
     int m_bit;
-    int period{2016};
-    int threshold{1815}; // 90% threshold used in BIP 341
+    // The window and threshold of the chain's deployments, as in Bells 3.x
+    // (Bitcoin: 2016 and 90%, or the difficulty adjustment interval and 75%
+    // on test chains). The test deployment has them on every chain.
+    int period;
+    int threshold;
 
 public:
     explicit WarningBitsConditionChecker(const CChainParams& chainparams, std::array<ThresholdConditionCache, Consensus::MAX_VERSION_BITS_DEPLOYMENTS>& caches, int bit)
-    : m_params{chainparams.GetConsensus()}, m_caches{caches}, m_bit(bit)
+    : m_params{chainparams.GetConsensus()}, m_caches{caches}, m_bit(bit),
+      period{static_cast<int>(m_params.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period)},
+      threshold{static_cast<int>(m_params.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold)}
     {
-        if (chainparams.IsTestChain()) {
-            period = chainparams.GetConsensus().DifficultyAdjustmentInterval();
-            threshold = period * 3 / 4; // 75% for test nets per BIP9 suggestion
-        }
     }
 
     int64_t BeginTime() const override { return 0; }
@@ -324,7 +325,7 @@ public:
     {
         return pindex->nHeight >= m_params.MinBIP9WarningHeight &&
                ((pindex->nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) &&
-               ((pindex->nVersion >> m_bit) & 1) != 0 &&
+               ((CPureBlockHeader::GetBaseVersion(pindex->nVersion) >> m_bit) & 1) != 0 &&
                ((::ComputeBlockVersion(pindex->pprev, m_params, m_caches) >> m_bit) & 1) == 0;
     }
 };

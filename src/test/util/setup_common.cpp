@@ -139,6 +139,40 @@ static void ExitFailure(std::string_view str_err)
     exit(EXIT_FAILURE);
 }
 
+namespace {
+class BitcoinEncodingParams : public CChainParams
+{
+public:
+    explicit BitcoinEncodingParams(const CChainParams& params) : CChainParams{params}
+    {
+        if (m_chain_type == ChainType::MAIN) {
+            pchMessageStart = {0xf9, 0xbe, 0xb4, 0xd9};
+            nDefaultPort = 8333;
+            base58Prefixes[PUBKEY_ADDRESS] = {0};
+            base58Prefixes[SCRIPT_ADDRESS] = {5};
+            base58Prefixes[SECRET_KEY] = {128};
+            base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x88, 0xB2, 0x1E};
+            base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x88, 0xAD, 0xE4};
+            bech32_hrp = "bc";
+        } else if (m_chain_type == ChainType::TESTNET) {
+            pchMessageStart = {0x0b, 0x11, 0x09, 0x07};
+            nDefaultPort = 18333;
+            base58Prefixes[PUBKEY_ADDRESS] = {111};
+            base58Prefixes[SCRIPT_ADDRESS] = {196};
+            base58Prefixes[SECRET_KEY] = {239};
+            base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x35, 0x87, 0xCF};
+            base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x35, 0x83, 0x94};
+            bech32_hrp = "tb";
+        }
+    }
+};
+} // namespace
+
+void SelectParamsWithBitcoinEncodings(const ChainType chain)
+{
+    SelectParams(std::make_unique<const BitcoinEncodingParams>(*CreateChainParams(gArgs, chain)));
+}
+
 BasicTestingSetup::BasicTestingSetup(const ChainType chainType, TestOpts opts)
     : m_args{}
 {
@@ -231,7 +265,7 @@ BasicTestingSetup::BasicTestingSetup(const ChainType chainType, TestOpts opts)
     gArgs.ForceSetArg("-dnsseed", "0"); // DNS queries are usually forwarded to upstream DNS servers.
     gArgs.ForceSetArg("-natpmp", "0"); // NATPMP sends packets to the router.
 
-    SelectParams(chainType);
+    SelectParamsWithBitcoinEncodings(chainType);
     InitLogging(*m_node.args);
     AppInitParameterInteraction(*m_node.args);
     LogInstance().StartLogging();
@@ -421,14 +455,15 @@ TestChain100Setup::TestChain100Setup(
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}};
     coinbaseKey.Set(vchKey.begin(), vchKey.end(), true);
 
-    // Generate a 100-block chain:
-    this->mineBlocks(COINBASE_MATURITY);
+    // Generate a 100-block chain. Not COINBASE_MATURITY blocks as upstream:
+    // that is 30 in Bells, and the tests that use this chain expect 100.
+    this->mineBlocks(100);
 
     {
         LOCK(::cs_main);
         assert(
             m_node.chainman->ActiveChain().Tip()->GetBlockHash().ToString() ==
-            "0ee6e270d6594249e548110619f7bd690695beb219b915da4a2e84e2b61ed60f");
+            "f7f5bccdf955dfb92afe0be0509960056e3d07ca636dce4f2059f69cd7d779da");
     }
 }
 
@@ -461,7 +496,7 @@ CBlock TestChain100Setup::CreateBlock(
     }
     RegenerateCommitments(block, *Assert(m_node.chainman));
 
-    while (!CheckProofOfWork(block.GetHash(), block.nBits, m_node.chainman->GetConsensus())) ++block.nNonce;
+    while (!CheckProofOfWork(block.GetPoWHash(), block.nBits, m_node.chainman->GetConsensus())) ++block.nNonce;
 
     return block;
 }

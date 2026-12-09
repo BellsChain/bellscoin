@@ -14,6 +14,10 @@ from test_framework.util import (
     assert_raises_rpc_error,
 )
 
+# The subsidy is 2 BEL up to height 100 and depends on the height after that. The test starts
+# above this height, so that the first coinbase of w0 (height 103) pays 50 BEL.
+START_HEIGHT = 102
+
 class SimulateTxTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
@@ -28,7 +32,7 @@ class SimulateTxTest(BitcoinTestFramework):
     def run_test(self):
         node = self.nodes[0]
 
-        self.generate(node, 1, sync_fun=self.no_op) # Leave IBD
+        self.generate(node, START_HEIGHT, sync_fun=self.no_op) # Leave IBD
 
         node.createwallet(wallet_name='w0')
         node.createwallet(wallet_name='w1')

@@ -17,6 +17,10 @@
 
 #include <boost/test/unit_test.hpp>
 
+// The coinbase outputs these tests spend are 2 BEL, not 50 as in Bitcoin, so
+// all amounts are 25 times smaller.
+static constexpr CAmount TEST_COIN{COIN / 25};
+
 BOOST_AUTO_TEST_SUITE(txdownload_tests)
 
 struct Behaviors {
@@ -183,10 +187,10 @@ BOOST_FIXTURE_TEST_CASE(handle_missing_inputs, TestChain100Setup)
     CKey wallet_key = GenerateRandomKey();
     CScript destination = GetScriptForDestination(PKHash(wallet_key.GetPubKey()));
     // Amount for spending coinbase in a 1-in-1-out tx, at depth n, each time deducting 1000 from the amount as fees.
-    CAmount amount_depth_1{50 * COIN - 1000};
+    CAmount amount_depth_1{50 * TEST_COIN - 1000};
     CAmount amount_depth_2{amount_depth_1 - 1000};
     // Amount for spending coinbase in a 1-in-2-out tx, deducting 1000 in fees
-    CAmount amount_split_half{25 * COIN - 500};
+    CAmount amount_split_half{25 * TEST_COIN - 500};
     int test_chain_height{100};
 
     TxValidationState state_orphan;

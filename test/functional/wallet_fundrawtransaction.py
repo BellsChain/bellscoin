@@ -8,7 +8,14 @@
 from decimal import Decimal
 from itertools import product
 from math import ceil
-from test_framework.address import address_to_scriptpubkey
+from test_framework.address import (
+    ADDRESS_BCRT1_UNSPENDABLE,
+    address_to_scriptpubkey,
+)
+from test_framework.blocktools import (
+    COINBASE_MATURITY,
+    get_block_subsidy,
+)
 
 from test_framework.descriptors import descsum_create
 from test_framework.extendedkey import ExtendedPrivateKey
@@ -95,6 +102,10 @@ class RawTransactionsTest(BitcoinTestFramework):
         wallet.lockunspent(True)
         wallet.lockunspent(False, to_keep)
 
+    def matured_block_reward(self):
+        """The subsidy of the coinbase of node 0 that matured with the current tip"""
+        return get_block_subsidy(self.nodes[0].getblockcount() - COINBASE_MATURITY)
+
     def run_test(self):
         self.watchonly_utxo = None
         self.log.info("Connect nodes, set fees, generate blocks, and sync")
@@ -111,8 +122,13 @@ class RawTransactionsTest(BitcoinTestFramework):
         #            = 2 bytes * minRelayTxFeePerByte
         self.fee_tolerance = 2 * self.min_relay_tx_fee / 1000
 
+        # The first 100 blocks pay only 2 BEL each. Mine them to an address outside the wallets,
+        # so that the wallets get the same coinbases as upstream (node 2: one, node 0: 21 mature
+        # ones), each of at least 50 BEL.
+        self.generatetoaddress(self.nodes[0], 100, ADDRESS_BCRT1_UNSPENDABLE)
         self.generate(self.nodes[2], 1)
-        self.generate(self.nodes[0], 121)
+        self.node2_coinbase_amount = get_block_subsidy(self.nodes[2].getblockcount())
+        self.generate(self.nodes[0], COINBASE_MATURITY + 21)
 
         self.test_add_inputs_default_value()
         self.test_preset_inputs_selection()
@@ -187,7 +203,7 @@ class RawTransactionsTest(BitcoinTestFramework):
     def test_change_position(self):
         """Ensure setting changePosition in fundraw with an exact match is handled properly."""
         self.log.info("Test fundrawtxn changePosition option")
-        rawmatch = self.nodes[2].createrawtransaction([], {self.nodes[2].getnewaddress():50})
+        rawmatch = self.nodes[2].createrawtransaction([], {self.nodes[2].getnewaddress(): self.node2_coinbase_amount})
         rawmatch = self.nodes[2].fundrawtransaction(rawmatch, changePosition=1, subtractFeeFromOutputs=[0], fee_rate=self.fee_rate_sats_per_vb)
         assert_equal(rawmatch["changepos"], -1)
 
@@ -670,7 +686,7 @@ class RawTransactionsTest(BitcoinTestFramework):
             self.generate(self.nodes[1], 1)
 
             # Make sure funds are received at node1.
-            assert_equal(oldBalance+Decimal('51.10000000'), self.nodes[0].getbalance())
+            assert_equal(oldBalance + Decimal('1.10000000') + self.matured_block_reward(), self.nodes[0].getbalance())
 
             # Restore pre-test wallet state
             wallet.sendall(recipients=[df_wallet.getnewaddress(), df_wallet.getnewaddress(), df_wallet.getnewaddress()], fee_rate=self.fee_rate_sats_per_vb)
@@ -725,7 +741,7 @@ class RawTransactionsTest(BitcoinTestFramework):
         fundedAndSignedTx = self.nodes[1].signrawtransactionwithwallet(fundedTx['hex'])
         self.nodes[1].sendrawtransaction(fundedAndSignedTx['hex'])
         self.generate(self.nodes[1], 1)
-        assert_equal(oldBalance+Decimal('50.19000000'), self.nodes[0].getbalance()) #0.19+block reward
+        assert_equal(oldBalance + Decimal('0.19000000') + self.matured_block_reward(), self.nodes[0].getbalance()) #0.19+block reward
 
     def test_op_return(self):
         self.log.info("Test fundrawtxn with OP_RETURN and no vin")

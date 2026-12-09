@@ -8,6 +8,7 @@ from test_framework.blocktools import (
     COINBASE_MATURITY,
 )
 from test_framework.address import (
+    ADDRESS_BCRT1_UNSPENDABLE,
     script_to_p2wsh,
 )
 from test_framework.test_framework import BitcoinTestFramework
@@ -148,6 +149,9 @@ class SignRawTransactionWithWalletTest(BitcoinTestFramework):
     def test_fully_signed_tx(self):
         self.log.info("Test signing a fully signed transaction does nothing")
         self.nodes[0].walletpassphrase("password", 9999)
+        # The first 100 blocks pay only 2 BEL each: mine them to an address outside the wallet,
+        # so that the coinbases of the wallet are at least 50 BEL, like upstream
+        self.generatetoaddress(self.nodes[0], 100, ADDRESS_BCRT1_UNSPENDABLE)
         self.generate(self.nodes[0], COINBASE_MATURITY + 1)
         rawtx = self.nodes[0].createrawtransaction([], [{self.nodes[0].getnewaddress(): 10}])
         fundedtx = self.nodes[0].fundrawtransaction(rawtx)

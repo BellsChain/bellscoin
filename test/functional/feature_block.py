@@ -8,6 +8,7 @@ import time
 
 from test_framework.blocktools import (
     add_witness_commitment,
+    COINBASE_MATURITY,
     create_block,
     create_coinbase,
     create_tx_with_script,
@@ -16,14 +17,15 @@ from test_framework.blocktools import (
     REGTEST_N_BITS,
 )
 from test_framework.messages import (
+    CHAIN_ID,
     CBlock,
-    COIN,
     COutPoint,
     CTransaction,
     CTxIn,
     CTxOut,
     MAX_BLOCK_WEIGHT,
     SEQUENCE_FINAL,
+    VERSION_CHAIN_START,
     uint256_from_compact,
     uint256_from_str,
 )
@@ -159,10 +161,19 @@ class FullBlockTest(BitcoinTestFramework):
         tx.vin[0] = min_size_unspendable_output
         assert_raises_rpc_error(-25, f'TestBlockValidity failed: bad-txns-inputs-missingorspent, CheckTxInputs: inputs missing/spent in transaction {tx.txid_hex}', self.generateblock, self.nodes[0],  output="raw(55)", transactions=[tx.serialize().hex()])
 
+        # The buffer is as long as with Bitcoin's maturity of 100, so that the
+        # heights below stay the same. Set aside the outputs that have been
+        # mature for a while: out[i] has to become spendable i blocks from now.
+        long_mature = [self.get_spendable_output() for _ in range(NUM_BUFFER_BLOCKS_TO_GENERATE + 1 - COINBASE_MATURITY)]
+
         # collect spendable outputs now to avoid cluttering the code later on
         out = []
-        for _ in range(NUM_OUTPUTS_TO_COLLECT):
+        for _ in range(COINBASE_MATURITY):
             out.append(self.get_spendable_output())
+        # The last ones are spent late in the test. Any mature output will do
+        # (not the first one, the coinbase of b0 with its extra outputs).
+        out += long_mature[1:1 + NUM_OUTPUTS_TO_COLLECT - COINBASE_MATURITY]
+        assert_equal(len(out), NUM_OUTPUTS_TO_COLLECT)
 
         # Start by building a couple of blocks on top (which output is spent is
         # in parentheses):
@@ -663,7 +674,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.move_tip(44)
         b47 = self.next_block(47)
         target = uint256_from_compact(b47.nBits)
-        while b47.hash_int <= target:
+        while b47.pow_hash_int <= target:
             # Rehash nonces until an invalid too-high-hash block is found.
             b47.nNonce += 1
         self.send_blocks([b47], False, force_send=True, reject_reason='high-hash', reconnect=True)
@@ -834,7 +845,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.log.info("Reject a block with a transaction with outputs > inputs")
         self.move_tip(57)
         self.next_block(59)
-        tx = self.create_and_sign_transaction(out[17], 51 * COIN)
+        tx = self.create_and_sign_transaction(out[17], out[17].vout[0].nValue + 1)
         b59 = self.update_block(59, [tx])
         self.send_blocks([b59], success=False, reject_reason='bad-txns-in-belowout', reconnect=True)
 
@@ -858,6 +869,8 @@ class FullBlockTest(BitcoinTestFramework):
         b61 = self.next_block(61)
         b61.vtx[0].nLockTime = 0
         b61.vtx[0].vin[0].scriptSig = DUPLICATE_COINBASE_SCRIPT_SIG
+        # The subsidy depends on the height: claim what the first copy claimed (less than allowed here)
+        b61.vtx[0].vout[0].nValue = duplicate_tx.vout[0].nValue
         b61 = self.update_block(61, [])
         assert_equal(duplicate_tx.serialize(), b61.vtx[0].serialize())
         # BIP30 is always checked on regtest, regardless of the BIP34 activation height
@@ -879,6 +892,8 @@ class FullBlockTest(BitcoinTestFramework):
         b_dup_2 = self.next_block('dup_2')
         b_dup_2.vtx[0].nLockTime = 0
         b_dup_2.vtx[0].vin[0].scriptSig = DUPLICATE_COINBASE_SCRIPT_SIG
+        # The subsidy depends on the height: claim what the first copy claimed (less than allowed here)
+        b_dup_2.vtx[0].vout[0].nValue = duplicate_tx.vout[0].nValue
         b_dup_2 = self.update_block('dup_2', [])
         assert_equal(duplicate_tx.serialize(), b_dup_2.vtx[0].serialize())
         assert_equal(self.nodes[0].gettxout(txid=duplicate_tx.txid_hex, n=0)['confirmations'], 119)
@@ -1173,18 +1188,20 @@ class FullBlockTest(BitcoinTestFramework):
         standard_output_script = key_to_p2pk_script(self.coinbase_pubkey)
         self.move_tip(76)
         self.next_block(77)
-        tx77 = self.create_and_sign_transaction(out[24], 10 * COIN, standard_output_script)
+        # A fifth of the coinbase, then a little less each time (Bitcoin: 10, 9 and 8 of 50 coins)
+        unit = out[24].vout[0].nValue // 50
+        tx77 = self.create_and_sign_transaction(out[24], 10 * unit, standard_output_script)
         b77 = self.update_block(77, [tx77])
         self.send_blocks([b77], True)
         self.save_spendable_output()
 
         self.next_block(78)
-        tx78 = self.create_and_sign_transaction(tx77, 9 * COIN, standard_output_script)
+        tx78 = self.create_and_sign_transaction(tx77, 9 * unit, standard_output_script)
         b78 = self.update_block(78, [tx78])
         self.send_blocks([b78], True)
 
         self.next_block(79)
-        tx79 = self.create_and_sign_transaction(tx78, 8 * COIN, standard_output_script)
+        tx79 = self.create_and_sign_transaction(tx78, 8 * unit, standard_output_script)
         b79 = self.update_block(79, [tx79])
         self.send_blocks([b79], True)
 
@@ -1275,9 +1292,20 @@ class FullBlockTest(BitcoinTestFramework):
         self.send_blocks([b89a], success=False, reject_reason='bad-txns-inputs-missingorspent', reconnect=True)
 
         self.move_tip(88)
-        self.log.info("Reject a block with an invalid block header version")
+        self.log.info("Accept a block with an old block header version")
+        # Bells, as of 3.x, has no rule against block versions that predate
+        # BIP34, BIP66 and BIP65 (Bitcoin: bad-version(0x00000001)).
         b_v1 = self.next_block('b_v1', version=1)
-        self.send_blocks([b_v1], success=False, force_send=True, reject_reason='bad-version(0x00000001)', reconnect=True)
+        self.send_blocks([b_v1], success=True)
+        self.nodes[0].invalidateblock(b_v1.hash_hex)
+        assert_equal(self.nodes[0].getbestblockhash(), self.blocks[88].hash_hex)
+
+        self.move_tip(88)
+        self.log.info("Reject a block with the chain ID of another chain in its version")
+        # Only the bit of the Bells chain ID is taken out of the base version,
+        # which has to be below VERSION_CHAIN_START: the other bit stays in it.
+        b_chain_id = self.next_block('b_chain_id', version=4 | (CHAIN_ID + 1) * VERSION_CHAIN_START)
+        self.send_blocks([b_chain_id], success=False, force_send=True, reject_reason=f'bad-version(0x{4 | VERSION_CHAIN_START:08x})', reconnect=True)
 
         self.move_tip(87)
         b_cb34 = self.next_block('b_cb34')

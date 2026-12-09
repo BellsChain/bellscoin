@@ -16,11 +16,12 @@ variants.
   and test the values returned."""
 
 import concurrent.futures
+from decimal import Decimal
 import threading
 import time
 
-from test_framework.address import key_to_p2sh_p2wpkh, key_to_p2wpkh, script_to_p2wsh
-from test_framework.blocktools import COINBASE_MATURITY
+from test_framework.address import ADDRESS_BCRT1_UNSPENDABLE, key_to_p2sh_p2wpkh, key_to_p2wpkh, script_to_p2wsh
+from test_framework.blocktools import COINBASE_MATURITY, get_block_subsidy
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.descriptors import descsum_create
 from test_framework.extendedkey import ExtendedPrivateKey
@@ -300,6 +301,9 @@ class ImportDescriptorsTest(BitcoinTestFramework):
         assert_equal(wpriv.getwalletinfo()['keypoolsize'], 0)
 
         self.log.info('Mining coins')
+        # The first 100 blocks pay only 2 BEL each: mine them to an address outside the wallets,
+        # so that the coinbases of w0 are at least 50 BEL, like upstream
+        self.generatetoaddress(self.nodes[0], 100, ADDRESS_BCRT1_UNSPENDABLE)
         self.generatetoaddress(self.nodes[0], COINBASE_MATURITY + 1, w0.getnewaddress())
 
         # RPC importdescriptors -----------------------------------------------
@@ -700,9 +704,11 @@ class ImportDescriptorsTest(BitcoinTestFramework):
                      address,
                      solvable=True,
                      ismine=True)
-        txid = w0.sendtoaddress(address, 49.99995540)
+        # Send the whole of the only mature coinbase of w0, less the fee, so that there is no change output
+        coinbase_amount = get_block_subsidy(self.nodes[0].getblockcount() - COINBASE_MATURITY)
+        txid = w0.sendtoaddress(address, coinbase_amount - Decimal("0.00004460"))
         self.generatetoaddress(self.nodes[0], 6, w0.getnewaddress())
-        tx = wpriv.createrawtransaction([{"txid": txid, "vout": 0}], {w0.getnewaddress(): 49.999})
+        tx = wpriv.createrawtransaction([{"txid": txid, "vout": 0}], {w0.getnewaddress(): coinbase_amount - Decimal("0.001")})
         signed_tx = wpriv.signrawtransactionwithwallet(tx)
         w1.sendrawtransaction(signed_tx['hex'])
 
@@ -1020,7 +1026,7 @@ class ImportDescriptorsTest(BitcoinTestFramework):
 
         encrypted_wallet.walletpassphrase("passphrase", 99999)
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as thread:
-            with self.nodes[0].assert_debug_log(expected_msgs=["Rescan started from block 0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206... (slow variant inspecting all blocks)"], timeout=10):
+            with self.nodes[0].assert_debug_log(expected_msgs=[f"Rescan started from block {self.nodes[0].getblockhash(0)}... (slow variant inspecting all blocks)"], timeout=10):
                 importing = thread.submit(encrypted_wallet.importdescriptors, requests=[descriptor])
 
             # Set the passphrase timeout to 1 to test that the wallet remains unlocked during the rescan

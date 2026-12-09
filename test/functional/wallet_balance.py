@@ -17,6 +17,9 @@ from test_framework.util import (
 )
 from test_framework.wallet_util import get_generate_key
 
+# The subsidy is 2 BEL up to height 100 and depends on the height after that. The test starts
+# above this height, so that the one coinbase of each node (heights 103 and 104) pays 50 BEL.
+START_HEIGHT = 102
 
 def create_transactions(node, address, amt, fees):
     # Create and sign raw transactions from node to address for amt.
@@ -66,6 +69,7 @@ class WalletTest(BitcoinTestFramework):
 
     def run_test(self):
         self.log.info("Mining blocks ...")
+        self.generatetoaddress(self.nodes[0], START_HEIGHT, ADDRESS_WATCHONLY)
         self.generate(self.nodes[0], 1)
         self.generate(self.nodes[1], 1)
 

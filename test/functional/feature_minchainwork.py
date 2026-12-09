@@ -26,7 +26,7 @@ from test_framework.util import (
 )
 
 # 2 hashes required per regtest block (with no difficulty adjustment)
-REGTEST_WORK_PER_BLOCK = 2
+REGTEST_WORK_PER_BLOCK = 17  # 2**256 // (target + 1) at nBits 0x200f0f0f
 
 class MinimumChainWorkTest(BitcoinTestFramework):
     def set_test_params(self):

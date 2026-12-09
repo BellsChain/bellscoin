@@ -27,8 +27,12 @@ class uint256;
  */
 std::optional<arith_uint256> DeriveTarget(unsigned int nBits, uint256 pow_limit);
 
+/**
+ * The nBits the block after pindexLast must have: by the old algorithm up to
+ * and including the block at height nNewPowDiffHeight + 1, by the new one
+ * after it.
+ */
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params&);
-unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params&);
 
 /**
  * The old Bells difficulty algorithm: the target changes once per
@@ -47,8 +51,15 @@ unsigned int CalculateNextWorkRequiredOld(const CBlockIndex* pindexLast, int64_t
 unsigned int GetNextWorkRequiredNew(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params&);
 unsigned int CalculateNextWorkRequiredNew(arith_uint256 bnAvg, int64_t nLastBlockTime, int64_t nFirstBlockTime, const Consensus::Params&);
 
-/** Check whether a block hash satisfies the proof-of-work requirement specified by nBits */
+/** Check whether a hash satisfies the proof-of-work requirement specified by nBits */
 bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params&);
+/**
+ * Check the proof of work of a block header: the chain ID in its version, that
+ * it has an auxpow exactly when its version says so, and then either its own
+ * scrypt hash, or the auxpow and the scrypt hash of the parent block.
+ * Does not depend on the block's height.
+ */
+bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params&);
 bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Params&);
 
 /**
@@ -56,9 +67,11 @@ bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Par
  * given height is not possible, given the proof-of-work on the prior block as
  * specified by old_nbits.
  *
- * This function only checks that the new value is within a factor of 4 of the
- * old value for blocks at the difficulty adjustment interval, and otherwise
- * requires the values to be the same.
+ * Under the old algorithm (heights up to nNewPowDiffHeight) the value must be
+ * within a factor of 4 of the old one at the adjustment interval, and equal to
+ * it elsewhere. Under the new algorithm it must be within the square of the
+ * maximum adjustment of the old one. A valid chain can exceed this bound; the
+ * caller must have another way to accept it.
  *
  * Always returns true on networks where min difficulty blocks are allowed,
  * such as regtest/testnet.

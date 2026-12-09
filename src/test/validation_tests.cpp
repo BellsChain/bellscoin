@@ -5,65 +5,118 @@
 #include <chainparams.h>
 #include <consensus/amount.h>
 #include <consensus/merkle.h>
+#include <consensus/params.h>
 #include <core_io.h>
+#include <crypto/sha256.h>
 #include <hash.h>
 #include <net.h>
 #include <signet.h>
 #include <uint256.h>
 #include <util/chaintype.h>
+#include <util/strencodings.h>
 #include <validation.h>
 
+#include <limits>
 #include <string>
+#include <tuple>
 
 #include <test/util/setup_common.h>
+
+#include <boost/random/mersenne_twister.hpp>
+#include <boost/random/uniform_int.hpp>
 
 #include <boost/test/unit_test.hpp>
 
 BOOST_FIXTURE_TEST_SUITE(validation_tests, BasicTestingSetup)
 
-static void TestBlockSubsidyHalvings(const Consensus::Params& consensusParams)
-{
-    int maxHalvings = 64;
-    CAmount nInitialSubsidy = 50 * COIN;
-
-    CAmount nPreviousSubsidy = nInitialSubsidy * 2; // for height == 0
-    BOOST_CHECK_EQUAL(nPreviousSubsidy, nInitialSubsidy * 2);
-    for (int nHalvings = 0; nHalvings < maxHalvings; nHalvings++) {
-        int nHeight = nHalvings * consensusParams.nSubsidyHalvingInterval;
-        CAmount nSubsidy = GetBlockSubsidy(nHeight, consensusParams);
-        BOOST_CHECK(nSubsidy <= nInitialSubsidy);
-        BOOST_CHECK_EQUAL(nSubsidy, nPreviousSubsidy / 2);
-        nPreviousSubsidy = nSubsidy;
-    }
-    BOOST_CHECK_EQUAL(GetBlockSubsidy(maxHalvings * consensusParams.nSubsidyHalvingInterval, consensusParams), 0);
-}
-
-static void TestBlockSubsidyHalvings(int nSubsidyHalvingInterval)
-{
-    Consensus::Params consensusParams;
-    consensusParams.nSubsidyHalvingInterval = nSubsidyHalvingInterval;
-    TestBlockSubsidyHalvings(consensusParams);
-}
-
+// The expected values in the next two test cases are from a separate
+// implementation of the schedule (scripts/subsidy_reference.py in the Bells
+// documentation workspace).
 BOOST_AUTO_TEST_CASE(block_subsidy_test)
 {
     const auto chainParams = CreateChainParams(*m_node.args, ChainType::MAIN);
-    TestBlockSubsidyHalvings(chainParams->GetConsensus()); // As in main
-    TestBlockSubsidyHalvings(150); // As in regtest
-    TestBlockSubsidyHalvings(1000); // Just another interval
+    const Consensus::Params& consensus{chainParams->GetConsensus()};
+
+    // The first 100 blocks
+    for (int height = 0; height < 101; ++height) {
+        BOOST_CHECK_EQUAL(GetBlockSubsidy(height, consensus), 2 * COIN);
+    }
+    // By draw, in three eras
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(101, consensus), 100 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(102, consensus), 100 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(103, consensus), 50 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(1000, consensus), 100 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(129599, consensus), 100 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(129600, consensus), 25 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(143999, consensus), 25 * COIN);
+    // The first 1000 blocks of merged mining
+    BOOST_CHECK_EQUAL(consensus.nAuxpowStartHeight, 144000);
+    for (int height = 144000; height < 145000; ++height) {
+        BOOST_CHECK_EQUAL(GetBlockSubsidy(height, consensus), 2 * COIN);
+    }
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(145000, consensus), 25 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(259199, consensus), 250 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(259200, consensus), 5 * COIN);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(518399, consensus), 5 * COIN);
+    // Constant from then on
+    for (int height : {518400, 518401, 1000000, 16000000, std::numeric_limits<int>::max()}) {
+        BOOST_CHECK_EQUAL(GetBlockSubsidy(height, consensus), 2 * COIN);
+    }
 }
 
 BOOST_AUTO_TEST_CASE(subsidy_limit_test)
 {
-    const auto chainParams = CreateChainParams(*m_node.args, ChainType::MAIN);
-    CAmount nSum = 0;
-    for (int nHeight = 0; nHeight < 14000000; nHeight += 1000) {
-        CAmount nSubsidy = GetBlockSubsidy(nHeight, chainParams->GetConsensus());
-        BOOST_CHECK(nSubsidy <= 50 * COIN);
-        nSum += nSubsidy * 1000;
+    // Every subsidy up to the height from which it is constant: the sum, and
+    // a hash of the values (in BEL, two bytes each, little endian).
+    const std::tuple<ChainType, CAmount, std::string> expected[]{
+        {ChainType::MAIN, 60650257 * COIN, "19be7e70b96c66ae04da01c25278a954fa075a89589d0664af0cb40bf8ddfc50"},
+        {ChainType::TESTNET, 60786007 * COIN, "58d5da9848e89edcac28c107df11f160d832b3581b5578eb2d8cb34c4c13f36e"},
+        {ChainType::REGTEST, 60786007 * COIN, "58d5da9848e89edcac28c107df11f160d832b3581b5578eb2d8cb34c4c13f36e"},
+    };
+    for (const auto& [chain, total, digest] : expected) {
+        const auto chainParams = CreateChainParams(*m_node.args, chain);
+        CAmount nSum = 0;
+        CSHA256 hasher;
+        for (int nHeight = 0; nHeight < 518400; ++nHeight) {
+            const CAmount nSubsidy = GetBlockSubsidy(nHeight, chainParams->GetConsensus());
+            BOOST_REQUIRE(nSubsidy % COIN == 0 && nSubsidy <= 10000 * COIN);
+            nSum += nSubsidy;
+            const uint16_t bel{static_cast<uint16_t>(nSubsidy / COIN)};
+            const unsigned char le[2]{static_cast<unsigned char>(bel & 0xff), static_cast<unsigned char>(bel >> 8)};
+            hasher.Write(le, 2);
+        }
         BOOST_CHECK(MoneyRange(nSum));
+        BOOST_CHECK_EQUAL(nSum, total);
+        unsigned char out[CSHA256::OUTPUT_SIZE];
+        hasher.Finalize(out);
+        BOOST_CHECK_EQUAL(HexStr(out), digest);
     }
-    BOOST_CHECK_EQUAL(nSum, CAmount{2099999997690000});
+}
+
+// Bells 3.x computes the draw with these two classes of Boost. GetBlockSubsidy
+// does not use them, and must give the same result at every height.
+BOOST_AUTO_TEST_CASE(block_subsidy_matches_boost)
+{
+    Consensus::Params consensus;
+    consensus.nAuxpowStartHeight = 0;
+    consensus.nBlockAfterAuxpowRewardThreshold = 0;
+    for (int height = 101; height < 518400; ++height) {
+        boost::mt19937 gen(static_cast<unsigned int>(height));
+        boost::uniform_int<> dist(1, 1000);
+        const int rand{dist(gen)};
+        CAmount expected;
+        if (height < 129600) {
+            expected = rand >= 990 ? 10000 : rand >= 940 ? 1000 : rand >= 840 ? 500 : rand >= 700 ? 250 : rand >= 500 ? 100 : 50;
+        } else if (height < 259200) {
+            expected = rand >= 990 ? 5000 : rand >= 940 ? 500 : rand >= 840 ? 250 : rand >= 700 ? 125 : rand >= 500 ? 50 : 25;
+        } else {
+            expected = rand >= 990 ? 500 : rand >= 940 ? 50 : rand >= 840 ? 25 : rand >= 500 ? 10 : 5;
+        }
+        if (GetBlockSubsidy(height, consensus) != expected * COIN) {
+            BOOST_ERROR("Subsidy differs at height " << height);
+            break;
+        }
+    }
 }
 
 BOOST_AUTO_TEST_CASE(signet_parse_tests)
@@ -142,11 +195,11 @@ BOOST_AUTO_TEST_CASE(test_assumeutxo)
     }
 
     const auto out110 = *params->AssumeutxoForHeight(110);
-    BOOST_CHECK_EQUAL(out110.hash_serialized.ToString(), "86e9a1205b418b16dde3a18a78c730e30137e28466bda5dbf6b33ab8fc05447c");
+    BOOST_CHECK_EQUAL(out110.hash_serialized.ToString(), "8102c394aa321957b6cbaad5ecfdca92578c3608ae1f7f44b68d1604aa4d6459");
     BOOST_CHECK_EQUAL(out110.m_chain_tx_count, 111U);
 
-    const auto out110_2 = *params->AssumeutxoForBlockhash(uint256{"135eec25a6fb277884e5824e7aa7d052c4868161c99a5122170b5266f86c273d"});
-    BOOST_CHECK_EQUAL(out110_2.hash_serialized.ToString(), "86e9a1205b418b16dde3a18a78c730e30137e28466bda5dbf6b33ab8fc05447c");
+    const auto out110_2 = *params->AssumeutxoForBlockhash(uint256{"1f68bec79738cfe5b0b0481123e156605e52957a29ad87baac8ef95720802f41"});
+    BOOST_CHECK_EQUAL(out110_2.hash_serialized.ToString(), "8102c394aa321957b6cbaad5ecfdca92578c3608ae1f7f44b68d1604aa4d6459");
     BOOST_CHECK_EQUAL(out110_2.m_chain_tx_count, 111U);
 }
 

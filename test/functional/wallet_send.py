@@ -374,7 +374,8 @@ class WalletSendTest(BitcoinTestFramework):
         self.log.info("If inputs are specified, do not automatically add more...")
         res = self.test_send(from_wallet=w0, to_wallet=w1, amount=51, inputs=[], add_to_wallet=False)
         assert res["complete"]
-        utxo1 = w0.listunspent()[0]
+        # The coinbases of w0 pay different amounts, pick one of 50 BEL
+        utxo1 = w0.listunspent(query_options={"minimumAmount": 50, "maximumAmount": 50})[0]
         assert_equal(utxo1["amount"], 50)
         ERR_NOT_ENOUGH_PRESET_INPUTS = "The preselected coins total amount does not cover the transaction target. " \
                                        "Please allow other inputs to be automatically selected or include more coins manually"
@@ -422,7 +423,8 @@ class WalletSendTest(BitcoinTestFramework):
         assert_equal(self.nodes[0].gettransaction(txid)["confirmations"], 1)
 
         self.log.info("Lock unspents...")
-        utxo1 = w0.listunspent()[0]
+        # w0 may have change of less than 1 BEL by now, from spending its 2 BEL coinbases
+        utxo1 = w0.listunspent(query_options={"minimumAmount": 2})[0]
         assert_greater_than(utxo1["amount"], 1)
         res = self.test_send(from_wallet=w0, to_wallet=w1, amount=1, inputs=[utxo1], add_to_wallet=False, lock_unspents=True)
         assert res["complete"]

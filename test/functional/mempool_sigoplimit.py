@@ -7,6 +7,7 @@ from copy import deepcopy
 from decimal import Decimal
 from math import ceil
 
+from test_framework.mempool_util import DEFAULT_CLUSTER_LIMIT
 from test_framework.messages import (
     COutPoint,
     CTransaction,
@@ -63,6 +64,9 @@ class BytesPerSigOpTest(BitcoinTestFramework):
             scriptPubKey=script_to_p2wsh_script(witness_script),
             amount=1000000,
         )
+        # Bells: drop the unconfirmed change from the MiniWallet. The coinbases are not all of the same value,
+        # so the change of the largest one would be picked again and the next funding tx would get a mempool parent.
+        self.wallet.get_utxo(txid=fund["txid"])
 
         # create spending transaction
         tx = CTransaction()
@@ -222,6 +226,10 @@ class BytesPerSigOpTest(BitcoinTestFramework):
             res = self.wallet.send_to(from_node=self.nodes[0], scriptPubKey=packed_p2sh_script, amount=1_000)
             txid = int.from_bytes(bytes.fromhex(res["txid"]), byteorder="big")
             outpoints.append(COutPoint(txid, res["sent_vout"]))
+            # Bells: the coinbases are not all of the same value, so each of these txs spends the change of
+            # the previous one. Confirm them before they reach the cluster limit.
+            if len(outpoints) % DEFAULT_CLUSTER_LIMIT == 0:
+                self.generate(self.nodes[0], 1)
         self.generate(self.nodes[0], 1)
 
         # Spending all these outputs at once accounts for 2505 legacy sigops and is non-standard.

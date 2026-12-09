@@ -20,6 +20,7 @@ from pathlib import Path
 def run_testshell_doc_example(functional_tests_dir):
     import sys
     sys.path.insert(0, functional_tests_dir)
+    from test_framework.blocktools import COINBASE_MATURITY, get_block_subsidy
     from test_framework.test_shell import TestShell
     from test_framework.util import assert_equal
 
@@ -36,11 +37,12 @@ def run_testshell_doc_example(functional_tests_dir):
             res = test.nodes[0].createwallet('default')
             assert_equal(res, {'name': 'default'})
             address = test.nodes[0].getnewaddress()
-            res = test.generatetoaddress(test.nodes[0], 101, address)
-            assert_equal(len(res), 101)
+            # One block more than the maturity of a coinbase, so that the reward of the first block is spendable
+            res = test.generatetoaddress(test.nodes[0], COINBASE_MATURITY + 1, address)
+            assert_equal(len(res), COINBASE_MATURITY + 1)
             test.sync_blocks()
-            assert_equal(test.nodes[1].getblockchaininfo()["blocks"], 101)
-            assert_equal(test.nodes[0].getbalance(), Decimal('50.0'))
+            assert_equal(test.nodes[1].getblockchaininfo()["blocks"], COINBASE_MATURITY + 1)
+            assert_equal(test.nodes[0].getbalance(), Decimal(get_block_subsidy(1)))
             test.nodes[0].log.info("Successfully mined regtest chain!")
     finally:
         test.shutdown()

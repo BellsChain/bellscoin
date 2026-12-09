@@ -12,6 +12,7 @@ import platform
 import shutil
 import stat
 
+from test_framework.address import ADDRESS_BCRT1_UNSPENDABLE
 from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.test_node import ErrorMatch
@@ -23,6 +24,10 @@ from test_framework.util import (
 )
 
 got_loading_error = False
+# The subsidy is 2 BEL up to height 100 and depends on the height after that. The test mines
+# to its wallets above this height only, so that the coinbases it counts (the one of w5 and
+# the first two of w1, at heights 103, 104 and 105) pay 50 BEL each.
+START_HEIGHT = 102
 
 
 def test_load_unload(node, name):
@@ -240,6 +245,7 @@ class MultiWalletTest(BitcoinTestFramework):
         node.createwallet("w5")
         assert_equal(set(node.listwallets()), {"w4", "w5"})
         w5 = get_wallet(node, "w5")
+        self.generatetoaddress(node, nblocks=START_HEIGHT, address=ADDRESS_BCRT1_UNSPENDABLE, sync_fun=self.no_op)
         self.generatetoaddress(node, nblocks=1, address=w5.getnewaddress(), sync_fun=self.no_op)
 
         # now if wallets/ exists again, but the rootdir is specified as the walletdir, w4 and w5 should still be loaded

@@ -52,6 +52,18 @@ struct TestOpts {
     bool min_validation_cache{false}; // Equivalent of -maxsigcachebytes=0
 };
 
+/**
+ * Select the parameters of a chain as SelectParams() does, but for mainnet and
+ * testnet with the address prefixes, the bech32 prefix, the network magic and
+ * the default port of Bitcoin in place of those of Bells.
+ *
+ * The test vectors for keys, addresses, descriptors and the v2 transport are
+ * Bitcoin's; with this they apply unchanged. All other parameters, the
+ * consensus rules among them, are those of Bells. bells_params_tests checks
+ * the values that are replaced here.
+ */
+void SelectParamsWithBitcoinEncodings(ChainType chain);
+
 /** Basic testing setup.
  * This just configures logging, data dir and chain parameters.
  */

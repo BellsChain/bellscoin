@@ -49,6 +49,7 @@ TOKEN_RULES = [
     (re.compile(r"(?<=[/\"'])\.bitcoin\b(?!\.)"), ".bells"),
     (re.compile(r"/Satoshi:"), "/Bells:"),
     (re.compile(r"\bBTC\b"), "BEL"),
+    (re.compile(r"(?<=\d)BTC\b"), "BEL"),  # "1BTC/kvB"
     (re.compile(r"\bbtc/kvb\b"), "bel/kvb"),
 ]
 

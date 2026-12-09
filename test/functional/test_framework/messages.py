@@ -43,7 +43,7 @@ MAX_BLOOM_FILTER_SIZE = 36000
 MAX_BLOOM_HASH_FUNCS = 50
 
 COIN = 100000000  # 1 btc in satoshis
-MAX_MONEY = 21000000 * COIN
+MAX_MONEY = 92000000 * COIN
 
 MAX_BIP125_RBF_SEQUENCE = 0xfffffffd  # Sequence number that is rbf-opt-in (BIP 125) and csv-opt-out (BIP 68)
 MAX_SEQUENCE_NONFINAL = 0xfffffffe  # Sequence number that is csv-opt-out (BIP 68)
@@ -70,6 +70,14 @@ MSG_WITNESS_FLAG = 1 << 30
 MSG_TYPE_MASK = 0xffffffff >> 2
 MSG_WITNESS_TX = MSG_TX | MSG_WITNESS_FLAG
 
+# The auxpow flag and the chain ID in the block version (see primitives/pureheader.h)
+VERSION_AUXPOW = 1 << 8
+VERSION_CHAIN_START = 1 << 16
+VERSION_TOP_MASK = (1 << 28) + (1 << 29) + (1 << 30)
+CHAIN_ID = 16
+# Marks the merged mining commitment in the coinbase of the parent block
+MERGED_MINING_HEADER = b"\xfa\xbe" + b"mm"
+
 FILTER_TYPE_BASIC = 0
 
 WITNESS_SCALE_FACTOR = 4
@@ -89,7 +97,8 @@ TX_MIN_STANDARD_VERSION = 1
 TX_MAX_STANDARD_VERSION = 3
 
 MAGIC_BYTES = {
-    "mainnet": b"\xf9\xbe\xb4\xd9",
+    "mainnet": b"\xc0\xc0\xc0\xc0",
+    "testnet": b"\xc3\xc3\xc3\xc3",
     "testnet4": b"\x1c\x16\x3f\x28",
     "regtest": b"\xfa\xbf\xb5\xda",
     "signet": b"\x0a\x03\xcf\x40",
@@ -97,6 +106,11 @@ MAGIC_BYTES = {
 
 def sha256(s):
     return hashlib.sha256(s).digest()
+
+
+def scrypt_pow_hash(header):
+    """The proof-of-work hash of an 80-byte block header: scrypt with N=1024, r=1, p=1, salted with the header."""
+    return hashlib.scrypt(header, salt=header, n=1024, r=1, p=1, dklen=32)
 
 
 def sha3(s):
@@ -719,7 +733,7 @@ class CTransaction:
 
     def is_valid(self):
         for tout in self.vout:
-            if tout.nValue < 0 or tout.nValue > 21000000 * COIN:
+            if tout.nValue < 0 or tout.nValue > MAX_MONEY:
                 return False
         return True
 
@@ -738,9 +752,49 @@ class CTransaction:
             % (self.version, repr(self.vin), repr(self.vout), repr(self.wit), self.nLockTime)
 
 
+class CAuxPow:
+    """The proof of work of a merged-mined block: a parent block whose
+    coinbase commits to the block's hash (see auxpow.h)."""
+    __slots__ = ("coinbase_tx", "vMerkleBranch", "vChainMerkleBranch", "nChainIndex", "parent_block")
+
+    def __init__(self):
+        self.coinbase_tx = CTransaction()
+        self.vMerkleBranch = []
+        self.vChainMerkleBranch = []
+        self.nChainIndex = 0
+        self.parent_block = CBlockHeader()
+
+    def deserialize(self, f):
+        self.coinbase_tx = CTransaction()
+        self.coinbase_tx.deserialize(f)
+        deser_uint256(f)  # block hash of the parent, not used
+        self.vMerkleBranch = deser_uint256_vector(f)
+        f.read(4)  # index of the coinbase in the parent block, always 0
+        self.vChainMerkleBranch = deser_uint256_vector(f)
+        self.nChainIndex = int.from_bytes(f.read(4), "little", signed=True)
+        self.parent_block = CBlockHeader()
+        self.parent_block.deserialize(f)
+
+    def serialize(self):
+        r = b""
+        # Serialized with its witness if it has one, as the node does.
+        r += self.coinbase_tx.serialize()
+        r += ser_uint256(0)
+        r += ser_uint256_vector(self.vMerkleBranch)
+        r += (0).to_bytes(4, "little", signed=True)
+        r += ser_uint256_vector(self.vChainMerkleBranch)
+        r += self.nChainIndex.to_bytes(4, "little", signed=True)
+        r += self.parent_block._serialize_header()
+        return r
+
+    def __repr__(self):
+        return "CAuxPow(coinbase_tx=%s vMerkleBranch=%s vChainMerkleBranch=%s nChainIndex=%i parent_block=%s)" \
+            % (repr(self.coinbase_tx), self.vMerkleBranch, self.vChainMerkleBranch, self.nChainIndex, repr(self.parent_block))
+
+
 class CBlockHeader:
     __slots__ = ("hashMerkleRoot", "hashPrevBlock", "nBits", "nNonce",
-                 "nTime", "nVersion")
+                 "nTime", "nVersion", "auxpow")
 
     def __init__(self, header=None):
         if header is None:
@@ -752,6 +806,7 @@ class CBlockHeader:
             self.nTime = header.nTime
             self.nBits = header.nBits
             self.nNonce = header.nNonce
+            self.auxpow = copy.deepcopy(header.auxpow)
 
     def set_null(self):
         self.nVersion = 4
@@ -760,6 +815,7 @@ class CBlockHeader:
         self.nTime = 0
         self.nBits = 0
         self.nNonce = 0
+        self.auxpow = None
 
     def deserialize(self, f):
         self.nVersion = int.from_bytes(f.read(4), "little", signed=True)
@@ -768,11 +824,21 @@ class CBlockHeader:
         self.nTime = int.from_bytes(f.read(4), "little")
         self.nBits = int.from_bytes(f.read(4), "little")
         self.nNonce = int.from_bytes(f.read(4), "little")
+        self.auxpow = None
+        if self.is_auxpow():
+            self.auxpow = CAuxPow()
+            self.auxpow.deserialize(f)
 
     def serialize(self):
-        return self._serialize_header()
+        """The header as the node sends and stores it: with the auxpow if the version has the auxpow flag."""
+        r = self._serialize_header()
+        if self.is_auxpow():
+            assert self.auxpow is not None, "the version has the auxpow flag but there is no auxpow (call solve())"
+            r += self.auxpow.serialize()
+        return r
 
     def _serialize_header(self):
+        """The 80 bytes that are hashed."""
         r = b""
         r += self.nVersion.to_bytes(4, "little", signed=True)
         r += ser_uint256(self.hashPrevBlock)
@@ -791,6 +857,51 @@ class CBlockHeader:
     def hash_int(self):
         """Return block header hash as integer."""
         return uint256_from_str(hash256(self._serialize_header()))
+
+    @property
+    def pow_hash_int(self):
+        """Return the scrypt hash of the block header as integer."""
+        return uint256_from_str(scrypt_pow_hash(self._serialize_header()))
+
+    def is_auxpow(self):
+        return (self.nVersion & VERSION_AUXPOW) != 0
+
+    def set_auxpow_version(self, flag, chain_id=CHAIN_ID):
+        """Set or clear the auxpow flag. With the flag the version also carries the chain ID."""
+        self.nVersion &= ~VERSION_AUXPOW
+        if flag:
+            self.nVersion &= VERSION_TOP_MASK | (VERSION_CHAIN_START - 1)
+            self.nVersion |= VERSION_AUXPOW | (chain_id * VERSION_CHAIN_START)
+        self.auxpow = None
+
+    def has_valid_pow(self):
+        """Whether the proof of work meets nBits: of the parent block if there is an auxpow, else of this header.
+        Does not check the auxpow itself."""
+        target = uint256_from_compact(self.nBits)
+        if self.is_auxpow():
+            return self.auxpow is not None and self.auxpow.parent_block.pow_hash_int <= target
+        return self.pow_hash_int <= target
+
+    def solve(self):
+        """Find a proof of work. A header with the auxpow flag gets a new auxpow
+        that commits to its current hash, so call this after the last change to the header."""
+        target = uint256_from_compact(self.nBits)
+        if not self.is_auxpow():
+            while self.pow_hash_int > target:
+                self.nNonce += 1
+            return
+        # Merkle tree of size 1, nonce 0: the commitment is the block hash itself.
+        commitment = MERGED_MINING_HEADER + bytes.fromhex(self.hash_hex) + (1).to_bytes(4, "little") + (0).to_bytes(4, "little")
+        coinbase = CTransaction()
+        coinbase.vin = [CTxIn(COutPoint(0, 0xffffffff), bytes([len(commitment)]) + commitment, SEQUENCE_FINAL)]
+        coinbase.vout = []
+        self.auxpow = CAuxPow()
+        self.auxpow.coinbase_tx = coinbase
+        parent = self.auxpow.parent_block
+        parent.nVersion = 1
+        parent.hashMerkleRoot = coinbase.txid_int
+        while parent.pow_hash_int > target:
+            parent.nNonce += 1
 
     def __repr__(self):
         return "CBlockHeader(nVersion=%i hashPrevBlock=%064x hashMerkleRoot=%064x nTime=%s nBits=%08x nNonce=%08x)" \
@@ -849,8 +960,7 @@ class CBlock(CBlockHeader):
         return self.get_merkle_root(hashes)
 
     def is_valid(self):
-        target = uint256_from_compact(self.nBits)
-        if self.hash_int > target:
+        if not self.has_valid_pow():
             return False
         for tx in self.vtx:
             if not tx.is_valid():
@@ -858,11 +968,6 @@ class CBlock(CBlockHeader):
         if self.calc_merkle_root() != self.hashMerkleRoot:
             return False
         return True
-
-    def solve(self):
-        target = uint256_from_compact(self.nBits)
-        while self.hash_int > target:
-            self.nNonce += 1
 
     # Calculate the block weight using witness and non-witness
     # serialization size (does NOT use sigops).

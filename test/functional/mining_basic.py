@@ -16,6 +16,7 @@ from decimal import Decimal
 from test_framework.blocktools import (
     create_block,
     create_coinbase,
+    DIFF_1_TARGET,
     get_witness_script,
     NORMAL_GBT_REQUEST_PARAMS,
     TIME_GENESIS_BLOCK,
@@ -28,12 +29,14 @@ from test_framework.messages import (
     BLOCK_HEADER_SIZE,
     CBlock,
     CBlockHeader,
+    CHAIN_ID,
     COIN,
     DEFAULT_BLOCK_RESERVED_WEIGHT,
     MAX_BLOCK_WEIGHT,
     MAX_SEQUENCE_NONFINAL,
     MINIMUM_BLOCK_RESERVED_WEIGHT,
     ser_uint256,
+    VERSION_CHAIN_START,
     WITNESS_SCALE_FACTOR,
 )
 from test_framework.p2p import P2PDataStore
@@ -51,10 +54,12 @@ from test_framework.wallet import (
 )
 
 
-DIFFICULTY_ADJUSTMENT_INTERVAL = 144
+DIFFICULTY_ADJUSTMENT_INTERVAL = 240  # 4 hours of 60-second blocks on regtest (Bitcoin: 144)
 MAX_FUTURE_BLOCK_TIME = 2 * 3600
 MAX_TIMEWARP = 600
 VERSIONBITS_TOP_BITS = 0x20000000
+# Difficulty 1 is the target DIFF_1_TARGET. Rounded as in the checks below: 4.0E-9 (Bitcoin regtest: 5E-10)
+REGTEST_DIFFICULTY = round(Decimal(DIFF_1_TARGET) / Decimal(REGTEST_TARGET), 10)
 VERSIONBITS_DEPLOYMENT_TESTDUMMY_BIT = 28
 DEFAULT_BLOCK_MIN_TX_FEE = 1 # default `-blockmintxfee` setting [sat/kvB]
 
@@ -84,7 +89,8 @@ class MiningTest(BitcoinTestFramework):
         assert_equal(1237, self.nodes[0].getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)['version'])
         self.restart_node(0, extra_args=[f'-mocktime={t}'])
         self.connect_nodes(0, 1)
-        assert_equal(VERSIONBITS_TOP_BITS + (1 << VERSIONBITS_DEPLOYMENT_TESTDUMMY_BIT), self.nodes[0].getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)['version'])
+        # Block templates carry the auxpow chain ID in the version.
+        assert_equal(VERSIONBITS_TOP_BITS + CHAIN_ID * VERSION_CHAIN_START + (1 << VERSIONBITS_DEPLOYMENT_TESTDUMMY_BIT), self.nodes[0].getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)['version'])
         self.restart_node(0)
         self.connect_nodes(0, 1)
 
@@ -438,12 +444,13 @@ class MiningTest(BitcoinTestFramework):
         assert_equal(mining_info['bits'], nbits_str(REGTEST_N_BITS))
         assert_equal(mining_info['target'], target_str(REGTEST_TARGET))
         # We don't care about precision, round to avoid mismatch under Valgrind:
-        assert_equal(round(mining_info['difficulty'], 10), Decimal('0.0000000005'))
+        assert_equal(round(mining_info['difficulty'], 10), REGTEST_DIFFICULTY)
         assert_equal(mining_info['next']['height'], 201)
         assert_equal(mining_info['next']['target'], target_str(REGTEST_TARGET))
         assert_equal(mining_info['next']['bits'], nbits_str(REGTEST_N_BITS))
-        assert_equal(round(mining_info['next']['difficulty'], 10), Decimal('0.0000000005'))
-        assert_equal(round(mining_info['networkhashps'], 5), Decimal('0.00333'))
+        assert_equal(round(mining_info['next']['difficulty'], 10), REGTEST_DIFFICULTY)
+        # The blocks above are 600 seconds apart, and one takes 2**256 // (REGTEST_TARGET + 1) = 17 hashes on average.
+        assert_equal(round(mining_info['networkhashps'], 5), round(Decimal(2**256 // (REGTEST_TARGET + 1)) / 600, 5))
         assert_equal(mining_info['pooledtx'], 0)
 
         self.log.info("getblocktemplate: Test default witness commitment")

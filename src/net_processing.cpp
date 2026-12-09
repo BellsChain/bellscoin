@@ -4684,7 +4684,11 @@ void PeerManagerImpl::ProcessMessage(Peer& peer, CNode& pfrom, const std::string
         LogDebug(BCLog::NET, "getheaders %d to %s from peer=%d\n", (pindex ? pindex->nHeight : -1), hashStop.IsNull() ? "end" : hashStop.ToString(), pfrom.GetId());
         for (; pindex; pindex = m_chainman.ActiveChain().Next(*pindex))
         {
-            vHeaders.emplace_back(pindex->GetBlockHeader());
+            // A header goes out with its auxpow, which is in the block file.
+            // Without it (pruned), the headers so far are all we can send.
+            auto header{m_chainman.m_blockman.ReadBlockHeader(*pindex)};
+            if (!header) break;
+            vHeaders.emplace_back(std::move(*header));
             if (--nLimit <= 0 || pindex->GetBlockHash() == hashStop)
                 break;
         }
@@ -6220,16 +6224,23 @@ bool PeerManagerImpl::SendMessages(CNode& node)
                         break;
                     }
                     pBestIndex = pindex;
+                    if (!fFoundStartingHeader) {
+                        if (PeerHasHeader(&state, pindex)) {
+                            continue; // keep looking for the first new block
+                        } else if (pindex->pprev == nullptr || PeerHasHeader(&state, pindex->pprev)) {
+                            // Peer doesn't have this header but they do have the prior one.
+                            // Start sending headers.
+                            fFoundStartingHeader = true;
+                        }
+                    }
                     if (fFoundStartingHeader) {
-                        // add this to the headers message
-                        vHeaders.emplace_back(pindex->GetBlockHeader());
-                    } else if (PeerHasHeader(&state, pindex)) {
-                        continue; // keep looking for the first new block
-                    } else if (pindex->pprev == nullptr || PeerHasHeader(&state, pindex->pprev)) {
-                        // Peer doesn't have this header but they do have the prior one.
-                        // Start sending headers.
-                        fFoundStartingHeader = true;
-                        vHeaders.emplace_back(pindex->GetBlockHeader());
+                        // add this to the headers message, with its auxpow
+                        auto header{m_chainman.m_blockman.ReadBlockHeader(*pindex)};
+                        if (!header) {
+                            fRevertToInv = true;
+                            break;
+                        }
+                        vHeaders.emplace_back(std::move(*header));
                     } else {
                         // Peer doesn't have this header or the prior one -- nothing will
                         // connect, so bail out.

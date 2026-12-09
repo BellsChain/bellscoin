@@ -4,6 +4,10 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test the wallet accounts properly when there are cloned transactions with malleated scriptsigs."""
 
+from test_framework.blocktools import (
+    COINBASE_MATURITY,
+    get_block_subsidy,
+)
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -14,6 +18,14 @@ from test_framework.messages import (
     COIN,
     tx_from_hex,
 )
+
+
+def mature_coinbases(node, height):
+    """The sum of the coinbases of the cached chain that pay a node and are mature at a height.
+
+    Blocks 1-25 and 101-125 pay node 0, 26-50 and 126-150 node 1, 51-75 and 151-175 node 2.
+    Block 200, which the framework adds for node 0, is not counted: it stays immature in this test."""
+    return sum(get_block_subsidy(h) for h in range(1, height - COINBASE_MATURITY + 1) if (h - 1) // 25 % 4 == node)
 
 
 class TxnMallTest(BitcoinTestFramework):
@@ -48,10 +60,11 @@ class TxnMallTest(BitcoinTestFramework):
         else:
             output_type = "legacy"
 
-        # All nodes should start with 1,250 BEL:
-        starting_balance = 1250
+        # All nodes should start with their mature coinbases (1,250 BEL each on Bitcoin):
+        height = self.nodes[0].getblockcount()
+        starting_balance = mature_coinbases(0, height)
         for i in range(3):
-            assert_equal(self.nodes[i].getbalance(), starting_balance)
+            assert_equal(self.nodes[i].getbalance(), mature_coinbases(i, height))
 
         node0_address1 = self.nodes[0].getnewaddress(address_type=output_type)
         node0_utxo1 = self.create_outpoints(self.nodes[0], outputs=[{node0_address1: 1219}])[0]
@@ -97,11 +110,11 @@ class TxnMallTest(BitcoinTestFramework):
         tx1 = self.nodes[0].gettransaction(txid1)
         tx2 = self.nodes[0].gettransaction(txid2)
 
-        # Node0's balance should be starting balance, plus 50BTC for another
-        # matured block, minus tx1 and tx2 amounts, and minus transaction fees:
+        # Node0's balance should be starting balance, plus what matures with another
+        # block (50 BEL on Bitcoin), minus tx1 and tx2 amounts, and minus transaction fees:
         expected = starting_balance + node0_tx1["fee"] + node0_tx2["fee"]
         if self.options.mine_block:
-            expected += 50
+            expected += mature_coinbases(0, height + 1) - starting_balance
         expected += tx1["amount"] + tx1["fee"]
         expected += tx2["amount"] + tx2["fee"]
         assert_equal(self.nodes[0].getbalance(), expected)
@@ -139,11 +152,11 @@ class TxnMallTest(BitcoinTestFramework):
         assert_equal(tx1_clone["confirmations"], 2)
         assert_equal(tx2["confirmations"], 1)
 
-        # Check node0's total balance; should be same as before the clone, + 100 BEL for 2 matured,
-        # less possible orphaned matured subsidy
-        expected += 100
+        # Check node0's total balance; should be same as before the clone, plus what matures with
+        # 2 blocks (100 BEL on Bitcoin), less possible orphaned matured subsidy
+        expected += mature_coinbases(0, height + 2) - starting_balance
         if (self.options.mine_block):
-            expected -= 50
+            expected -= mature_coinbases(0, height + 1) - starting_balance
         assert_equal(self.nodes[0].getbalance(), expected)
 
         self.test_malleated_metadata_synced()

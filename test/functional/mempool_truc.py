@@ -19,6 +19,7 @@ from test_framework.wallet import (
     MiniWallet,
 )
 from test_framework.blocktools import (
+    COINBASE_MATURITY,
     create_empty_fork,
 )
 
@@ -662,7 +663,10 @@ class MempoolTRUC(BitcoinTestFramework):
         self.log.info("Generate blocks to create UTXOs")
         node = self.nodes[0]
         self.wallet = MiniWallet(node)
-        self.generate(self.wallet, 200)
+        # Bells: MiniWallet spends its largest utxo first, and the test relies on that being an unspent coinbase.
+        # Only the coinbases up to height 100 all have the same value, so give it those and mature them.
+        self.generate(self.wallet, 100)
+        self.generate(node, COINBASE_MATURITY)
         self.test_truc_max_vsize()
         self.test_truc_acceptance()
         self.test_truc_replacement()

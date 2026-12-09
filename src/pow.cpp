@@ -6,82 +6,22 @@
 #include <pow.h>
 
 #include <arith_uint256.h>
+#include <auxpow.h>
 #include <chain.h>
+#include <logging.h>
 #include <primitives/block.h>
 #include <uint256.h>
 #include <util/check.h>
 
+#include <algorithm>
+
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params& params)
 {
     assert(pindexLast != nullptr);
-    unsigned int nProofOfWorkLimit = UintToArith256(params.powLimit).GetCompact();
-
-    // Only change once per difficulty adjustment interval
-    if ((pindexLast->nHeight+1) % params.DifficultyAdjustmentInterval() != 0)
-    {
-        if (params.fPowAllowMinDifficultyBlocks)
-        {
-            // Special difficulty rule for testnet:
-            // If the new block's timestamp is more than 2* 10 minutes
-            // then it MUST be a min-difficulty block.
-            if (pblock->GetBlockTime() > pindexLast->GetBlockTime() + params.nPowTargetSpacing*2)
-                return nProofOfWorkLimit;
-            else
-            {
-                // Return the last non-special-min-difficulty-rules-block
-                const CBlockIndex* pindex = pindexLast;
-                while (pindex->pprev && pindex->nHeight % params.DifficultyAdjustmentInterval() != 0 && pindex->nBits == nProofOfWorkLimit)
-                    pindex = pindex->pprev;
-                return pindex->nBits;
-            }
-        }
-        return pindexLast->nBits;
+    if (pindexLast->nHeight <= params.nNewPowDiffHeight) {
+        return GetNextWorkRequiredOld(pindexLast, pblock, params);
     }
-
-    // Go back by what we want to be 14 days worth of blocks
-    int nHeightFirst = pindexLast->nHeight - (params.DifficultyAdjustmentInterval()-1);
-    assert(nHeightFirst >= 0);
-    const CBlockIndex* pindexFirst = pindexLast->GetAncestor(nHeightFirst);
-    assert(pindexFirst);
-
-    return CalculateNextWorkRequired(pindexLast, pindexFirst->GetBlockTime(), params);
-}
-
-unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params& params)
-{
-    if (params.fPowNoRetargeting)
-        return pindexLast->nBits;
-
-    // Limit adjustment step
-    int64_t nActualTimespan = pindexLast->GetBlockTime() - nFirstBlockTime;
-    if (nActualTimespan < params.nPowTargetTimespan/4)
-        nActualTimespan = params.nPowTargetTimespan/4;
-    if (nActualTimespan > params.nPowTargetTimespan*4)
-        nActualTimespan = params.nPowTargetTimespan*4;
-
-    // Retarget
-    const arith_uint256 bnPowLimit = UintToArith256(params.powLimit);
-    arith_uint256 bnNew;
-
-    // Special difficulty rule for Testnet4
-    if (params.enforce_BIP94) {
-        // Here we use the first block of the difficulty period. This way
-        // the real difficulty is always preserved in the first block as
-        // it is not allowed to use the min-difficulty exception.
-        int nHeightFirst = pindexLast->nHeight - (params.DifficultyAdjustmentInterval()-1);
-        const CBlockIndex* pindexFirst = pindexLast->GetAncestor(nHeightFirst);
-        bnNew.SetCompact(pindexFirst->nBits);
-    } else {
-        bnNew.SetCompact(pindexLast->nBits);
-    }
-
-    bnNew *= nActualTimespan;
-    bnNew /= params.nPowTargetTimespan;
-
-    if (bnNew > bnPowLimit)
-        bnNew = bnPowLimit;
-
-    return bnNew.GetCompact();
+    return GetNextWorkRequiredNew(pindexLast, pblock, params);
 }
 
 unsigned int GetNextWorkRequiredOld(const CBlockIndex* pindexLast, const CBlockHeader* pblock, const Consensus::Params& params)
@@ -231,49 +171,86 @@ bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t heig
 {
     if (params.fPowAllowMinDifficultyBlocks) return true;
 
-    if (height % params.DifficultyAdjustmentInterval() == 0) {
-        int64_t smallest_timespan = params.nPowTargetTimespan/4;
-        int64_t largest_timespan = params.nPowTargetTimespan*4;
+    const arith_uint256 pow_limit = UintToArith256(params.powLimit);
+    arith_uint256 observed_new_target;
+    observed_new_target.SetCompact(new_nbits);
 
-        const arith_uint256 pow_limit = UintToArith256(params.powLimit);
-        arith_uint256 observed_new_target;
-        observed_new_target.SetCompact(new_nbits);
+    if (height <= params.nNewPowDiffHeight) {
+        // Old algorithm: the target changes only at the adjustment interval,
+        // and there by a factor of 4 at most.
+        if (height % params.DifficultyAdjustmentInterval() == 0) {
+            int64_t smallest_timespan = params.nPowTargetTimespan/4;
+            int64_t largest_timespan = params.nPowTargetTimespan*4;
 
-        // Calculate the largest difficulty value possible:
-        arith_uint256 largest_difficulty_target;
-        largest_difficulty_target.SetCompact(old_nbits);
-        largest_difficulty_target *= largest_timespan;
-        largest_difficulty_target /= params.nPowTargetTimespan;
+            // Calculate the largest difficulty value possible:
+            arith_uint256 largest_difficulty_target;
+            largest_difficulty_target.SetCompact(old_nbits);
+            largest_difficulty_target *= largest_timespan;
+            largest_difficulty_target /= params.nPowTargetTimespan;
 
-        if (largest_difficulty_target > pow_limit) {
-            largest_difficulty_target = pow_limit;
+            if (largest_difficulty_target > pow_limit) {
+                largest_difficulty_target = pow_limit;
+            }
+
+            // Round and then compare this new calculated value to what is
+            // observed.
+            arith_uint256 maximum_new_target;
+            maximum_new_target.SetCompact(largest_difficulty_target.GetCompact());
+            if (maximum_new_target < observed_new_target) return false;
+
+            // Calculate the smallest difficulty value possible:
+            arith_uint256 smallest_difficulty_target;
+            smallest_difficulty_target.SetCompact(old_nbits);
+            smallest_difficulty_target *= smallest_timespan;
+            smallest_difficulty_target /= params.nPowTargetTimespan;
+
+            if (smallest_difficulty_target > pow_limit) {
+                smallest_difficulty_target = pow_limit;
+            }
+
+            // Round and then compare this new calculated value to what is
+            // observed.
+            arith_uint256 minimum_new_target;
+            minimum_new_target.SetCompact(smallest_difficulty_target.GetCompact());
+            if (minimum_new_target > observed_new_target) return false;
+        } else if (old_nbits != new_nbits) {
+            return false;
         }
-
-        // Round and then compare this new calculated value to what is
-        // observed.
-        arith_uint256 maximum_new_target;
-        maximum_new_target.SetCompact(largest_difficulty_target.GetCompact());
-        if (maximum_new_target < observed_new_target) return false;
-
-        // Calculate the smallest difficulty value possible:
-        arith_uint256 smallest_difficulty_target;
-        smallest_difficulty_target.SetCompact(old_nbits);
-        smallest_difficulty_target *= smallest_timespan;
-        smallest_difficulty_target /= params.nPowTargetTimespan;
-
-        if (smallest_difficulty_target > pow_limit) {
-            smallest_difficulty_target = pow_limit;
-        }
-
-        // Round and then compare this new calculated value to what is
-        // observed.
-        arith_uint256 minimum_new_target;
-        minimum_new_target.SetCompact(smallest_difficulty_target.GetCompact());
-        if (minimum_new_target > observed_new_target) return false;
-    } else if (old_nbits != new_nbits) {
-        return false;
+        return true;
     }
-    return true;
+
+    // New algorithm: the target changes every block. The next target is
+    // computed from the average of the window, not from the previous target,
+    // so the bound on one step is the square of the bound on the average.
+    const int64_t up_pct{std::max<int64_t>(0, params.nPowMaxAdjustUp)};
+    const int64_t down_pct{std::max<int64_t>(0, params.nPowMaxAdjustDown)};
+
+    arith_uint256 old_target;
+    old_target.SetCompact(old_nbits);
+
+    arith_uint256 largest_difficulty_target{old_target};
+    largest_difficulty_target *= (100 + down_pct) * (100 + down_pct);
+    largest_difficulty_target /= 10000;
+    if (largest_difficulty_target > pow_limit) largest_difficulty_target = pow_limit;
+
+    arith_uint256 smallest_difficulty_target{old_target};
+    smallest_difficulty_target *= (100 - up_pct) * (100 - up_pct);
+    smallest_difficulty_target /= 10000;
+
+    // Round both bounds as nBits rounds, then widen them by two units.
+    arith_uint256 maximum_new_target;
+    maximum_new_target.SetCompact(largest_difficulty_target.GetCompact());
+    maximum_new_target += 2;
+
+    arith_uint256 minimum_new_target;
+    minimum_new_target.SetCompact(smallest_difficulty_target.GetCompact());
+    if (minimum_new_target > 1) {
+        minimum_new_target -= 2;
+    } else if (minimum_new_target > 0) {
+        minimum_new_target -= 1;
+    }
+
+    return observed_new_target >= minimum_new_target && observed_new_target <= maximum_new_target;
 }
 
 // Bypasses the actual proof of work check during fuzz testing with a simplified validation checking whether
@@ -309,4 +286,43 @@ bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Par
         return false;
 
     return true;
+}
+
+bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params& params)
+{
+    // Except for legacy blocks with full version 1, the chain ID must be
+    // ours. A header without the auxpow flag has chain ID 0.
+    const int32_t chain_id{block.GetChainId()};
+    if (!block.IsLegacy() && params.fStrictChainId) {
+        if (chain_id > 0) {
+            if (chain_id != params.nAuxpowChainId) {
+                LogDebug(BCLog::VALIDATION, "%s: block does not have our chain ID (got %d, expected %d, full nVersion %d)\n",
+                         __func__, chain_id, params.nAuxpowChainId, block.nVersion);
+                return false;
+            }
+        } else if (block.auxpow) {
+            LogDebug(BCLog::VALIDATION, "%s: block with auxpow has chain ID 0 (full nVersion %d)\n", __func__, block.nVersion);
+            return false;
+        }
+    }
+
+    // Without auxpow, the block's own scrypt hash is the proof of work.
+    if (!block.auxpow) {
+        if (block.IsAuxpow()) {
+            LogDebug(BCLog::VALIDATION, "%s: no auxpow on block with auxpow version\n", __func__);
+            return false;
+        }
+        return CheckProofOfWork(block.GetPoWHash(), block.nBits, params);
+    }
+
+    // With auxpow, the scrypt hash of the parent block is.
+    if (!block.IsAuxpow()) {
+        LogDebug(BCLog::VALIDATION, "%s: auxpow on block with non-auxpow version\n", __func__);
+        return false;
+    }
+    if (!block.auxpow->check(block.GetHash(), block.GetChainId(), params)) {
+        LogDebug(BCLog::VALIDATION, "%s: auxpow is not valid\n", __func__);
+        return false;
+    }
+    return CheckProofOfWork(block.auxpow->getParentBlockHash(), block.nBits, params);
 }

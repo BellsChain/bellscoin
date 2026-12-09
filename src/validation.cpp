@@ -71,7 +71,9 @@
 #include <chrono>
 #include <deque>
 #include <numeric>
+#include <limits>
 #include <optional>
+#include <random>
 #include <ranges>
 #include <span>
 #include <string>
@@ -1830,17 +1832,58 @@ PackageMempoolAcceptResult ProcessNewPackage(Chainstate& active_chainstate, CTxM
     return result;
 }
 
+/**
+ * A number from 1 to 1000 that depends only on the height.
+ *
+ * Bells 3.x draws it with boost::uniform_int<>(1, 1000) from a
+ * boost::mt19937 seeded with the height. Written out here, so that the result
+ * does not depend on a library: the first output of the generator that is
+ * below 1000 * 4294967, divided by 4294967, plus one.
+ */
+static int SubsidyDraw(int nHeight)
+{
+    std::mt19937 gen{static_cast<uint32_t>(nHeight)};
+    constexpr uint32_t BUCKET_SIZE{std::numeric_limits<uint32_t>::max() / 1000};
+    while (true) {
+        const uint32_t bucket{static_cast<uint32_t>(gen()) / BUCKET_SIZE};
+        if (bucket < 1000) return static_cast<int>(bucket) + 1;
+    }
+}
+
 CAmount GetBlockSubsidy(int nHeight, const Consensus::Params& consensusParams)
 {
-    int halvings = nHeight / consensusParams.nSubsidyHalvingInterval;
-    // Force block reward to zero when right shift is undefined.
-    if (halvings >= 64)
-        return 0;
+    constexpr CAmount MINIMUM{2 * COIN};
 
-    CAmount nSubsidy = 50 * COIN;
-    // Subsidy is cut in half every 210,000 blocks which will occur approximately every 4 years.
-    nSubsidy >>= halvings;
-    return nSubsidy;
+    // The first 100 blocks, and the first blocks of merged mining.
+    if (nHeight < 101) return MINIMUM;
+    if (nHeight >= consensusParams.nAuxpowStartHeight &&
+        nHeight < consensusParams.nAuxpowStartHeight + consensusParams.nBlockAfterAuxpowRewardThreshold) {
+        return MINIMUM;
+    }
+    if (nHeight >= 518400) return MINIMUM;
+
+    const int draw{SubsidyDraw(nHeight)};
+    if (nHeight < 129600) {
+        if (draw >= 990) return 10000 * COIN;
+        if (draw >= 940) return 1000 * COIN;
+        if (draw >= 840) return 500 * COIN;
+        if (draw >= 700) return 250 * COIN;
+        if (draw >= 500) return 100 * COIN;
+        return 50 * COIN;
+    }
+    if (nHeight < 259200) {
+        if (draw >= 990) return 5000 * COIN;
+        if (draw >= 940) return 500 * COIN;
+        if (draw >= 840) return 250 * COIN;
+        if (draw >= 700) return 125 * COIN;
+        if (draw >= 500) return 50 * COIN;
+        return 25 * COIN;
+    }
+    if (draw >= 990) return 500 * COIN;
+    if (draw >= 940) return 50 * COIN;
+    if (draw >= 840) return 25 * COIN;
+    if (draw >= 500) return 10 * COIN;
+    return 5 * COIN;
 }
 
 CoinsViews::CoinsViews(DBParams db_params, CoinsViewOptions options)
@@ -2197,8 +2240,8 @@ DisconnectResult Chainstate::DisconnectBlock(const CBlock& block, const CBlockIn
     // Note: the blocks specified here are different than the ones used in ConnectBlock because DisconnectBlock
     // unwinds the blocks in reverse. As a result, the inconsistency is not discovered until the earlier
     // blocks with the duplicate coinbase transactions are disconnected.
-    bool fEnforceBIP30 = !((pindex->nHeight==91722 && pindex->GetBlockHash() == uint256{"00000000000271a2dc26e7667f8419f2e15416dc6955e5a6c6cdf3f2574dd08e"}) ||
-                           (pindex->nHeight==91812 && pindex->GetBlockHash() == uint256{"00000000000af0aed4792b1acee3d966af36cf5def14935db8de83d6f9306f2f"}));
+    // Bells has no blocks that are exempt from BIP30.
+    bool fEnforceBIP30 = true;
 
     // undo transactions in reverse order
     for (int i = block.vtx.size() - 1; i >= 0; i--) {
@@ -2426,7 +2469,9 @@ bool Chainstate::ConnectBlock(const CBlock& block, BlockValidationState& state, 
     // future consensus change to do a new and improved version of BIP34 that
     // will actually prevent ever creating any duplicate coinbases in the
     // future.
-    static constexpr int BIP34_IMPLIES_BIP30_LIMIT = 1983702;
+    // Bells: block 1 has the earliest coinbase whose script would be a BIP34
+    // height push, and the height it would indicate is 1,701,897,592.
+    static constexpr int BIP34_IMPLIES_BIP30_LIMIT = 1701897592;
 
     // There is no potential to create a duplicate coinbase at block 209,921
     // because this is still before the BIP34 height and so explicit BIP30
@@ -3836,7 +3881,7 @@ void ChainstateManager::ReceivedBlockTransactions(const CBlock& block, CBlockInd
 static bool CheckBlockHeader(const CBlockHeader& block, BlockValidationState& state, const Consensus::Params& consensusParams, bool fCheckPOW = true)
 {
     // Check proof of work matches claimed amount
-    if (fCheckPOW && !CheckProofOfWork(block.GetHash(), block.nBits, consensusParams))
+    if (fCheckPOW && !CheckProofOfWork(block, consensusParams))
         return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "high-hash", "proof of work failed");
 
     return true;
@@ -4029,7 +4074,7 @@ void ChainstateManager::GenerateCoinbaseCommitment(CBlock& block, const CBlockIn
 bool HasValidProofOfWork(std::span<const CBlockHeader> headers, const Consensus::Params& consensusParams)
 {
     return std::ranges::all_of(headers,
-                               [&](const auto& header) { return CheckProofOfWork(header.GetHash(), header.nBits, consensusParams); });
+                               [&](const auto& header) { return CheckProofOfWork(header, consensusParams); });
 }
 
 bool IsBlockMutated(const CBlock& block, bool check_witness_root)
@@ -4117,12 +4162,16 @@ static bool ContextualCheckBlockHeader(const CBlockHeader& block, BlockValidatio
         return state.Invalid(BlockValidationResult::BLOCK_TIME_FUTURE, "time-too-new", "block timestamp too far in the future");
     }
 
-    // Reject blocks with outdated version
-    if ((block.nVersion < 2 && DeploymentActiveAfter(pindexPrev, chainman, Consensus::DEPLOYMENT_HEIGHTINCB)) ||
-        (block.nVersion < 3 && DeploymentActiveAfter(pindexPrev, chainman, Consensus::DEPLOYMENT_DERSIG)) ||
-        (block.nVersion < 4 && DeploymentActiveAfter(pindexPrev, chainman, Consensus::DEPLOYMENT_CLTV))) {
-            return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, strprintf("bad-version(0x%08x)", block.nVersion),
-                                 strprintf("rejected nVersion=0x%08x block", block.nVersion));
+    // Bells does not reject block versions that predate BIP34, BIP66 and
+    // BIP65. After the start of merged mining the base version must leave
+    // the chain ID bits free, and a chain ID, if there is one, must be ours.
+    const int32_t base_version{block.GetBaseVersion()};
+    const int32_t chain_id{block.GetChainId()};
+    if (nHeight > consensusParams.nAuxpowStartHeight &&
+        (!CPureBlockHeader::IsValidBaseVersion(base_version) ||
+         (chain_id > 0 && chain_id != consensusParams.nAuxpowChainId))) {
+        return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, strprintf("bad-version(0x%08x)", base_version),
+                             strprintf("rejected nVersion=0x%08x block", block.nVersion));
     }
 
     return true;
@@ -4185,7 +4234,19 @@ static bool ContextualCheckBlock(const CBlock& block, BlockValidationState& stat
     // the block hash, so we couldn't mark the block as permanently
     // failed).
     if (GetBlockWeight(block) > MAX_BLOCK_WEIGHT) {
-        return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-weight", strprintf("%s : weight limit failed", __func__));
+        // The auxpow commits to the txid of the parent coinbase transaction,
+        // which does not cover its witness. Anyone can add such a witness
+        // without changing the block hash or the auxpow. If the block is too
+        // heavy and has one, it may be a modified copy of a valid block, so
+        // its hash must not be marked invalid.
+        //
+        // A parent coinbase witness is not invalid in itself: blocks in the
+        // chain have one.
+        const BlockValidationResult result{
+            block.auxpow && block.auxpow->hasParentBlockCoinbaseWitness()
+                ? BlockValidationResult::BLOCK_MUTATED
+                : BlockValidationResult::BLOCK_CONSENSUS};
+        return state.Invalid(result, "bad-blk-weight", strprintf("%s : weight limit failed", __func__));
     }
 
     return true;
@@ -6206,14 +6267,14 @@ Chainstate& ChainstateManager::AddChainstate(std::unique_ptr<Chainstate> chainst
 
 bool IsBIP30Repeat(const CBlockIndex& block_index)
 {
-    return (block_index.nHeight==91842 && block_index.GetBlockHash() == uint256{"00000000000a4d0a398161ffc163c503763b1f4360639393e0e4c8e300e0caec"}) ||
-           (block_index.nHeight==91880 && block_index.GetBlockHash() == uint256{"00000000000743f190a18c5577a3c2d2a1f610ae9601ac046a38084ccb7cd721"});
+    // Bells has no such blocks.
+    return false;
 }
 
 bool IsBIP30Unspendable(const uint256& block_hash, int block_height)
 {
-    return (block_height==91722 && block_hash == uint256{"00000000000271a2dc26e7667f8419f2e15416dc6955e5a6c6cdf3f2574dd08e"}) ||
-           (block_height==91812 && block_hash == uint256{"00000000000af0aed4792b1acee3d966af36cf5def14935db8de83d6f9306f2f"});
+    // Bells has no such blocks.
+    return false;
 }
 
 util::Result<void> Chainstate::InvalidateCoinsDBOnDisk()

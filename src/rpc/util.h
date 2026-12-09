@@ -121,7 +121,7 @@ int ParseVerbosity(const UniValue& arg, int default_verbosity, bool allow_bool);
 CAmount AmountFromValue(const UniValue& value, int decimals = 8);
 /**
  * Parse a json number or string, denoting BEL/kvB, into a CFeeRate (sat/kvB).
- * Reject negative values or rates larger than 1BTC/kvB.
+ * Reject negative values or rates larger than 1BEL/kvB.
  */
 CFeeRate ParseFeeRate(const UniValue& json);
 

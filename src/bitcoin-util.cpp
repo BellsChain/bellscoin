@@ -103,7 +103,7 @@ static void grind_task(uint32_t nBits, CBlockHeader header, uint32_t offset, uin
     while (!found && header.nNonce < finish) {
         const uint32_t next = (finish - header.nNonce < 5000*step) ? finish : header.nNonce + 5000*step;
         do {
-            if (UintToArith256(header.GetHash()) <= target) {
+            if (UintToArith256(header.GetPoWHash()) <= target) {
                 if (!found.exchange(true)) {
                     proposed_nonce = header.nNonce;
                 }
@@ -167,7 +167,12 @@ static int GetChainParams(const std::vector<std::string>& args, std::string& str
     result.pushKV("chain", params.GetChainTypeString());
     result.pushKV("test_chain", params.IsTestChain());
     result.pushKV("genesis", consensus.hashGenesisBlock.GetHex());
-    result.pushKV("subsidy_halving_interval", consensus.nSubsidyHalvingInterval);
+    {
+        UniValue auxpow{UniValue::VOBJ};
+        auxpow.pushKV("chain_id", consensus.nAuxpowChainId);
+        auxpow.pushKV("start_height", consensus.nAuxpowStartHeight);
+        result.pushKV("auxpow", auxpow);
+    }
 
     if (consensus.signet_blocks) {
         UniValue signet{UniValue::VOBJ};
@@ -181,6 +186,8 @@ static int GetChainParams(const std::vector<std::string>& args, std::string& str
         if (!consensus.fPowNoRetargeting) {
             pow.pushKV("target_spacing", TicksSeconds(consensus.PowTargetSpacing()));
             pow.pushKV("difficulty_retarget_interval", consensus.DifficultyAdjustmentInterval());
+            // Above this height the difficulty is adjusted with every block.
+            pow.pushKV("per_block_retarget_height", consensus.nNewPowDiffHeight);
             std::string mindiff_blocks = (consensus.fPowAllowMinDifficultyBlocks ?
                   (consensus.enforce_BIP94 ? "bip94" : "yes") : "no");
             pow.pushKV("mindiff_blocks", mindiff_blocks);

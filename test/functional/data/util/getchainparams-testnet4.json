@@ -2,11 +2,15 @@
   "chain": "testnet4",
   "test_chain": true,
   "genesis": "00000000da84f2bafbbc53dee25a72ae507ff4914b867c565be350b0da8bf043",
-  "subsidy_halving_interval": 210000,
+  "auxpow": {
+    "chain_id": 16,
+    "start_height": 0
+  },
   "pow": {
     "limit": "00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
     "target_spacing": 600,
     "difficulty_retarget_interval": 2016,
+    "per_block_retarget_height": 0,
     "mindiff_blocks": "bip94"
   },
   "net": {

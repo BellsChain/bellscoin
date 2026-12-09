@@ -5,10 +5,22 @@
 """Test the wallet accounts properly when there is a double-spend conflict."""
 from decimal import Decimal
 
+from test_framework.blocktools import (
+    COINBASE_MATURITY,
+    get_block_subsidy,
+)
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
 )
+
+
+def mature_coinbases(node, height):
+    """The sum of the coinbases of the cached chain that pay a node and are mature at a height.
+
+    Blocks 1-25 and 101-125 pay node 0, 26-50 and 126-150 node 1, 51-75 and 151-175 node 2.
+    Block 200, which the framework adds for node 0, is not counted: it stays immature in this test."""
+    return sum(get_block_subsidy(h) for h in range(1, height - COINBASE_MATURITY + 1) if (h - 1) // 25 % 4 == node)
 
 
 class TxnMallTest(BitcoinTestFramework):
@@ -35,8 +47,9 @@ class TxnMallTest(BitcoinTestFramework):
         return self.nodes[0].sendrawtransaction(tx['hex'])
 
     def run_test(self):
-        # All nodes should start with 1,250 BEL:
-        starting_balance = 1250
+        # All nodes should start with their mature coinbases (1,250 BEL each on Bitcoin):
+        height = self.nodes[0].getblockcount()
+        starting_balance = mature_coinbases(0, height)
 
         # All nodes should be out of IBD.
         # If the nodes are not all out of IBD, that can interfere with
@@ -46,7 +59,7 @@ class TxnMallTest(BitcoinTestFramework):
             assert_equal(n.getblockchaininfo()["initialblockdownload"], False)
 
         for i in range(3):
-            assert_equal(self.nodes[i].getbalance(), starting_balance)
+            assert_equal(self.nodes[i].getbalance(), mature_coinbases(i, height))
 
         # Assign coins to foo and bar addresses:
         node0_address_foo = self.nodes[0].getnewaddress()
@@ -87,11 +100,11 @@ class TxnMallTest(BitcoinTestFramework):
         tx1 = self.nodes[0].gettransaction(txid1)
         tx2 = self.nodes[0].gettransaction(txid2)
 
-        # Node0's balance should be starting balance, plus 50BTC for another
-        # matured block, minus 40, minus 20, and minus transaction fees:
+        # Node0's balance should be starting balance, plus what matures with another
+        # block (50 BEL on Bitcoin), minus 40, minus 20, and minus transaction fees:
         expected = starting_balance + fund_foo_tx["fee"] + fund_bar_tx["fee"]
         if self.options.mine_block:
-            expected += 50
+            expected += mature_coinbases(0, height + 1) - starting_balance
         expected += tx1["amount"] + tx1["fee"]
         expected += tx2["amount"] + tx2["fee"]
         assert_equal(self.nodes[0].getbalance(), expected)
@@ -100,7 +113,7 @@ class TxnMallTest(BitcoinTestFramework):
             assert_equal(tx1["confirmations"], 1)
             assert_equal(tx2["confirmations"], 1)
             # Node1's balance should be both transaction amounts:
-            assert_equal(self.nodes[1].getbalance(), starting_balance - tx1["amount"] - tx2["amount"])
+            assert_equal(self.nodes[1].getbalance(), mature_coinbases(1, height + 1) - tx1["amount"] - tx2["amount"])
         else:
             assert_equal(tx1["confirmations"], 0)
             assert_equal(tx2["confirmations"], 0)
@@ -125,14 +138,14 @@ class TxnMallTest(BitcoinTestFramework):
         assert_equal(tx1["confirmations"], -2)
         assert_equal(tx2["confirmations"], -2)
 
-        # Node0's total balance should be starting balance, plus 100BTC for
-        # two more matured blocks, minus 1240 for the double-spend, plus fees (which are
+        # Node0's total balance should be its mature coinbases after two more blocks
+        # (starting balance plus 100BEL on Bitcoin), minus 1240 for the double-spend, plus fees (which are
         # negative):
-        expected = starting_balance + 100 - 1240 + fund_foo_tx["fee"] + fund_bar_tx["fee"] + doublespend_fee
+        expected = mature_coinbases(0, height + 2) - 1240 + fund_foo_tx["fee"] + fund_bar_tx["fee"] + doublespend_fee
         assert_equal(self.nodes[0].getbalance(), expected)
 
-        # Node1's balance should be its initial balance (1250 for 25 block rewards) plus the doublespend:
-        assert_equal(self.nodes[1].getbalance(), 1250 + 1240)
+        # Node1's balance should be its mature coinbases (1250 for 25 block rewards on Bitcoin) plus the doublespend:
+        assert_equal(self.nodes[1].getbalance(), mature_coinbases(1, height + 2) + 1240)
 
 
 if __name__ == '__main__':

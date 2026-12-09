@@ -355,7 +355,7 @@ class MempoolClusterTest(BitcoinTestFramework):
         # Now test single cluster with each tx being its own chunk
 
         # One chunk with one tx
-        first_chunk_tx = self.wallet.send_self_transfer(from_node=node)
+        first_chunk_tx = self.wallet.send_self_transfer(from_node=node, confirmed_only=True)
         first_chunk_info = node.getmempoolcluster(first_chunk_tx["txid"])
         assert_equal(first_chunk_info, {'clusterweight': first_chunk_tx["tx"].get_weight(), 'txcount': 1, 'chunks': [{'chunkfee': first_chunk_tx["fee"], 'chunkweight': first_chunk_tx["tx"].get_weight(), 'txs': [first_chunk_tx["txid"]]}]})
 

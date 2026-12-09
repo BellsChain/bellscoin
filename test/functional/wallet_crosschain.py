@@ -18,10 +18,11 @@ class WalletCrossChain(BitcoinTestFramework):
         self.add_nodes(self.num_nodes)
 
         # Switch node 1 to any network different from regtest before starting it.
-        self.nodes[1].chain = 'signet'
+        # (Bitcoin's test uses signet, which the node does not run on.)
+        self.nodes[1].chain = 'testnet3'
         # Disable network sync and prevent disk space warning on low resource CI
         self.nodes[1].extra_args = ['-maxconnections=0', '-prune=550']
-        self.nodes[1].replace_in_config([('regtest=', 'signet='), ('[regtest]', '[signet]')])
+        self.nodes[1].replace_in_config([('regtest=', 'testnet='), ('[regtest]', '[test]')])
         self.start_nodes()
 
     def run_test(self):

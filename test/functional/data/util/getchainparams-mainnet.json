@@ -1,28 +1,27 @@
 {
   "chain": "main",
   "test_chain": false,
-  "genesis": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
-  "subsidy_halving_interval": 210000,
+  "genesis": "e5be24df57c43a82d15c2f06bda961296948f8f8eb48501bed1efb929afe0698",
+  "auxpow": {
+    "chain_id": 16,
+    "start_height": 144000
+  },
   "pow": {
-    "limit": "00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-    "target_spacing": 600,
-    "difficulty_retarget_interval": 2016,
+    "limit": "00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "target_spacing": 60,
+    "difficulty_retarget_interval": 240,
+    "per_block_retarget_height": 144000,
     "mindiff_blocks": "no"
   },
   "net": {
-    "default_port": 8333,
-    "magic": "f9beb4d9",
+    "default_port": 19919,
+    "magic": "c0c0c0c0",
     "dns_seeds": [
-      "dnsseed.bluematt.me.",
-      "seed.bitcoin.jonasschnelli.ch.",
-      "seed.btc.petertodd.net.",
-      "seed.bitcoin.sprovoost.nl.",
-      "dnsseed.emzy.de.",
-      "seed.bitcoin.wiz.biz.",
-      "seed.mainnet.achownodes.xyz."
+      "bdnsseeder.quark.blue.",
+      "seed.letitring.lol."
     ]
   },
   "addresses": {
-    "bech32_hrp": "bc"
+    "bech32_hrp": "bel"
   }
 }

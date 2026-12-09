@@ -11,12 +11,17 @@ RPCs tested are:
 """
 from collections import defaultdict
 
+from test_framework.address import ADDRESS_BCRT1_UNSPENDABLE
 from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.descriptors import descsum_create
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal, assert_raises_rpc_error
 from test_framework.wallet_util import test_address
 
+# The subsidy is 2 BEL up to height 100 and depends on the height after that. The test starts
+# above this height, so that the first coinbase of each of the two addresses (heights 103 and
+# 104) pays 50 BEL.
+START_HEIGHT = 102
 
 class WalletLabelsTest(BitcoinTestFramework):
     def set_test_params(self):
@@ -80,6 +85,7 @@ class WalletLabelsTest(BitcoinTestFramework):
         assert_raises_rpc_error(-8, "Invalid 'purpose' argument, must be a known purpose string, typically 'send', or 'receive'.", node.listlabels, "notavalidpurpose")
         assert_raises_rpc_error(-8, "Invalid 'purpose' argument, must be a known purpose string, typically 'send', or 'receive'.", node.listlabels, "unknown")
 
+        self.generatetoaddress(node, nblocks=START_HEIGHT, address=ADDRESS_BCRT1_UNSPENDABLE)
         # Note each time we call generate, all generated coins go into
         # the same address, so we call twice to get two addresses w/50 each
         self.generatetoaddress(node, nblocks=1, address=node.getnewaddress(label='coinbase'))

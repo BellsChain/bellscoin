@@ -67,7 +67,8 @@ class AcceptBlockTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
         self.num_nodes = 2
-        self.extra_args = [[], ["-minimumchainwork=0x10"]]
+        # The work of eight blocks, the genesis block included: a block is 17 at the regtest difficulty (Bitcoin: 2)
+        self.extra_args = [[], [f"-minimumchainwork={8 * 17:#x}"]]
 
     def setup_network(self):
         self.setup_nodes()

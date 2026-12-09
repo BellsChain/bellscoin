@@ -15,6 +15,7 @@ from test_framework.blocktools import (
     COINBASE_MATURITY,
     create_block,
     create_coinbase,
+    get_block_subsidy,
 )
 from test_framework.messages import (
     COIN,
@@ -37,6 +38,17 @@ from test_framework.wallet import (
 )
 
 
+# The block that includes the first normal transaction: one more than needed to
+# make the first coinbase spendable (Bitcoin: 102).
+TX_HEIGHT = COINBASE_MATURITY + 2
+# All blocks of this test are below height 100, where the regtest subsidy is constant
+BLOCK_SUBSIDY = get_block_subsidy(TX_HEIGHT)
+assert_equal(BLOCK_SUBSIDY, get_block_subsidy(1))
+# The index counts the subsidy of height 0 as unspendable, as in Bells 3.x: not the
+# 88 BEL that the genesis block pays (on Bitcoin the two are the same, 50).
+GENESIS_VALUE = get_block_subsidy(0)
+
+
 class CoinStatsIndexTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
@@ -55,7 +67,7 @@ class CoinStatsIndexTest(BitcoinTestFramework):
         self._test_init_index_after_reorg()
 
     def block_sanity_check(self, block_info):
-        block_subsidy = 50
+        block_subsidy = GENESIS_VALUE if block_info['unspendables']['genesis_block'] else BLOCK_SUBSIDY
         assert_equal(
             block_info['prevout_spent'] + block_subsidy,
             block_info['new_outputs_ex_coinbase'] + block_info['coinbase'] + block_info['unspendable']
@@ -97,7 +109,7 @@ class CoinStatsIndexTest(BitcoinTestFramework):
 
         for hash_option in index_hash_options:
             # Fetch old stats by height
-            res2 = index_node.gettxoutsetinfo(hash_option, 102)
+            res2 = index_node.gettxoutsetinfo(hash_option, TX_HEIGHT)
             del res2['block_info'], res2['total_unspendable_amount']
             res2.pop('muhash', None)
             assert_equal(res0, res2)
@@ -109,21 +121,21 @@ class CoinStatsIndexTest(BitcoinTestFramework):
             assert_equal(res0, res3)
 
             # It does not work without coinstatsindex
-            assert_raises_rpc_error(-8, "Querying specific block heights requires coinstatsindex", node.gettxoutsetinfo, hash_option, 102)
+            assert_raises_rpc_error(-8, "Querying specific block heights requires coinstatsindex", node.gettxoutsetinfo, hash_option, TX_HEIGHT)
 
         self.log.info("Test gettxoutsetinfo() with index and verbose flag")
 
         for hash_option in index_hash_options:
             # Genesis block is unspendable
             res4 = index_node.gettxoutsetinfo(hash_option, 0)
-            assert_equal(res4['total_unspendable_amount'], 50)
+            assert_equal(res4['total_unspendable_amount'], GENESIS_VALUE)
             assert_equal(res4['block_info'], {
-                'unspendable': 50,
+                'unspendable': GENESIS_VALUE,
                 'prevout_spent': 0,
                 'new_outputs_ex_coinbase': 0,
                 'coinbase': 0,
                 'unspendables': {
-                    'genesis_block': 50,
+                    'genesis_block': GENESIS_VALUE,
                     'bip30': 0,
                     'scripts': 0,
                     'unclaimed_rewards': 0
@@ -132,13 +144,13 @@ class CoinStatsIndexTest(BitcoinTestFramework):
             self.block_sanity_check(res4['block_info'])
 
             # Test an older block height that included a normal tx
-            res5 = index_node.gettxoutsetinfo(hash_option, 102)
-            assert_equal(res5['total_unspendable_amount'], 50)
+            res5 = index_node.gettxoutsetinfo(hash_option, TX_HEIGHT)
+            assert_equal(res5['total_unspendable_amount'], GENESIS_VALUE)
             assert_equal(res5['block_info'], {
                 'unspendable': 0,
-                'prevout_spent': 50,
-                'new_outputs_ex_coinbase': Decimal('49.99968800'),
-                'coinbase': Decimal('50.00031200'),
+                'prevout_spent': BLOCK_SUBSIDY,
+                'new_outputs_ex_coinbase': BLOCK_SUBSIDY - Decimal('0.00031200'),
+                'coinbase': BLOCK_SUBSIDY + Decimal('0.00031200'),
                 'unspendables': {
                     'genesis_block': 0,
                     'bip30': 0,
@@ -152,15 +164,17 @@ class CoinStatsIndexTest(BitcoinTestFramework):
         tx1 = self.wallet.send_to(
             from_node=node,
             scriptPubKey=self.wallet.get_output_script(),
-            amount=21 * COIN,
+            amount=1 * COIN,
         )
+        # It spends one coinbase
+        assert_equal([self.nodes[0].gettxout(i["txid"], i["vout"], False)["value"] for i in self.nodes[0].getrawtransaction(tx1["txid"], True)["vin"]], [BLOCK_SUBSIDY])
 
-        # Find the right position of the 21 BEL output
+        # Find the right position of the 1 BEL output
         tx1_out_21 = self.wallet.get_utxo(txid=tx1["txid"], vout=tx1["sent_vout"])
 
         # Generate and send another tx with an OP_RETURN output (which is unspendable)
         tx2 = self.wallet.create_self_transfer(utxo_to_spend=tx1_out_21)['tx']
-        tx2_val = '20.99'
+        tx2_val = '0.99'
         tx2.vout = [CTxOut(int(Decimal(tx2_val) * COIN), CScript([OP_RETURN] + [OP_FALSE] * 30))]
         tx2_hex = tx2.serialize().hex()
         self.nodes[0].sendrawtransaction(tx2_hex, 0, tx2_val)
@@ -170,17 +184,17 @@ class CoinStatsIndexTest(BitcoinTestFramework):
 
         for hash_option in index_hash_options:
             # Check all amounts were registered correctly
-            res6 = index_node.gettxoutsetinfo(hash_option, 108)
-            assert_equal(res6['total_unspendable_amount'], Decimal('70.99000000'))
+            res6 = index_node.gettxoutsetinfo(hash_option, TX_HEIGHT + 6)
+            assert_equal(res6['total_unspendable_amount'], GENESIS_VALUE + Decimal('0.99000000'))
             assert_equal(res6['block_info'], {
-                'unspendable': Decimal('20.99000000'),
-                'prevout_spent': 71,
-                'new_outputs_ex_coinbase': Decimal('49.99999000'),
-                'coinbase': Decimal('50.01001000'),
+                'unspendable': Decimal('0.99000000'),
+                'prevout_spent': BLOCK_SUBSIDY + 1,
+                'new_outputs_ex_coinbase': BLOCK_SUBSIDY - Decimal('0.00001000'),
+                'coinbase': BLOCK_SUBSIDY + Decimal('0.01001000'),
                 'unspendables': {
                     'genesis_block': 0,
                     'bip30': 0,
-                    'scripts': Decimal('20.99000000'),
+                    'scripts': Decimal('0.99000000'),
                     'unclaimed_rewards': 0,
                 }
             })
@@ -188,8 +202,10 @@ class CoinStatsIndexTest(BitcoinTestFramework):
 
         # Create a coinbase that does not claim full subsidy and also
         # has two outputs
-        cb = create_coinbase(109, nValue=35)
-        cb.vout.append(CTxOut(5 * COIN, CScript([OP_FALSE])))
+        cb = create_coinbase(TX_HEIGHT + 7, nValue=1)
+        cb.vout.append(CTxOut(COIN // 4, CScript([OP_FALSE])))
+        unclaimed = BLOCK_SUBSIDY - Decimal('1.25')
+        assert unclaimed > 0
 
         # Generate a block that includes previous coinbase
         tip = self.nodes[0].getbestblockhash()
@@ -200,18 +216,18 @@ class CoinStatsIndexTest(BitcoinTestFramework):
         self.sync_all()
 
         for hash_option in index_hash_options:
-            res7 = index_node.gettxoutsetinfo(hash_option, 109)
-            assert_equal(res7['total_unspendable_amount'], Decimal('80.99000000'))
+            res7 = index_node.gettxoutsetinfo(hash_option, TX_HEIGHT + 7)
+            assert_equal(res7['total_unspendable_amount'], GENESIS_VALUE + Decimal('0.99000000') + unclaimed)
             assert_equal(res7['block_info'], {
-                'unspendable': 10,
+                'unspendable': unclaimed,
                 'prevout_spent': 0,
                 'new_outputs_ex_coinbase': 0,
-                'coinbase': 40,
+                'coinbase': Decimal('1.25'),
                 'unspendables': {
                     'genesis_block': 0,
                     'bip30': 0,
                     'scripts': 0,
-                    'unclaimed_rewards': 10
+                    'unclaimed_rewards': unclaimed
                 }
             })
             self.block_sanity_check(res7['block_info'])
@@ -248,7 +264,7 @@ class CoinStatsIndexTest(BitcoinTestFramework):
         self.log.info("Test use_index option for nodes running the index")
 
         self.connect_nodes(0, 1)
-        self.nodes[0].waitforblockheight(110)
+        self.nodes[0].waitforblockheight(TX_HEIGHT + 8)
         res = self.nodes[0].gettxoutsetinfo('muhash')
         option_res = self.nodes[1].gettxoutsetinfo(hash_type='muhash', hash_or_height=None, use_index=False)
         del res['disk_size'], option_res['disk_size']
@@ -264,14 +280,14 @@ class CoinStatsIndexTest(BitcoinTestFramework):
         self.sync_index_node()
         res_invalid = index_node.gettxoutsetinfo('muhash')
         index_node.invalidateblock(reorg_blocks[0])
-        assert_equal(index_node.gettxoutsetinfo('muhash')['height'], 110)
+        assert_equal(index_node.gettxoutsetinfo('muhash')['height'], TX_HEIGHT + 8)
 
         # Add two new blocks
         block = self.generate(index_node, 2, sync_fun=self.no_op)[1]
         res = index_node.gettxoutsetinfo(hash_type='muhash', hash_or_height=None, use_index=False)
 
         # Test that the result of the reorged block is not returned for its old block height
-        res2 = index_node.gettxoutsetinfo(hash_type='muhash', hash_or_height=112)
+        res2 = index_node.gettxoutsetinfo(hash_type='muhash', hash_or_height=TX_HEIGHT + 10)
         assert_equal(res["bestblock"], block)
         assert_equal(res["muhash"], res2["muhash"])
         assert_not_equal(res["muhash"], res_invalid["muhash"])
@@ -286,20 +302,20 @@ class CoinStatsIndexTest(BitcoinTestFramework):
         self.generate(index_node, 1)
 
         # Ensure that removing and re-adding blocks yields consistent results
-        block = index_node.getblockhash(99)
+        block = index_node.getblockhash(TX_HEIGHT - 3)
         index_node.invalidateblock(block)
         index_node.reconsiderblock(block)
-        res3 = index_node.gettxoutsetinfo(hash_type='muhash', hash_or_height=112)
+        res3 = index_node.gettxoutsetinfo(hash_type='muhash', hash_or_height=TX_HEIGHT + 10)
         assert_equal(res2, res3)
 
     def _test_index_rejects_hash_serialized(self):
         self.log.info("Test that the rpc raises if the legacy hash is passed with the index")
 
         msg = "hash_serialized_3 hash type cannot be queried for a specific block"
-        assert_raises_rpc_error(-8, msg, self.nodes[1].gettxoutsetinfo, hash_type='hash_serialized_3', hash_or_height=111)
+        assert_raises_rpc_error(-8, msg, self.nodes[1].gettxoutsetinfo, hash_type='hash_serialized_3', hash_or_height=TX_HEIGHT + 9)
 
         for use_index in {True, False, None}:
-            assert_raises_rpc_error(-8, msg, self.nodes[1].gettxoutsetinfo, hash_type='hash_serialized_3', hash_or_height=111, use_index=use_index)
+            assert_raises_rpc_error(-8, msg, self.nodes[1].gettxoutsetinfo, hash_type='hash_serialized_3', hash_or_height=TX_HEIGHT + 9, use_index=use_index)
 
     def _test_init_index_after_reorg(self):
         self.log.info("Test a reorg while the index is deactivated")

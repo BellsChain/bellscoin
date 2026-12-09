@@ -261,7 +261,9 @@ static bool rest_headers(const std::any& context,
     case RESTResponseFormat::BINARY: {
         DataStream ssHeader{};
         for (const CBlockIndex *pindex : headers) {
-            ssHeader << pindex->GetBlockHeader();
+            const auto header{chainman.m_blockman.ReadBlockHeader(*pindex)};
+            if (!header) return RESTERR(req, HTTP_NOT_FOUND, pindex->GetBlockHash().GetHex() + " not available (auxpow not on disk)");
+            ssHeader << *header;
         }
 
         // Do not cache because chain extensions and reorgs can affect the response.
@@ -274,7 +276,9 @@ static bool rest_headers(const std::any& context,
     case RESTResponseFormat::HEX: {
         DataStream ssHeader{};
         for (const CBlockIndex *pindex : headers) {
-            ssHeader << pindex->GetBlockHeader();
+            const auto header{chainman.m_blockman.ReadBlockHeader(*pindex)};
+            if (!header) return RESTERR(req, HTTP_NOT_FOUND, pindex->GetBlockHash().GetHex() + " not available (auxpow not on disk)");
+            ssHeader << *header;
         }
 
         std::string strHex = HexStr(ssHeader) + "\n";

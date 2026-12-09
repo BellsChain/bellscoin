@@ -172,7 +172,7 @@ class AssumeutxoTest(BitcoinTestFramework):
 
         assert_equal(
             dump_output['txoutset_hash'],
-            "106b2c56233e378a824cf0d5ff2be42ed32c72f1605c9be288d00942908a40ac")
+            "420015f77c818b12ca26a1a24a493591013fd0b3233482159d07624f4549573a")
         assert_equal(dump_output["nchaintx"], 334)
         assert_equal(n0.getblockchaininfo()["blocks"], SNAPSHOT_BASE_HEIGHT)
 

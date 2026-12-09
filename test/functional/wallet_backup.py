@@ -34,13 +34,23 @@ from decimal import Decimal
 import os
 from random import randint
 
-from test_framework.blocktools import COINBASE_MATURITY
+from test_framework.address import ADDRESS_BCRT1_UNSPENDABLE
+from test_framework.blocktools import (
+    COINBASE_MATURITY,
+    get_block_subsidy,
+)
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
     assert_raises_rpc_error,
     sha256sum_file,
 )
+
+# The test mines 3 + COINBASE_MATURITY blocks for setup, 10 in the rounds and then
+# COINBASE_MATURITY + 1, and its pruning part assumes that this ends at height 214 (as with
+# a maturity of 100). It starts with this many blocks that pay no wallet to get there, which
+# also puts every coinbase of the wallets above height 100, where the subsidy is 50 BEL or more.
+START_HEIGHT = 214 - (3 + COINBASE_MATURITY + 10 + COINBASE_MATURITY + 1)
 
 
 class WalletBackupTest(BitcoinTestFramework):
@@ -195,14 +205,15 @@ class WalletBackupTest(BitcoinTestFramework):
 
     def run_test(self):
         self.log.info("Generating initial blockchain")
+        self.generatetoaddress(self.nodes[3], START_HEIGHT, ADDRESS_BCRT1_UNSPENDABLE)
         self.generate(self.nodes[0], 1)
         self.generate(self.nodes[1], 1)
         self.generate(self.nodes[2], 1)
         self.generate(self.nodes[3], COINBASE_MATURITY)
 
-        assert_equal(self.nodes[0].getbalance(), 50)
-        assert_equal(self.nodes[1].getbalance(), 50)
-        assert_equal(self.nodes[2].getbalance(), 50)
+        assert_equal(self.nodes[0].getbalance(), get_block_subsidy(START_HEIGHT + 1))
+        assert_equal(self.nodes[1].getbalance(), get_block_subsidy(START_HEIGHT + 2))
+        assert_equal(self.nodes[2].getbalance(), get_block_subsidy(START_HEIGHT + 3))
         assert_equal(self.nodes[3].getbalance(), 0)
 
         self.log.info("Creating transactions")
@@ -228,9 +239,10 @@ class WalletBackupTest(BitcoinTestFramework):
         balance3 = self.nodes[3].getbalance()
         total = balance0 + balance1 + balance2 + balance3
 
-        # At this point, there are 214 blocks (103 for setup, then 10 rounds, then 101.)
-        # 114 are mature, so the sum of all wallets should be 114 * 50 = 5700.
-        assert_equal(total, 5700)
+        # At this point, there are 214 blocks (START_HEIGHT that pay no wallet, 3 + COINBASE_MATURITY for setup,
+        # then 10 rounds, then COINBASE_MATURITY + 1.) Those up to height 214 - COINBASE_MATURITY are mature,
+        # so the sum of all wallets should be the sum of their subsidies.
+        assert_equal(total, sum(get_block_subsidy(height) for height in range(START_HEIGHT + 1, 214 - COINBASE_MATURITY + 1)))
 
         ##
         # Test restoring spender wallets from backups

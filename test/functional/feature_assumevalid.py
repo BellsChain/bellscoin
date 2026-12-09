@@ -15,15 +15,15 @@ We build a chain that includes an invalid signature for one of the transactions:
               output can be spent
     102:      a block containing a transaction spending the coinbase
               transaction output. The transaction has an invalid signature.
-    103-2202: bury the bad block with just over two weeks' worth of blocks
-              (2100 blocks)
+    103-20302: bury the bad block with just over two weeks' worth of blocks
+              (20200 blocks of 60 seconds)
 
 Start a few nodes:
 
-    - node0 has no -assumevalid parameter. Try to sync to block 2202. It will
+    - node0 has no -assumevalid parameter. Try to sync to block 20302. It will
       reject block 102 and only sync as far as block 101
     - node1 has -assumevalid set to the hash of block 102. Try to sync to
-      block 2202. node1 will sync all the way to block 2202.
+      block 20302. node1 will sync all the way to block 20302.
     - node2 has -assumevalid set to the hash of block 102. Try to sync to
       block 200. node2 will reject block 102 since it's assumed valid, but it
       isn't buried by at least two weeks' work.
@@ -36,7 +36,6 @@ Start a few nodes:
 """
 
 from test_framework.blocktools import (
-    COINBASE_MATURITY,
     create_block,
     create_coinbase,
 )
@@ -59,6 +58,10 @@ from test_framework.util import assert_equal
 from test_framework.wallet_util import generate_keypair
 
 
+# Number of blocks on top of the assumed valid block
+BURY_DEPTH = 20200
+
+
 class BaseNode(P2PInterface):
     def send_header_for_blocks(self, new_blocks):
         headers_message = msg_headers()
@@ -78,6 +81,11 @@ class AssumeValidTest(BitcoinTestFramework):
         # we need to pre-mine a block with an invalid transaction
         # signature so we can pass in the block hash as assumevalid.
         self.start_node(0)
+
+    def send_all_headers(self, peer):
+        # A headers message holds at most 2000 headers.
+        for i in range(0, len(self.blocks), 2000):
+            peer.send_header_for_blocks(self.blocks[i:i + 2000])
 
     def run_test(self):
         # Build the blockchain
@@ -112,7 +120,7 @@ class AssumeValidTest(BitcoinTestFramework):
         # Create a transaction spending the coinbase output with an invalid (null) signature
         tx = CTransaction()
         tx.vin.append(CTxIn(COutPoint(self.block1.vtx[0].txid_int, 0), scriptSig=b""))
-        tx.vout.append(CTxOut(49 * 100000000, CScript([OP_TRUE])))
+        tx.vout.append(CTxOut(1 * 100000000, CScript([OP_TRUE])))  # the coinbase pays 2 BEL
 
         block102 = create_block(self.tip, height=height, ntime=self.block_time, txlist=[tx])
         self.block_time += 1
@@ -122,8 +130,9 @@ class AssumeValidTest(BitcoinTestFramework):
         self.block_time += 1
         height += 1
 
-        # Bury the assumed valid block 2100 deep
-        for _ in range(2100):
+        # Bury the assumed valid block: script checks are skipped only below
+        # two weeks of work, which is 20160 blocks of 60 seconds (Bitcoin: 2016).
+        for _ in range(BURY_DEPTH):
             block = create_block(self.tip, height=height, ntime=self.block_time)
             block.solve()
             self.blocks.append(block)
@@ -141,8 +150,7 @@ class AssumeValidTest(BitcoinTestFramework):
         # nodes[0]
         self.log.info("Send blocks to node0. Block 102 will be rejected.")
         p2p0 = self.nodes[0].add_p2p_connection(BaseNode())
-        p2p0.send_header_for_blocks(self.blocks[0:2000])
-        p2p0.send_header_for_blocks(self.blocks[2000:])
+        self.send_all_headers(p2p0)
         with self.nodes[0].assert_debug_log(expected_msgs=[
             f"Enabling script verification at block #1 ({block_1_hash}): assumevalid=0 (always verify).",
         ]):
@@ -153,14 +161,13 @@ class AssumeValidTest(BitcoinTestFramework):
             for i in range(1, 103):
                 p2p0.send_without_ping(msg_block(self.blocks[i]))
             p2p0.wait_for_disconnect()
-            assert_equal(self.nodes[0].getblockcount(), COINBASE_MATURITY + 1)
+            assert_equal(self.nodes[0].getblockcount(), 101)
             assert_equal(next(filter(lambda x: x["hash"] == self.blocks[-1].hash_hex, self.nodes[0].getchaintips()))["status"], "invalid")
 
         # nodes[1]
         self.log.info("Send all blocks to node1. All blocks will be accepted.")
         p2p1 = self.nodes[1].add_p2p_connection(BaseNode())
-        p2p1.send_header_for_blocks(self.blocks[0:2000])
-        p2p1.send_header_for_blocks(self.blocks[2000:])
+        self.send_all_headers(p2p1)
         with self.nodes[1].assert_debug_log(expected_msgs=[
             f"Disabling script verification at block #1 ({self.blocks[0].hash_hex}).",
         ]):
@@ -168,11 +175,11 @@ class AssumeValidTest(BitcoinTestFramework):
         with self.nodes[1].assert_debug_log(expected_msgs=[
             f"Enabling script verification at block #103 ({self.blocks[102].hash_hex}): block height above assumevalid height.",
         ]):
-            for i in range(1, 2202):
+            for i in range(1, len(self.blocks)):
                 p2p1.send_without_ping(msg_block(self.blocks[i]))
-            # Syncing 2200 blocks can take a while on slow systems. Give it plenty of time to sync.
+            # Syncing this many blocks can take a while on slow systems. Give it plenty of time to sync.
             p2p1.sync_with_ping(timeout=960)
-            assert_equal(self.nodes[1].getblockcount(), 2202)
+            assert_equal(self.nodes[1].getblockcount(), 102 + BURY_DEPTH)
 
         # nodes[2]
         self.log.info("Send blocks to node2. Block 102 will be rejected.")
@@ -188,7 +195,7 @@ class AssumeValidTest(BitcoinTestFramework):
             for i in range(1, 103):
                 p2p2.send_without_ping(msg_block(self.blocks[i]))
             p2p2.wait_for_disconnect()
-            assert_equal(self.nodes[2].getblockcount(), COINBASE_MATURITY + 1)
+            assert_equal(self.nodes[2].getblockcount(), 101)
             assert_equal(next(filter(lambda x: x["hash"] == self.blocks[199].hash_hex, self.nodes[2].getchaintips()))["status"], "invalid")
 
         # nodes[3]

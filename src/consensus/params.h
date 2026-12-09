@@ -119,7 +119,7 @@ struct Params {
       * Enforce BIP94 timewarp attack mitigation. On testnet4 this also enforces
       * the block storm mitigation.
       */
-    bool enforce_BIP94;
+    bool enforce_BIP94{false};
     bool fPowNoRetargeting;
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
@@ -149,6 +149,13 @@ struct Params {
 
     /** Chain ID of this chain for merged mining. */
     int32_t nAuxpowChainId{16};
+    /** Height at which merged mining started. The version rules for merged
+     *  mining apply to blocks above this height, and the subsidy is fixed for
+     *  the first blocks from it. No rule uses it to refuse an auxpow in an
+     *  earlier block. */
+    int nAuxpowStartHeight{0};
+    /** For this many blocks from nAuxpowStartHeight the subsidy is fixed. */
+    int nBlockAfterAuxpowRewardThreshold{0};
     /**
      * Whether the chain ID is checked: a block with an auxpow must carry
      * nAuxpowChainId, and the parent block of an auxpow must not.

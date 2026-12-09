@@ -128,16 +128,19 @@ class BIP65Test(BitcoinTestFramework):
         self.test_cltv_info(is_active=True)  # Not active as of current tip, but next block must obey rules
         assert_equal(self.nodes[0].getbestblockhash(), block.hash_hex)
 
-        self.log.info("Test that blocks must now be at least version 4")
+        self.log.info("Test that a block of version 3 is still valid")
+        # Bitcoin rejects blocks below version 4 from here on (bad-version).
+        # Bells has no such rule: it never rejected old block versions.
         tip = block.hash_int
         block_time += 1
         block = create_block(tip, height=CLTV_HEIGHT, ntime=block_time, version=3)
         block.solve()
 
-        with self.nodes[0].assert_debug_log(expected_msgs=[f'{block.hash_hex}, bad-version(0x00000003)']):
-            peer.send_and_ping(msg_block(block))
-            assert_equal(int(self.nodes[0].getbestblockhash(), 16), tip)
-            peer.sync_with_ping()
+        peer.send_and_ping(msg_block(block))
+        assert_equal(self.nodes[0].getbestblockhash(), block.hash_hex)
+        # Go back to the previous tip for the rest of the test.
+        self.nodes[0].invalidateblock(block.hash_hex)
+        assert_equal(int(self.nodes[0].getbestblockhash(), 16), tip)
 
         self.log.info("Test that invalid-according-to-CLTV transactions cannot appear in a block")
         block.nVersion = 4

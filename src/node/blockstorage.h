@@ -473,6 +473,14 @@ public:
     /** Functions for disk access for blocks */
     bool ReadBlock(CBlock& block, const FlatFilePos& pos, const std::optional<uint256>& expected_hash) const;
     bool ReadBlock(CBlock& block, const CBlockIndex& index) const;
+    /**
+     * The header of a block with its auxpow, if it has one. The auxpow is
+     * read from the block file.
+     *
+     * @return nullopt if the block has an auxpow and its data is not on disk
+     *         (not downloaded yet, or pruned) or cannot be read.
+     */
+    std::optional<CBlockHeader> ReadBlockHeader(const CBlockIndex& index) const;
     ReadRawBlockResult ReadRawBlock(const FlatFilePos& pos, std::optional<std::pair<size_t, size_t>> block_part = std::nullopt) const;
 
     bool ReadBlockUndo(CBlockUndo& blockundo, const CBlockIndex& index) const;

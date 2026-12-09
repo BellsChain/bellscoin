@@ -67,7 +67,7 @@ std::vector<std::shared_ptr<CBlock>> CreateBlockChain(size_t total_height, const
         block.nBits = params.GenesisBlock().nBits;
         block.nNonce = 0;
 
-        while (!CheckProofOfWork(block.GetHash(), block.nBits, params.GetConsensus())) {
+        while (!CheckProofOfWork(block.GetPoWHash(), block.nBits, params.GetConsensus())) {
             ++block.nNonce;
             assert(block.nNonce);
         }
@@ -98,12 +98,14 @@ bool BuildChain(const NodeContext& node, const CBlockIndex* pindex,
         {
             CMutableTransaction tx_coinbase{*block.vtx.at(0)};
             tx_coinbase.nLockTime = static_cast<uint32_t>(pindex->nHeight);
+            // The subsidy depends on the height.
+            tx_coinbase.vout.at(0).nValue = GetBlockSubsidy(pindex->nHeight + 1, consensus);
             tx_coinbase.vin.at(0).scriptSig = CScript{} << pindex->nHeight + 1;
             block.vtx.at(0) = MakeTransactionRef(std::move(tx_coinbase));
             block.hashMerkleRoot = BlockMerkleRoot(block);
         }
 
-        while (!CheckProofOfWork(block.GetHash(), block.nBits, consensus)) ++block.nNonce;
+        while (!CheckProofOfWork(block.GetPoWHash(), block.nBits, consensus)) ++block.nNonce;
 
         chain_block = std::make_shared<CBlock>(std::move(block));
 
@@ -142,7 +144,7 @@ protected:
 
 COutPoint MineBlock(const NodeContext& node, std::shared_ptr<CBlock>& block)
 {
-    while (!CheckProofOfWork(block->GetHash(), block->nBits, Params().GetConsensus())) {
+    while (!CheckProofOfWork(block->GetPoWHash(), block->nBits, Params().GetConsensus())) {
         ++block->nNonce;
         assert(block->nNonce);
     }

@@ -4,6 +4,7 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Test the scantxoutset rpc call."""
 from test_framework.address import address_to_scriptpubkey
+from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.messages import COIN
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import assert_equal, assert_raises_rpc_error
@@ -31,6 +32,10 @@ class ScantxoutsetTest(BitcoinTestFramework):
 
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])
+        # Bells: the MiniWallet coinbases that are mature in the cached chain (blocks 76..100) are 2 BEL each, less than
+        # the amounts sent below. Those of blocks 176 and 177 (50 and 100 BEL) can be spent once the tip is at
+        # 177 + COINBASE_MATURITY - 1.
+        self.generate(self.nodes[0], 177 + COINBASE_MATURITY - 1 - self.nodes[0].getblockcount())
 
         self.log.info("Test if we find coinbase outputs.")
         assert_equal(sum(u["coinbase"] for u in self.nodes[0].scantxoutset("start", [self.wallet.get_descriptor()])["unspents"]), 49)

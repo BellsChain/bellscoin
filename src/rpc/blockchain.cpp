@@ -697,8 +697,10 @@ static RPCMethod getblockheader()
 
     if (!fVerbose)
     {
+        const auto header{chainman.m_blockman.ReadBlockHeader(*pblockindex)};
+        if (!header) throw JSONRPCError(RPC_MISC_ERROR, "The auxpow of this block is not available (pruned, or not downloaded yet)");
         DataStream ssBlock{};
-        ssBlock << pblockindex->GetBlockHeader();
+        ssBlock << *header;
         std::string strHex = HexStr(ssBlock);
         return strHex;
     }

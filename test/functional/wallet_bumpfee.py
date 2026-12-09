@@ -79,7 +79,10 @@ class BumpFeeTest(BitcoinTestFramework):
 
         # fund rbf node with 10 coins of 0.001 btc (100,000 satoshis)
         self.log.info("Mining blocks...")
-        self.generate(peer_node, 110)
+        # 10 mature coinbases, as upstream. The number matters to test_maxtxfee_fails: the fee
+        # estimator only tracks those of the 25 transactions below that spend a confirmed coinbase,
+        # and with more than 10 of them it has an estimate, where that test expects the fallback fee.
+        self.generate(peer_node, COINBASE_MATURITY + 10)
         for _ in range(25):
             peer_node.sendtoaddress(rbf_node_address, 0.001)
         self.sync_all()
@@ -605,7 +608,7 @@ def test_watchonly_psbt(self, peer_node, rbf_node, dest_address):
     self.generate(peer_node, 1)
 
     # Create single-input PSBT for transaction to be bumped
-    # Ensure the payment amount + change can be fully funded using one of the 0.001BTC inputs.
+    # Ensure the payment amount + change can be fully funded using one of the 0.001BEL inputs.
     psbt = watcher.walletcreatefundedpsbt([watcher.listunspent()[0]], {dest_address: 0.0005}, 0,
             {"fee_rate": 1, "add_inputs": False}, True)['psbt']
     psbt_signed = signer.walletprocesspsbt(psbt=psbt, sign=True, sighashtype="ALL", bip32derivs=True)

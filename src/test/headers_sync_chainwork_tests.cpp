@@ -44,7 +44,7 @@ using State = HeadersSyncState::State;
     } while (false)
 
 constexpr size_t TARGET_BLOCKS{15'000};
-constexpr arith_uint256 CHAIN_WORK{TARGET_BLOCKS * 2};
+constexpr arith_uint256 CHAIN_WORK{TARGET_BLOCKS * 17};
 
 // Subtract MAX_HEADERS_RESULTS (2000 headers/message) + an arbitrary smaller
 // value (123) so our redownload buffer is well below the number of blocks
@@ -60,11 +60,10 @@ struct HeadersGeneratorSetup : public RegTestingSetup {
     // to ensure the headers are different).
     const std::vector<CBlockHeader>& FirstChain()
     {
-        // Block header hash target is half of max uint256 (2**256 / 2), expressible
-        // roughly as the coefficient 0x7fffff with the exponent 0x20 (32 bytes).
-        // This implies around every 2nd hash attempt should succeed, which
-        // is why CHAIN_WORK == TARGET_BLOCKS * 2.
-        assert(genesis.nBits == 0x207fffff);
+        // The target is the coefficient 0x0f0f0f with the exponent 0x20 (32
+        // bytes): 2**256 / 17. Each block is 17 units of work, which is why
+        // CHAIN_WORK == TARGET_BLOCKS * 17.
+        assert(genesis.nBits == 0x200f0f0f);
 
         // Subtract 1 since the genesis block also contributes work so we reach
         // the CHAIN_WORK target.
@@ -107,7 +106,7 @@ private:
 
 void HeadersGeneratorSetup::FindProofOfWork(CBlockHeader& starting_header)
 {
-    while (!CheckProofOfWork(starting_header.GetHash(), starting_header.nBits, Params().GetConsensus())) {
+    while (!CheckProofOfWork(starting_header.GetPoWHash(), starting_header.nBits, Params().GetConsensus())) {
         ++starting_header.nNonce;
     }
 }

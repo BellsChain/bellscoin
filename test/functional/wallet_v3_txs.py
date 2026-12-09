@@ -19,6 +19,7 @@ from test_framework.script import (
 from test_framework.script_util import bulk_vout
 
 from test_framework.blocktools import (
+    COINBASE_MATURITY,
     create_empty_fork,
 )
 
@@ -297,6 +298,10 @@ class WalletV3Test(BitcoinTestFramework):
     @cleanup
     def v3_conflict_removed_from_mempool(self):
         self.log.info("Test a v3 conflict being removed")
+        # The coinbases that charlie got at the start are all mature by now (upstream, with a maturity
+        # of 100, one of them matures with each block of this test): give charlie new immature ones,
+        # so that one matures with the block that follows the sendall
+        self.generatetoaddress(self.nodes[0], COINBASE_MATURITY, self.charlie.getnewaddress())
         # send a v2 output to alice and confirm it
         txid = self.charlie.sendall([self.alice.getnewaddress()])["txid"]
         assert_equal(self.charlie.gettransaction(txid, verbose=True)["decoded"]["version"], 2)
@@ -331,6 +336,8 @@ class WalletV3Test(BitcoinTestFramework):
     @cleanup
     def mempool_conflicts_removed_when_v3_conflict_removed(self):
         self.log.info("Test that we remove v3 txs from mempool_conflicts correctly")
+        # Give charlie new immature coinbases, as in v3_conflict_removed_from_mempool
+        self.generatetoaddress(self.nodes[0], COINBASE_MATURITY, self.charlie.getnewaddress())
         # send a v2 output to alice and confirm it
         txid = self.charlie.sendall([self.alice.getnewaddress()])["txid"]
         assert_equal(self.charlie.gettransaction(txid, verbose=True)["decoded"]["version"], 2)

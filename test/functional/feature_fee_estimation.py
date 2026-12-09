@@ -10,6 +10,7 @@ import random
 import shutil
 import time
 
+from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.messages import (
     COIN,
     DEFAULT_BLOCK_RESERVED_WEIGHT,
@@ -707,6 +708,9 @@ class EstimateFeeTest(BitcoinTestFramework):
         # Split two coinbases into many small utxos
         self.start_node(0)
         self.wallet = MiniWallet(self.nodes[0])
+        # Bells: the MiniWallet coinbases that are mature in the cached chain (blocks 76..100) are 2 BEL each.
+        # Those of blocks 176 and 177 (50 and 100 BEL) can be spent once the tip is at 177 + COINBASE_MATURITY - 1.
+        self.generate(self.nodes[0], 177 + COINBASE_MATURITY - 1 - self.nodes[0].getblockcount(), sync_fun=self.no_op)
         self.initial_split(self.nodes[0])
         self.log.info("Finished splitting")
 

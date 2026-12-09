@@ -262,6 +262,10 @@ class OrphanHandlingTest(BitcoinTestFramework):
         utxo_conf_old = self.wallet.send_self_transfer(from_node=node)["new_utxo"]
         txid_conf_old = utxo_conf_old["txid"]
         self.generate(self.wallet, 10)
+        # Bells: the coinbases are not all of the same value, so the largest utxo of the MiniWallet can be one that
+        # the transactions below have created. Take this one out and spend only confirmed ones, so that the four
+        # parents are independent of each other.
+        self.wallet.get_utxo(txid=txid_conf_old)
 
         # Create a fake reorg to trigger BlockDisconnected, which resets the rolling bloom filter.
         # The alternative is to mine thousands of transactions to push it out of the filter.
@@ -271,16 +275,16 @@ class OrphanHandlingTest(BitcoinTestFramework):
         node.syncwithvalidationinterfacequeue()
 
         # This UTXO confirmed recently.
-        utxo_conf_recent = self.wallet.send_self_transfer(from_node=node)["new_utxo"]
+        utxo_conf_recent = self.wallet.send_self_transfer(from_node=node, confirmed_only=True)["new_utxo"]
         self.generate(node, 1)
 
         # This UTXO is unconfirmed and in the mempool.
         assert_equal(len(node.getrawmempool()), 0)
-        mempool_tx = self.wallet.send_self_transfer(from_node=node)
+        mempool_tx = self.wallet.send_self_transfer(from_node=node, confirmed_only=True)
         utxo_unconf_mempool = mempool_tx["new_utxo"]
 
         # This UTXO is unconfirmed and missing.
-        missing_tx = self.wallet.create_self_transfer()
+        missing_tx = self.wallet.create_self_transfer(confirmed_only=True)
         utxo_unconf_missing = missing_tx["new_utxo"]
         assert missing_tx["txid"] not in node.getrawmempool()
 

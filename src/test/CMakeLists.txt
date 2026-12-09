@@ -18,6 +18,7 @@ add_executable(test_bitcoin
   base64_tests.cpp
   baseindex_tests.cpp
   bech32_tests.cpp
+  bells_params_tests.cpp
   bip32_tests.cpp
   bip324_tests.cpp
   blockchain_tests.cpp
@@ -114,7 +115,6 @@ add_executable(test_bitcoin
   sync_tests.cpp
   system_ram_tests.cpp
   system_tests.cpp
-  testnet4_miner_tests.cpp
   threadpool_tests.cpp
   timeoffsets_tests.cpp
   torcontrol_tests.cpp

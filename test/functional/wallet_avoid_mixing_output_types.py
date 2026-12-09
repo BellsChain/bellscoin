@@ -14,8 +14,8 @@ where output type is one of the following:
 This test verifies that mixing different output types is avoided unless
 absolutely necessary. Both wallets start with zero funds. Alice mines
 enough blocks to have spendable coinbase outputs. Alice sends three
-random value payments which sum to 10BTC for each output type to Bob,
-for a total of 40BTC in Bob's wallet.
+random value payments which sum to 10BEL for each output type to Bob,
+for a total of 40BEL in Bob's wallet.
 
 Bob then sends random valued payments back to Alice, some of which need
 unconfirmed change, and we verify that none of these payments contain mixed
@@ -138,7 +138,9 @@ class AddressInputTypeGrouping(BitcoinTestFramework):
 
         # alias self.nodes[i] to A, B for readability
         A, B = self.nodes[0], self.nodes[1]
-        self.generate(A, COINBASE_MATURITY + 5)
+        # A pays 4 * 10 BEL to B below. The coinbases of the first 100 blocks are 2 BEL each,
+        # so more than 20 of them have to be mature (upstream: 5 of 50 BEL).
+        self.generate(A, COINBASE_MATURITY + 25)
 
         self.log.info("Creating mixed UTXOs in B's wallet")
         for v in generate_payment_values(3, 10):

@@ -697,7 +697,12 @@ class CompactBlocksTest(BitcoinTestFramework):
     def test_low_work_compactblocks(self, test_node):
         # A compactblock with insufficient work won't get its header included
         node = self.nodes[0]
-        hashPrevBlock = int(node.getblockhash(node.getblockcount() - 150), 16)
+        # A block is low-work if it forks off more than 144 blocks below the tip.
+        # With a coinbase maturity of 30 the chain is shorter than that here (Bitcoin: 100, so it is long enough).
+        fork_depth = 150
+        if node.getblockcount() <= fork_depth:
+            self.generate(node, fork_depth + 1 - node.getblockcount())
+        hashPrevBlock = int(node.getblockhash(node.getblockcount() - fork_depth), 16)
         block = self.build_block_on_tip(node)
         block.hashPrevBlock = hashPrevBlock
         block.solve()

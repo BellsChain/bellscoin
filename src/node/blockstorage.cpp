@@ -145,10 +145,10 @@ bool BlockTreeDB::LoadBlockIndexGuts(const Consensus::Params& consensusParams, s
                 pindexNew->nStatus        = diskindex.nStatus;
                 pindexNew->nTx            = diskindex.nTx;
 
-                if (!CheckProofOfWork(pindexNew->GetBlockHash(), pindexNew->nBits, consensusParams)) {
-                    LogError("%s: CheckProofOfWork failed: %s\n", __func__, pindexNew->ToString());
-                    return false;
-                }
+                // Bitcoin checks the proof of work here. The proof of work of
+                // a Bells block is a scrypt hash, which is not the block hash
+                // and is slow to compute, or it is in the auxpow, which the
+                // block index does not hold.
 
                 pcursor->Next();
             } else {
@@ -1068,7 +1068,7 @@ bool BlockManager::ReadBlock(CBlock& block, const FlatFilePos& pos, const std::o
     const auto block_hash{block.GetHash()};
 
     // Check the header
-    if (!CheckProofOfWork(block_hash, block.nBits, GetConsensus())) {
+    if (!CheckProofOfWork(block, GetConsensus())) {
         LogError("Errors in block header at %s while reading block", pos.ToString());
         return false;
     }
@@ -1092,6 +1092,37 @@ bool BlockManager::ReadBlock(CBlock& block, const CBlockIndex& index) const
 {
     const FlatFilePos block_pos{WITH_LOCK(cs_main, return index.GetBlockPos())};
     return ReadBlock(block, block_pos, index.GetBlockHash());
+}
+
+std::optional<CBlockHeader> BlockManager::ReadBlockHeader(const CBlockIndex& index) const
+{
+    CBlockHeader header;
+    static_cast<CPureBlockHeader&>(header) = index.GetPureHeader();
+    if (!header.IsAuxpow()) return header;
+
+    // The auxpow is only in the block file, after the 80 bytes of the header.
+    const FlatFilePos pos{WITH_LOCK(cs_main, return index.GetBlockPos())};
+    if (pos.IsNull()) {
+        LogDebug(BCLog::BLOCKSTORAGE, "No block data to read the auxpow of block %s from\n", index.GetBlockHash().ToString());
+        return std::nullopt;
+    }
+    AutoFile filein{OpenBlockFile(pos, /*fReadOnly=*/true)};
+    if (filein.IsNull()) {
+        LogError("OpenBlockFile failed for %s while reading block header", pos.ToString());
+        return std::nullopt;
+    }
+    try {
+        filein >> header;
+    } catch (const std::exception& e) {
+        LogError("Deserialize or I/O error - %s at %s while reading block header", e.what(), pos.ToString());
+        return std::nullopt;
+    }
+    if (header.GetHash() != index.GetBlockHash()) {
+        LogError("GetHash() doesn't match index at %s while reading block header (%s != %s)",
+                 pos.ToString(), header.GetHash().ToString(), index.GetBlockHash().ToString());
+        return std::nullopt;
+    }
+    return header;
 }
 
 BlockManager::ReadRawBlockResult BlockManager::ReadRawBlock(const FlatFilePos& pos, std::optional<std::pair<size_t, size_t>> block_part) const

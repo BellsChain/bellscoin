@@ -6,6 +6,7 @@
 from decimal import Decimal
 from itertools import product
 
+from test_framework.address import ADDRESS_BCRT1_UNSPENDABLE
 from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.descriptors import descsum_create
 from test_framework.messages import (
@@ -24,6 +25,11 @@ from test_framework.wallet import MiniWallet
 
 NOT_A_NUMBER_OR_STRING = "Amount is not a number or string"
 OUT_OF_RANGE = "Amount out of range"
+# The subsidy is 2 BEL up to height 100 and depends on the height after that. The test
+# starts above this height, so that the coinbases it counts (the first block of node 0,
+# the first of node 1 and the block of node 0 that follows COINBASE_MATURITY + 1 blocks
+# of node 1, at heights 104, 105 and 136) pay 50 BEL each.
+START_HEIGHT = 103
 
 
 class WalletTest(BitcoinTestFramework):
@@ -67,6 +73,7 @@ class WalletTest(BitcoinTestFramework):
 
         self.log.info("Mining blocks...")
 
+        self.generatetoaddress(self.nodes[0], START_HEIGHT, ADDRESS_BCRT1_UNSPENDABLE, sync_fun=self.no_op)
         self.generate(self.nodes[0], 1, sync_fun=self.no_op)
 
         balances = self.nodes[0].getbalances()
@@ -351,7 +358,7 @@ class WalletTest(BitcoinTestFramework):
         # 4. check if recipient (node0) can list the zero value tx
         usp = self.nodes[1].listunspent(query_options={'minimumAmount': '49.998'})[0]
         inputs = [{"txid": usp['txid'], "vout": usp['vout']}]
-        outputs = {self.nodes[1].getnewaddress(): 49.998, self.nodes[0].getnewaddress(): 11.11}
+        outputs = {self.nodes[1].getnewaddress(): usp['amount'] - Decimal('0.002'), self.nodes[0].getnewaddress(): 11.11}
 
         raw_tx = self.nodes[1].createrawtransaction(inputs, outputs).replace("c0833842", "00000000")  # replace 11.11 with 0.0 (int32)
         signed_raw_tx = self.nodes[1].signrawtransactionwithwallet(raw_tx)

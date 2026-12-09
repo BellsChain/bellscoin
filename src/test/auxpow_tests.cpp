@@ -9,6 +9,7 @@
 #include <consensus/consensus.h>
 #include <consensus/merkle.h>
 #include <consensus/validation.h>
+#include <pow.h>
 #include <primitives/block.h>
 #include <script/script.h>
 #include <streams.h>
@@ -591,6 +592,122 @@ BOOST_AUTO_TEST_CASE(expected_index)
     BOOST_CHECK_EQUAL(CAuxPow::getExpectedIndex(0x075bcd15, 1, 16), 9352);
     BOOST_CHECK_EQUAL(CAuxPow::getExpectedIndex(1, 16, 1), 1);
     BOOST_CHECK_EQUAL(CAuxPow::getExpectedIndex(2, 16, 1), 0);
+}
+
+/* ************************************************************************** */
+
+namespace {
+/** Search for a nonce with which the scrypt hash of the header meets nBits (ok), or does not (!ok). */
+void MineHeader(CPureBlockHeader& header, bool ok, uint32_t nBits, const Consensus::Params& params)
+{
+    header.nNonce = 0;
+    while (CheckProofOfWork(header.GetPoWHash(), nBits, params) != ok) ++header.nNonce;
+}
+} // namespace
+
+// The checks of CheckProofOfWork(const CBlockHeader&), as in the test
+// auxpow_pow of Bells 3.x.
+BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
+{
+    const Consensus::Params& params{Params().GetConsensus()};
+
+    const arith_uint256 target{~arith_uint256{0} >> 6};
+    CBlockHeader block;
+    block.nBits = target.GetCompact();
+
+    // Block versions
+
+    block.nVersion = 1;
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(CheckProofOfWork(block, params));
+
+    block.nVersion = 3;
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(CheckProofOfWork(block, params));
+
+    block.SetBaseVersion(2, params.nAuxpowChainId);
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(CheckProofOfWork(block, params));
+
+    // Another chain ID, without the auxpow flag: not read as a chain ID
+    block.SetChainId(params.nAuxpowChainId + 1);
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(CheckProofOfWork(block, params));
+
+    // Another chain ID, with the auxpow flag
+    block.SetAuxpowVersion(true);
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(!CheckProofOfWork(block, params));
+
+    // The auxpow flag without an auxpow
+
+    block.SetChainId(params.nAuxpowChainId);
+    block.SetAuxpowVersion(true);
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(!CheckProofOfWork(block, params));
+    block.SetAuxpowVersion(false);
+    MineHeader(block, true, block.nBits, params);
+    BOOST_CHECK(CheckProofOfWork(block, params));
+    MineHeader(block, false, block.nBits, params);
+    BOOST_CHECK(!CheckProofOfWork(block, params));
+
+    // With an auxpow
+
+    CAuxpowBuilder builder(5, 42);
+    const int32_t our_chain_id{params.nAuxpowChainId};
+    const unsigned height{3};
+    const int nonce{7};
+    const int index{CAuxPow::getExpectedIndex(nonce, our_chain_id, height)};
+    valtype auxRoot, data;
+
+    // The proof of work is that of the parent block. The block's own hash
+    // does not need to meet the target.
+    block.SetAuxpowVersion(true);
+    MineHeader(block, false, block.nBits, params);
+    auxRoot = builder.buildAuxpowChain(block.GetHash(), height, index);
+    data = CAuxpowBuilder::buildCoinbaseData(true, auxRoot, height, nonce);
+    builder.setCoinbase(CScript() << data);
+    MineHeader(builder.parentBlock, false, block.nBits, params);
+    block.SetAuxpow(builder.getUnique());
+    BOOST_CHECK(!CheckProofOfWork(block, params));
+    MineHeader(builder.parentBlock, true, block.nBits, params);
+    block.SetAuxpow(builder.getUnique());
+    BOOST_CHECK(CheckProofOfWork(block, params));
+
+    // An auxpow on a block without the auxpow flag. SetAuxpow also sets the
+    // flag, so the auxpow is built for the hash without it.
+    block.SetAuxpowVersion(false);
+    const uint256 hashAux{block.GetHash()};
+    auxRoot = builder.buildAuxpowChain(hashAux, height, index);
+    data = CAuxpowBuilder::buildCoinbaseData(true, auxRoot, height, nonce);
+    builder.setCoinbase(CScript() << data);
+    MineHeader(builder.parentBlock, true, block.nBits, params);
+    block.SetAuxpow(builder.getUnique());
+    BOOST_CHECK(hashAux != block.GetHash());
+    block.SetAuxpowVersion(false);
+    BOOST_CHECK(hashAux == block.GetHash());
+    BOOST_CHECK(!CheckProofOfWork(block, params));
+
+    // A change to the block invalidates the auxpow.
+    block.SetAuxpowVersion(true);
+    auxRoot = builder.buildAuxpowChain(block.GetHash(), height, index);
+    data = CAuxpowBuilder::buildCoinbaseData(true, auxRoot, height, nonce);
+    builder.setCoinbase(CScript() << data);
+    MineHeader(builder.parentBlock, true, block.nBits, params);
+    block.SetAuxpow(builder.getUnique());
+    BOOST_CHECK(CheckProofOfWork(block, params));
+    tamperWith(block.hashMerkleRoot);
+    BOOST_CHECK(!CheckProofOfWork(block, params));
+
+    // An auxpow for the wrong chain ID in the block's version
+    block.SetChainId(params.nAuxpowChainId + 1);
+    block.SetAuxpowVersion(true);
+    auxRoot = builder.buildAuxpowChain(block.GetHash(), height, index);
+    data = CAuxpowBuilder::buildCoinbaseData(true, auxRoot, height, nonce);
+    builder.setCoinbase(CScript() << data);
+    MineHeader(builder.parentBlock, true, block.nBits, params);
+    block.SetAuxpow(builder.getUnique());
+    BOOST_CHECK(!CheckProofOfWork(block, params));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

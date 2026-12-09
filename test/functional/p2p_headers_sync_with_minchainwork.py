@@ -27,6 +27,11 @@ import time
 
 NODE1_BLOCKS_REQUIRED = 15
 NODE2_BLOCKS_REQUIRED = 2047
+# Work of a block at the regtest difficulty: 2**256 // (target + 1) at nBits 0x200f0f0f (Bitcoin: 2)
+REGTEST_WORK_PER_BLOCK = 17
+# The work of the genesis block and all but one of the required blocks is not enough.
+NODE1_MIN_CHAINWORK = REGTEST_WORK_PER_BLOCK * (NODE1_BLOCKS_REQUIRED + 1) - 1
+NODE2_MIN_CHAINWORK = REGTEST_WORK_PER_BLOCK * (NODE2_BLOCKS_REQUIRED + 1)
 
 
 class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
@@ -35,7 +40,7 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
         self.setup_clean_chain = True
         self.num_nodes = 4
         # Node0 has no required chainwork; node1 requires 15 blocks on top of the genesis block; node2 requires 2047
-        self.extra_args = [["-minimumchainwork=0x0", "-checkblockindex=0"], ["-minimumchainwork=0x1f", "-checkblockindex=0"], ["-minimumchainwork=0x1000", "-checkblockindex=0"], ["-minimumchainwork=0x1000", "-checkblockindex=0", "-whitelist=noban@127.0.0.1"]]
+        self.extra_args = [["-minimumchainwork=0x0", "-checkblockindex=0"], [f"-minimumchainwork={NODE1_MIN_CHAINWORK:#x}", "-checkblockindex=0"], [f"-minimumchainwork={NODE2_MIN_CHAINWORK:#x}", "-checkblockindex=0"], [f"-minimumchainwork={NODE2_MIN_CHAINWORK:#x}", "-checkblockindex=0", "-whitelist=noban@127.0.0.1"]]
 
     def setup_network(self):
         self.setup_nodes()
@@ -85,7 +90,7 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
             assert_equal(len(chaintips), 1)
             assert {
                 'height': 0,
-                'hash': '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
+                'hash': 'f97be01b640a39ac10c75da8d749bed0b065f25d9b28f51fe8070a6cdf976e1a',
                 'branchlen': 0,
                 'status': 'active',
             } in chaintips
@@ -100,7 +105,7 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
 
         assert {
             'height': 0,
-            'hash': '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
+            'hash': 'f97be01b640a39ac10c75da8d749bed0b065f25d9b28f51fe8070a6cdf976e1a',
             'branchlen': 0,
             'status': 'active',
         } in self.nodes[2].getchaintips()

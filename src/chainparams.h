@@ -28,4 +28,10 @@ const CChainParams &Params();
  */
 void SelectParams(ChainType chain);
 
+/**
+ * Sets the params returned by Params() to the given ones. For tests that need
+ * parameters that differ from those of the chain.
+ */
+void SelectParams(std::unique_ptr<const CChainParams> params);
+
 #endif // BITCOIN_CHAINPARAMS_H
