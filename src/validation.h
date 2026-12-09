@@ -899,6 +899,11 @@ protected:
 
     NodeClock::time_point m_next_write{NodeClock::time_point::max()};
     const CBlockIndex* m_last_flushed_block GUARDED_BY(::cs_main){nullptr};
+    //! Set when a write of the chainstate threw. The coins cache gives up its entries while they
+    //! are written, so after a write that failed part of the way it no longer has everything that
+    //! is not on disk. This process then writes nothing from it again; after a restart the node
+    //! connects the blocks since the last complete write again.
+    bool m_write_failed GUARDED_BY(::cs_main){false};
 
     /**
      * In case of an invalid snapshot, rename the coins leveldb directory so

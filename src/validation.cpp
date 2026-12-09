@@ -2765,6 +2765,7 @@ bool Chainstate::FlushStateToDisk(
 {
     LOCK(cs_main);
     assert(this->CanFlushToDisk());
+    if (m_write_failed) return state.Error("A write of the chainstate failed before, the node has to be restarted");
     std::set<int> setFilesToPrune;
     bool full_flush_completed = false;
 
@@ -2900,6 +2901,7 @@ bool Chainstate::FlushStateToDisk(
         }
     }
     } catch (const std::runtime_error& e) {
+        m_write_failed = true;
         return FatalError(m_chainman.GetNotifications(), state, strprintf(_("System error while flushing: %s"), e.what()));
     }
     return true;

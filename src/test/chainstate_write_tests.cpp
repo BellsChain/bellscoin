@@ -2,6 +2,8 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <coins.h>
+#include <dbwrapper.h>
 #include <node/blockstorage.h>
 #include <test/util/logging.h>
 #include <test/util/setup_common.h>
@@ -134,6 +136,72 @@ BOOST_FIXTURE_TEST_CASE(chainstate_flush_failure_boundary, TestChain100Setup)
     node::CBlockFileInfo file_info;
     BOOST_REQUIRE(WITH_LOCK(::cs_main, return chainstate.m_blockman.m_block_tree_db->ReadBlockFileInfo(new_tip->nFile, file_info)));
     BOOST_CHECK_EQUAL(file_info.nHeightLast, old_flushed->nHeight);
+}
+
+namespace {
+//! A coins database whose write fails the way a write to disk does: BatchWrite of the real
+//! database takes the entries from the cache one by one and writes them in batches, so when a
+//! batch cannot be written the cache has given up entries that are not on disk.
+struct FailingCoinsWrite final : CCoinsViewBacked {
+    using CCoinsViewBacked::CCoinsViewBacked;
+
+    void BatchWrite(CoinsViewCacheCursor& cursor, const uint256&) override
+    {
+        for (auto it{cursor.Begin()}; it != cursor.End(); it = cursor.NextAndMaybeErase(*it)) {}
+        throw dbwrapper_error("injected write failure");
+    }
+};
+} // namespace
+
+BOOST_FIXTURE_TEST_CASE(chainstate_write_failure_is_not_retried, TestChain100Setup)
+{
+    auto& chainstate{Assert(m_node.chainman)->ActiveChainstate()};
+    BlockValidationState state{};
+    BOOST_REQUIRE(chainstate.FlushStateToDisk(state, FlushStateMode::FORCE_FLUSH) && state.IsValid());
+    const uint256 written_tip{WITH_LOCK(::cs_main, return chainstate.CoinsDB().GetBestBlock())};
+
+    // A block that spends a coin and makes new ones
+    const COutPoint spent{m_coinbase_txns[0]->GetHash(), 0};
+    const CMutableTransaction spend{CreateValidMempoolTransaction(m_coinbase_txns[0], /*input_vout=*/0, /*input_height=*/1, coinbaseKey,
+                                                                  GetScriptForRawPubKey(coinbaseKey.GetPubKey()), /*output_amount=*/1 * COIN, /*submit=*/false)};
+    const CBlock block{CreateAndProcessBlock({spend}, GetScriptForRawPubKey(coinbaseKey.GetPubKey()))};
+    const uint256 new_tip{WITH_LOCK(::cs_main, return chainstate.m_chain.Tip()->GetBlockHash())};
+    BOOST_REQUIRE(new_tip == block.GetHash());
+    BOOST_REQUIRE(new_tip != written_tip);
+    const COutPoint created{spend.GetHash(), 0};
+    {
+        LOCK(::cs_main);
+        BOOST_REQUIRE(!chainstate.CoinsTip().HaveCoin(spent));
+        BOOST_REQUIRE(chainstate.CoinsTip().HaveCoin(created));
+        BOOST_REQUIRE(chainstate.CoinsDB().GetBestBlock() == written_tip);
+    }
+
+    // The write that keeps the cache fails
+    {
+        LOCK(::cs_main);
+        FailingCoinsWrite failing{&chainstate.CoinsErrorCatcher()};
+        chainstate.CoinsTip().SetBackend(failing);
+        ASSERT_DEBUG_LOG("System error while flushing: injected write failure");
+        BOOST_CHECK(!chainstate.FlushStateToDisk(state, FlushStateMode::FORCE_SYNC));
+        chainstate.CoinsTip().SetBackend(chainstate.CoinsErrorCatcher());
+    }
+    BOOST_CHECK(state.IsError());
+    BOOST_CHECK_EQUAL(m_node.exit_status.load(), EXIT_FAILURE);
+
+    // The node stops after that, and writes its state on the way. The database works again, but
+    // the cache no longer has everything that was not written: the coins of the new block must
+    // not be marked as written.
+    {
+        ASSERT_DEBUG_LOG("Failed to force flush state");
+        chainstate.ForceFlushStateToDisk();
+    }
+    LOCK(::cs_main);
+    const bool marked_as_written{chainstate.CoinsDB().GetBestBlock() == new_tip};
+    BOOST_CHECK(!marked_as_written);
+    BOOST_CHECK(chainstate.CoinsDB().GetBestBlock() == written_tip);
+    // What the database has belongs to the block it names
+    BOOST_CHECK_EQUAL(chainstate.CoinsDB().HaveCoin(spent), !marked_as_written);
+    BOOST_CHECK_EQUAL(chainstate.CoinsDB().HaveCoin(created), marked_as_written);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
