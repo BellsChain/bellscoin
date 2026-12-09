@@ -8,6 +8,7 @@
 #include <crypto/ripemd160.h>
 #include <crypto/sha1.h>
 #include <crypto/sha256.h>
+#include <crypto/sha512.h>
 #include <prevector.h>
 #include <pubkey.h>
 #include <script/script.h>
@@ -1621,6 +1622,67 @@ uint256 GetDefaultCheckTemplateVerifyHash(const TxType& tx, const uint256& outpu
 template uint256 GetDefaultCheckTemplateVerifyHash(const CTransaction& tx, const uint256& outputs_hash, const uint256& sequences_hash, const uint32_t input_index);
 template uint256 GetDefaultCheckTemplateVerifyHash(const CMutableTransaction& tx, const uint256& outputs_hash, const uint256& sequences_hash, const uint32_t input_index);
 
+namespace {
+/** Serializes into a single SHA512. */
+class SHA512Writer
+{
+    CSHA512 ctx;
+
+public:
+    void write(std::span<const std::byte> src)
+    {
+        ctx.Write(UCharCast(src.data()), src.size());
+    }
+
+    uint512 GetHash()
+    {
+        uint512 result;
+        ctx.Finalize(result.begin());
+        return result;
+    }
+
+    template <typename T>
+    SHA512Writer& operator<<(const T& obj)
+    {
+        ::Serialize(*this, obj);
+        return *this;
+    }
+};
+
+/** Compute the (single) SHA512 of the concatenation of all prevouts of a tx. */
+template <class T>
+uint512 GetPrevoutsSHA512(const T& txTo)
+{
+    SHA512Writer ss;
+    for (const auto& txin : txTo.vin) {
+        ss << txin.prevout;
+    }
+    return ss.GetHash();
+}
+
+/** Compute the (single) SHA512 of the concatenation of all nSequences of a tx. */
+template <class T>
+uint512 GetSequencesSHA512(const T& txTo)
+{
+    SHA512Writer ss;
+    for (const auto& txin : txTo.vin) {
+        ss << txin.nSequence;
+    }
+    return ss.GetHash();
+}
+
+/** Compute the (single) SHA512 of the concatenation of all txouts of a tx. */
+template <class T>
+uint512 GetOutputsSHA512(const T& txTo)
+{
+    SHA512Writer ss;
+    for (const auto& txout : txTo.vout) {
+        ss << txout;
+    }
+    return ss.GetHash();
+}
+} // namespace
+
 template <class T>
 void PrecomputedTransactionData::Init(const T& txTo, std::vector<CTxOut>&& spent_outputs, bool force)
 {
@@ -1652,6 +1714,28 @@ void PrecomputedTransactionData::Init(const T& txTo, std::vector<CTxOut>&& spent
             }
         }
         if (uses_bip341_taproot && uses_bip143_segwit) break; // No need to scan further if we already need all.
+    }
+
+    // The PQ output type: a witness-bearing spend of a 34-byte scriptPubKey that starts with OP_2.
+    bool uses_quantum = force;
+    for (size_t inpos = 0; inpos < txTo.vin.size() && !uses_quantum && m_spent_outputs_ready; ++inpos) {
+        const CScript& spk{m_spent_outputs[inpos].scriptPubKey};
+        if (!txTo.vin[inpos].scriptWitness.IsNull() && spk.size() == 2 + WITNESS_V2_SCRIPTHASH_SIZE && spk[0] == OP_2) {
+            uses_quantum = true;
+        }
+    }
+    if (uses_quantum && m_spent_outputs_ready) {
+        m_prevouts_sha512 = GetPrevoutsSHA512(txTo);
+        m_sequences_sha512 = GetSequencesSHA512(txTo);
+        m_outputs_sha512 = GetOutputsSHA512(txTo);
+        SHA512Writer amounts, scripts;
+        for (const auto& output : m_spent_outputs) {
+            amounts << output.nValue;
+            scripts << output.scriptPubKey;
+        }
+        m_spent_amounts_sha512 = amounts.GetHash();
+        m_spent_scripts_sha512 = scripts.GetHash();
+        m_quantum_ready = true;
     }
 
     // Bells: OP_CHECKTEMPLATEVERIFY can be in any script, also in one that is
@@ -1690,6 +1774,61 @@ template void PrecomputedTransactionData::Init(const CTransaction& txTo, std::ve
 template void PrecomputedTransactionData::Init(const CMutableTransaction& txTo, std::vector<CTxOut>&& spent_outputs, bool force);
 template PrecomputedTransactionData::PrecomputedTransactionData(const CTransaction& txTo);
 template PrecomputedTransactionData::PrecomputedTransactionData(const CMutableTransaction& txTo);
+
+template <class T>
+bool SignatureHashQuantum(uint512& hash_out, const CScript& scriptCode, const T& txTo, unsigned int nIn, uint8_t hash_type, const PrecomputedTransactionData& cache)
+{
+    assert(nIn < txTo.vin.size());
+
+    const uint8_t output_type = hash_type & SIGHASH_OUTPUT_MASK;
+    const bool anyone_can_pay = (hash_type & SIGHASH_INPUT_MASK) == SIGHASH_ANYONECANPAY;
+    if (!((hash_type >= 0x01 && hash_type <= 0x03) || (hash_type >= 0x81 && hash_type <= 0x83))) return false;
+    // There is no constant value for a missing output, as there is in older signature hashes.
+    if (output_type == SIGHASH_SINGLE && nIn >= txTo.vout.size()) return false;
+    if (!cache.m_quantum_ready || !cache.m_spent_outputs_ready || cache.m_spent_outputs.size() != txTo.vin.size()) return false;
+
+    // Each of the three is zero when the hash type leaves it out.
+    uint512 hash_prevouts, hash_sequences, hash_outputs;
+    if (!anyone_can_pay) {
+        hash_prevouts = cache.m_prevouts_sha512;
+        if (output_type == SIGHASH_ALL) hash_sequences = cache.m_sequences_sha512;
+    }
+    if (output_type == SIGHASH_ALL) {
+        hash_outputs = cache.m_outputs_sha512;
+    } else if (output_type == SIGHASH_SINGLE) {
+        hash_outputs = (SHA512Writer{} << txTo.vout[nIn]).GetHash();
+    }
+
+    static const uint512 TAG_HASH = [] {
+        static constexpr std::string_view TAG{"Bells/QuantumSighash/v1"};
+        uint512 out;
+        CSHA512().Write(UCharCast(TAG.data()), TAG.size()).Finalize(out.begin());
+        return out;
+    }();
+
+    SHA512Writer ss;
+    ss << TAG_HASH << TAG_HASH;
+    ss << txTo.version;
+    ss << hash_prevouts;
+    if (!anyone_can_pay) {
+        ss << cache.m_spent_amounts_sha512;
+        ss << cache.m_spent_scripts_sha512;
+    }
+    ss << hash_sequences;
+    ss << txTo.vin[nIn].prevout;
+    ss << scriptCode;
+    ss << cache.m_spent_outputs[nIn].nValue;
+    ss << txTo.vin[nIn].nSequence;
+    ss << hash_outputs;
+    ss << txTo.nLockTime;
+    ss << int32_t{hash_type};
+
+    hash_out = ss.GetHash();
+    return true;
+}
+
+template bool SignatureHashQuantum(uint512& hash_out, const CScript& scriptCode, const CTransaction& txTo, unsigned int nIn, uint8_t hash_type, const PrecomputedTransactionData& cache);
+template bool SignatureHashQuantum(uint512& hash_out, const CScript& scriptCode, const CMutableTransaction& txTo, unsigned int nIn, uint8_t hash_type, const PrecomputedTransactionData& cache);
 
 const HashWriter HASHER_TAPSIGHASH{TaggedHash("TapSighash")};
 const HashWriter HASHER_TAPLEAF{TaggedHash("TapLeaf")};

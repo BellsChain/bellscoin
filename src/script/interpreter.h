@@ -14,6 +14,7 @@
 #include <script/script_error.h>
 #include <script/verify_flags.h>
 #include <uint256.h>
+#include <uint512.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -208,6 +209,12 @@ struct PrecomputedTransactionData
     //! Whether the 3 fields above are initialized.
     bool m_bip143_segwit_ready = false;
 
+    // Precomputed data of the signature hash of the PQ output type (single SHA512).
+    uint512 m_prevouts_sha512, m_sequences_sha512, m_outputs_sha512;
+    uint512 m_spent_amounts_sha512, m_spent_scripts_sha512;
+    //! Whether the 5 fields above are initialized.
+    bool m_quantum_ready = false;
+
     std::vector<CTxOut> m_spent_outputs;
     //! Whether m_spent_outputs is initialized.
     bool m_spent_outputs_ready = false;
@@ -308,6 +315,19 @@ public:
     /** Store into this cache object the provided SHA256 midstate. */
     void Store(int32_t hash_type, const CScript& script_code, const HashWriter& writer) noexcept;
 };
+
+/** Witness program size of the PQ output type (witness version 2): the SHA256 of the witness script. */
+static constexpr size_t WITNESS_V2_SCRIPTHASH_SIZE = 32;
+
+/** Signature hash of the PQ output type.
+ *
+ * It is 512 bits long and covers the amounts and scripts of all spent outputs.
+ * hash_type is one of 0x01, 0x02, 0x03, 0x81, 0x82, 0x83. Returns false for any
+ * other hash type, for SIGHASH_SINGLE without an output at the input's position,
+ * and when cache was not initialized with the spent outputs.
+ */
+template <class T>
+bool SignatureHashQuantum(uint512& hash_out, const CScript& scriptCode, const T& txTo, unsigned int nIn, uint8_t hash_type, const PrecomputedTransactionData& cache);
 
 template <class T>
 uint256 SignatureHash(const CScript& scriptCode, const T& txTo, unsigned int nIn, int32_t nHashType, const CAmount& amount, SigVersion sigversion, const PrecomputedTransactionData* cache = nullptr, SigHashCache* sighash_cache = nullptr);
