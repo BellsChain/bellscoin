@@ -120,6 +120,10 @@ EXACT = [
     ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),
     ("src/common/signmessage.cpp", '"Bitcoin Signed Message:\\n"', '"Bells Signed Message:\\n"', 1),
     ("test/functional/test_framework/util.py", '"bitcoin": "BITCOIN_BIN",', '"bells": "BITCOIN_BIN",', 1),
+    # --- Port of the examples in the help of addnode, addconnection, disconnectnode and addpeeraddress
+    ("src/rpc/net.cpp", '192.168.0.6:8333', '192.168.0.6:19919', 6),
+    ("src/rpc/net.cpp", '"\\"1.2.3.4\\" 8333 true"', '"\\"1.2.3.4\\" 19919 true"', 1),
+    ("src/rpc/net.cpp", '"\\"1.2.3.4\\", 8333, true"', '"\\"1.2.3.4\\", 19919, true"', 1),
     # --- Windows version resources of the programs
     ("src/bitcoin-res.rc", '"InternalName",       "bitcoin"', '"InternalName",       "bells"', 1),
     ("src/bitcoin-res.rc", '"OriginalFilename",   "bitcoin.exe"', '"OriginalFilename",   "bells.exe"', 1),
