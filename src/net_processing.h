@@ -51,6 +51,16 @@ inline constexpr unsigned int MAX_CMPCTBLOCKS_INFLIGHT_PER_BLOCK = 3;
 /** Number of headers sent in one getheaders result. We rely on the assumption that if a peer sends
  *  less than this number, we reached its tip. Changing this value is a protocol upgrade. */
 inline constexpr unsigned int MAX_HEADERS_RESULTS = 2000;
+/** Size in bytes at which a headers message ends before it has MAX_HEADERS_RESULTS
+ *  headers. A header is sent with its auxpow and can be almost as large as a
+ *  block, so the number of headers does not limit the size of the message. The
+ *  header that takes the message to this size is the last one in it, and a peer
+ *  that gets a message of at least this size takes it that there are more
+ *  headers. Bells 3.x has no such rule: it sends 2000 headers of any size, and
+ *  takes a message with fewer for the end of the chain. On the chain as it is
+ *  a message of 2000 headers has less than half of this size.
+ *  Changing this value is a protocol upgrade. */
+inline constexpr unsigned int HEADERS_SIZE_THRESHOLD = 4'000'000;
 /** The compactblocks version we support. See BIP 152. */
 inline constexpr uint64_t CMPCTBLOCKS_VERSION{2};
 

@@ -120,6 +120,7 @@ BASE_SCRIPTS = [
     'auxpow_zerohash.py',
     'auxpow_compatibility.py',
     'auxpow_indexes.py',
+    'p2p_auxpow_headers_size.py',
     'feature_bells3_compat.py',
     'feature_bells3_upgrade.py',
     'mempool_updatefromblock.py',
