@@ -891,6 +891,7 @@ bool CWallet::EncryptWallet(const SecureString& strWalletPassphrase)
     }
     WalletLogPrintf("Encrypting Wallet with an nDeriveIterations of %i\n", master_key.nDeriveIterations);
 
+    std::optional<std::string> new_keys_error;
     {
         LOCK2(m_relock_mutex, cs_wallet);
         const unsigned int new_master_key_id{nMasterKeyMaxID + 1};
@@ -916,16 +917,29 @@ bool CWallet::EncryptWallet(const SecureString& strWalletPassphrase)
             return false;
         }
 
-        SetupWalletGeneration();
+        // The wallet is encrypted from here on, also when the new keys cannot be created. It is
+        // locked and its file is rewritten in either case, and the failure is reported after that.
+        const bool had_keys{!m_spk_managers.empty()};
+        try {
+            SetupWalletGeneration();
+        } catch (const std::exception& e) {
+            new_keys_error = e.what();
+        }
 
         Lock();
 
         // Need to completely rewrite the wallet file; if we don't, the database might keep
         // bits of the unencrypted private key in slack space in the database file.
         GetDatabase().Rewrite();
+
+        if (new_keys_error) {
+            new_keys_error = strprintf("The wallet is encrypted and locked, but new keys could not be created for it (%s).%s", *new_keys_error,
+                                       had_keys ? " It keeps using the keys it had before, which were stored unencrypted until now." : "");
+        }
     }
     NotifyStatusChanged(this);
 
+    if (new_keys_error) throw std::runtime_error(*new_keys_error);
     return true;
 }
 
@@ -3739,7 +3753,34 @@ void CWallet::SetupWalletGeneration()
         (IsWalletFlagSet(WALLET_FLAG_BLANK_WALLET) || IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS))) {
         return;
     }
-    SetupDescriptorScriptPubKeyMans();
+
+    // The new descriptors are saved in one database transaction. When it fails, nothing of them
+    // is on disk, and the wallet must not go on with them in memory: the keys of the addresses
+    // it then gave out would be lost when it is closed.
+    std::set<uint256> saved_ids;
+    for (const auto& [id, _] : m_spk_managers) saved_ids.insert(id);
+    const auto external_before{m_external_spk_managers};
+    const auto internal_before{m_internal_spk_managers};
+    try {
+        SetupDescriptorScriptPubKeyMans();
+    } catch (...) {
+        m_external_spk_managers = external_before;
+        m_internal_spk_managers = internal_before;
+        for (auto it{m_spk_managers.begin()}; it != m_spk_managers.end();) {
+            if (saved_ids.contains(it->first)) {
+                ++it;
+                continue;
+            }
+            const ScriptPubKeyMan* unsaved{it->second.get()};
+            for (auto cached{m_cached_spks.begin()}; cached != m_cached_spks.end();) {
+                std::erase(cached->second, unsaved);
+                cached = cached->second.empty() ? m_cached_spks.erase(cached) : std::next(cached);
+            }
+            it = m_spk_managers.erase(it);
+        }
+        NotifyCanGetAddressesChanged();
+        throw;
+    }
 }
 
 void CWallet::AddActiveScriptPubKeyMan(uint256 id, OutputType type, bool internal)

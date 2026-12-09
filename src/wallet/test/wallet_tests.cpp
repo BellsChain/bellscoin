@@ -6,7 +6,9 @@
 
 #include <cstdint>
 #include <future>
+#include <map>
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <vector>
 
@@ -252,6 +254,114 @@ BOOST_FIXTURE_TEST_CASE(add_descriptor_key_database_failure, EncryptionFailureSe
         BOOST_CHECK( add_key());
         BOOST_CHECK( has_key());
         BOOST_CHECK( fail_db->HasRecordType(record_type));
+    }
+}
+
+namespace {
+//! The descriptors that a wallet takes new addresses from
+std::map<std::pair<OutputType, bool>, uint256> ActiveDescriptors(const CWallet& wallet)
+{
+    LOCK(wallet.cs_wallet);
+    std::map<std::pair<OutputType, bool>, uint256> active;
+    for (const bool internal : {false, true}) {
+        for (const OutputType type : OUTPUT_TYPES) {
+            if (const auto* spkm{wallet.GetScriptPubKeyMan(type, internal)}) active[{type, internal}] = spkm->GetID();
+        }
+    }
+    return active;
+}
+
+std::set<uint256> AllDescriptors(const CWallet& wallet)
+{
+    LOCK(wallet.cs_wallet);
+    std::set<uint256> ids;
+    for (const auto* spkm : wallet.GetAllScriptPubKeyMans()) ids.insert(spkm->GetID());
+    return ids;
+}
+
+size_t CountRecords(WalletDatabase& database, const std::string& record_type)
+{
+    const auto batch{database.MakeBatch()};
+    const auto cursor{batch->GetNewPrefixCursor(DataStream() << record_type)};
+    size_t count{0};
+    DataStream key, value;
+    while (cursor->Next(key, value) == DatabaseCursor::Status::MORE) ++count;
+    return count;
+}
+} // namespace
+
+BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
+{
+    // Encrypting a wallet first saves its keys encrypted, and then makes a new set of keys in a
+    // second database transaction. When the second one fails, the wallet is encrypted already.
+    enum class Failure { DescriptorWrite, ActiveWrite, Commit };
+    for (const auto failure : {Failure::DescriptorWrite, Failure::ActiveWrite, Failure::Commit}) {
+        RecreateWallet(WALLET_FLAG_DESCRIPTORS);
+        const auto active_before{ActiveDescriptors(*wallet)};
+        const auto all_before{AllDescriptors(*wallet)};
+        BOOST_REQUIRE_EQUAL(active_before.size(), 2 * OUTPUT_TYPES.size());
+        BOOST_REQUIRE_EQUAL(all_before.size(), active_before.size());
+        const size_t descriptor_records{CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR)};
+        BOOST_REQUIRE_EQUAL(descriptor_records, all_before.size());
+        const CTxDestination address_before{*Assert(wallet->GetNewDestination(OutputType::BECH32, ""))};
+
+        // The scripts of the new keys, as far as the wallet got with them
+        std::set<CScript> scripts_seen;
+        auto connection{wallet->NotifyCanGetAddressesChanged.connect([&] {
+            for (const auto* spkm : wallet->GetAllScriptPubKeyMans()) {
+                if (all_before.contains(spkm->GetID())) continue;
+                for (const auto& script : spkm->GetScriptPubKeys()) scripts_seen.insert(script);
+            }
+        })};
+
+        switch (failure) {
+        case Failure::DescriptorWrite: // The first new descriptor
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTOR);
+            break;
+        case Failure::ActiveWrite: // After three of the new descriptors were taken into use
+            fail_db->FailNextWrite(DBKeys::ACTIVEEXTERNALSPK, /*match_skip_count=*/3);
+            break;
+        case Failure::Commit: // After all of them were. The first commit is the one of the encryption.
+            fail_db->FailNextCommit(/*skip_count=*/1);
+            break;
+        }
+        BOOST_CHECK_EXCEPTION(wallet->EncryptWallet("passphrase"), std::runtime_error,
+                              HasReason{"The wallet is encrypted and locked, but new keys could not be created for it"});
+        connection.disconnect();
+        BOOST_CHECK_EQUAL(scripts_seen.empty(), failure == Failure::DescriptorWrite);
+
+        // Encrypted, and locked like after any other encryption
+        BOOST_CHECK(wallet->HasEncryptionKeys());
+        BOOST_CHECK(wallet->IsLocked());
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::MASTER_KEY), 1U);
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORKEY), 0U);
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCKEY), all_before.size());
+
+        // Nothing of the new keys is saved, so the wallet does not use them either
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR), descriptor_records);
+        BOOST_CHECK(ActiveDescriptors(*wallet) == active_before);
+        BOOST_CHECK(AllDescriptors(*wallet) == all_before);
+        {
+            LOCK(wallet->cs_wallet);
+            for (const CScript& script : scripts_seen) {
+                BOOST_CHECK(!wallet->IsMine(script));
+                BOOST_CHECK(wallet->GetScriptPubKeyMans(script).empty());
+            }
+            BOOST_CHECK(wallet->IsMine(address_before));
+        }
+
+        // It goes on with the keys it had, and cannot be encrypted a second time
+        BOOST_CHECK(!wallet->EncryptWallet("passphrase"));
+        BOOST_REQUIRE(wallet->Unlock("passphrase"));
+        const CTxDestination address_after{*Assert(wallet->GetNewDestination(OutputType::BECH32, ""))};
+        BOOST_CHECK(address_after != address_before);
+        {
+            LOCK(wallet->cs_wallet);
+            const auto owners{wallet->GetScriptPubKeyMans(GetScriptForDestination(address_after))};
+            BOOST_REQUIRE_EQUAL(owners.size(), 1U);
+            BOOST_CHECK((*owners.begin())->GetID() == active_before.at({OutputType::BECH32, false}));
+        }
+        BOOST_CHECK(wallet->Lock());
     }
 }
 

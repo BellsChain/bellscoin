@@ -16,6 +16,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 
+#include <stdexcept>
+
 AskPassphraseDialog::AskPassphraseDialog(Mode _mode, QWidget *parent, SecureString* passphrase_out) :
     QDialog(parent, GUIUtil::dialog_flags),
     ui(new Ui::AskPassphraseDialog),
@@ -133,7 +135,16 @@ void AskPassphraseDialog::accept()
                     }
                 } else {
                     assert(model != nullptr);
-                    if (model->setWalletEncrypted(newpass1)) {
+                    bool encrypted{false};
+                    try {
+                        encrypted = model->setWalletEncrypted(newpass1);
+                    } catch (const std::runtime_error& e) {
+                        // The wallet was encrypted, but did not get new keys
+                        QMessageBox::critical(this, tr("Wallet encrypted without new keys"), QString::fromStdString(e.what()));
+                        QDialog::accept();
+                        return;
+                    }
+                    if (encrypted) {
                         QMessageBox::warning(this, tr("Wallet encrypted"),
                                              "<qt>" +
                                              tr("Your wallet is now encrypted. ") + encryption_reminder +

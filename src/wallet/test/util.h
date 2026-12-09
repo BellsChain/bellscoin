@@ -81,7 +81,7 @@ public:
         m_fail_write = {std::move(record_type), match_skip_count};
     }
     void FailNextErase(std::string record_type) { m_fail_erase = {std::move(record_type)}; }
-    void FailNextCommit() { m_fail_commit = true; }
+    void FailNextCommit(size_t skip_count = 0) { m_fail_commit = skip_count; }
 
     std::optional<SerializeData> GetRecordValue(const std::string& record_type)
     {
@@ -124,7 +124,13 @@ private:
 
         bool TxnCommit() override
         {
-            if (std::exchange(m_owner.m_fail_commit, false)) return false;
+            if (m_owner.m_fail_commit) {
+                if (*m_owner.m_fail_commit == 0) {
+                    m_owner.m_fail_commit.reset();
+                    return false;
+                }
+                --*m_owner.m_fail_commit;
+            }
             return SQLiteBatch::TxnCommit();
         }
 
@@ -145,7 +151,7 @@ private:
 
     std::optional<Failure> m_fail_write;
     std::optional<Failure> m_fail_erase;
-    bool m_fail_commit{false};
+    std::optional<size_t> m_fail_commit;
 };
 
 std::unique_ptr<WalletDatabase> CreateMockableWalletDatabase();

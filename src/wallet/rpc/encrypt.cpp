@@ -9,6 +9,7 @@
 #include <wallet/wallet.h>
 
 #include <exception>
+#include <stdexcept>
 
 namespace wallet {
 RPCMethod walletpassphrase()
@@ -274,8 +275,13 @@ RPCMethod encryptwallet()
         throw JSONRPCError(RPC_INVALID_PARAMETER, "passphrase cannot be empty");
     }
 
-    if (!pwallet->EncryptWallet(strWalletPass)) {
-        throw JSONRPCError(RPC_WALLET_ENCRYPTION_FAILED, "Error: Failed to encrypt the wallet.");
+    try {
+        if (!pwallet->EncryptWallet(strWalletPass)) {
+            throw JSONRPCError(RPC_WALLET_ENCRYPTION_FAILED, "Error: Failed to encrypt the wallet.");
+        }
+    } catch (const std::runtime_error& e) {
+        // The wallet was encrypted, but did not get new keys
+        throw JSONRPCError(RPC_WALLET_ERROR, e.what());
     }
 
     return "wallet encrypted; The keypool has been flushed and a new HD seed was generated. You need to make a new backup with the backupwallet RPC.";
