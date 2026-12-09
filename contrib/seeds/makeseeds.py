@@ -26,33 +26,13 @@ MAX_SEEDS_PER_ASN = {
     'ipv6': 10,
 }
 
-MIN_BLOCKS = 910000
+MIN_BLOCKS = 1250000
 
 PATTERN_IPV4 = re.compile(r"^(([0-2]?\d{1,2})\.([0-2]?\d{1,2})\.([0-2]?\d{1,2})\.([0-2]?\d{1,2})):(\d{1,5})$")
 PATTERN_IPV6 = re.compile(r"^\[([\da-f:]+)]:(\d{1,5})$", re.IGNORECASE)
 PATTERN_ONION = re.compile(r"^([a-z2-7]{56}\.onion):(\d+)$")
 PATTERN_I2P = re.compile(r"^([a-z2-7]{52}\.b32\.i2p):(\d{1,5})$")
-PATTERN_AGENT = re.compile(
-    r"^/Satoshi:("
-    r"0\.14\.(0|1|2|3|99)"
-    r"|0\.15\.(0|1|2|99)"
-    r"|0\.16\.(0|1|2|3|99)"
-    r"|0\.17\.(0|0\.1|1|2|99)"
-    r"|0\.18\.(0|1|99)"
-    r"|0\.19\.(0|1|2|99)"
-    r"|0\.20\.(0|1|2|99)"
-    r"|0\.21\.(0|1|2|99)"
-    r"|22\.(0|1|99)\.0"
-    r"|23\.(0|1|2|99)\.0"
-    r"|24\.(0|1|2|99)\.(0|1)"
-    r"|25\.(0|1|2|99)\.0"
-    r"|26\.(0|1|2|99)\.0"
-    r"|27\.(0|1|2|99)\.0"
-    r"|28\.(0|1|2|3|4|99)\.0"
-    r"|29\.(0|1|2|3|99)\.0"
-    r"|30\.(0|1|2|3|99)\.0"
-    r"|31\.(0|1|99)\.0"
-    r")")
+PATTERN_AGENT = re.compile(r"^/Bells:(3\.[0-9]+\.[0-9]+|[4-9]\.[0-9]+\.[0-9]+)/")
 
 def parseline(line: str) -> Union[dict, None]:
     """ Parses a line from `seeds_main.txt` into a dictionary of details for that line.
@@ -250,9 +230,9 @@ def main():
     print(f'{ip_stats(ips):s} Require a known and recent user agent', file=sys.stderr)
     # Sort by availability (and use last success as tie breaker)
     ips.sort(key=lambda x: (x['uptime'], x['lastsuccess'], x['ip']), reverse=True)
-    # Filter out hosts with multiple bitcoin ports, these are likely abusive
+    # Filter out hosts with multiple Bells ports, these are likely abusive
     ips = filtermultiport(ips)
-    print(f'{ip_stats(ips):s} Filter out hosts with multiple bitcoin ports', file=sys.stderr)
+    print(f'{ip_stats(ips):s} Filter out hosts with multiple Bells ports', file=sys.stderr)
     # Look up ASNs and limit results, both per ASN and globally.
     ips = filterbyasn(asmap, ips, MAX_SEEDS_PER_ASN, NSEEDS)
     print(f'{ip_stats(ips):s} Look up ASNs and limit results per ASN and per net', file=sys.stderr)

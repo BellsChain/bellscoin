@@ -10,8 +10,11 @@
 #include <key.h>
 #include <key_io.h>
 #include <kernel/chainparams.h>
+#include <netaddress.h>
 #include <pow.h>
+#include <protocol.h>
 #include <pubkey.h>
+#include <streams.h>
 #include <test/util/setup_common.h>
 #include <uint256.h>
 #include <util/chaintype.h>
@@ -20,6 +23,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <numeric>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -138,6 +142,45 @@ BOOST_AUTO_TEST_CASE(base58_address_with_the_letters_of_the_bech32_prefix)
     BOOST_CHECK(IsValidDestinationString(ToUpper(EXPECTED[0].p2wpkh)));
     BOOST_CHECK(DecodeDestination(ToUpper(EXPECTED[0].p2wpkh)) == DecodeDestination(EXPECTED[0].p2wpkh));
     BOOST_CHECK(IsValidDestinationString(EXPECTED[0].p2tr));
+}
+
+BOOST_AUTO_TEST_CASE(fixed_seeds)
+{
+    // The addresses a node dials when it knows no peer and the DNS seeds give
+    // none. They must be nodes of Bells: the lists of Bells 3.1 for mainnet
+    // and testnet, none for the other chains.
+    const auto seeds_of{[&](ChainType chain) {
+        const auto params{CreateChainParams(*m_node.args, chain)};
+        std::vector<CService> result;
+        ParamsStream s{SpanReader{params->FixedSeeds()}, CAddress::V2_NETWORK};
+        while (!s.empty()) {
+            CService endpoint;
+            s >> endpoint;
+            result.push_back(endpoint);
+        }
+        return std::pair{std::move(result), params->GetDefaultPort()};
+    }};
+
+    for (const auto& [chain, count] : {std::pair{ChainType::MAIN, size_t{23}}, std::pair{ChainType::TESTNET, size_t{2}}}) {
+        const auto [seeds, port]{seeds_of(chain)};
+        BOOST_CHECK_EQUAL(seeds.size(), count);
+        std::set<CService> different;
+        for (const auto& seed : seeds) {
+            BOOST_CHECK_EQUAL(seed.GetPort(), port);
+            BOOST_CHECK(seed.IsValid());
+            BOOST_CHECK(seed.IsRoutable());
+            different.insert(seed);
+        }
+        BOOST_CHECK_EQUAL(different.size(), count);
+    }
+    for (const auto chain : {ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST}) {
+        BOOST_CHECK(seeds_of(chain).first.empty());
+    }
+
+    // The first and the last address of the mainnet list of Bells 3.1.1
+    const auto main_seeds{seeds_of(ChainType::MAIN).first};
+    BOOST_CHECK_EQUAL(main_seeds.front().ToStringAddrPort(), "3.212.41.153:19919");
+    BOOST_CHECK_EQUAL(main_seeds.back().ToStringAddrPort(), "64.20.53.98:19919");
 }
 
 BOOST_AUTO_TEST_CASE(consensus_parameters)
