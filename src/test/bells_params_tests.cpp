@@ -105,6 +105,41 @@ BOOST_AUTO_TEST_CASE(network_and_address_encodings)
     }
 }
 
+BOOST_AUTO_TEST_CASE(base58_address_with_the_letters_of_the_bech32_prefix)
+{
+    // About one key hash address in 1300 begins with "BEL". The decoder finds
+    // out whether a string is Bech32 by comparing its start with the prefix
+    // "bel" without regard to case, so it must try Base58 before that.
+    // Addresses and hashes from a separate implementation of base58check.
+    const std::pair<std::string, std::string> vectors[]{
+        {"BELYf6M37zt3PxhnieHA1BpYCkaaWz7v6W", "6c74eb35acfed52c665d6734734f60c0fdf64138"},
+        {"BELB5zeBS3yi41cfHQL5fN2V7rnXPHPPzW", "6c62e99a07aa18dfe69323b0a0df6d42243bb4f0"},
+        {"BELxvQAztLTk8KzpADqFWbsoTvtYFS4odC", "6c892c5c9d76070734dae236e10fb5329112466e"},
+    };
+    SelectParams(ChainType::MAIN);
+    for (const auto& [address, hash_hex] : vectors) {
+        const CTxDestination expected{PKHash{uint160{ParseHex(hash_hex)}}};
+        BOOST_CHECK_EQUAL(EncodeDestination(expected), address);
+        BOOST_CHECK(IsValidDestinationString(address));
+        std::string error;
+        BOOST_CHECK(DecodeDestination(address, error) == expected);
+        BOOST_CHECK_EQUAL(error, "");
+
+        // One wrong character: not valid as Base58, and then not as Bech32
+        std::string wrong{address};
+        wrong.back() = wrong.back() == 'W' ? 'X' : 'W';
+        BOOST_CHECK(!IsValidDestination(DecodeDestination(wrong, error)));
+        BOOST_CHECK(!error.empty());
+        // Base58 has upper and lower case
+        BOOST_CHECK(!IsValidDestinationString(ToLower(address)));
+    }
+    // Bech32 addresses are read as before, in lower and in upper case
+    BOOST_CHECK(IsValidDestinationString(EXPECTED[0].p2wpkh));
+    BOOST_CHECK(IsValidDestinationString(ToUpper(EXPECTED[0].p2wpkh)));
+    BOOST_CHECK(DecodeDestination(ToUpper(EXPECTED[0].p2wpkh)) == DecodeDestination(EXPECTED[0].p2wpkh));
+    BOOST_CHECK(IsValidDestinationString(EXPECTED[0].p2tr));
+}
+
 BOOST_AUTO_TEST_CASE(consensus_parameters)
 {
     const auto main{CreateChainParams(*m_node.args, ChainType::MAIN)};
