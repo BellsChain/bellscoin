@@ -76,6 +76,68 @@ bool MutableTransactionSignatureCreator::CreateSig(const SigningProvider& provid
     return true;
 }
 
+/** The hash type bytes of a signature in a PQ script. */
+static bool IsQuantumHashType(int hash_type)
+{
+    switch (hash_type) {
+    case SIGHASH_ALL:
+    case SIGHASH_NONE:
+    case SIGHASH_SINGLE:
+    case SIGHASH_ALL | SIGHASH_ANYONECANPAY:
+    case SIGHASH_NONE | SIGHASH_ANYONECANPAY:
+    case SIGHASH_SINGLE | SIGHASH_ANYONECANPAY:
+        return true;
+    }
+    return false;
+}
+
+bool MutableTransactionSignatureCreator::CreateQuantumSig(const SigningProvider& provider, std::vector<unsigned char>& sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const
+{
+    sig.clear();
+    // The signature hash covers every spent output, so all of them must be known.
+    if (!m_txdata || !m_txdata->m_quantum_ready || !m_txdata->m_spent_outputs_ready) return false;
+
+    // There is no default hash type in a PQ script: the byte is always there.
+    const int hash_type{m_options.sighash_type == SIGHASH_DEFAULT ? SIGHASH_ALL : m_options.sighash_type};
+    if (!IsQuantumHashType(hash_type)) return false;
+
+    uint512 sighash;
+    if (!SignatureHashQuantum(sighash, scriptCode, m_txto, nIn, static_cast<uint8_t>(hash_type), *m_txdata)) return false;
+
+    switch (ClassifyQuantumPubKey(pubkey)) {
+    case QuantumKeyForm::PQ: {
+        QuantumKey key;
+        if (!provider.GetQuantumKey(QuantumPubKey{pubkey}.GetID(), key)) return false;
+        if (!key.IsValid() || !std::ranges::equal(key.GetPubKey().Bytes(), pubkey)) return false;
+        if (!key.Sign(sighash, sig)) return false;
+        break;
+    }
+    case QuantumKeyForm::ECDSA: {
+        CKey key;
+        if (!provider.GetKey(CPubKey{pubkey}.GetID(), key)) return false;
+        // CKey::Sign gives a strict DER signature with the low S value.
+        if (!key.Sign(QuantumECMessage(sighash), sig)) return false;
+        break;
+    }
+    case QuantumKeyForm::SCHNORR: {
+        CKey key;
+        if (!provider.GetKeyByXOnly(XOnlyPubKey{pubkey}, key)) return false;
+        sig.resize(64);
+        // The key of the script signs as it is: there is no tweak in a PQ script.
+        if (!key.SignSchnorr(QuantumECMessage(sighash), sig, /*merkle_root=*/nullptr, /*aux=*/{})) {
+            sig.clear();
+            return false;
+        }
+        break;
+    }
+    case QuantumKeyForm::RESERVED:
+    case QuantumKeyForm::INVALID:
+        return false;
+    }
+    sig.push_back(static_cast<unsigned char>(hash_type));
+    return true;
+}
+
 std::optional<uint256> MutableTransactionSignatureCreator::ComputeSchnorrSignatureHash(const uint256* leaf_hash, SigVersion sigversion) const
 {
     assert(sigversion == SigVersion::TAPROOT || sigversion == SigVersion::TAPSCRIPT);
@@ -277,6 +339,60 @@ static bool CreateSig(const BaseSignatureCreator& creator, SignatureData& sigdat
     }
     // Could not make signature or signature not found, add keyid to missing
     sigdata.missing_sigs.push_back(keyid);
+    return false;
+}
+
+/** A signature for one key of a PQ script: from sigdata if it is there, otherwise made with the creator. */
+static bool CreateQuantumSig(const BaseSignatureCreator& creator, SignatureData& sigdata, const SigningProvider& provider, std::vector<unsigned char>& sig_out, const std::vector<unsigned char>& pubkey, const CScript& script)
+{
+    const auto it = sigdata.quantum_signatures.find(pubkey);
+    if (it != sigdata.quantum_signatures.end()) {
+        sig_out = it->second;
+        return true;
+    }
+    if (creator.CreateQuantumSig(provider, sig_out, pubkey, script)) {
+        sigdata.quantum_signatures.emplace(pubkey, sig_out);
+        return true;
+    }
+    return false;
+}
+
+/** The witness items for a PQ script, without the script itself. With false the stack holds what could be made. */
+static bool SignQuantumScript(const SigningProvider& provider, const BaseSignatureCreator& creator, const CScript& script, std::vector<valtype>& ret, SignatureData& sigdata)
+{
+    ret.clear();
+    const QuantumScriptTemplate tmpl{SolveQuantumScript(script)};
+    std::vector<unsigned char> sig;
+    switch (tmpl.type) {
+    case QuantumScriptType::NONSTANDARD:
+        return false;
+    case QuantumScriptType::ALL_OF: {
+        // The first key of the script takes the top of the stack, which is the last witness item.
+        bool ok{true};
+        for (auto key = tmpl.keys.rbegin(); key != tmpl.keys.rend(); ++key) {
+            // Every key is tried, so that sigdata gets each signature that can be made.
+            if (CreateQuantumSig(creator, sigdata, provider, sig, *key, script)) {
+                ret.push_back(std::move(sig));
+            } else {
+                ret.emplace_back();
+                ok = false;
+            }
+        }
+        return ok;
+    }
+    case QuantumScriptType::MULTISIG: {
+        ret.emplace_back(); // the extra item of OP_CHECKMULTISIG, which must be empty
+        for (const auto& key : tmpl.keys) {
+            // Every key is tried, so that sigdata gets each signature that can be made.
+            if (CreateQuantumSig(creator, sigdata, provider, sig, key, script) && ret.size() < tmpl.required + 1) {
+                ret.push_back(std::move(sig));
+            }
+        }
+        const bool ok{ret.size() == tmpl.required + 1};
+        while (ret.size() < tmpl.required + 1) ret.emplace_back();
+        return ok;
+    }
+    }
     return false;
 }
 
@@ -655,7 +771,6 @@ static bool SignStep(const SigningProvider& provider, const BaseSignatureCreator
     case TxoutType::NONSTANDARD:
     case TxoutType::NULL_DATA:
     case TxoutType::WITNESS_UNKNOWN:
-    case TxoutType::WITNESS_V2_SCRIPTHASH: // Bells: signing comes with the PQ wallet
     case TxoutType::TX_BARE_DEFAULT_CHECK_TEMPLATE_VERIFY_HASH:
         return false;
     case TxoutType::PUBKEY:
@@ -710,6 +825,7 @@ static bool SignStep(const SigningProvider& provider, const BaseSignatureCreator
         return true;
 
     case TxoutType::WITNESS_V0_SCRIPTHASH:
+    case TxoutType::WITNESS_V2_SCRIPTHASH: // The program is the SHA256 of the script here too.
         if (GetCScript(provider, sigdata, CScriptID{RIPEMD160(vSolutions[0])}, scriptRet)) {
             ret.emplace_back(scriptRet.begin(), scriptRet.end());
             return true;
@@ -763,6 +879,12 @@ bool ProduceSignature(const SigningProvider& provider, const BaseSignatureCreato
         sigdata.redeem_script = subscript;
         solved = solved && SignStep(provider, creator, subscript, result, whichType, SigVersion::BASE, sigdata) && whichType != TxoutType::SCRIPTHASH;
         P2SH = true;
+        // A version 2 program inside P2SH is not the PQ output type. It has no rules, and nothing here signs
+        // for it: the script that SignStep found is dropped, as for any other unknown witness program.
+        if (whichType == TxoutType::WITNESS_V2_SCRIPTHASH) {
+            solved = false;
+            result.clear();
+        }
     }
 
     if (solved && whichType == TxoutType::WITNESS_V0_KEYHASH)
@@ -803,6 +925,21 @@ bool ProduceSignature(const SigningProvider& provider, const BaseSignatureCreato
             sigdata.scriptWitness.stack = std::move(result);
         }
         result.clear();
+    } else if (whichType == TxoutType::WITNESS_V2_SCRIPTHASH && !P2SH) {
+        // As with Taproot, a witness that is already there stays if nothing can be made.
+        sigdata.witness = true;
+        if (solved) {
+            const CScript witnessscript(result[0].begin(), result[0].end());
+            sigdata.witness_script = witnessscript;
+            solved = SignQuantumScript(provider, creator, witnessscript, result, sigdata);
+            // A stack that is not complete is still written if it holds a signature: another signer
+            // goes on from it. It holds every signature that was taken over from the input as well.
+            if (solved || std::ranges::any_of(result, [](const valtype& item) { return !item.empty(); })) {
+                result.emplace_back(witnessscript.begin(), witnessscript.end());
+                sigdata.scriptWitness.stack = std::move(result);
+            }
+        }
+        result.clear();
     } else if (solved && (whichType == TxoutType::WITNESS_UNKNOWN || whichType == TxoutType::WITNESS_V2_SCRIPTHASH)) {
         sigdata.witness = true;
     }
@@ -836,6 +973,15 @@ public:
         }
         return false;
     }
+
+    bool CheckQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const override
+    {
+        if (m_checker.CheckQuantumSignature(sig, pubkey, scriptCode)) {
+            sigdata.quantum_signatures.emplace(std::vector<unsigned char>(pubkey.begin(), pubkey.end()), std::vector<unsigned char>(sig.begin(), sig.end()));
+            return true;
+        }
+        return false;
+    }
 };
 
 struct Stacks
@@ -852,7 +998,7 @@ struct Stacks
 }
 
 // Extracts signatures and scripts from incomplete scriptSigs. Please do not extend this, use PSBT instead
-SignatureData DataFromTransaction(const CMutableTransaction& tx, unsigned int nIn, const CTxOut& txout)
+SignatureData DataFromTransaction(const CMutableTransaction& tx, unsigned int nIn, const CTxOut& txout, const PrecomputedTransactionData* txdata)
 {
     SignatureData data;
     assert(tx.vin.size() > nIn);
@@ -861,7 +1007,8 @@ SignatureData DataFromTransaction(const CMutableTransaction& tx, unsigned int nI
     Stacks stack(data);
 
     // Get signatures
-    MutableTransactionSignatureChecker tx_checker(&tx, nIn, txout.nValue, MissingDataBehavior::FAIL);
+    MutableTransactionSignatureChecker tx_checker{txdata ? MutableTransactionSignatureChecker{&tx, nIn, txout.nValue, *txdata, MissingDataBehavior::FAIL} :
+                                                           MutableTransactionSignatureChecker{&tx, nIn, txout.nValue, MissingDataBehavior::FAIL}};
     SignatureExtractorChecker extractor_checker(data, tx_checker);
     if (VerifyScript(data.scriptSig, txout.scriptPubKey, &data.scriptWitness, STANDARD_SCRIPT_VERIFY_FLAGS, extractor_checker)) {
         data.complete = true;
@@ -896,6 +1043,21 @@ SignatureData DataFromTransaction(const CMutableTransaction& tx, unsigned int nI
         stack.script = std::move(stack.witness);
         stack.witness.clear();
         sigversion = SigVersion::WITNESS_V0;
+    }
+    if (script_type == TxoutType::WITNESS_V2_SCRIPTHASH && next_script == txout.scriptPubKey && !stack.witness.empty() && !stack.witness.back().empty()) {
+        // A PQ output with a witness that is not complete: take over the script and each signature that is valid for one of its keys.
+        const CScript witness_script(stack.witness.back().begin(), stack.witness.back().end());
+        data.witness_script = witness_script;
+        stack.witness.pop_back();
+        const QuantumScriptTemplate tmpl{SolveQuantumScript(witness_script)};
+        for (const valtype& sig : stack.witness) {
+            if (sig.empty()) continue;
+            for (const auto& key : tmpl.keys) {
+                if (data.quantum_signatures.contains(key)) continue;
+                if (extractor_checker.CheckQuantumSignature(sig, key, witness_script)) break;
+            }
+        }
+        return data;
     }
     if (script_type == TxoutType::MULTISIG && !stack.script.empty()) {
         // Build a map of pubkey -> signature by matching sigs to pubkeys:
@@ -937,6 +1099,7 @@ void SignatureData::MergeSignatureData(SignatureData sigdata)
         witness_script = sigdata.witness_script;
     }
     signatures.insert(std::make_move_iterator(sigdata.signatures.begin()), std::make_move_iterator(sigdata.signatures.end()));
+    quantum_signatures.insert(std::make_move_iterator(sigdata.quantum_signatures.begin()), std::make_move_iterator(sigdata.quantum_signatures.end()));
 }
 
 namespace {
@@ -947,6 +1110,7 @@ public:
     DummySignatureChecker() = default;
     bool CheckECDSASignature(const std::vector<unsigned char>& sig, const std::vector<unsigned char>& vchPubKey, const CScript& scriptCode, SigVersion sigversion) const override { return sig.size() != 0; }
     bool CheckSchnorrSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, SigVersion sigversion, ScriptExecutionData& execdata, ScriptError* serror) const override { return sig.size() != 0; }
+    bool CheckQuantumSignature(std::span<const unsigned char> sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const override { return sig.size() != 0; }
     bool CheckLockTime(const CScriptNum& nLockTime) const override { return true; }
     bool CheckSequence(const CScriptNum& nSequence) const override { return true; }
 };
@@ -981,6 +1145,27 @@ public:
     {
         sig.assign(64, '\000');
         return true;
+    }
+    bool CreateQuantumSig(const SigningProvider& provider, std::vector<unsigned char>& sig, std::span<const unsigned char> pubkey, const CScript& scriptCode) const override
+    {
+        // The largest signature of the key's kind, with its hash type byte.
+        switch (ClassifyQuantumPubKey(pubkey)) {
+        case QuantumKeyForm::PQ: {
+            const pq::SchemeInfo* info{pq::SchemeFromPrefix(pubkey[0])};
+            assert(info);
+            sig.assign(info->sig_bytes_sign_max + 1, '\000');
+            return true;
+        }
+        case QuantumKeyForm::ECDSA:
+            return CreateSig(provider, sig, CKeyID{}, scriptCode, SigVersion::WITNESS_V0);
+        case QuantumKeyForm::SCHNORR:
+            sig.assign(65, '\000');
+            return true;
+        case QuantumKeyForm::RESERVED:
+        case QuantumKeyForm::INVALID:
+            return false;
+        }
+        return false;
     }
     std::vector<uint8_t> CreateMuSig2Nonce(const SigningProvider& provider, const CPubKey& aggregate_pubkey, const CPubKey& script_pubkey, const CPubKey& part_pubkey, const uint256* leaf_hash, const uint256* merkle_root, SigVersion sigversion, const SignatureData& sigdata) const override
     {
@@ -1058,8 +1243,11 @@ bool SignTransaction(CMutableTransaction& mtx, const SigningProvider* keystore, 
         }
         const CScript& prevPubKey = coin->second.out.scriptPubKey;
         const CAmount& amount = coin->second.out.nValue;
+        std::vector<valtype> solutions;
 
-        SignatureData sigdata = DataFromTransaction(mtx, i, coin->second.out);
+        // Signatures of a PQ input can only be checked with the spent outputs, so the precomputed data goes along for these.
+        const bool quantum_input{txdata.m_quantum_ready && Solver(prevPubKey, solutions) == TxoutType::WITNESS_V2_SCRIPTHASH};
+        SignatureData sigdata = DataFromTransaction(mtx, i, coin->second.out, quantum_input ? &txdata : nullptr);
         // Only sign SIGHASH_SINGLE if there's a corresponding output:
         if (!fHashSingle || (i < mtx.vout.size())) {
             ProduceSignature(*keystore, MutableTransactionSignatureCreator(mtx, i, amount, &txdata, options), prevPubKey, sigdata);

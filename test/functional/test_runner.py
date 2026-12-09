@@ -233,6 +233,7 @@ BASE_SCRIPTS = [
     'feature_proxy.py',
     'wallet_signrawtransactionwithwallet.py',
     'rpc_signrawtransactionwithkey.py',
+    'rpc_signrawtransaction_quantum.py',
     'rpc_rawtransaction.py',
     'wallet_transactiontime_rescan.py',
     'p2p_addrv2_relay.py',

@@ -63,6 +63,26 @@ CScript GetScriptForRawPubKey(const CPubKey& pubkey);
  *  The keyspans refer to bytes in the passed script. */
 std::optional<std::pair<int, std::vector<std::span<const unsigned char>>>> MatchMultiA(const CScript& script LIFETIMEBOUND);
 
+/** The forms of a PQ script (the script behind a witness version 2 output) that the wallet can sign. */
+enum class QuantumScriptType {
+    NONSTANDARD,
+    //! `<key> OP_CHECKSIG`, or several keys that all sign: `<key> OP_CHECKSIGVERIFY ... <key> OP_CHECKSIG`
+    ALL_OF,
+    //! `m <key> ... <key> n OP_CHECKMULTISIG`
+    MULTISIG,
+};
+
+struct QuantumScriptTemplate {
+    QuantumScriptType type{QuantumScriptType::NONSTANDARD};
+    //! Number of signatures. With ALL_OF the number of keys.
+    unsigned int required{0};
+    //! The keys in the order of the script. Each is a PQ key with its prefix, a 33-byte ECDSA key or a 32-byte Schnorr key.
+    std::vector<std::vector<unsigned char>> keys;
+};
+
+/** Recognise a PQ script. At most 20 keys; no key of a reserved or forbidden form. */
+QuantumScriptTemplate SolveQuantumScript(const CScript& script);
+
 /** Generate a multisig script. */
 CScript GetScriptForMultisig(int nRequired, const std::vector<CPubKey>& keys);
 

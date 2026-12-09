@@ -106,6 +106,63 @@ static bool MatchMultisig(const CScript& script, int& required_sigs, std::vector
     return (it + 1 == script.end());
 }
 
+static bool IsQuantumScriptKey(const valtype& data, opcodetype opcode)
+{
+    if (!IsPushdataOp(opcode) || !CheckMinimalPush(data, opcode)) return false;
+    switch (ClassifyQuantumPubKey(data)) {
+    case QuantumKeyForm::PQ:
+    case QuantumKeyForm::ECDSA:
+    case QuantumKeyForm::SCHNORR:
+        return true;
+    case QuantumKeyForm::RESERVED:
+    case QuantumKeyForm::INVALID:
+        return false;
+    }
+    return false;
+}
+
+QuantumScriptTemplate SolveQuantumScript(const CScript& script)
+{
+    const QuantumScriptTemplate nonstandard;
+    QuantumScriptTemplate result;
+    opcodetype opcode;
+    valtype data;
+    CScript::const_iterator it = script.begin();
+    if (!script.GetOp(it, opcode, data)) return nonstandard;
+
+    if (IsQuantumScriptKey(data, opcode)) {
+        // <key> OP_CHECKSIGVERIFY ... <key> OP_CHECKSIG
+        while (true) {
+            result.keys.push_back(std::move(data));
+            if (result.keys.size() > MAX_PUBKEYS_PER_MULTISIG) return nonstandard;
+            if (!script.GetOp(it, opcode, data)) return nonstandard;
+            if (opcode == OP_CHECKSIG) break;
+            if (opcode != OP_CHECKSIGVERIFY) return nonstandard;
+            if (!script.GetOp(it, opcode, data) || !IsQuantumScriptKey(data, opcode)) return nonstandard;
+        }
+        if (it != script.end()) return nonstandard;
+        result.type = QuantumScriptType::ALL_OF;
+        result.required = result.keys.size();
+        return result;
+    }
+
+    // m <key> ... <key> n OP_CHECKMULTISIG
+    const auto required{GetScriptNumber(opcode, data, 1, MAX_PUBKEYS_PER_MULTISIG)};
+    if (!required) return nonstandard;
+    while (script.GetOp(it, opcode, data) && IsQuantumScriptKey(data, opcode)) {
+        result.keys.push_back(std::move(data));
+        if (result.keys.size() > MAX_PUBKEYS_PER_MULTISIG) return nonstandard;
+    }
+    // The loop ended on the item that follows the keys, or on the end of the script.
+    if (result.keys.empty()) return nonstandard;
+    const auto num_keys{GetScriptNumber(opcode, data, *required, MAX_PUBKEYS_PER_MULTISIG)};
+    if (!num_keys || result.keys.size() != static_cast<size_t>(*num_keys)) return nonstandard;
+    if (!script.GetOp(it, opcode, data) || opcode != OP_CHECKMULTISIG || it != script.end()) return nonstandard;
+    result.type = QuantumScriptType::MULTISIG;
+    result.required = *required;
+    return result;
+}
+
 std::optional<std::pair<int, std::vector<std::span<const unsigned char>>>> MatchMultiA(const CScript& script)
 {
     std::vector<std::span<const unsigned char>> keyspans;

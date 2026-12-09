@@ -44,6 +44,12 @@ bool HidingSigningProvider::GetKey(const CKeyID& keyid, CKey& key) const
     return m_provider->GetKey(keyid, key);
 }
 
+bool HidingSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const
+{
+    if (m_hide_secret) return false;
+    return m_provider->GetQuantumKey(keyid, key);
+}
+
 bool HidingSigningProvider::GetKeyOrigin(const CKeyID& keyid, KeyOriginInfo& info) const
 {
     if (m_hide_origin) return false;
@@ -99,6 +105,7 @@ bool FlatSigningProvider::HaveKey(const CKeyID &keyid) const
     return LookupHelper(keys, keyid, key);
 }
 bool FlatSigningProvider::GetKey(const CKeyID& keyid, CKey& key) const { return LookupHelper(keys, keyid, key); }
+bool FlatSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const { return LookupHelper(quantum_keys, keyid, key); }
 bool FlatSigningProvider::GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const
 {
     TaprootBuilder builder;
@@ -152,6 +159,7 @@ FlatSigningProvider& FlatSigningProvider::Merge(FlatSigningProvider&& b)
     scripts.merge(b.scripts);
     pubkeys.merge(b.pubkeys);
     keys.merge(b.keys);
+    quantum_keys.merge(b.quantum_keys);
     origins.merge(b.origins);
     tr_trees.merge(b.tr_trees);
     aggregate_pubkeys.merge(b.aggregate_pubkeys);
@@ -335,6 +343,14 @@ bool MultiSigningProvider::GetKey(const CKeyID& keyid, CKey& key) const
 {
     for (const auto& provider: m_providers) {
         if (provider->GetKey(keyid, key)) return true;
+    }
+    return false;
+}
+
+bool MultiSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const
+{
+    for (const auto& provider: m_providers) {
+        if (provider->GetQuantumKey(keyid, key)) return true;
     }
     return false;
 }

@@ -9,6 +9,7 @@
 #include <consensus/amount.h>
 #include <core_io.h>
 #include <crypto/hex_base.h>
+#include <crypto/sha256.h>
 #include <key_io.h>
 #include <policy/feerate.h>
 #include <policy/policy.h>
@@ -20,6 +21,7 @@
 #include <script/script.h>
 #include <script/sign.h>
 #include <script/signingprovider.h>
+#include <script/solver.h>
 #include <tinyformat.h>
 #include <univalue.h>
 #include <util/check.h>
@@ -317,6 +319,25 @@ void ParsePrevouts(const UniValue& prevTxsUnival, FlatSigningProvider* keystore,
                         throw JSONRPCError(RPC_INVALID_PARAMETER, "redeemScript/witnessScript does not match scriptPubKey");
                     }
                 }
+            }
+
+            // A PQ output (witness version 2 with a 32-byte program, not inside P2SH): the script
+            // behind it is given as witnessScript.
+            std::vector<std::vector<unsigned char>> solutions;
+            if (keystore && Solver(scriptPubKey, solutions) == TxoutType::WITNESS_V2_SCRIPTHASH) {
+                RPCTypeCheckObj(prevOut, {{"witnessScript", UniValueType(UniValue::VSTR)}}, true);
+                const UniValue& ws{prevOut.find_value("witnessScript")};
+                if (ws.isNull()) {
+                    throw JSONRPCError(RPC_INVALID_PARAMETER, "Missing witnessScript");
+                }
+                const std::vector<unsigned char> script_data{ParseHexV(ws, "witnessScript")};
+                const CScript script(script_data.begin(), script_data.end());
+                uint256 hash;
+                CSHA256().Write(script.data(), script.size()).Finalize(hash.begin());
+                if (ToByteVector(hash) != solutions[0]) {
+                    throw JSONRPCError(RPC_INVALID_PARAMETER, "witnessScript does not match scriptPubKey");
+                }
+                keystore->scripts.emplace(CScriptID(script), script);
             }
         }
     }
