@@ -60,6 +60,19 @@ bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params&
  * Does not depend on the block's height.
  */
 bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params&);
+
+/** The outcome of the proof of work check of a block header. */
+enum class ProofOfWorkResult {
+    VALID,
+    //! The 80 bytes of the header decide it: no auxpow makes this header valid.
+    INVALID_HEADER,
+    //! The auxpow that came with the header is refused, or one is missing or
+    //! not expected. The block hash does not cover the auxpow, so the same
+    //! header can be valid with another one.
+    INVALID_AUXPOW,
+};
+/** CheckProofOfWork for a header, with the part that failed. */
+ProofOfWorkResult CheckHeaderProofOfWork(const CBlockHeader& block, const Consensus::Params&);
 bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Params&);
 
 #endif // BITCOIN_POW_H

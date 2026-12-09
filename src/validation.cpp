@@ -3897,10 +3897,19 @@ void ChainstateManager::ReceivedBlockTransactions(const CBlock& block, CBlockInd
 static bool CheckBlockHeader(const CBlockHeader& block, BlockValidationState& state, const Consensus::Params& consensusParams, bool fCheckPOW = true)
 {
     // Check proof of work matches claimed amount
-    if (fCheckPOW && !CheckProofOfWork(block, consensusParams))
-        return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "high-hash", "proof of work failed");
-
-    return true;
+    if (!fCheckPOW) return true;
+    switch (CheckHeaderProofOfWork(block, consensusParams)) {
+    case ProofOfWorkResult::VALID:
+        return true;
+    case ProofOfWorkResult::INVALID_AUXPOW:
+        // The block hash does not cover the auxpow. The same header can come
+        // with another auxpow that is valid, so this result must not mark
+        // the hash as invalid.
+        return state.Invalid(BlockValidationResult::BLOCK_MUTATED, "high-hash", "auxpow failed");
+    case ProofOfWorkResult::INVALID_HEADER:
+        break;
+    }
+    return state.Invalid(BlockValidationResult::BLOCK_INVALID_HEADER, "high-hash", "proof of work failed");
 }
 
 static bool CheckMerkleRoot(const CBlock& block, BlockValidationState& state)
@@ -4012,9 +4021,15 @@ bool CheckBlock(const CBlock& block, BlockValidationState& state, const Consensu
     // Note that witness malleability is checked in ContextualCheckBlock, so no
     // checks that use witness data may be performed here.
 
-    // Size limits
-    if (block.vtx.empty() || block.vtx.size() * WITNESS_SCALE_FACTOR > MAX_BLOCK_WEIGHT || ::GetSerializeSize(TX_NO_WITNESS(block)) * WITNESS_SCALE_FACTOR > MAX_BLOCK_WEIGHT)
+    // Size limits. The merkle root commits to the number of transactions.
+    if (block.vtx.empty() || block.vtx.size() * WITNESS_SCALE_FACTOR > MAX_BLOCK_WEIGHT)
         return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-blk-length", "size limits failed");
+    // The serialized size includes the auxpow, which the block hash does not
+    // cover: the same block can be inside the limit with another auxpow.
+    if (::GetSerializeSize(TX_NO_WITNESS(block)) * WITNESS_SCALE_FACTOR > MAX_BLOCK_WEIGHT) {
+        const BlockValidationResult result{block.auxpow ? BlockValidationResult::BLOCK_MUTATED : BlockValidationResult::BLOCK_CONSENSUS};
+        return state.Invalid(result, "bad-blk-length", "size limits failed");
+    }
 
     // First transaction must be coinbase, the rest must not be
     if (block.vtx.empty() || !block.vtx[0]->IsCoinBase())
@@ -4250,18 +4265,19 @@ static bool ContextualCheckBlock(const CBlock& block, BlockValidationState& stat
     // the block hash, so we couldn't mark the block as permanently
     // failed).
     if (GetBlockWeight(block) > MAX_BLOCK_WEIGHT) {
-        // The auxpow commits to the txid of the parent coinbase transaction,
-        // which does not cover its witness. Anyone can add such a witness
-        // without changing the block hash or the auxpow. If the block is too
-        // heavy and has one, it may be a modified copy of a valid block, so
-        // its hash must not be marked invalid.
+        // The weight includes the auxpow, which the block hash does not
+        // cover. The same block can be inside the limit with another auxpow:
+        // anyone can add a witness to the parent coinbase transaction without
+        // changing anything the auxpow commits to, and a miner of the parent
+        // chain can have a second, smaller parent block for the same block.
+        // A block with an auxpow that is too heavy must therefore not have
+        // its hash marked invalid.
         //
         // A parent coinbase witness is not invalid in itself: blocks in the
         // chain have one.
         const BlockValidationResult result{
-            block.auxpow && block.auxpow->hasParentBlockCoinbaseWitness()
-                ? BlockValidationResult::BLOCK_MUTATED
-                : BlockValidationResult::BLOCK_CONSENSUS};
+            block.auxpow ? BlockValidationResult::BLOCK_MUTATED
+                         : BlockValidationResult::BLOCK_CONSENSUS};
         return state.Invalid(result, "bad-blk-weight", strprintf("%s : weight limit failed", __func__));
     }
 

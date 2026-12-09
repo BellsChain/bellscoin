@@ -792,14 +792,20 @@ class CAuxPow:
             % (repr(self.coinbase_tx), self.vMerkleBranch, self.vChainMerkleBranch, self.nChainIndex, repr(self.parent_block))
 
 
-def create_auxpow(block_hash_hex, target, *, valid=True):
+def create_auxpow(block_hash_hex, target, *, valid=True, coinbase_padding=None):
     """The smallest auxpow for the block with this hash: a parent block whose
     coinbase commits to the hash directly (a merkle tree of size 1, nonce 0),
-    and whose scrypt hash meets the target, or does not if valid is False."""
+    and whose scrypt hash meets the target, or does not if valid is False.
+
+    coinbase_padding adds an output with a script of that many bytes to the
+    parent coinbase. It makes the auxpow larger without a witness; the parent
+    block commits to it, so it needs its own proof of work."""
     commitment = MERGED_MINING_HEADER + bytes.fromhex(block_hash_hex) + (1).to_bytes(4, "little") + (0).to_bytes(4, "little")
     coinbase = CTransaction()
     coinbase.vin = [CTxIn(COutPoint(0, 0xffffffff), bytes([len(commitment)]) + commitment, SEQUENCE_FINAL)]
     coinbase.vout = []
+    if coinbase_padding is not None:
+        coinbase.vout.append(CTxOut(0, bytes(coinbase_padding)))
     auxpow = CAuxPow()
     auxpow.coinbase_tx = coinbase
     parent = auxpow.parent_block

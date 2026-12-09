@@ -4848,7 +4848,11 @@ void PeerManagerImpl::ProcessMessage(Peer& peer, CNode& pfrom, const std::string
         BlockValidationState state;
         if (!m_chainman.ProcessNewBlockHeaders({{cmpctblock.header}}, /*min_pow_checked=*/true, state, &pindex)) {
             if (state.IsInvalid()) {
-                MaybePunishNodeForBlock(pfrom.GetId(), state, /*via_compact_block=*/true, "invalid header via cmpctblock");
+                // A refused auxpow is not excused in a compact block: the
+                // sender has to check the proof of work of a header before
+                // it announces the block.
+                const bool refused_auxpow{state.GetResult() == BlockValidationResult::BLOCK_MUTATED};
+                MaybePunishNodeForBlock(pfrom.GetId(), state, /*via_compact_block=*/!refused_auxpow, "invalid header via cmpctblock");
                 return;
             }
         }

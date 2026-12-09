@@ -202,6 +202,11 @@ bool CheckProofOfWorkImpl(uint256 hash, unsigned int nBits, const Consensus::Par
 
 bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params& params)
 {
+    return CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::VALID;
+}
+
+ProofOfWorkResult CheckHeaderProofOfWork(const CBlockHeader& block, const Consensus::Params& params)
+{
     // Except for legacy blocks with full version 1, the chain ID must be
     // ours. A header without the auxpow flag has chain ID 0.
     const int32_t chain_id{block.GetChainId()};
@@ -210,11 +215,13 @@ bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params& params
             if (chain_id != params.nAuxpowChainId) {
                 LogDebug(BCLog::VALIDATION, "%s: block does not have our chain ID (got %d, expected %d, full nVersion %d)\n",
                          __func__, chain_id, params.nAuxpowChainId, block.nVersion);
-                return false;
+                return ProofOfWorkResult::INVALID_HEADER;
             }
         } else if (block.auxpow) {
             LogDebug(BCLog::VALIDATION, "%s: block with auxpow has chain ID 0 (full nVersion %d)\n", __func__, block.nVersion);
-            return false;
+            // With the auxpow version the header can never be valid. Without
+            // it the auxpow should not be there.
+            return block.IsAuxpow() ? ProofOfWorkResult::INVALID_HEADER : ProofOfWorkResult::INVALID_AUXPOW;
         }
     }
 
@@ -222,19 +229,19 @@ bool CheckProofOfWork(const CBlockHeader& block, const Consensus::Params& params
     if (!block.auxpow) {
         if (block.IsAuxpow()) {
             LogDebug(BCLog::VALIDATION, "%s: no auxpow on block with auxpow version\n", __func__);
-            return false;
+            return ProofOfWorkResult::INVALID_AUXPOW;
         }
-        return CheckProofOfWork(block.GetPoWHash(), block.nBits, params);
+        return CheckProofOfWork(block.GetPoWHash(), block.nBits, params) ? ProofOfWorkResult::VALID : ProofOfWorkResult::INVALID_HEADER;
     }
 
     // With auxpow, the scrypt hash of the parent block is.
     if (!block.IsAuxpow()) {
         LogDebug(BCLog::VALIDATION, "%s: auxpow on block with non-auxpow version\n", __func__);
-        return false;
+        return ProofOfWorkResult::INVALID_AUXPOW;
     }
     if (!block.auxpow->check(block.GetHash(), block.GetChainId(), params)) {
         LogDebug(BCLog::VALIDATION, "%s: auxpow is not valid\n", __func__);
-        return false;
+        return ProofOfWorkResult::INVALID_AUXPOW;
     }
-    return CheckProofOfWork(block.auxpow->getParentBlockHash(), block.nBits, params);
+    return CheckProofOfWork(block.auxpow->getParentBlockHash(), block.nBits, params) ? ProofOfWorkResult::VALID : ProofOfWorkResult::INVALID_AUXPOW;
 }

@@ -638,6 +638,8 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     block.SetAuxpowVersion(true);
     MineHeader(block, true, block.nBits, params);
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    // No auxpow can make a header with another chain ID valid.
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_HEADER);
 
     // The auxpow flag without an auxpow
 
@@ -645,11 +647,14 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     block.SetAuxpowVersion(true);
     MineHeader(block, true, block.nBits, params);
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    // The header can be valid with an auxpow.
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_AUXPOW);
     block.SetAuxpowVersion(false);
     MineHeader(block, true, block.nBits, params);
     BOOST_CHECK(CheckProofOfWork(block, params));
     MineHeader(block, false, block.nBits, params);
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_HEADER);
 
     // With an auxpow
 
@@ -670,9 +675,12 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     MineHeader(builder.parentBlock, false, block.nBits, params);
     block.SetAuxpow(builder.getUnique());
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    // The same header is valid with the auxpow built below.
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_AUXPOW);
     MineHeader(builder.parentBlock, true, block.nBits, params);
     block.SetAuxpow(builder.getUnique());
     BOOST_CHECK(CheckProofOfWork(block, params));
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::VALID);
 
     // An auxpow on a block without the auxpow flag. SetAuxpow also sets the
     // flag, so the auxpow is built for the hash without it.
@@ -687,6 +695,8 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     block.SetAuxpowVersion(false);
     BOOST_CHECK(hashAux == block.GetHash());
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    // Without the auxpow the header is judged by its own hash.
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_AUXPOW);
 
     // A change to the block invalidates the auxpow.
     block.SetAuxpowVersion(true);
@@ -698,6 +708,8 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     BOOST_CHECK(CheckProofOfWork(block, params));
     tamperWith(block.hashMerkleRoot);
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    // The auxpow is for another header; this one can have its own.
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_AUXPOW);
 
     // An auxpow for the wrong chain ID in the block's version
     block.SetChainId(params.nAuxpowChainId + 1);
@@ -708,6 +720,7 @@ BOOST_FIXTURE_TEST_CASE(auxpow_pow, RegTestingSetup)
     MineHeader(builder.parentBlock, true, block.nBits, params);
     block.SetAuxpow(builder.getUnique());
     BOOST_CHECK(!CheckProofOfWork(block, params));
+    BOOST_CHECK(CheckHeaderProofOfWork(block, params) == ProofOfWorkResult::INVALID_HEADER);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
