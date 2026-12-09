@@ -19,6 +19,14 @@ HEADER_ID_PREFIX = 'BITCOIN_'
 HEADER_ID_SUFFIX = '_H'
 
 EXCLUDE_FILES_WITH_PREFIX = ['contrib/devtools/bitcoin-tidy',
+                             'src/pq/falcon-1024/',
+                             'src/pq/falcon-512/',
+                             'src/pq/compat.h',
+                             'src/pq/fips202.h',
+                             'src/pq/ml-dsa-44/',
+                             'src/pq/ml-dsa-65/',
+                             'src/pq/ml-dsa-87/',
+                             'src/pq/ml-kem-512/',
                              'src/tinyformat.h',
                              'src/bench/nanobench.h',
                              'src/test/fuzz/FuzzedDataProvider.h'] + SHARED_EXCLUDED_SUBTREES

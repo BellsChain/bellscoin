@@ -86,6 +86,7 @@ add_executable(test_bitcoin
   pmt_tests.cpp
   pool_tests.cpp
   pow_tests.cpp
+  pq_library_tests.cpp
   prevector_tests.cpp
   pureheader_tests.cpp
   private_broadcast_tests.cpp
@@ -174,6 +175,7 @@ target_link_libraries(test_bitcoin
   bitcoin_cli
   bitcoin_node
   bitcoin_consensus
+  bells_quantum
   minisketch
   secp256k1
   Boost::headers

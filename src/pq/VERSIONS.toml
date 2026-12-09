@@ -1,0 +1,240 @@
+schema_version = 2
+manifest_updated_on = "2026-10-25"
+
+[maintenance]
+owner = "Tidecoin developers"
+source_of_truth = "checked-in-source"
+
+[upstream]
+status = "archived"
+pqclean_repo = "https://github.com/PQClean/PQClean"
+default_upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+
+[[snapshots]]
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+archive_file = "src/pq/upstream/pqclean-3730b32aa50ba9e712592c1476bdd048f5f6ed7e.tar.gz"
+sha256 = "5f904f43aad0e2bfc6486aed026a25a302cf396af09d346f9f48f57b48e79ac5"
+paths = [
+  "README.md",
+  "common/compat.h",
+  "common/fips202.c",
+  "common/fips202.h",
+  "crypto_kem/ml-kem-512/clean",
+  "crypto_sign/falcon-1024/clean",
+  "crypto_sign/falcon-512/clean",
+  "crypto_sign/ml-dsa-44/clean",
+  "crypto_sign/ml-dsa-65/clean",
+  "crypto_sign/ml-dsa-87/clean",
+]
+
+[settings]
+ignored_upstream_files = ["Makefile", "Makefile.Microsoft_nmake"]
+
+[[patches]]
+id = "shared-compat-clang-version"
+patch_file = "src/pq/patches/shared-compat-clang-version.patch"
+summary = "Use Clang's actual major-version macro in the compiler compatibility shim."
+reason = "Avoid treating modern Clang as pre-9 and make the C compiler's undefined-macro check pass."
+owner = "Tidecoin developers"
+consensus_impact = "none"
+files = ["src/pq/compat.h"]
+
+[[patches]]
+id = "shared-fips202-cleanup"
+patch_file = "src/pq/patches/shared-fips202-cleanup.patch"
+summary = "Clear SHAKE and SHA-3 workspaces before release."
+reason = "Erase allocated states and temporary buffers after use and reset released context pointers."
+owner = "Tidecoin developers"
+consensus_impact = "none"
+files = ["src/pq/fips202.c"]
+
+[[patches]]
+id = "falcon-512-local-adaptations"
+patch_file = "src/pq/patches/falcon-512-local-adaptations.patch"
+summary = "Tidecoin integration adaptations for Falcon-512 clean implementation."
+reason = "Expose deterministic keygen, route RNG/fips202 includes to Tidecoin-local adapters, require exact compressed signatures in strict verification, release signing SHAKE contexts on encoding failure, and clear key-generation/signing workspaces including sampler and PRNG temporaries."
+owner = "Tidecoin developers"
+consensus_impact = "direct"
+files = [
+  "src/pq/falcon-512/api.h",
+  "src/pq/falcon-512/inner.h",
+  "src/pq/falcon-512/pqclean.c",
+  "src/pq/falcon-512/keygen.c",
+  "src/pq/falcon-512/rng.c",
+  "src/pq/falcon-512/sign.c",
+]
+
+[[patches]]
+id = "falcon-1024-local-adaptations"
+patch_file = "src/pq/patches/falcon-1024-local-adaptations.patch"
+summary = "Tidecoin integration adaptations for Falcon-1024 clean implementation."
+reason = "Expose deterministic keygen, route RNG/fips202 includes to Tidecoin-local adapters, require exact compressed signatures in strict verification, release signing SHAKE contexts on encoding failure, and clear key-generation/signing workspaces including sampler and PRNG temporaries."
+owner = "Tidecoin developers"
+consensus_impact = "direct"
+files = [
+  "src/pq/falcon-1024/api.h",
+  "src/pq/falcon-1024/inner.h",
+  "src/pq/falcon-1024/pqclean.c",
+  "src/pq/falcon-1024/keygen.c",
+  "src/pq/falcon-1024/rng.c",
+  "src/pq/falcon-1024/sign.c",
+]
+
+[[patches]]
+id = "ml-dsa-44-local-adaptations"
+patch_file = "src/pq/patches/ml-dsa-44-local-adaptations.patch"
+summary = "Tidecoin integration adaptations for ML-DSA-44 clean implementation."
+reason = "Expose deterministic keygen API, route RNG to the Tidecoin adapter, and clear key-generation/signing workspaces and lower-level sampling, packing and multiplication temporaries; make signed coefficient construction and byte truncation explicit without changing encoded results."
+owner = "Tidecoin developers"
+consensus_impact = "indirect"
+files = [
+  "src/pq/ml-dsa-44/api.h",
+  "src/pq/ml-dsa-44/sign.c",
+  "src/pq/ml-dsa-44/poly.c",
+  "src/pq/ml-dsa-44/polyvec.c",
+]
+
+[[patches]]
+id = "ml-dsa-65-local-adaptations"
+patch_file = "src/pq/patches/ml-dsa-65-local-adaptations.patch"
+summary = "Tidecoin integration adaptations for ML-DSA-65 clean implementation."
+reason = "Expose deterministic keygen API, route RNG to the Tidecoin adapter, and clear key-generation/signing workspaces and lower-level sampling, packing and multiplication temporaries; make signed coefficient construction and byte truncation explicit without changing encoded results."
+owner = "Tidecoin developers"
+consensus_impact = "indirect"
+files = [
+  "src/pq/ml-dsa-65/api.h",
+  "src/pq/ml-dsa-65/sign.c",
+  "src/pq/ml-dsa-65/poly.c",
+  "src/pq/ml-dsa-65/polyvec.c",
+]
+
+[[patches]]
+id = "ml-dsa-87-local-adaptations"
+patch_file = "src/pq/patches/ml-dsa-87-local-adaptations.patch"
+summary = "Tidecoin integration adaptations for ML-DSA-87 clean implementation."
+reason = "Expose deterministic keygen API, route RNG to the Tidecoin adapter, and clear key-generation/signing workspaces and lower-level sampling, packing and multiplication temporaries; make signed coefficient construction and byte truncation explicit without changing encoded results."
+owner = "Tidecoin developers"
+consensus_impact = "indirect"
+files = [
+  "src/pq/ml-dsa-87/api.h",
+  "src/pq/ml-dsa-87/sign.c",
+  "src/pq/ml-dsa-87/poly.c",
+  "src/pq/ml-dsa-87/polyvec.c",
+]
+
+[[patches]]
+id = "ml-kem-512-local-adaptations"
+patch_file = "src/pq/patches/ml-kem-512-local-adaptations.patch"
+summary = "Tidecoin integration adaptations for ML-KEM-512 clean implementation."
+reason = "Route includes to Tidecoin-local adapters and expose C++-safe declarations used by local transport wrappers; clear owned seed, key, noise and multiplication workspaces, and make modular narrowing and mask conversions explicit."
+owner = "Tidecoin developers"
+consensus_impact = "indirect"
+files = [
+  "src/pq/ml-kem-512/api.h",
+  "src/pq/ml-kem-512/indcpa.c",
+  "src/pq/ml-kem-512/kem.c",
+  "src/pq/ml-kem-512/kem.h",
+  "src/pq/ml-kem-512/verify.c",
+  "src/pq/ml-kem-512/poly.c",
+  "src/pq/ml-kem-512/polyvec.c",
+  "src/pq/ml-kem-512/reduce.c",
+  "src/pq/ml-kem-512/symmetric-shake.c",
+]
+
+[[components]]
+name = "shared-compat"
+kind = "shared"
+status = "patched"
+local_path = "src/pq"
+upstream_path = "common"
+include_files = ["compat.h"]
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["shared-compat-clang-version"]
+notes = "PQClean-derived compiler compatibility shim, included in reconstruction when correcting the Clang version macro."
+
+[[components]]
+name = "shared-fips202"
+kind = "shared"
+status = "patched"
+local_path = "src/pq"
+upstream_path = "common"
+include_files = ["fips202.c", "fips202.h"]
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["shared-fips202-cleanup"]
+notes = "Tidecoin-maintained SHAKE/FIPS202 primitives derived from PQClean."
+
+[[components]]
+name = "falcon-512"
+kind = "crypto_sign"
+status = "patched"
+local_path = "src/pq/falcon-512"
+upstream_path = "crypto_sign/falcon-512/clean"
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["falcon-512-local-adaptations"]
+notes = "Tidecoin-maintained, PQClean-derived Falcon-512 clean implementation with Tidecoin integration deltas."
+
+[[components]]
+name = "falcon-1024"
+kind = "crypto_sign"
+status = "patched"
+local_path = "src/pq/falcon-1024"
+upstream_path = "crypto_sign/falcon-1024/clean"
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["falcon-1024-local-adaptations"]
+notes = "Tidecoin-maintained, PQClean-derived Falcon-1024 clean implementation with Tidecoin integration deltas."
+
+[[components]]
+name = "ml-dsa-44"
+kind = "crypto_sign"
+status = "patched"
+local_path = "src/pq/ml-dsa-44"
+upstream_path = "crypto_sign/ml-dsa-44/clean"
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["ml-dsa-44-local-adaptations"]
+notes = "Tidecoin-maintained, PQClean-derived ML-DSA-44 clean implementation with Tidecoin integration deltas."
+
+[[components]]
+name = "ml-dsa-65"
+kind = "crypto_sign"
+status = "patched"
+local_path = "src/pq/ml-dsa-65"
+upstream_path = "crypto_sign/ml-dsa-65/clean"
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["ml-dsa-65-local-adaptations"]
+notes = "Tidecoin-maintained, PQClean-derived ML-DSA-65 clean implementation with Tidecoin integration deltas."
+
+[[components]]
+name = "ml-dsa-87"
+kind = "crypto_sign"
+status = "patched"
+local_path = "src/pq/ml-dsa-87"
+upstream_path = "crypto_sign/ml-dsa-87/clean"
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["ml-dsa-87-local-adaptations"]
+notes = "Tidecoin-maintained, PQClean-derived ML-DSA-87 clean implementation with Tidecoin integration deltas."
+
+[[components]]
+name = "ml-kem-512"
+kind = "crypto_kem"
+status = "patched"
+local_path = "src/pq/ml-kem-512"
+upstream_path = "crypto_kem/ml-kem-512/clean"
+upstream_commit = "3730b32aa50ba9e712592c1476bdd048f5f6ed7e"
+import_commit = "11d6245a25b4b5e4cf519937a582e9e86cac6f26"
+local_patch_set = ["ml-kem-512-local-adaptations"]
+notes = "Tidecoin-maintained, PQClean-derived ML-KEM-512 clean implementation with Tidecoin integration deltas."
+
+[[native_adapters]]
+name = "pq-randombytes-adapter"
+local_paths = [
+  "src/pq/randombytes.h",
+  "src/pq/randombytes.cpp",
+]
+notes = "Tidecoin-native RNG bridge consumed by vendored PQ code. Not treated as a vendor component."

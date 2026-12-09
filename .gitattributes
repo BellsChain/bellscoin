@@ -1,2 +1,3 @@
 src/clientversion.cpp export-subst
 src/CMakeLists.txt export-subst
+src/pq/patches/*.patch whitespace=-blank-at-eof
