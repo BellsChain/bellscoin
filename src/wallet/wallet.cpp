@@ -4237,7 +4237,7 @@ static std::string MigrationPrefixName(CWallet& wallet)
     return name.empty() ? "default_wallet" : name;
 }
 
-bool DoMigration(CWallet& wallet, WalletContext& context, bilingual_str& error, MigrationResult& res, const bool load_on_startup = true) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet)
+bool DoMigration(CWallet& wallet, WalletContext& context, bilingual_str& error, MigrationResult& res) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet)
 {
     AssertLockHeld(wallet.cs_wallet);
 
@@ -4299,9 +4299,6 @@ bool DoMigration(CWallet& wallet, WalletContext& context, bilingual_str& error, 
                     throw std::runtime_error(util::ErrorString(spkm_res).original);
                 }
             }
-
-            // Add the wallet to settings
-            UpdateWalletSetting(*context.chain, wallet_name, load_on_startup, warnings);
         }
         if (data->solvable_descs.size() > 0) {
             wallet.WalletLogPrintf("Making a new watchonly wallet containing the unwatched solvable scripts\n");
@@ -4339,9 +4336,6 @@ bool DoMigration(CWallet& wallet, WalletContext& context, bilingual_str& error, 
                     throw std::runtime_error(util::ErrorString(spkm_res).original);
                 }
             }
-
-            // Add the wallet to settings
-            UpdateWalletSetting(*context.chain, wallet_name, load_on_startup, warnings);
         }
     }
 
@@ -4459,7 +4453,7 @@ util::Result<MigrationResult> MigrateLegacyToDescriptor(std::shared_ptr<CWallet>
 
         // Do the migration of keys and scripts for non-empty wallets, and cleanup if it fails
         if (HasLegacyRecords(*local_wallet)) {
-            success = DoMigration(*local_wallet, context, error, res, load_wallet);
+            success = DoMigration(*local_wallet, context, error, res);
             // No scripts mean empty wallet after migration
             empty_local_wallet = local_wallet->GetAllScriptPubKeyMans().empty();
         } else {
@@ -4545,6 +4539,8 @@ util::Result<MigrationResult> MigrateLegacyToDescriptor(std::shared_ptr<CWallet>
     if (!success) {
         // Make list of wallets to cleanup
         std::vector<std::shared_ptr<CWallet>> created_wallets;
+        // The first wallet that was loaded has moved into the result when a later one fails to load
+        if (res.wallet) created_wallets.push_back(std::move(res.wallet));
         if (local_wallet) created_wallets.push_back(std::move(local_wallet));
         if (res.watchonly_wallet) created_wallets.push_back(std::move(res.watchonly_wallet));
         if (res.solvables_wallet) created_wallets.push_back(std::move(res.solvables_wallet));
@@ -4557,8 +4553,9 @@ util::Result<MigrationResult> MigrateLegacyToDescriptor(std::shared_ptr<CWallet>
         // Unload the wallets
         for (std::shared_ptr<CWallet>& w : created_wallets) {
             if (w->HaveChain()) {
-                // Unloading for wallets that were loaded for normal use
-                if (!RemoveWallet(context, w, /*load_on_start=*/false)) {
+                // Unloading for wallets that were loaded for normal use. Loading them did not
+                // change the settings, so unloading them does not either.
+                if (!RemoveWallet(context, w, /*load_on_start=*/std::nullopt)) {
                     error += _("\nUnable to cleanup failed migration");
                     return util::Error{error};
                 }
@@ -4593,6 +4590,11 @@ util::Result<MigrationResult> MigrateLegacyToDescriptor(std::shared_ptr<CWallet>
         assert(!ptr_wallet);
 
         return util::Error{error};
+    }
+    // The wallets that were split off are entered in the settings only now that every new wallet
+    // was loaded: a migration that fails leaves the settings as they were.
+    for (const auto& split_off : {res.watchonly_wallet_name, res.solvables_wallet_name}) {
+        if (split_off) UpdateWalletSetting(*context.chain, *split_off, load_wallet, warnings);
     }
     return res;
 }

@@ -129,6 +129,7 @@ BASE_SCRIPTS = [
     'feature_opcat_reorg.py',
     'feature_checktemplateverify.py',
     'feature_bells3_upgrade.py',
+    'wallet_bells3_migration_failure.py',
     'mempool_updatefromblock.py',
     'mempool_persist.py',
     # vv Tests less than 60s vv
