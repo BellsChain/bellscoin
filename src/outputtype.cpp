@@ -86,7 +86,10 @@ std::optional<OutputType> OutputTypeFromDestination(const CTxDestination& dest) 
         std::holds_alternative<WitnessV0ScriptHash>(dest)) {
         return OutputType::BECH32;
     }
+    // Bells: a PQ address counts as bech32m here, as it did while it was an unknown
+    // witness program, until the wallet has address types for it.
     if (std::holds_alternative<WitnessV1Taproot>(dest) ||
+        std::holds_alternative<WitnessV2ScriptHash>(dest) ||
         std::holds_alternative<WitnessUnknown>(dest)) {
         return OutputType::BECH32M;
     }

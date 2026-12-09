@@ -392,7 +392,18 @@ class QuantumScriptTest(BitcoinTestFramework):
             decoded = node.decodescript(script_pubkey.hex())
             assert_equal(decoded["type"], "witness_v2_scripthash")
             assert_equal(decoded["address"], program_to_witness(2, sha256(script)))
-            assert_equal(node.validateaddress(decoded["address"])["witness_version"], 2)
+            info = node.validateaddress(decoded["address"])
+            assert_equal(info["isvalid"], True)
+            assert_equal(info["isscript"], True)
+            assert_equal(info["iswitness"], True)
+            assert_equal(info["witness_version"], 2)
+            assert_equal(info["witness_program"], sha256(script).hex())
+            assert_equal(info["scriptPubKey"], script_pubkey.hex())
+            # A version 2 program of another size, and version 3, are witness programs without a meaning.
+            for other in (program_to_witness(2, bytes(20)), program_to_witness(3, sha256(script))):
+                info = node.validateaddress(other)
+                assert_equal(info["isvalid"], True)
+                assert "isscript" not in info
             assert_equal(node.gettxout(self.funding.txid_hex, index)["scriptPubKey"]["type"], "witness_v2_scripthash")
 
         self.log.info("Spends that are valid under the new rules, in the mempool")

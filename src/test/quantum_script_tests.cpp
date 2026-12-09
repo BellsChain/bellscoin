@@ -3,15 +3,19 @@
 // file COPYING or https://opensource.org/license/mit/.
 
 #include <addresstype.h>
+#include <bech32.h>
 #include <coins.h>
 #include <consensus/tx_verify.h>
 #include <crypto/sha256.h>
 #include <key.h>
+#include <key_io.h>
+#include <outputtype.h>
 #include <policy/feerate.h>
 #include <policy/policy.h>
 #include <pq/pq_api.h>
 #include <primitives/transaction.h>
 #include <pubkey.h>
+#include <rpc/util.h>
 #include <script/interpreter.h>
 #include <script/script.h>
 #include <script/script_error.h>
@@ -19,6 +23,8 @@
 #include <script/solver.h>
 #include <test/util/setup_common.h>
 #include <uint512.h>
+#include <univalue.h>
+#include <util/strencodings.h>
 #include <validation.h>
 
 #include <boost/test/unit_test.hpp>
@@ -918,11 +924,45 @@ BOOST_AUTO_TEST_CASE(relay_rules)
     BOOST_CHECK(type == TxoutType::WITNESS_V2_SCRIPTHASH);
     CTxDestination dest;
     BOOST_CHECK(ExtractDestination(output, dest));
-    const auto* witness_program{std::get_if<WitnessUnknown>(&dest)};
-    BOOST_REQUIRE(witness_program);
-    BOOST_CHECK_EQUAL(witness_program->GetWitnessVersion(), 2U);
-    BOOST_CHECK(witness_program->GetWitnessProgram() == program);
+    const auto* script_hash{std::get_if<WitnessV2ScriptHash>(&dest)};
+    BOOST_REQUIRE(script_hash);
+    BOOST_CHECK(ToByteVector(*script_hash) == program);
+    BOOST_CHECK(*script_hash == WitnessV2ScriptHash{script});
+    BOOST_CHECK(IsValidDestination(dest));
     BOOST_CHECK(GetScriptForDestination(dest) == output);
+
+    // The address: bech32m with witness version 2, the same string as before this
+    // destination type existed. It decodes to the type again.
+    const std::string address{EncodeDestination(dest)};
+    BOOST_CHECK_EQUAL(address, EncodeDestination(WitnessUnknown{2, program}));
+    // "z" is witness version 2. The unit tests run with Bitcoin's address prefix (setup_common.cpp).
+    BOOST_CHECK_EQUAL(address.substr(0, 4), "bc1z");
+    BOOST_CHECK_EQUAL(address.size(), 62U);
+    const CTxDestination decoded{DecodeDestination(address)};
+    BOOST_CHECK(std::holds_alternative<WitnessV2ScriptHash>(decoded));
+    BOOST_CHECK(decoded == dest);
+    BOOST_CHECK(OutputTypeFromDestination(dest) == OutputType::BECH32M);
+    // Other sizes and versions stay witness programs without a meaning.
+    for (const WitnessUnknown& other : {WitnessUnknown{2, Bytes(20, 0x01)}, WitnessUnknown{2, Bytes(33, 0x01)}, WitnessUnknown{3, program}, WitnessUnknown{16, program}}) {
+        const CTxDestination other_decoded{DecodeDestination(EncodeDestination(other))};
+        BOOST_CHECK(std::holds_alternative<WitnessUnknown>(other_decoded));
+        CTxDestination extracted;
+        BOOST_CHECK(ExtractDestination(GetScriptForDestination(other), extracted));
+        BOOST_CHECK(std::holds_alternative<WitnessUnknown>(extracted));
+    }
+    // The bech32 checksum of version 0 is not accepted for it.
+    {
+        std::vector<unsigned char> data{2};
+        ConvertBits<8, 5, true>([&](unsigned char c) { data.push_back(c); }, program.begin(), program.end());
+        BOOST_CHECK(IsValidDestinationString(bech32::Encode(bech32::Encoding::BECH32M, "bc", data)));
+        BOOST_CHECK(!IsValidDestinationString(bech32::Encode(bech32::Encoding::BECH32, "bc", data)));
+    }
+    // What the RPCs say about it.
+    const UniValue described{DescribeAddress(dest)};
+    BOOST_CHECK_EQUAL(described["isscript"].get_bool(), true);
+    BOOST_CHECK_EQUAL(described["iswitness"].get_bool(), true);
+    BOOST_CHECK_EQUAL(described["witness_version"].getInt<int>(), 2);
+    BOOST_CHECK_EQUAL(described["witness_program"].get_str(), HexStr(program));
     for (const CScript& other : {CScript() << OP_2 << Bytes(20, 0x01), CScript() << OP_2 << Bytes(33, 0x01), CScript() << OP_3 << program, CScript() << OP_16 << program}) {
         BOOST_CHECK(Solver(other, solutions) == TxoutType::WITNESS_UNKNOWN);
     }
