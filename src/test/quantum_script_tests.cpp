@@ -254,6 +254,73 @@ Bytes SignMessage(const TestKey& key, const Bytes& message)
     return sig;
 }
 
+/** SHA-256 of two parts, one after the other. */
+Bytes Sha256Of(const Bytes& left, const Bytes& right = {})
+{
+    Bytes out(32);
+    CSHA256().Write(left.data(), left.size()).Write(right.data(), right.size()).Finalize(out.data());
+    return out;
+}
+
+/** One level of a path in a hash tree of keys: the neighbour, and whether the node of the path is the left one. */
+struct TreeStep {
+    Bytes neighbour;
+    bool left;
+};
+
+/** The node above a node of the path. */
+Bytes TreeParent(const Bytes& node, const TreeStep& step)
+{
+    return step.left ? Sha256Of(node, step.neighbour) : Sha256Of(step.neighbour, node);
+}
+
+/** The witness items of a path, lowest level first, as they stand below the key: the highest level is the deepest item. */
+std::vector<Bytes> TreeWitness(const Bytes& sig, const std::vector<TreeStep>& path, const Bytes& key)
+{
+    std::vector<Bytes> stack{sig};
+    for (auto step = path.rbegin(); step != path.rend(); ++step) {
+        stack.push_back(step->neighbour);
+        stack.push_back(step->left ? Bytes{0x01} : Bytes{});
+    }
+    stack.push_back(key);
+    return stack;
+}
+
+/** A hash tree with all leaves at the same depth. */
+struct KeyTree {
+    std::vector<std::vector<Bytes>> rows; //!< rows[0] are the leaves
+
+    explicit KeyTree(std::vector<Bytes> leaves)
+    {
+        rows.push_back(std::move(leaves));
+        while (rows.back().size() > 1) {
+            const std::vector<Bytes>& below{rows.back()};
+            BOOST_REQUIRE(below.size() % 2 == 0);
+            std::vector<Bytes> row;
+            for (size_t i = 0; i < below.size(); i += 2) row.push_back(Sha256Of(below[i], below[i + 1]));
+            rows.push_back(std::move(row));
+        }
+    }
+
+    const Bytes& Root() const { return rows.back()[0]; }
+
+    /** The path of the node at this position of this row, lowest level first. */
+    std::vector<TreeStep> Path(size_t pos, size_t row = 0) const
+    {
+        std::vector<TreeStep> path;
+        for (; row + 1 < rows.size(); ++row, pos /= 2) path.push_back({rows[row][pos ^ 1], pos % 2 == 0});
+        return path;
+    }
+};
+
+/** One of many keys: the script holds the root, the spender shows a key and its path of this many levels. */
+CScript KeyTreeScript(const Bytes& root, size_t levels, opcodetype leaf_hash = OP_HASH256)
+{
+    CScript script{CScript() << OP_DUP << OP_TOALTSTACK << leaf_hash};
+    for (size_t i = 0; i < levels; ++i) script << OP_SWAP << OP_IF << OP_SWAP << OP_ENDIF << OP_CAT << OP_SHA256;
+    return script << root << OP_EQUALVERIFY << OP_FROMALTSTACK << OP_CHECKSIG;
+}
+
 } // namespace
 
 BOOST_FIXTURE_TEST_SUITE(quantum_script_tests, QuantumScriptSetup)
@@ -1031,6 +1098,160 @@ BOOST_AUTO_TEST_CASE(op_checksigfromstack_uses)
         CHECK_RESULT(c.Run({Bytes{}, said_a, Bytes{0x01}}), SCRIPT_ERR_EVAL_FALSE);
         // Both statements exist: the script pays whoever spends first. The oracle has to say one thing only.
         CHECK_RESULT(c.Run({c.Sign(bob), said_b, Bytes{}}), SCRIPT_ERR_OK);
+    }
+}
+
+// One of many keys without a list of them: the script holds the root of a hash tree of keys (OP_CAT).
+// Witness: <signature> <neighbour> <01 if the path is the left node, else empty> ... (highest level first) <key>
+BOOST_AUTO_TEST_CASE(one_of_many_keys)
+{
+    const script_verify_flags relay{STANDARD_SCRIPT_VERIFY_FLAGS};
+    std::vector<TestKey> members{keys};
+    members.push_back(MakeECKey(0x33, /*schnorr=*/false));
+    BOOST_REQUIRE_EQUAL(members.size(), 8U);
+    const TestKey stranger{MakeECKey(0x44, /*schnorr=*/true)};
+
+    // A key is hashed twice, a pair of nodes once.
+    std::vector<Bytes> leaves;
+    for (const TestKey& key : members) leaves.push_back(Sha256Of(Sha256Of(key.pubkey)));
+    const KeyTree tree{leaves};
+    BOOST_REQUIRE_EQUAL(tree.rows.size(), 4U);
+    const Case c{KeyTreeScript(tree.Root(), 3)};
+    // 32 bytes of root in place of eight keys, of which the five PQ ones alone have 8,551 bytes
+    BOOST_CHECK_EQUAL(c.script.size(), 57U);
+
+    // Every key of the tree spends, each kind with its own signature
+    for (size_t i = 0; i < members.size(); ++i) {
+        BOOST_TEST_CONTEXT(members[i].name << " at " << i) {
+            for (const script_verify_flags flags : {CONSENSUS_FLAGS, relay}) {
+                CHECK_RESULT(c.Run(TreeWitness(c.Sign(members[i]), tree.Path(i), members[i].pubkey), flags), SCRIPT_ERR_OK);
+            }
+        }
+    }
+
+    const TestKey& falcon{members[0]};
+    const std::vector<TreeStep> path{tree.Path(0)};
+    const Bytes sig{c.Sign(falcon)};
+    // A key that is not in the tree, with its valid signature, on the path of a member and on a path of its own making
+    CHECK_RESULT(c.Run(TreeWitness(c.Sign(stranger), path, stranger.pubkey)), SCRIPT_ERR_EQUALVERIFY);
+    CHECK_RESULT(c.Run(TreeWitness(c.Sign(stranger), {{leaves[1], true}, {tree.rows[1][1], true}, {tree.rows[2][1], true}}, stranger.pubkey)), SCRIPT_ERR_EQUALVERIFY);
+    // A member on the path of another member
+    CHECK_RESULT(c.Run(TreeWitness(c.Sign(members[2]), path, members[2].pubkey)), SCRIPT_ERR_EQUALVERIFY);
+    // One side wrong, one neighbour wrong, at each level
+    for (size_t level = 0; level < path.size(); ++level) {
+        std::vector<TreeStep> other_side{path};
+        other_side[level].left = !other_side[level].left;
+        CHECK_RESULT(c.Run(TreeWitness(sig, other_side, falcon.pubkey)), SCRIPT_ERR_EQUALVERIFY);
+        std::vector<TreeStep> other_neighbour{path};
+        other_neighbour[level].neighbour[31] ^= 0x01;
+        CHECK_RESULT(c.Run(TreeWitness(sig, other_neighbour, falcon.pubkey)), SCRIPT_ERR_EQUALVERIFY);
+        // A side is the empty item or 01
+        std::vector<Bytes> two{TreeWitness(sig, path, falcon.pubkey)};
+        two[2 + 2 * (path.size() - 1 - level)] = Bytes{0x02};
+        CHECK_RESULT(c.Run(two), SCRIPT_ERR_MINIMALIF);
+    }
+    // The path proves the key, not its use: a member's key with the signature of another member, with none, with one of another transaction
+    CHECK_RESULT(c.Run(TreeWitness(c.Sign(members[2]), path, falcon.pubkey)), SCRIPT_ERR_SIG_NULLFAIL);
+    CHECK_RESULT(c.Run(TreeWitness(Bytes{}, path, falcon.pubkey)), SCRIPT_ERR_EVAL_FALSE);
+    Case moved{c.script};
+    moved.tx.vout[0].nValue -= 1;
+    CHECK_RESULT(c.Run(TreeWitness(moved.Sign(falcon), path, falcon.pubkey)), SCRIPT_ERR_SIG_NULLFAIL);
+    // A level too few in the witness: the signature is taken for a side. A level too many: a side is taken for the signature.
+    CHECK_RESULT(c.Run(TreeWitness(sig, {path[0], path[1]}, falcon.pubkey)), SCRIPT_ERR_MINIMALIF);
+    CHECK_RESULT(c.Run(TreeWitness(sig, {path[0], path[1], path[2], path[2]}, falcon.pubkey)), SCRIPT_ERR_SIG_NULLFAIL);
+
+    // The 64 bytes below a node of the tree, shown as a key. An item of 64 bytes is a key form without
+    // a meaning: its check passes with any signature. Here the item does not reach the root, because the
+    // script hashes a fixed number of levels: the item would need one level less than a key.
+    for (const opcodetype leaf_hash : {OP_HASH256, OP_SHA256}) {
+        std::vector<Bytes> hashed;
+        for (const TestKey& key : members) hashed.push_back(leaf_hash == OP_HASH256 ? Sha256Of(Sha256Of(key.pubkey)) : Sha256Of(key.pubkey));
+        const KeyTree t{hashed};
+        const Case fixed{KeyTreeScript(t.Root(), 3, leaf_hash)};
+        CHECK_RESULT(fixed.Run(TreeWitness(fixed.Sign(falcon), t.Path(0), falcon.pubkey)), SCRIPT_ERR_OK);
+        Bytes inner{hashed[0]};
+        inner.insert(inner.end(), hashed[1].begin(), hashed[1].end());
+        BOOST_REQUIRE(ClassifyQuantumPubKey(inner) == QuantumKeyForm::RESERVED);
+        // Its own path has two levels
+        const std::vector<TreeStep> up{t.Path(0, 1)};
+        BOOST_REQUIRE_EQUAL(up.size(), 2U);
+        CHECK_RESULT(fixed.Run(TreeWitness(Bytes{0x00}, up, inner)), SCRIPT_ERR_MINIMALIF);
+        CHECK_RESULT(fixed.Run(TreeWitness(Bytes{0x01}, up, inner)), SCRIPT_ERR_INVALID_STACK_OPERATION);
+        // and no third level fits above or below it
+        CHECK_RESULT(fixed.Run(TreeWitness(Bytes{0x00}, {up[0], up[1], up[1]}, inner)), SCRIPT_ERR_EQUALVERIFY);
+        CHECK_RESULT(fixed.Run(TreeWitness(Bytes{0x00}, {{Bytes{}, true}, up[0], up[1]}, inner)), SCRIPT_ERR_EQUALVERIFY);
+    }
+
+    // The opcode limit of 201 gives room for 32 levels, that is 2^32 keys: six opcodes a level and six around them.
+    for (const size_t levels : {size_t{32}, size_t{33}}) {
+        std::vector<TreeStep> deep;
+        Bytes node{leaves[0]};
+        for (size_t level = 0; level < levels; ++level) {
+            deep.push_back({Bytes(32, static_cast<unsigned char>(level + 1)), level % 3 != 0});
+            node = TreeParent(node, deep.back());
+        }
+        const Case d{KeyTreeScript(node, levels)};
+        const std::vector<Bytes> witness{TreeWitness(d.Sign(falcon), deep, falcon.pubkey)};
+        if (levels == 32) {
+            CHECK_RESULT(d.Run(witness), SCRIPT_ERR_OK);
+            CHECK_RESULT(d.Run(witness, relay), SCRIPT_ERR_OK);
+            // The proof: 32 neighbours with their sides
+            size_t proof{0};
+            for (size_t i = 1; i + 1 < witness.size(); ++i) proof += 1 + witness[i].size();
+            BOOST_CHECK_EQUAL(proof, 32U * 33U + 32U + 21U);
+        } else {
+            CHECK_RESULT(d.Run(witness), SCRIPT_ERR_OP_COUNT);
+        }
+    }
+}
+
+// The same with leaves at different depths, so that a key that is used often has a short path. Each
+// level is there or not: <neighbour> <side> 01, or the empty item. Now the number of hashes between
+// an item and the root is the spender's choice, and the key must be told apart from a pair of nodes.
+BOOST_AUTO_TEST_CASE(one_of_many_keys_at_different_depths)
+{
+    const script_verify_flags relay{STANDARD_SCRIPT_VERIFY_FLAGS};
+    const TestKey& often{Falcon512()};
+    const TestKey& seldom_1{MLDSA44()};
+    const TestKey& seldom_2{Schnorr()};
+
+    for (const opcodetype leaf_hash : {OP_HASH256, OP_SHA256}) {
+        BOOST_TEST_CONTEXT((leaf_hash == OP_HASH256 ? "a key is hashed twice" : "a key is hashed once")) {
+            const auto leaf = [&](const TestKey& key) { return leaf_hash == OP_HASH256 ? Sha256Of(Sha256Of(key.pubkey)) : Sha256Of(key.pubkey); };
+            // root = (often, (seldom_1, seldom_2))
+            const Bytes below{Sha256Of(leaf(seldom_1), leaf(seldom_2))};
+            const Bytes root{Sha256Of(leaf(often), below)};
+            CScript script{CScript() << OP_DUP << OP_TOALTSTACK << leaf_hash};
+            for (int level = 0; level < 2; ++level) script << OP_SWAP << OP_IF << OP_SWAP << OP_IF << OP_SWAP << OP_ENDIF << OP_CAT << OP_SHA256 << OP_ENDIF;
+            script << root << OP_EQUALVERIFY << OP_FROMALTSTACK << OP_CHECKSIG;
+            const Case c{script};
+            const Bytes yes{0x01};
+            const Bytes no{};
+
+            for (const script_verify_flags flags : {CONSENSUS_FLAGS, relay}) {
+                // One level: <signature> <no second level> <neighbour> <left> <level> <key>
+                CHECK_RESULT(c.Run({c.Sign(often), no, below, yes, yes, often.pubkey}, flags), SCRIPT_ERR_OK);
+                // Two levels: <signature> <neighbour> <right> <level> <neighbour> <side> <level> <key>
+                CHECK_RESULT(c.Run({c.Sign(seldom_1), leaf(often), no, yes, leaf(seldom_2), yes, yes, seldom_1.pubkey}, flags), SCRIPT_ERR_OK);
+                CHECK_RESULT(c.Run({c.Sign(seldom_2), leaf(often), no, yes, leaf(seldom_1), no, yes, seldom_2.pubkey}, flags), SCRIPT_ERR_OK);
+            }
+            CHECK_RESULT(c.Run({c.Sign(seldom_1), no, below, yes, yes, seldom_1.pubkey}), SCRIPT_ERR_EQUALVERIFY);
+
+            // The pair of nodes below the root's right side, shown as a key one level up, with a signature of one zero byte
+            Bytes pair{leaf(seldom_1)};
+            const Bytes right{leaf(seldom_2)};
+            pair.insert(pair.end(), right.begin(), right.end());
+            BOOST_REQUIRE(ClassifyQuantumPubKey(pair) == QuantumKeyForm::RESERVED);
+            const std::vector<Bytes> theft{Bytes{0x00}, no, leaf(often), no, yes, pair};
+            if (leaf_hash == OP_HASH256) {
+                CHECK_RESULT(c.Run(theft), SCRIPT_ERR_EQUALVERIFY);
+                CHECK_RESULT(c.Run(theft, relay), SCRIPT_ERR_EQUALVERIFY);
+            } else {
+                // Anyone spends the coin in a block. Only the relay rule for key forms without a meaning stands in the way.
+                CHECK_RESULT(c.Run(theft), SCRIPT_ERR_OK);
+                CHECK_RESULT(c.Run(theft, relay), SCRIPT_ERR_DISCOURAGE_UPGRADABLE_PUBKEYTYPE);
+            }
+        }
     }
 }
 
