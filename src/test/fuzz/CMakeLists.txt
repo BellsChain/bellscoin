@@ -101,6 +101,7 @@ add_executable(fuzz
   process_messages.cpp
   protocol.cpp
   psbt.cpp
+  quantum_script.cpp
   random.cpp
   rbf.cpp
   rolling_bloom_filter.cpp
