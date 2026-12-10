@@ -201,6 +201,12 @@ class PSBTQuantumOriginTest(BitcoinTestFramework):
         assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [good, other_tx])
         assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [other_tx, good])
         assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [good, self.spend(w, [coin_5])])
+        # also where they spend the same coin, so that one key has two origins in them
+        same_coin = w.walletcreatefundedpsbt([coin_4], [{self.sink: 0.3}], 0, {"add_inputs": False, "fee_rate": 25})["psbt"]
+        assert_equal(self.origins(same_coin)[0], self.origins(good)[0])
+        same_coin = self.change_record(same_coin, other_index)
+        assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [good, same_coin])
+        assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [same_coin, good])
         # Without the record the wallet writes it again, and the good PSBT is still good
         removed = self.change_record(good, lambda key, value: (None, None))
         assert_equal(self.origins(removed)[0], [[]])
