@@ -125,6 +125,31 @@ struct QuantumEncryptionFailureSetup : EncryptionFailureSetup {
 };
 } // namespace
 
+//! Bells: no address is given when the wallet file cannot record that it is used
+BOOST_FIXTURE_TEST_CASE(new_address_write_failure, QuantumEncryptionFailureSetup)
+{
+    for (const OutputType type : {OutputType::BECH32, OutputType::QUANTUM}) {
+        const auto first{wallet->GetNewDestination(type, "")};
+        BOOST_REQUIRE(first);
+        // The index is written with the descriptor. The first write is that of the pool refill,
+        // which comes before the address is taken.
+        fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTOR, /*match_skip_count=*/1);
+        const auto failed{wallet->GetNewDestination(type, "")};
+        BOOST_CHECK(!fail_db->HasPendingFailure());
+        BOOST_CHECK(!failed);
+        BOOST_CHECK_EQUAL(util::ErrorString(failed).original, "Error: The address could not be recorded in the wallet file");
+        // The address that was not given is the next one
+        const auto second{wallet->GetNewDestination(type, "")};
+        BOOST_REQUIRE(second);
+        BOOST_CHECK(*first != *second);
+        LOCK(wallet->cs_wallet);
+        auto* spkm{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(type, /*internal=*/false))};
+        BOOST_REQUIRE(spkm);
+        LOCK(spkm->cs_desc_man);
+        BOOST_CHECK_EQUAL(spkm->GetWalletDescriptor().GetNext(), 2);
+    }
+}
+
 BOOST_FIXTURE_TEST_CASE(encrypt_wallet_master_key_write_failure, EncryptionFailureSetup)
 {
     AddKey(*wallet, GenerateRandomKey());

@@ -984,7 +984,12 @@ util::Result<CTxDestination> DescriptorScriptPubKeyMan::GetNewDestination(const 
             return util::Error{_("Error: Cannot extract destination from the generated scriptpubkey")}; // shouldn't happen
         }
         IncIndex();
-        WalletBatch(m_storage.GetDatabase()).WriteDescriptor(GetID(), m_wallet_descriptor);
+        // Bells: an address goes out only when the wallet file knows that it is used. Otherwise
+        // the same address would be given again after a restart.
+        if (!WalletBatch(m_storage.GetDatabase()).WriteDescriptor(GetID(), m_wallet_descriptor)) {
+            DecIndex();
+            return util::Error{_("Error: The address could not be recorded in the wallet file")};
+        }
         return dest;
     }
 }
@@ -1351,6 +1356,14 @@ std::vector<WalletDestination> DescriptorScriptPubKeyMan::MarkUnusedAddresses(co
                 ExtractDestination(scripts_temp[0], dest);
                 result.push_back({dest, std::nullopt});
                 IncIndex();
+            }
+            // Bells: the addresses are used whether or not new ones can be made. The refill below
+            // writes the descriptor only when it succeeds, and it cannot in a locked wallet or in
+            // one without the seed where the keys are post-quantum keys: every step of their path
+            // is hardened. So the index is written here, before the refill. A failure stops the
+            // caller before it records the transaction; the index stays advanced in memory.
+            if (!WalletBatch(m_storage.GetDatabase()).WriteDescriptor(GetID(), m_wallet_descriptor)) {
+                throw std::runtime_error(std::string(__func__) + ": writing descriptor failed");
             }
         }
         if (!TopUp()) {
