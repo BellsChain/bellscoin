@@ -77,7 +77,10 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         if other_coins:
             wallet.lockunspent(False, other_coins)
         fee_rate = 25
-        txid = wallet.sendtoaddress(address=self.nodes[0].deriveaddresses(self.outside)[0], amount=Decimal(sats) / COIN, fee_rate=fee_rate)
+        # The wallets of this test have no PQ change descriptor: the change type has to be chosen.
+        paid = wallet.send(outputs=[{self.nodes[0].deriveaddresses(self.outside)[0]: Decimal(sats) / COIN}], fee_rate=fee_rate, change_type="bech32")
+        assert_equal(paid["complete"], True)
+        txid = paid["txid"]
         entry = self.nodes[0].getmempoolentry(txid)
         tx = wallet.gettransaction(txid=txid, verbose=True)
         fee = int(-tx["fee"] * COIN)
@@ -219,7 +222,7 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
 
         self.log.info("The PSBT commands sign a PQ input when the wallet has every key of it")
         coin = self.quantum_coins(restored)[0]
-        psbt = restored.walletcreatefundedpsbt(inputs=[{"txid": coin[0], "vout": coin[1]}], outputs=[{outside_address: Decimal("0.01")}], options={"add_inputs": False, "fee_rate": 25})["psbt"]
+        psbt = restored.walletcreatefundedpsbt(inputs=[{"txid": coin[0], "vout": coin[1]}], outputs=[{outside_address: Decimal("0.01")}], options={"add_inputs": False, "fee_rate": 25, "change_type": "bech32"})["psbt"]
         processed = restored.walletprocesspsbt(psbt)
         assert_equal(processed["complete"], True)
         txid = node.sendrawtransaction(processed["hex"])

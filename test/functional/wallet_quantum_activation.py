@@ -53,7 +53,8 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
         node.createwallet(wallet_name="w")
         w = node.get_wallet_rpc("w")
         coinbase_address = w.getnewaddress()
-        self.generatetoaddress(node, 110, coinbase_address)
+        for _ in range(11):  # in parts: one call for all of them is too long for a slow node
+            self.generatetoaddress(node, 10, coinbase_address)
         assert_equal(self.active(), False)
 
         self.log.info("Before activation: descriptors are made, addresses are not given")
@@ -99,7 +100,7 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
             assert height < 600
             if height < 420:
                 # In parts: one call for all of them is too long for a slow node.
-                self.generatetoaddress(node, min(50, 420 - height), coinbase_address)
+                self.generatetoaddress(node, min(10, 420 - height), coinbase_address)
             else:
                 self.generatetoaddress(node, 1, coinbase_address)
         # The deployment is active for block 432: the wallet gives addresses from the tip 431 on.

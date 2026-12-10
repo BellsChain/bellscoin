@@ -11,6 +11,7 @@
 #include <interfaces/chain.h>
 #include <node/types.h>
 #include <numeric>
+#include <outputtype.h>
 #include <policy/policy.h>
 #include <policy/truc_policy.h>
 #include <primitives/transaction.h>
@@ -26,6 +27,7 @@
 #include <wallet/coincontrol.h>
 #include <wallet/fees.h>
 #include <wallet/receive.h>
+#include <wallet/scriptpubkeyman.h>
 #include <wallet/spend.h>
 #include <wallet/transaction.h>
 #include <wallet/wallet.h>
@@ -1061,6 +1063,43 @@ bool IsDust(const CRecipient& recipient, const CFeeRate& dustRelayFee)
     return ::IsDust(CTxOut(recipient.nAmount, GetScriptForDestination(recipient.dest)), dustRelayFee);
 }
 
+/**
+ * Bells: the post-quantum address type that the change of the selected coins has to have.
+ *
+ * Nothing if no selected coin is a post-quantum coin. Otherwise the address type of the
+ * post-quantum coins: the one that holds more of their value if both types are among them, and
+ * quantum-hybrid if they hold the same. If the wallet has no change descriptor of that type, the
+ * other post-quantum type is taken; if it has none of either, that is an error.
+ */
+static util::Result<std::optional<OutputType>> QuantumChangeType(const CWallet& wallet, const SelectionResult& result) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet)
+{
+    AssertLockHeld(wallet.cs_wallet);
+    CAmount quantum_value{0};
+    CAmount hybrid_value{0};
+    bool found{false};
+    for (const auto& coin : result.GetInputSet()) {
+        std::vector<std::vector<unsigned char>> solutions;
+        if (Solver(coin->txout.scriptPubKey, solutions) != TxoutType::WITNESS_V2_SCRIPTHASH) continue;
+        found = true;
+        // The type comes from the descriptor of the coin. A coin of no descriptor of the wallet counts as quantum.
+        bool hybrid{false};
+        for (ScriptPubKeyMan* spkm : wallet.GetScriptPubKeyMans(coin->txout.scriptPubKey)) {
+            const auto* desc_spkm{dynamic_cast<DescriptorScriptPubKeyMan*>(spkm)};
+            if (!desc_spkm) continue;
+            LOCK(desc_spkm->cs_desc_man);
+            if (desc_spkm->GetWalletDescriptor().descriptor->GetOutputType() == OutputType::QUANTUM_HYBRID) hybrid = true;
+        }
+        (hybrid ? hybrid_value : quantum_value) += coin->txout.nValue;
+    }
+    if (!found) return std::optional<OutputType>{};
+
+    const bool prefer_hybrid{hybrid_value >= quantum_value};
+    for (const OutputType type : {prefer_hybrid ? OutputType::QUANTUM_HYBRID : OutputType::QUANTUM, prefer_hybrid ? OutputType::QUANTUM : OutputType::QUANTUM_HYBRID}) {
+        if (wallet.GetScriptPubKeyMan(type, /*internal=*/true)) return std::optional<OutputType>{type};
+    }
+    return util::Error{_("The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction")};
+}
+
 static util::Result<CreatedTransactionResult> CreateTransactionInternal(
         CWallet& wallet,
         const std::vector<CRecipient>& vecSend,
@@ -1252,6 +1291,22 @@ static util::Result<CreatedTransactionResult> CreateTransactionInternal(
            result.GetTarget(),
            result.GetWaste(),
            result.GetSelectedValue());
+
+    // Bells: the change of post-quantum coins goes to a post-quantum address, unless the change
+    // address or the change type was chosen for this transaction. The change type is needed before
+    // the coins are selected, so the transaction is made once more with the post-quantum type; the
+    // change address reserved above goes back when this call returns.
+    if (!coin_control.m_change_type && std::get_if<CNoDestination>(&coin_control.destChange) && !IsQuantumOutputType(change_type) &&
+        result.GetChange(coin_selection_params.min_viable_change, coin_selection_params.m_change_fee) > 0) {
+        const auto quantum_type{QuantumChangeType(wallet, result)};
+        if (!quantum_type) return util::Error{util::ErrorString(quantum_type)};
+        if (*quantum_type) {
+            wallet.WalletLogPrintf("The transaction spends post-quantum coins: the change type is %s\n", FormatOutputType(**quantum_type));
+            CCoinControl quantum_control{coin_control};
+            quantum_control.m_change_type = **quantum_type;
+            return CreateTransactionInternal(wallet, vecSend, change_pos, quantum_control, sign);
+        }
+    }
 
     // vouts to the payees
     txNew.vout.reserve(vecSend.size() + 1); // + 1 because of possible later insert

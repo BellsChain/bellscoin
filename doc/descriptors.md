@@ -346,6 +346,12 @@ the same seed. `getnewaddress "" quantum falcon-512` gives one address of
 another scheme, and `setquantumscheme falcon-512` makes that scheme the one of
 the address type; both create the descriptor of the scheme if the wallet does
 not have it. `getwalletinfo` lists the schemes in use under `quantum`.
+The change of a transaction that spends coins of these types goes to an
+address of the same type (with coins of both types among the inputs: the type
+that holds more of their value), whatever the other inputs and `-changetype`
+are, unless the change address or the change type is chosen for that
+transaction. A wallet without a change descriptor of these types refuses such
+a transaction until one of the two is chosen.
 The wallet gives no address of these types before the deployment
 `quantum_bells` is active on the block chain: until then anyone could spend
 the coins sent to such an address. When a wallet is encrypted, its post-quantum address types get
