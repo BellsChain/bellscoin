@@ -7,6 +7,7 @@
 #include <coins.h>
 #include <consensus/tx_verify.h>
 #include <crypto/sha256.h>
+#include <hash.h>
 #include <key.h>
 #include <key_io.h>
 #include <outputtype.h>
@@ -1079,6 +1080,138 @@ BOOST_FIXTURE_TEST_CASE(spend_through_mempool_and_block, TestChain100Setup)
         BOOST_CHECK(!m_node.chainman->ActiveChainstate().CoinsTip().HaveCoin(COutPoint{funding.GetHash(), n}));
     }
     BOOST_CHECK(m_node.chainman->ActiveChainstate().CoinsTip().HaveCoin(COutPoint{funding.GetHash(), 3}));
+}
+
+BOOST_FIXTURE_TEST_CASE(vault_with_template_check, TestChain100Setup)
+{
+    // A vault made of what PQ scripts have today: OP_CHECKTEMPLATEVERIFY, a relative lock time, PQ keys.
+    //   vault coin:      the hot key, into the withdrawal transaction only | the cold key, anywhere
+    //   withdrawal coin: the hot key, DELAY blocks after the withdrawal    | the cold key, at once
+    // Whoever steals the hot key can start a withdrawal and nothing else; the cold key takes the coin back.
+    const CScript coinbase_script{CScript() << ToByteVector(coinbaseKey.GetPubKey()) << OP_CHECKSIG};
+    const TestKey hot{MakePQKey(pq::kFalcon512Info)};
+    const TestKey cold{MakePQKey(pq::kMLDSA44Info)};
+    constexpr uint32_t DELAY{10};
+    constexpr uint32_t NO_DELAY{0xfffffffd};
+    const CAmount fee{100'000};
+    const CAmount value{(m_coinbase_txns[0]->vout[0].nValue - fee) / 3};
+
+    const CScript withdrawal_script{CScript() << OP_IF << int64_t{DELAY} << OP_CHECKSEQUENCEVERIFY << OP_DROP << hot.pubkey << OP_CHECKSIG
+                                              << OP_ELSE << cold.pubkey << OP_CHECKSIG << OP_ENDIF};
+    const CTxOut withdrawal_coin{value - fee, OutputScript(withdrawal_script, OP_2)};
+    // The template (BIP 119), computed here: version 2, lock time 0, one input with NO_DELAY, the one output.
+    const uint256 template_hash{[&] {
+        HashWriter sequences, outputs, all;
+        sequences << NO_DELAY;
+        outputs << withdrawal_coin;
+        all << uint32_t{2} << uint32_t{0} << uint32_t{1} << sequences.GetSHA256() << uint32_t{1} << outputs.GetSHA256() << uint32_t{0};
+        return all.GetSHA256();
+    }()};
+    const CScript vault_script{CScript() << OP_IF << ToByteVector(template_hash) << OP_CHECKTEMPLATEVERIFY << OP_DROP << hot.pubkey << OP_CHECKSIG
+                                         << OP_ELSE << cold.pubkey << OP_CHECKSIG << OP_ENDIF};
+    const CTxOut vault_coin{value, OutputScript(vault_script, OP_2)};
+    const CTxOut elsewhere{value - fee, CScript() << OP_0 << Bytes(20, 0x01)};
+    const CTxOut elsewhere_after{value - 2 * fee, CScript() << OP_0 << Bytes(20, 0x01)};
+
+    const auto tip = [&] { return WITH_LOCK(cs_main, return m_node.chainman->ActiveChain().Tip()->GetBlockHash()); };
+    const auto unspent = [&](const COutPoint& coin) { return WITH_LOCK(cs_main, return m_node.chainman->ActiveChainstate().CoinsTip().HaveCoin(coin)); };
+    //! "" when the mempool takes the transaction, or its reason
+    const auto mempool = [&](const CMutableTransaction& tx) -> std::string {
+        LOCK(cs_main);
+        const MempoolAcceptResult result{m_node.chainman->ProcessTransaction(MakeTransactionRef(tx))};
+        return result.m_result_type == MempoolAcceptResult::ResultType::VALID ? "" : result.m_state.GetRejectReason();
+    };
+    //! Whether a block with the transaction becomes the tip
+    const auto block_with = [&](const CMutableTransaction& tx) {
+        const uint256 before{tip()};
+        const CBlock block{CreateAndProcessBlock({tx}, coinbase_script)};
+        BOOST_CHECK(tip() == before || tip() == block.GetHash());
+        return tip() == block.GetHash();
+    };
+    //! Refused by the mempool for this reason, and by a block
+    const auto refused = [&](const CMutableTransaction& tx, const std::string& reason) {
+        BOOST_CHECK_EQUAL(mempool(tx), reason);
+        BOOST_CHECK(!block_with(tx));
+    };
+    //! Taken by the mempool and by a block
+    const auto accepted = [&](const CMutableTransaction& tx) {
+        BOOST_CHECK_EQUAL(mempool(tx), "");
+        BOOST_CHECK(block_with(tx));
+        BOOST_CHECK(!unspent(tx.vin[0].prevout));
+        BOOST_CHECK(unspent(COutPoint{tx.GetHash(), 0}));
+    };
+    //! A spend of a coin with one of the two keys, by the first or the second branch of its script
+    const auto spend = [&](const CScript& script, const CTxOut& coin, const COutPoint& outpoint, const TestKey& key, bool first_branch, uint32_t sequence, const std::vector<CTxOut>& outputs) {
+        Case c{script};
+        c.spent = coin;
+        c.tx.vin[0].prevout = outpoint;
+        c.tx.vin[0].nSequence = sequence;
+        c.tx.nLockTime = 0;
+        c.tx.vout = outputs;
+        c.tx.vin[0].scriptWitness.stack = {c.Sign(key), first_branch ? Bytes{1} : Bytes{}, Bytes(script.begin(), script.end())};
+        return c.tx;
+    };
+    const std::string template_error{"mempool-script-verify-flag-failed (Script failed an OP_CHECKTEMPLATEVERIFY operation)"};
+    const std::string signature_error{"mempool-script-verify-flag-failed (Signature must be zero for failed CHECK(MULTI)SIG operation)"};
+    const std::string delay_error{"mempool-script-verify-flag-failed (Locktime requirement not satisfied)"};
+
+    // Three vault coins
+    const CMutableTransaction funding{CreateValidMempoolTransaction({m_coinbase_txns[0]}, {COutPoint{m_coinbase_txns[0]->GetHash(), 0}}, /*input_height=*/1, {coinbaseKey}, {vault_coin, vault_coin, vault_coin})};
+    BOOST_REQUIRE(block_with(funding));
+    const auto vault = [&](uint32_t n) { return COutPoint{funding.GetHash(), n}; };
+    const auto withdraw = [&](uint32_t n) { return spend(vault_script, vault_coin, vault(n), hot, /*first_branch=*/true, NO_DELAY, {withdrawal_coin}); };
+
+    // 1. The hot key alone takes a vault coin nowhere but into the withdrawal transaction, exactly as fixed
+    refused(spend(vault_script, vault_coin, vault(0), hot, true, NO_DELAY, {elsewhere}), template_error);
+    refused(spend(vault_script, vault_coin, vault(0), hot, true, NO_DELAY, {CTxOut{value - 2 * fee, withdrawal_coin.scriptPubKey}}), template_error);
+    refused(spend(vault_script, vault_coin, vault(0), hot, true, NO_DELAY, {CTxOut{value - 2 * fee, withdrawal_coin.scriptPubKey}, CTxOut{fee, elsewhere.scriptPubKey}}), template_error);
+    // Another sequence number (a lock time of one block, which the coin has reached)
+    refused(spend(vault_script, vault_coin, vault(0), hot, true, 1, {withdrawal_coin}), template_error);
+    {
+        CMutableTransaction other_version{withdraw(0)};
+        other_version.version = 3;
+        // Signed again, so that only the template stands against it
+        Case c{vault_script};
+        c.spent = vault_coin;
+        c.tx = other_version;
+        c.tx.vin[0].scriptWitness.SetNull();
+        other_version.vin[0].scriptWitness.stack[0] = c.Sign(hot);
+        BOOST_CHECK(!block_with(other_version));
+    }
+    // By the branch of the cold key the hot key takes nothing, and the cold key cannot use the branch of the hot key
+    refused(spend(vault_script, vault_coin, vault(0), hot, /*first_branch=*/false, NO_DELAY, {elsewhere}), signature_error);
+    refused(spend(vault_script, vault_coin, vault(0), cold, /*first_branch=*/true, NO_DELAY, {withdrawal_coin}), signature_error);
+    BOOST_CHECK(unspent(vault(0)));
+
+    // 2. The withdrawal, and the hot key after the delay
+    const CMutableTransaction withdrawal{withdraw(0)};
+    accepted(withdrawal);
+    const COutPoint withdrawn{withdrawal.GetHash(), 0};
+    const auto hot_takes = [&](uint32_t sequence) { return spend(withdrawal_script, withdrawal_coin, withdrawn, hot, /*first_branch=*/true, sequence, {elsewhere_after}); };
+    // At once: the lock time of the input stands against it, and without that lock time the script does
+    refused(hot_takes(DELAY), "non-BIP68-final");
+    refused(hot_takes(NO_DELAY), delay_error);
+    refused(hot_takes(0), delay_error);
+    // One block too early: DELAY - 2 blocks on top of the withdrawal, so the next block is the ninth after it
+    mineBlocks(DELAY - 2);
+    refused(hot_takes(DELAY), "non-BIP68-final");
+    // A shorter lock time would be reached, but the script asks for DELAY
+    refused(hot_takes(DELAY - 1), delay_error);
+    BOOST_CHECK(unspent(withdrawn));
+    mineBlocks(1);
+    accepted(hot_takes(DELAY));
+
+    // 3. A withdrawal that the owner did not want: the cold key takes the coin back at once
+    const CMutableTransaction stolen_withdrawal{withdraw(1)};
+    accepted(stolen_withdrawal);
+    const COutPoint to_rescue{stolen_withdrawal.GetHash(), 0};
+    refused(spend(withdrawal_script, withdrawal_coin, to_rescue, hot, /*first_branch=*/false, NO_DELAY, {elsewhere_after}), signature_error);
+    refused(spend(withdrawal_script, withdrawal_coin, to_rescue, cold, /*first_branch=*/true, DELAY, {elsewhere_after}), "non-BIP68-final");
+    accepted(spend(withdrawal_script, withdrawal_coin, to_rescue, cold, /*first_branch=*/false, NO_DELAY, {elsewhere_after}));
+
+    // 4. The cold key takes a vault coin directly, anywhere
+    accepted(spend(vault_script, vault_coin, vault(2), cold, /*first_branch=*/false, NO_DELAY, {elsewhere}));
+    BOOST_CHECK_EQUAL(m_node.mempool->size(), 0U);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
