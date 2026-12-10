@@ -26,6 +26,7 @@
 #include <util/translation.h>
 #include <wallet/coincontrol.h>
 #include <wallet/fees.h>
+#include <wallet/quantum.h>
 #include <wallet/receive.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/spend.h>
@@ -1132,6 +1133,14 @@ static util::Result<CreatedTransactionResult> CreateTransactionInternal(
     const OutputType change_type = wallet.TransactionChangeType(coin_control.m_change_type ? *coin_control.m_change_type : wallet.m_default_change_type, vecSend);
     ReserveDestination reservedest(&wallet, change_type);
     unsigned int outputs_to_subtract_fee_from = 0; // The number of outputs which we are subtracting the fee from
+    // Bells: before the post-quantum output type is in force anyone can spend what is sent to it.
+    // The wallet gives no such address then (GetNewDestination), and it pays to none: not to a
+    // recipient and not as change to an address that the caller names.
+    if (!wallet.IsQuantumActive() &&
+        (IsQuantumDestination(coin_control.destChange) ||
+         std::ranges::any_of(vecSend, [](const CRecipient& recipient) { return IsQuantumDestination(recipient.dest); }))) {
+        return util::Error{QuantumPaymentNotActiveError()};
+    }
     for (const auto& recipient : vecSend) {
         if (IsDust(recipient, wallet.chain().relayDustFee())) {
             return util::Error{_("Transaction amount too small")};

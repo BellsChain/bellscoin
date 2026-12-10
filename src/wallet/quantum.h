@@ -5,6 +5,7 @@
 #ifndef BITCOIN_WALLET_QUANTUM_H
 #define BITCOIN_WALLET_QUANTUM_H
 
+#include <addresstype.h>
 #include <outputtype.h>
 #include <pq/pq_scheme.h>
 #include <pubkey.h>
@@ -24,6 +25,12 @@ inline constexpr uint8_t DEFAULT_QUANTUM_SCHEME{pq::kSchemePrefixMLDSA44};
 
 //! The reason why no address of a post-quantum address type is given before the deployment quantum_bells is active.
 bilingual_str QuantumNotActiveError();
+
+//! The reason why the wallet pays to no post-quantum address before the deployment quantum_bells is active.
+bilingual_str QuantumPaymentNotActiveError();
+
+//! Whether a destination is an address of the post-quantum output type.
+bool IsQuantumDestination(const CTxDestination& dest);
 
 /** The name of a PQ scheme as the wallet writes it: "falcon-512", "ml-dsa-44", ... */
 std::string QuantumSchemeName(uint8_t scheme_prefix);

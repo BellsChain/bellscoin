@@ -45,6 +45,16 @@ bilingual_str QuantumNotActiveError()
     return _("Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them");
 }
 
+bilingual_str QuantumPaymentNotActiveError()
+{
+    return _("Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them");
+}
+
+bool IsQuantumDestination(const CTxDestination& dest)
+{
+    return std::holds_alternative<WitnessV2ScriptHash>(dest);
+}
+
 std::string QuantumSchemeName(uint8_t scheme_prefix)
 {
     const pq::SchemeInfo* info{pq::SchemeFromPrefix(scheme_prefix)};

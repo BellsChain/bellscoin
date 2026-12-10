@@ -18,6 +18,7 @@
 #include <wallet/coincontrol.h>
 #include <wallet/feebumper.h>
 #include <wallet/fees.h>
+#include <wallet/quantum.h>
 #include <wallet/rpc/util.h>
 #include <wallet/spend.h>
 #include <wallet/wallet.h>
@@ -1463,6 +1464,18 @@ RPCMethod sendall()
 
             CMutableTransaction rawTx{ConstructTransaction(options["inputs"], recipient_key_value_pairs, options["locktime"], rbf, coin_control.m_version)};
             LOCK(pwallet->cs_wallet);
+
+            // Bells: as in the other sending commands, nothing goes to a post-quantum address
+            // before the output type is in force.
+            if (!pwallet->IsQuantumActive()) {
+                for (const CTxOut& out : rawTx.vout) {
+                    CTxDestination dest;
+                    ExtractDestination(out.scriptPubKey, dest);
+                    if (IsQuantumDestination(dest)) {
+                        throw JSONRPCError(RPC_WALLET_ERROR, QuantumPaymentNotActiveError().original);
+                    }
+                }
+            }
 
             CAmount total_input_value(0);
             bool send_max{options.exists("send_max") ? options["send_max"].get_bool() : false};
