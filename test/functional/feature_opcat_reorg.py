@@ -33,6 +33,9 @@ from test_framework.util import Binaries, assert_equal
 SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
 # Bells 3.1 has the same deployment under its old name
 SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
+# A block that votes for the deployment: bit 3, where this build has it, and bit 2, where
+# Bells 3.1 has its deployment of the opcodes. With both, the two activate at the same block.
+VOTE = 0x2000000c
 
 
 def deployment_name(node):
@@ -100,7 +103,7 @@ class OpcodeReorgTest(BitcoinTestFramework):
             # hash cannot match the spending transaction after activation.
             coinbase.vout.append(CTxOut(0, CScript([bytes(32), OP_CHECKTEMPLATEVERIFY, OP_DROP, OP_TRUE])))
         block = create_block(int(parent, 16), coinbase, ntime=header["time"] + 1,
-                             version=0x00100100 if auxpow else (0x20000004 if signal else 0x20000000),
+                             version=0x00100100 if auxpow else (VOTE if signal else 0x20000000),
                              txlist=txs, use_auxpow=auxpow)
         block.solve()
         self.headers[block.hash_hex] = {"height": header["height"] + 1, "time": block.nTime}

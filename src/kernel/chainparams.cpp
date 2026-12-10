@@ -151,16 +151,21 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 9576; // 95%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 10080; // one week of blocks
 
-        // OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and OP_CHECKSIGFROMSTACK(VERIFY).
-        // Bells 3.1.1rc2 has this deployment on the same bit from 2026-10-01 to
-        // 2027-04-01 with a minimum height of 1,300,320. Bells 4.0 activates
-        // these opcodes together with the post-quantum rules in one deployment,
-        // and its schedule is not decided: until it is, this build never
-        // starts the deployment on mainnet.
-        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
-        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
-        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
-        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 0;
+        // OP_CAT, OP_CHECKTEMPLATEVERIFY, OP_INTERNALKEY and OP_CHECKSIGFROMSTACK(VERIFY)
+        // together with the post-quantum rules, in one deployment.
+        //
+        // The bit is not the bit 2 of Bells 3.1.1rc2, which has the opcodes alone
+        // on it from 2026-10-01 to 2027-04-01 (and of Bells 3.0, which had taproot
+        // on it): a 3.1 node must not read a vote for this deployment as a vote
+        // for its own. Nothing votes for that one, and it ends without effect.
+        //
+        // A deployment becomes active at the start of a period only. 1,421,280
+        // (141 * 10,080) is the first period start at or after height 1,420,691,
+        // the minimum that was chosen.
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 3;
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = 1798156800; // 2026-12-25 00:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = 1861315200; // 2028-12-25 00:00:00 UTC
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 1421280;
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 9576; // 95%
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].period = 10080;
 
@@ -261,7 +266,9 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 180; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 240;
 
-        // As in Bells 3.1. The window is over; what it led to is in the chain.
+        // As in Bells 3.1, bit 2 and not the bit of mainnet. The window is over; what
+        // it led to is in the chain, and a node finds it there by this bit: the
+        // deployment is active on testnet from height 373,680.
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = 1747267200; // 2025-05-15 00:00:00 UTC
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = 1772658000; // 2026-03-04 21:00:00 UTC
@@ -504,8 +511,9 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 108; // 75%
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 144; // Faster than normal for regtest (144 instead of 2016)
 
-        // Active from the first block, as in Bells 3.1; -vbparams=quantum_bells:... gives another schedule
-        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 2;
+        // Active from the first block, as in Bells 3.1; -vbparams=quantum_bells:... gives another schedule.
+        // The bit of mainnet, so that a test with a schedule votes as mainnet does.
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].bit = 3;
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 0;

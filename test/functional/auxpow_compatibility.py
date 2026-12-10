@@ -42,6 +42,9 @@ BELLS3_BASE_VERSION = 280000
 SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
 # Bells 3.1 has the same deployment under its old name
 SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
+# A block that votes for the deployment: bit 3, where this build has it, and bit 2, where
+# Bells 3.1 has its deployment of the opcodes. With both, the two activate at the same block.
+VOTE = 0x2000000c
 # The height the deployment is active from with this schedule
 ACTIVATION_HEIGHT = 432
 
@@ -210,7 +213,7 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         self.log.info("%s: child/parent versions and chain IDs", phase)
         for aux in (False, True):
             for chain_id in range(32):
-                version = 0x20000004 | (chain_id << 16) | (0x100 if aux else 0)
+                version = VOTE | (chain_id << 16) | (0x100 if aux else 0)
                 label = f"{phase}-child-{int(aux)}-{chain_id}"
                 self.acceptance(label, self.block(label, version), chain_id == 16 if aux else chain_id in (0, 16))
         for version, expected in [(0, True), (1, True), (2, True), (3, True), (4, True),
@@ -384,7 +387,7 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
                           " (with the witness-cache defect)" if self.reference_has_witness_cache_defect else "")
             while self.nodes[1].getblockcount() < ACTIVATION_HEIGHT - 2:
                 height = self.nodes[1].getblockcount() + 1
-                block = self.block(f"setup-{height}", 0x20000004 if 144 <= height < 288 else 0x20000000)
+                block = self.block(f"setup-{height}", VOTE if 144 <= height < 288 else 0x20000000)
                 assert_equal(block_bytes(block), block.serialize())
                 assert_equal(self.submit("setup", block)["accepted"], [True, True])
             scheduled = self.nodes if self.reference_has_schedule else self.nodes[1:]

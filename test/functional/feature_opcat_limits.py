@@ -47,6 +47,9 @@ BUDGET_ERROR = "Too much signature validation relative to witness weight"
 SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
 # Bells 3.1 has the same deployment under its old name
 SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
+# A block that votes for the deployment: bit 3, where this build has it, and bit 2, where
+# Bells 3.1 has its deployment of the opcodes. With both, the two activate at the same block.
+VOTE = 0x2000000c
 
 
 def deployment(node):
@@ -250,7 +253,7 @@ class OpcodeLimitsTest(BitcoinTestFramework):
         if coinbase is None:
             coinbase = create_coinbase(height, extra_output_script=CScript([OP_RETURN, label.encode()]))
         block = create_block(int(tip, 16), coinbase, ntime=node.getblockheader(tip)["time"] + 1,
-                             version=0x20000004 if 144 <= height < 288 else 0x20000000, txlist=txs)
+                             version=VOTE if 144 <= height < 288 else 0x20000000, txlist=txs)
         if any(not tx.wit.is_null() for tx in txs):
             add_witness_commitment(block)
         block.solve()

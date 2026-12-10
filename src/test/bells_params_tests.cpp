@@ -16,6 +16,7 @@
 #include <kernel/chainparams.h>
 #include <netaddress.h>
 #include <pow.h>
+#include <primitives/pureheader.h>
 #include <protocol.h>
 #include <pubkey.h>
 #include <streams.h>
@@ -263,11 +264,12 @@ BOOST_AUTO_TEST_CASE(opcat_deployment)
     using Consensus::BIP9Deployment;
     const auto pos{Consensus::DEPLOYMENT_QUANTUM_BELLS};
     BOOST_CHECK_EQUAL(VersionBitsDeploymentInfo[pos].name, "quantum_bells");
-    // Bit 2, as in Bells 3.1 (in 3.0 it was the bit of the taproot deployment)
+    // Mainnet and regtest vote on bit 3. Testnet (and the signet parameters, which no node
+    // can select) keep bit 2 of Bells 3.1: their chain has its votes on that bit.
     for (const auto chain : {ChainType::MAIN, ChainType::TESTNET, ChainType::SIGNET, ChainType::REGTEST}) {
         const auto params{CreateChainParams(*m_node.args, chain)};
         const BIP9Deployment& deployment{params->GetConsensus().vDeployments[pos]};
-        BOOST_CHECK_EQUAL(deployment.bit, 2);
+        BOOST_CHECK_EQUAL(deployment.bit, chain == ChainType::MAIN || chain == ChainType::REGTEST ? 3 : 2);
         // A deployment can only become active at the start of a period
         BOOST_CHECK_EQUAL(deployment.min_activation_height % deployment.period, 0U);
     }
@@ -280,29 +282,119 @@ BOOST_AUTO_TEST_CASE(opcat_deployment)
         BOOST_CHECK(cache.IsActiveAfter(nullptr, params->GetConsensus(), pos));
     }
 
-    // Mainnet: the schedule of Bells 4.0 is not decided, and until it is the
-    // deployment never starts, whatever the blocks signal. The times are
-    // inside the window that Bells 3.1.1rc2 has (2026-10-01 to 2027-04-01).
+    // Mainnet: votes from 2026-12-25 to 2028-12-25, 9576 of 10,080 blocks, not active
+    // before height 1,421,280.
     {
         const auto params{CreateChainParams(*m_node.args, ChainType::MAIN)};
         const Consensus::Params& consensus{params->GetConsensus()};
         const BIP9Deployment& deployment{consensus.vDeployments[pos]};
-        BOOST_CHECK_EQUAL(deployment.nStartTime, BIP9Deployment::NEVER_ACTIVE);
+        BOOST_CHECK_EQUAL(deployment.nStartTime, 1798156800);
+        BOOST_CHECK_EQUAL(deployment.nTimeout, 1861315200);
+        BOOST_CHECK_EQUAL(deployment.min_activation_height, 1421280);
         BOOST_CHECK_EQUAL(deployment.period, 10080U);
         BOOST_CHECK_EQUAL(deployment.threshold, 9576U);
+        // The first period start at or after the height that was chosen
+        BOOST_CHECK_GE(deployment.min_activation_height, 1420691);
+        BOOST_CHECK_LT(deployment.min_activation_height - 1420691, static_cast<int>(deployment.period));
+        // The auxpow flag and the chain ID 16: mainnet blocks have the version 0x20100100
+        const int32_t MERGE_MINED{0x00100100};
+        // Not a bit that Bells 3.x has a deployment on, and not one of the merged mining fields
+        BOOST_CHECK(deployment.bit != 2 && deployment.bit != 28);
+        BOOST_CHECK_EQUAL(CPureBlockHeader::GetBaseVersion(VERSIONBITS_TOP_BITS | (1 << deployment.bit) | MERGE_MINED),
+                          VERSIONBITS_TOP_BITS | (1 << deployment.bit));
+
         const int period{static_cast<int>(deployment.period)};
-        CBlockIndex anchor;
-        anchor.nHeight = 1300320 - 4 * period - 1;
-        anchor.nTime = 1790812800 - 1;
-        anchor.nVersion = VERSIONBITS_TOP_BITS | (1 << deployment.bit);
-        auto blocks{SignalingBlocks(anchor, 4 * period, deployment.bit, 1790812800 + 60)};
-        VersionBitsCache cache;
-        for (int i = period - 1; i < 4 * period; i += period) {
-            BOOST_CHECK_EQUAL(cache.Info(blocks[i], consensus, pos).next_state, "failed");
-            BOOST_CHECK(!cache.IsActiveAfter(&blocks[i], consensus, pos));
-            BOOST_CHECK_EQUAL(cache.ComputeBlockVersion(&blocks[i], consensus) & (1 << deployment.bit), 0);
+        const int min_height{deployment.min_activation_height};
+        const auto next_state{[&](const std::vector<CBlockIndex>& blocks, int n) {
+            VersionBitsCache cache;
+            return cache.Info(blocks[(n + 1) * period - 1], consensus, pos).next_state;
+        }};
+
+        // Four periods that end right before the minimum height, every block with the
+        // bit: started, locked in, held back by the minimum height, active.
+        {
+            CBlockIndex anchor;
+            anchor.nHeight = min_height - 4 * period - 1;
+            anchor.nTime = deployment.nStartTime - 1;
+            anchor.nVersion = VERSIONBITS_TOP_BITS | (1 << deployment.bit);
+            auto blocks{SignalingBlocks(anchor, 4 * period, deployment.bit, deployment.nStartTime + 60)};
+            BOOST_REQUIRE_LT(blocks.back().GetBlockTime(), deployment.nTimeout);
+            VersionBitsCache cache;
+            BOOST_CHECK_EQUAL(cache.Info(anchor, consensus, pos).next_state, "defined");
+            // Not started: a block does not vote yet
+            BOOST_CHECK_EQUAL(cache.ComputeBlockVersion(&anchor, consensus) & (1 << deployment.bit), 0);
+            const std::string expected[]{"started", "locked_in", "locked_in", "active"};
+            for (int n = 0; n < 4; ++n) {
+                const CBlockIndex& last_of_period{blocks[(n + 1) * period - 1]};
+                BOOST_CHECK_EQUAL(cache.Info(last_of_period, consensus, pos).next_state, expected[n]);
+                BOOST_CHECK_EQUAL(cache.IsActiveAfter(&last_of_period, consensus, pos), n == 3);
+                // Blocks vote while the deployment is started or locked in, and never with bit 2
+                const int32_t version{cache.ComputeBlockVersion(&last_of_period, consensus)};
+                BOOST_CHECK_EQUAL((version & (1 << deployment.bit)) != 0, n < 3);
+                BOOST_CHECK_EQUAL(version & (1 << 2), 0);
+            }
+            BOOST_CHECK_EQUAL(blocks.back().nHeight + 1, min_height);
         }
-        BOOST_CHECK_EQUAL(blocks.back().nHeight + 1, 1300320);
+
+        // The same blocks with bit 2 in place of the bit, as a miner with Bells 3.1 votes:
+        // no vote. The deployment stays started.
+        {
+            CBlockIndex anchor;
+            anchor.nHeight = min_height - 4 * period - 1;
+            anchor.nTime = deployment.nStartTime - 1;
+            auto blocks{SignalingBlocks(anchor, 4 * period, /*bit=*/2, deployment.nStartTime + 60)};
+            for (int n = 0; n < 4; ++n) BOOST_CHECK_EQUAL(next_state(blocks, n), "started");
+        }
+
+        // One vote less than the threshold in a period is not enough, the threshold is;
+        // the vote of a merge-mined block counts (bit 8 and the chain ID in the version),
+        // a version without the marker of version bits does not.
+        for (const int missing : {1, 0}) {
+            CBlockIndex anchor;
+            anchor.nHeight = min_height - 4 * period - 1;
+            anchor.nTime = deployment.nStartTime - 1;
+            auto blocks{SignalingBlocks(anchor, 4 * period, deployment.bit, deployment.nStartTime + 60)};
+            const int no_votes{period - static_cast<int>(deployment.threshold) + missing};
+            for (int n = 1; n < 4; ++n) {
+                for (int i = 0; i < period; ++i) {
+                    CBlockIndex& block{blocks[n * period + i]};
+                    if (i < no_votes) {
+                        // every second one of them with the bit and without the marker
+                        block.nVersion = i % 2 ? VERSIONBITS_TOP_BITS : (MERGE_MINED | (1 << deployment.bit));
+                    } else {
+                        block.nVersion |= MERGE_MINED;
+                    }
+                }
+            }
+            BOOST_CHECK_EQUAL(next_state(blocks, 0), "started");
+            BOOST_CHECK_EQUAL(next_state(blocks, 1), missing ? "started" : "locked_in");
+            BOOST_CHECK_EQUAL(next_state(blocks, 3), missing ? "started" : "active");
+        }
+
+        // Votes before the start time do not count
+        {
+            CBlockIndex anchor;
+            anchor.nHeight = 1350720 - 1;
+            anchor.nTime = deployment.nStartTime - 3 * period * 60;
+            auto blocks{SignalingBlocks(anchor, 2 * period, deployment.bit, anchor.nTime + 60)};
+            BOOST_REQUIRE_LT(blocks.back().GetBlockTime(), deployment.nStartTime);
+            for (int n = 0; n < 2; ++n) BOOST_CHECK_EQUAL(next_state(blocks, n), "defined");
+        }
+
+        // Without enough votes the deployment fails at the timeout and stays failed, whatever
+        // the blocks say afterwards
+        {
+            CBlockIndex anchor;
+            anchor.nHeight = 2 * min_height - 1;
+            anchor.nTime = deployment.nStartTime - 1;
+            auto blocks{SignalingBlocks(anchor, 4 * period, deployment.bit, deployment.nTimeout - 3 * period * 60 + 3600)};
+            // the two periods in which votes count do not vote; the second ends after the timeout
+            for (int i = period; i < 3 * period; ++i) blocks[i].nVersion = VERSIONBITS_TOP_BITS;
+            BOOST_REQUIRE_LT(blocks[2 * period - 1].GetMedianTimePast(), deployment.nTimeout);
+            BOOST_REQUIRE_GE(blocks[3 * period - 1].GetMedianTimePast(), deployment.nTimeout);
+            const std::string expected[]{"started", "started", "failed", "failed"};
+            for (int n = 0; n < 4; ++n) BOOST_CHECK_EQUAL(next_state(blocks, n), expected[n]);
+        }
     }
 
     // Testnet: the schedule of Bells 3.1
