@@ -17,7 +17,10 @@
 #include <util/bip32.h>
 #include <util/translation.h>
 #include <wallet/context.h>
+#include <pq/pqhd_kdf.h>
+#include <random.h>
 #include <wallet/export.h>
+#include <wallet/quantum.h>
 #include <wallet/receive.h>
 #include <wallet/rpc/util.h>
 #include <wallet/wallet.h>
@@ -738,17 +741,128 @@ RPCMethod gethdkeys()
     };
 }
 
+/** Bells: createwalletdescriptor for the address types quantum and quantum-hybrid. */
+static UniValue CreateQuantumWalletDescriptors(CWallet& wallet, OutputType type, const std::vector<bool>& internals, const UniValue& options) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet)
+{
+    AssertLockHeld(wallet.cs_wallet);
+    if (wallet.IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS)) {
+        throw JSONRPCError(RPC_WALLET_ERROR, "Error: Private keys are disabled for this wallet");
+    }
+    if (wallet.IsWalletFlagSet(WALLET_FLAG_EXTERNAL_SIGNER)) {
+        throw JSONRPCError(RPC_WALLET_ERROR, "Error: A wallet with an external signer cannot hold PQ keys");
+    }
+
+    // The scheme: as asked for, or the one this address type already uses, or the default.
+    std::optional<uint8_t> scheme;
+    if (!options["scheme"].isNull()) {
+        scheme = ParseQuantumScheme(options["scheme"].get_str());
+        if (!scheme) {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("Unknown PQ scheme '%s'. Options are %s", options["scheme"].get_str(), FormatAllQuantumSchemes()));
+        }
+    }
+    for (const bool internal : {false, true}) {
+        if (!scheme) scheme = wallet.GetActiveQuantumScheme(type, internal);
+    }
+    if (!scheme) scheme = DEFAULT_QUANTUM_SCHEME;
+
+    // The seed: as asked for, or the one of the active PQ descriptors, or the only one of the wallet, or a new one.
+    uint256 seed_id;
+    CKeyingMaterial seed;
+    bool seed_created{false};
+    if (!options["seedid"].isNull()) {
+        const auto parsed{uint256::FromHex(options["seedid"].get_str())};
+        if (!parsed) throw JSONRPCError(RPC_INVALID_PARAMETER, "seedid must be 64 hex characters");
+        seed_id = *parsed;
+    } else {
+        std::set<uint256> ids{wallet.GetQuantumSeedIDs(/*active_only=*/true)};
+        if (ids.empty()) ids = wallet.GetQuantumSeedIDs(/*active_only=*/false);
+        if (ids.size() > 1) {
+            throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Unable to determine which seed of PQ keys to use. Please specify with 'seedid'");
+        }
+        if (ids.empty()) {
+            seed.resize(32);
+            GetStrongRandBytes(seed);
+            seed_id = pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32});
+            seed_created = true;
+        } else {
+            seed_id = *ids.begin();
+        }
+    }
+    if (!seed_created) {
+        std::optional<CKeyingMaterial> known{wallet.GetQuantumSeed(seed_id)};
+        if (!known) throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, strprintf("The seed %s is not known to the wallet", seed_id.ToString()));
+        seed = std::move(*known);
+    }
+
+    // The HD key, for the secp256k1 keys of quantum-hybrid.
+    std::optional<CExtKey> hdkey;
+    if (type == OutputType::QUANTUM_HYBRID) {
+        CExtPubKey xpub;
+        if (options["hdkey"].isNull()) {
+            const std::set<CExtPubKey> active_xpubs{wallet.GetActiveHDPubKeysOfDefaultTypes()};
+            if (active_xpubs.size() != 1) {
+                throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Unable to determine which HD key to use from active descriptors. Please specify with 'hdkey'");
+            }
+            xpub = *active_xpubs.begin();
+        } else {
+            xpub = DecodeExtPubKey(options["hdkey"].get_str());
+            if (!xpub.pubkey.IsValid()) {
+                throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Unable to parse HD key. Please provide a valid xpub");
+            }
+        }
+        std::optional<CKey> key{wallet.GetKey(xpub.pubkey.GetID())};
+        if (!key) {
+            throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, strprintf("Private key for %s is not known", EncodeExtPubKey(xpub)));
+        }
+        hdkey.emplace(xpub, *key);
+    } else if (!options["hdkey"].isNull()) {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "'hdkey' is not used for the address type quantum");
+    }
+
+    // The first descriptor of an address type gives its addresses. A later one, of another
+    // scheme, is used when its scheme is asked for.
+    std::vector<CWallet::QuantumDescriptorKind> kinds;
+    for (const bool internal : internals) kinds.push_back({type, internal, *scheme});
+    const auto created{wallet.CreateQuantumScriptPubKeyMans(seed_id, seed, kinds, hdkey ? &*hdkey : nullptr, CWallet::QuantumActivation::IF_NONE)};
+    if (!created) throw JSONRPCError(RPC_WALLET_ERROR, util::ErrorString(created).original);
+    const std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>>& spkms{*created};
+    if (spkms.empty()) {
+        throw JSONRPCError(RPC_WALLET_ERROR, "Descriptor already exists");
+    }
+
+    UniValue descs{UniValue::VARR};
+    for (const auto& spkm : spkms) {
+        std::string desc_str;
+        const bool ok{spkm.get().GetDescriptorString(desc_str, false)};
+        CHECK_NONFATAL(ok);
+        descs.push_back(desc_str);
+    }
+    UniValue out{UniValue::VOBJ};
+    out.pushKV("descs", std::move(descs));
+    out.pushKV("scheme", QuantumSchemeName(*scheme));
+    out.pushKV("seedid", seed_id.ToString());
+    out.pushKV("seed_created", seed_created);
+    return out;
+}
+
 static RPCMethod createwalletdescriptor()
 {
     return RPCMethod{"createwalletdescriptor",
         "Creates the wallet's descriptor for the given address type. "
-        "The address type must be one that the wallet does not already have a descriptor for."
+        "The address type must be one that the wallet does not already have a descriptor for.\n"
+        "For the address types \"quantum\" and \"quantum-hybrid\" the keys come from a seed of post-quantum keys. "
+        "If the wallet has no such seed, one is created: earlier backups of the wallet do not contain it, "
+        "so make a new backup. The first descriptor of such an address type becomes the one that gives its "
+        "addresses; a descriptor of another scheme can be added next to it. The wallet does not search the "
+        "block chain for earlier payments to the new keys: use rescanblockchain for that."
         + HELP_REQUIRING_PASSPHRASE,
         {
             {"type", RPCArg::Type::STR, RPCArg::Optional::NO, "The address type the descriptor will produce. Options are " + FormatAllOutputTypes() + "."},
             {"options", RPCArg::Type::OBJ_NAMED_PARAMS, RPCArg::Optional::OMITTED, "", {
                 {"internal", RPCArg::Type::BOOL, RPCArg::DefaultHint{"Both external and internal will be generated unless this parameter is specified"}, "Whether to only make one descriptor that is internal (if parameter is true) or external (if parameter is false)"},
                 {"hdkey", RPCArg::Type::STR, RPCArg::DefaultHint{"The HD key used by all other active descriptors"}, "The HD key that the wallet knows the private key of, listed using 'gethdkeys', to use for this descriptor's key"},
+                {"scheme", RPCArg::Type::STR, RPCArg::DefaultHint{"The scheme this address type already uses in the wallet, else \"" + QuantumSchemeName(DEFAULT_QUANTUM_SCHEME) + "\""}, "For the post-quantum address types: the signature scheme. Options are " + FormatAllQuantumSchemes() + ". The keys of the key pool are derived at once, which takes about a minute for two descriptors of \"falcon-1024\" with the default key pool."},
+                {"seedid", RPCArg::Type::STR_HEX, RPCArg::DefaultHint{"The seed of the active post-quantum descriptors, else the only seed in the wallet, else a new one"}, "For the post-quantum address types: the id of the seed, which the wallet must hold, to derive the keys from"},
             }},
         },
         RPCResult{
@@ -756,7 +870,10 @@ static RPCMethod createwalletdescriptor()
             {
                 {RPCResult::Type::ARR, "descs", "The public descriptors that were added to the wallet",
                     {{RPCResult::Type::STR, "", ""}}
-                }
+                },
+                {RPCResult::Type::STR, "scheme", /*optional=*/true, "For the post-quantum address types: the signature scheme of the descriptors"},
+                {RPCResult::Type::STR_HEX, "seedid", /*optional=*/true, "For the post-quantum address types: the id of the seed of the keys"},
+                {RPCResult::Type::BOOL, "seed_created", /*optional=*/true, "For the post-quantum address types: whether this call created the seed. If true, make a new backup of the wallet"},
             },
         },
         RPCExamples{
@@ -772,11 +889,6 @@ static RPCMethod createwalletdescriptor()
             if (!output_type) {
                 throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, strprintf("Unknown address type '%s'", request.params[0].get_str()));
             }
-            // Bells: the keys of the PQ address types do not come from the HD key of the wallet.
-            if (IsQuantumOutputType(*output_type)) {
-                throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, strprintf("Descriptors of the address type '%s' cannot be created with this command", request.params[0].get_str()));
-            }
-
             UniValue options{request.params[1].isNull() ? UniValue::VOBJ : request.params[1]};
             UniValue internal_only{options["internal"]};
             UniValue hdkey{options["hdkey"]};
@@ -791,6 +903,14 @@ static RPCMethod createwalletdescriptor()
 
             LOCK(pwallet->cs_wallet);
             EnsureWalletIsUnlocked(*pwallet);
+
+            // Bells: the keys of the PQ address types come from a seed of their own.
+            if (IsQuantumOutputType(*output_type)) {
+                return CreateQuantumWalletDescriptors(*pwallet, *output_type, internals, options);
+            }
+            if (!options["scheme"].isNull() || !options["seedid"].isNull()) {
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "'scheme' and 'seedid' are used for the address types quantum and quantum-hybrid only");
+            }
 
             CExtPubKey xpub;
             if (hdkey.isNull()) {

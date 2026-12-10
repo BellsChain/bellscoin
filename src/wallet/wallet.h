@@ -1063,6 +1063,12 @@ public:
     //! Setup new descriptors or seed for new address generation
     void SetupWalletGeneration() EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
+    //! Bells: the ids of all descriptors of the wallet.
+    std::set<uint256> GetScriptPubKeyManIDs() const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: take the descriptors out of the wallet that are not in the list. For descriptors that
+    //! were made and could not be saved: the keys of addresses they gave out would be lost.
+    void DropScriptPubKeyMansExcept(const std::set<uint256>& saved_ids) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+
     //! Return the DescriptorScriptPubKeyMan for a WalletDescriptor if it is already in the wallet
     DescriptorScriptPubKeyMan* GetDescriptorScriptPubKeyMan(const WalletDescriptor& desc) const;
 
@@ -1109,6 +1115,51 @@ public:
     //! Find the private key for the given key id from the wallet's descriptors, if available
     //! Returns nullopt when no descriptor has the key or if the wallet is locked.
     std::optional<CKey> GetKey(const CKeyID& keyid) const;
+
+    //! Bells: the ids of the seeds of PQ keys that descriptors of the wallet hold; with active_only,
+    //! those of the active descriptors of the PQ address types.
+    std::set<uint256> GetQuantumSeedIDs(bool active_only) const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: a seed of PQ keys that a descriptor of the wallet holds. Nothing when the wallet is locked.
+    std::optional<CKeyingMaterial> GetQuantumSeed(const uint256& seed_id) const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: the PQ scheme of the active descriptor of a PQ address type, if there is one.
+    std::optional<uint8_t> GetActiveQuantumScheme(OutputType type, bool internal) const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: the HD keys of the active descriptors of the address types that every wallet has. The
+    //! active PQ descriptors are left out: after encryption they may still have the key from before.
+    std::set<CExtPubKey> GetActiveHDPubKeysOfDefaultTypes() const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: a descriptor that the wallet makes for a PQ address type: receive or change side, and scheme.
+    struct QuantumDescriptorKind {
+        OutputType type;
+        bool internal;
+        uint8_t scheme;
+    };
+    //! Bells: whether a new PQ descriptor becomes the one that gives the addresses of its type.
+    enum class QuantumActivation {
+        NO,
+        IF_NONE, //!< If the address type has no active descriptor on that side
+        ALWAYS,
+    };
+    //! Bells: the PQ address types that the wallet gives addresses of, from descriptors with a seed and one scheme.
+    std::vector<QuantumDescriptorKind> GetActiveQuantumTypes() const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: make the descriptors of a seed for PQ address types (see GenerateQuantumWalletDescriptor),
+     * with their keys. Those the wallet has already are left out. All of it is saved in one database
+     * transaction: when that fails, the wallet has none of them. The wallet must be unlocked.
+     * master_key is the HD key for quantum-hybrid. Returns the new descriptors.
+     */
+    util::Result<std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>>> CreateQuantumScriptPubKeyMans(const uint256& seed_id, const CKeyingMaterial& seed, const std::vector<QuantumDescriptorKind>& kinds, const CExtKey* master_key, QuantumActivation activation) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: give the listed PQ address types descriptors of a new seed, and make these active.
+     * Used when a wallet that is not blank is encrypted: the seed it had was stored unencrypted
+     * until then. The descriptors of the old seed stay in the wallet. quantum-hybrid needs the wallet to have
+     * one HD key, to take the secp256k1 keys from. Throws std::runtime_error.
+     */
+    void RenewQuantumDescriptors(const std::vector<QuantumDescriptorKind>& kinds) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: the descriptor of the wallet for a PQ address type, a seed and a scheme. It is
+     * created if the wallet does not have it (see CreateQuantumScriptPubKeyMans); it is not
+     * made active.
+     */
+    util::Result<std::reference_wrapper<DescriptorScriptPubKeyMan>> SetupQuantumScriptPubKeyMan(const uint256& seed_id, const CKeyingMaterial& seed, uint8_t scheme_prefix, OutputType type, bool internal, const CExtKey* master_key) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     //! Reconstruct the extended private key for an HD xpub. Returns nullopt when
     //! no descriptor has the private key, or the wallet is locked.

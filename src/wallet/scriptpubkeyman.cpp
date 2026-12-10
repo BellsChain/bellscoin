@@ -9,6 +9,7 @@
 #include <key_io.h>
 #include <node/types.h>
 #include <outputtype.h>
+#include <pq/pq_scheme.h>
 #include <pq/pqhd_kdf.h>
 #include <script/descriptor.h>
 #include <script/script.h>
@@ -1139,6 +1140,44 @@ QuantumSeedMap DescriptorScriptPubKeyMan::GetQuantumSeeds() const
         return seeds;
     }
     return m_map_quantum_seeds;
+}
+
+std::set<uint256> DescriptorScriptPubKeyMan::GetQuantumSeedIDs() const
+{
+    LOCK(cs_desc_man);
+    std::set<uint256> ids;
+    for (const auto& [seed_id, _] : m_map_quantum_seeds) ids.insert(seed_id);
+    for (const auto& [seed_id, _] : m_map_crypted_quantum_seeds) ids.insert(seed_id);
+    return ids;
+}
+
+std::optional<CKeyingMaterial> DescriptorScriptPubKeyMan::GetQuantumSeed(const uint256& seed_id) const
+{
+    LOCK(cs_desc_man);
+    QuantumSeedMap seeds{GetQuantumSeeds()};
+    const auto it{seeds.find(seed_id)};
+    if (it == seeds.end()) return std::nullopt;
+    return std::move(it->second);
+}
+
+std::optional<uint8_t> DescriptorScriptPubKeyMan::GetQuantumScheme() const
+{
+    LOCK(cs_desc_man);
+    if (m_wallet_descriptor.GetEnd() <= m_wallet_descriptor.GetStart()) return std::nullopt;
+    FlatSigningProvider out;
+    std::vector<CScript> scripts;
+    if (!m_wallet_descriptor.descriptor->ExpandFromCache(m_wallet_descriptor.GetStart(), m_wallet_descriptor.cache, scripts, out)) return std::nullopt;
+    std::optional<uint8_t> scheme;
+    for (const auto& [_, script] : out.scripts) {
+        for (const auto& key : SolveQuantumScript(script).keys) {
+            if (key.empty()) continue;
+            const pq::SchemeInfo* info{pq::SchemeFromPrefix(key[0])};
+            if (!info || key.size() != 1 + info->pubkey_bytes) continue; // a secp256k1 key
+            if (scheme && *scheme != key[0]) return std::nullopt;
+            scheme = key[0];
+        }
+    }
+    return scheme;
 }
 
 FlatSigningProvider DescriptorScriptPubKeyMan::GetMasterProvider() const

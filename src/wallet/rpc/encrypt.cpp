@@ -231,7 +231,9 @@ RPCMethod encryptwallet()
                 "** IMPORTANT **\n"
                 "For security reasons, the encryption process will generate a new HD seed, resulting\n"
                 "in the creation of a fresh set of active descriptors. Therefore, it is crucial to\n"
-                "securely back up the newly generated wallet file using the backupwallet RPC.\n",
+                "securely back up the newly generated wallet file using the backupwallet RPC.\n"
+                "A wallet that gives addresses of the post-quantum types gets a new seed of post-quantum keys\n"
+                "and new active descriptors for these types in the same way. A blank wallet keeps the keys it has.\n",
                 {
                     {"passphrase", RPCArg::Type::STR, RPCArg::Optional::NO, "The pass phrase to encrypt the wallet with. It must be at least 1 character, but should be long."},
                 },

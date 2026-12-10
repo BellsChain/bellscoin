@@ -389,6 +389,13 @@ public:
     std::optional<CKey> GetKey(const CKeyID& keyid) const EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
     bool HaveCryptedKeys() const override;
 
+    //! Bells: the ids of the seeds of PQ keys that this descriptor holds. Known also when the wallet is locked.
+    std::set<uint256> GetQuantumSeedIDs() const;
+    //! Bells: a seed of PQ keys, if this descriptor holds it and the wallet is not locked.
+    std::optional<CKeyingMaterial> GetQuantumSeed(const uint256& seed_id) const;
+    //! Bells: the scheme of the PQ keys of the scripts of this descriptor, if they are of one scheme.
+    std::optional<uint8_t> GetQuantumScheme() const;
+
     unsigned int GetKeyPoolSize() const override;
 
     int64_t GetTimeFirstKey() const override;

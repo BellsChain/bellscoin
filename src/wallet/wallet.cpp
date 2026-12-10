@@ -31,6 +31,7 @@
 #include <outputtype.h>
 #include <policy/feerate.h>
 #include <policy/truc_policy.h>
+#include <pq/pqhd_kdf.h>
 #include <primitives/block.h>
 #include <primitives/transaction.h>
 #include <psbt.h>
@@ -66,6 +67,7 @@
 #include <wallet/crypter.h>
 #include <wallet/db.h>
 #include <wallet/external_signer_scriptpubkeyman.h>
+#include <wallet/quantum.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/transaction.h>
 #include <wallet/types.h>
@@ -920,8 +922,17 @@ bool CWallet::EncryptWallet(const SecureString& strWalletPassphrase)
         // The wallet is encrypted from here on, also when the new keys cannot be created. It is
         // locked and its file is rewritten in either case, and the failure is reported after that.
         const bool had_keys{!m_spk_managers.empty()};
+        // Bells: the seed of PQ keys was stored unencrypted until now, as the HD key was. The PQ
+        // address types that the wallet gives addresses of get descriptors of a new seed, too.
+        // Not in a blank wallet, which gets no new keys of any kind here.
+        const std::vector<QuantumDescriptorKind> quantum_types{IsWalletFlagSet(WALLET_FLAG_BLANK_WALLET) ? std::vector<QuantumDescriptorKind>{} : GetActiveQuantumTypes()};
         try {
             SetupWalletGeneration();
+            try {
+                RenewQuantumDescriptors(quantum_types);
+            } catch (const std::exception& e) {
+                throw std::runtime_error(strprintf("the post-quantum address types: %s", e.what()));
+            }
         } catch (const std::exception& e) {
             new_keys_error = e.what();
         }
@@ -3758,8 +3769,7 @@ void CWallet::SetupWalletGeneration()
     // The new descriptors are saved in one database transaction. When it fails, nothing of them
     // is on disk, and the wallet must not go on with them in memory: the keys of the addresses
     // it then gave out would be lost when it is closed.
-    std::set<uint256> saved_ids;
-    for (const auto& [id, _] : m_spk_managers) saved_ids.insert(id);
+    const std::set<uint256> saved_ids{GetScriptPubKeyManIDs()};
     const auto external_before{m_external_spk_managers};
     const auto internal_before{m_internal_spk_managers};
     try {
@@ -3767,21 +3777,35 @@ void CWallet::SetupWalletGeneration()
     } catch (...) {
         m_external_spk_managers = external_before;
         m_internal_spk_managers = internal_before;
-        for (auto it{m_spk_managers.begin()}; it != m_spk_managers.end();) {
-            if (saved_ids.contains(it->first)) {
-                ++it;
-                continue;
-            }
-            const ScriptPubKeyMan* unsaved{it->second.get()};
-            for (auto cached{m_cached_spks.begin()}; cached != m_cached_spks.end();) {
-                std::erase(cached->second, unsaved);
-                cached = cached->second.empty() ? m_cached_spks.erase(cached) : std::next(cached);
-            }
-            it = m_spk_managers.erase(it);
-        }
-        NotifyCanGetAddressesChanged();
+        DropScriptPubKeyMansExcept(saved_ids);
         throw;
     }
+}
+
+std::set<uint256> CWallet::GetScriptPubKeyManIDs() const
+{
+    AssertLockHeld(cs_wallet);
+    std::set<uint256> ids;
+    for (const auto& [id, _] : m_spk_managers) ids.insert(id);
+    return ids;
+}
+
+void CWallet::DropScriptPubKeyMansExcept(const std::set<uint256>& saved_ids)
+{
+    AssertLockHeld(cs_wallet);
+    for (auto it{m_spk_managers.begin()}; it != m_spk_managers.end();) {
+        if (saved_ids.contains(it->first)) {
+            ++it;
+            continue;
+        }
+        const ScriptPubKeyMan* unsaved{it->second.get()};
+        for (auto cached{m_cached_spks.begin()}; cached != m_cached_spks.end();) {
+            std::erase(cached->second, unsaved);
+            cached = cached->second.empty() ? m_cached_spks.erase(cached) : std::next(cached);
+        }
+        it = m_spk_managers.erase(it);
+    }
+    NotifyCanGetAddressesChanged();
 }
 
 void CWallet::AddActiveScriptPubKeyMan(uint256 id, OutputType type, bool internal)
@@ -4649,6 +4673,208 @@ std::optional<CKey> CWallet::GetKey(const CKeyID& keyid) const
         }
     }
     return std::nullopt;
+}
+
+std::set<uint256> CWallet::GetQuantumSeedIDs(bool active_only) const
+{
+    AssertLockHeld(cs_wallet);
+    std::set<ScriptPubKeyMan*> spkms;
+    if (active_only) {
+        for (const bool internal : {false, true}) {
+            for (const OutputType type : QUANTUM_OUTPUT_TYPES) {
+                if (ScriptPubKeyMan* spkm{GetScriptPubKeyMan(type, internal)}) spkms.insert(spkm);
+            }
+        }
+    } else {
+        spkms = GetAllScriptPubKeyMans();
+    }
+    std::set<uint256> ids;
+    for (const ScriptPubKeyMan* spkm : spkms) {
+        if (const auto* desc_spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(spkm)}) ids.merge(desc_spkm->GetQuantumSeedIDs());
+    }
+    return ids;
+}
+
+std::optional<CKeyingMaterial> CWallet::GetQuantumSeed(const uint256& seed_id) const
+{
+    AssertLockHeld(cs_wallet);
+    for (const ScriptPubKeyMan* spkm : GetAllScriptPubKeyMans()) {
+        const auto* desc_spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(spkm)};
+        if (!desc_spkm) continue;
+        if (auto seed{desc_spkm->GetQuantumSeed(seed_id)}) return seed;
+    }
+    return std::nullopt;
+}
+
+std::optional<uint8_t> CWallet::GetActiveQuantumScheme(OutputType type, bool internal) const
+{
+    AssertLockHeld(cs_wallet);
+    const auto* desc_spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(GetScriptPubKeyMan(type, internal))};
+    if (!desc_spkm) return std::nullopt;
+    return desc_spkm->GetQuantumScheme();
+}
+
+std::set<CExtPubKey> CWallet::GetActiveHDPubKeysOfDefaultTypes() const
+{
+    AssertLockHeld(cs_wallet);
+    std::set<CExtPubKey> xpubs;
+    for (const bool internal : {false, true}) {
+        for (const OutputType type : OUTPUT_TYPES) {
+            const auto* spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(GetScriptPubKeyMan(type, internal))};
+            if (!spkm) continue;
+            LOCK(spkm->cs_desc_man);
+            std::set<CPubKey> pubkeys;
+            spkm->GetWalletDescriptor().descriptor->GetPubKeys(pubkeys, xpubs);
+        }
+    }
+    return xpubs;
+}
+
+std::vector<CWallet::QuantumDescriptorKind> CWallet::GetActiveQuantumTypes() const
+{
+    AssertLockHeld(cs_wallet);
+    std::vector<QuantumDescriptorKind> kinds;
+    for (const OutputType type : QUANTUM_OUTPUT_TYPES) {
+        for (const bool internal : {false, true}) {
+            const auto* spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(GetScriptPubKeyMan(type, internal))};
+            if (!spkm || spkm->GetQuantumSeedIDs().empty()) continue;
+            if (const auto scheme{spkm->GetQuantumScheme()}) kinds.push_back({type, internal, *scheme});
+        }
+    }
+    return kinds;
+}
+
+void CWallet::RenewQuantumDescriptors(const std::vector<QuantumDescriptorKind>& kinds)
+{
+    AssertLockHeld(cs_wallet);
+    if (kinds.empty()) return;
+
+    CKeyingMaterial seed(32);
+    GetStrongRandBytes(seed);
+    const uint256 seed_id{pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32})};
+
+    std::optional<CExtKey> hd_key;
+    if (const std::set<CExtPubKey> xpubs{GetActiveHDPubKeysOfDefaultTypes()}; xpubs.size() == 1) hd_key = GetExtKey(*xpubs.begin());
+
+    std::vector<QuantumDescriptorKind> renewed;
+    for (const QuantumDescriptorKind& kind : kinds) {
+        if (kind.type != OutputType::QUANTUM_HYBRID || hd_key) renewed.push_back(kind);
+    }
+    const auto created{CreateQuantumScriptPubKeyMans(seed_id, seed, renewed, hd_key ? &*hd_key : nullptr, QuantumActivation::ALWAYS)};
+    if (!created) throw std::runtime_error(util::ErrorString(created).original);
+    if (renewed.size() != kinds.size()) throw std::runtime_error("the wallet does not have one HD key for the address type quantum-hybrid");
+}
+
+util::Result<std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>>> CWallet::CreateQuantumScriptPubKeyMans(const uint256& seed_id, const CKeyingMaterial& seed, const std::vector<QuantumDescriptorKind>& kinds, const CExtKey* master_key, QuantumActivation activation)
+{
+    AssertLockHeld(cs_wallet);
+    std::optional<CExtPubKey> xpub;
+    if (master_key) xpub = master_key->Neuter();
+
+    // The descriptors that the wallet does not have yet
+    struct New {
+        WalletDescriptor desc;
+        QuantumDescriptorKind kind;
+    };
+    std::vector<New> todo;
+    std::set<std::string> seen;
+    for (const QuantumDescriptorKind& kind : kinds) {
+        Assert(IsQuantumOutputType(kind.type));
+        const bool hybrid{kind.type == OutputType::QUANTUM_HYBRID};
+        if (hybrid && !master_key) {
+            return util::Error{Untranslated("An HD key is needed for the address type quantum-hybrid")};
+        }
+        WalletDescriptor w_desc{GenerateQuantumWalletDescriptor(seed_id, kind.scheme, kind.type, kind.internal, hybrid ? &*xpub : nullptr)};
+        if (GetDescriptorScriptPubKeyMan(w_desc)) continue;
+        if (!seen.insert(w_desc.descriptor->ToString()).second) continue;
+        todo.push_back({std::move(w_desc), kind});
+    }
+    std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>> created;
+    if (todo.empty()) return created;
+
+    if (IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS) || IsWalletFlagSet(WALLET_FLAG_EXTERNAL_SIGNER)) {
+        return util::Error{Untranslated("This wallet cannot hold the seed of PQ keys")};
+    }
+    if (IsLocked()) {
+        return util::Error{Untranslated("The wallet is locked: the keys of a new PQ descriptor cannot be derived")};
+    }
+    if (seed.size() != 32 || pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32}) != seed_id) {
+        return util::Error{Untranslated("The seed of PQ keys does not have the given id")};
+    }
+
+    struct Made {
+        DescriptorScriptPubKeyMan* spkm;
+        QuantumDescriptorKind kind;
+        bool activate;
+    };
+    std::vector<Made> made;
+    std::set<std::pair<OutputType, bool>> taken; // The address types that get their active descriptor here
+    // When the descriptors cannot be saved, the wallet does not go on with them in memory either:
+    // the keys of the addresses it then gave out would be lost when it is closed.
+    const std::set<uint256> saved_ids{GetScriptPubKeyManIDs()};
+    std::string error;
+    const bool saved{RunWithinTxn(GetDatabase(), /*process_desc=*/"create PQ descriptors", [&](WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet) {
+        try {
+            for (New& item : todo) {
+                FlatSigningProvider keys;
+                keys.quantum_seeds.emplace(seed_id, seed);
+                if (item.kind.type == OutputType::QUANTUM_HYBRID) keys.keys.emplace(master_key->key.GetPubKey().GetID(), master_key->key);
+                auto new_spkm{DescriptorScriptPubKeyMan::CreateFromMigration(*this, batch, item.desc, m_keypool_size, keys)};
+                DescriptorScriptPubKeyMan* spkm{new_spkm.get()};
+                const uint256 id{spkm->GetID()};
+                AddScriptPubKeyMan(id, std::move(new_spkm));
+                if (!WITH_LOCK(spkm->cs_desc_man, return batch.WriteDescriptor(id, spkm->GetWalletDescriptor()))) {
+                    throw std::runtime_error("writing descriptor failed");
+                }
+                const std::pair<OutputType, bool> side{item.kind.type, item.kind.internal};
+                const bool activate{activation == QuantumActivation::ALWAYS ||
+                                    (activation == QuantumActivation::IF_NONE && !GetScriptPubKeyMan(side.first, side.second) && !taken.contains(side))};
+                if (activate) {
+                    taken.insert(side);
+                    if (!batch.WriteActiveScriptPubKeyMan(static_cast<uint8_t>(side.first), id, side.second)) {
+                        throw std::runtime_error("writing active descriptor failed");
+                    }
+                }
+                made.push_back({spkm, item.kind, activate});
+            }
+            return true;
+        } catch (const std::runtime_error& e) {
+            error = e.what();
+            return false;
+        }
+    })};
+    if (!saved) {
+        DropScriptPubKeyMansExcept(saved_ids);
+        return util::Error{Untranslated(error.empty() ? "the wallet database did not save the new PQ descriptors" : error)};
+    }
+
+    for (const Made& item : made) {
+        if (item.activate) LoadActiveScriptPubKeyMan(item.spkm->GetID(), item.kind.type, item.kind.internal);
+        created.push_back(*item.spkm);
+    }
+    // Outputs of transactions that the wallet knows may be its own now.
+    MarkDirty();
+    RefreshAllTXOs();
+    return created;
+}
+
+util::Result<std::reference_wrapper<DescriptorScriptPubKeyMan>> CWallet::SetupQuantumScriptPubKeyMan(const uint256& seed_id, const CKeyingMaterial& seed, uint8_t scheme_prefix, OutputType type, bool internal, const CExtKey* master_key)
+{
+    AssertLockHeld(cs_wallet);
+    Assert(IsQuantumOutputType(type));
+    const bool hybrid{type == OutputType::QUANTUM_HYBRID};
+    if (hybrid && !master_key) {
+        return util::Error{Untranslated("An HD key is needed for the address type quantum-hybrid")};
+    }
+    std::optional<CExtPubKey> xpub;
+    if (hybrid) xpub = master_key->Neuter();
+    const WalletDescriptor w_desc{GenerateQuantumWalletDescriptor(seed_id, scheme_prefix, type, internal, hybrid ? &*xpub : nullptr)};
+    if (DescriptorScriptPubKeyMan* existing{GetDescriptorScriptPubKeyMan(w_desc)}) return std::ref(*existing);
+
+    const auto created{CreateQuantumScriptPubKeyMans(seed_id, seed, {{type, internal, scheme_prefix}}, master_key, QuantumActivation::NO)};
+    if (!created) return util::Error{util::ErrorString(created)};
+    CHECK_NONFATAL(created->size() == 1);
+    return created->front();
 }
 
 std::optional<CExtKey> CWallet::GetExtKey(const CExtPubKey& xpub) const

@@ -327,6 +327,25 @@ when the wallet is encrypted, and the public keys that it derived.
 seed, a wallet takes only descriptors whose post-quantum keys are written out
 in hex, which is what a wallet without private keys can watch.
 
+A wallet makes its own post-quantum descriptors with
+`createwalletdescriptor "quantum"` and `createwalletdescriptor "quantum-hybrid"`.
+The first call creates a seed of post-quantum keys in the wallet; backups made
+before it do not contain the seed. The descriptors are
+
+- `qsh(pk(pqhd(SEEDID)/10002h/COINh/SCHEMEh/0h/CHANGEh/*h))` for `quantum`,
+- `qsh(and(XPUB/10003h/COINh/0h/CHANGE/*,pqhd(SEEDID)/10003h/COINh/SCHEMEh/0h/CHANGEh/*h))`
+  for `quantum-hybrid`, where XPUB is the HD key of the wallet.
+
+COIN is 762 on the main network and 1 on test networks. SCHEME is the number
+of the signature scheme: 7 Falcon-512, 8 Falcon-1024, 9 ML-DSA-44, 10 ML-DSA-65,
+11 ML-DSA-87. The option `scheme` selects it (`"falcon-512"`, ..., default
+`"ml-dsa-44"`). CHANGE is 0 for receiving and 1 for change. The first
+descriptor of an address type is the one that gives its addresses
+(`getnewaddress "" quantum`); descriptors of other schemes can be added from
+the same seed. When a wallet is encrypted, its post-quantum address types get
+a new seed and new descriptors, as the other address types get a new HD key.
+A blank wallet keeps the keys it has.
+
 ### Compatibility with old wallets
 
 In order to easily represent the sets of scripts currently supported by

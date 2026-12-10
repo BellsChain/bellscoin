@@ -346,9 +346,9 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         no_type = descsum_create(f"qsh(multi(1,{XPRV}/6/*,pqhdseed({SEED})/10003h/1h/9h/2h/0h/*h))")
         result = active.importdescriptors([{"desc": no_type, "timestamp": "now", "active": True, "range": [0, 1]}])
         assert_equal((result[0]["success"], result[0]["warnings"]), (True, ["Unknown output type, cannot set descriptor to active."]))
-        # Commands that make keys from the HD key of the wallet or from secp256k1 keys do not take the PQ types.
+        # A command that makes a script from secp256k1 keys does not take the PQ types. (The wallet
+        # makes its own PQ descriptors with createwalletdescriptor: wallet_quantum_create.py.)
         for name in ("quantum", "quantum-hybrid"):
-            assert_raises_rpc_error(-5, f"Descriptors of the address type '{name}' cannot be created with this command", active.createwalletdescriptor, name)
             assert_raises_rpc_error(-5, f"createmultisig cannot create {name} multisig addresses", node.createmultisig, 1, ["0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"], name)
 
         self.log.info("A wallet without private keys watches a PQ address, and takes no seed")
