@@ -5,22 +5,17 @@
 """Differential AuxPoW acceptance and same-hash recovery tests.
 
 Every block is submitted to two nodes that are not connected, and both must
-give the expected result. With --bells3-bindir (or BELLS3_BINDIR) the first
-node is a Bells 3.x node from that directory, so that this build is compared
-with it. Otherwise both nodes are this build, and the test checks the
-expected results only. RPC delivery exercises decoding and consensus; this
+give the expected result. RPC delivery exercises decoding and consensus; this
 is not a P2P framing test.
 
-The cases run twice: in the last block before the "quantum_bells" deployment ("opcat" in Bells 3.1) is
+The cases run twice: in the last block before the "quantum_bells" deployment is
 active on the second node, and in the first block where it is. The first node
-has the same schedule if it is Bells 3.1; Bells 3.0 does not have the
-deployment, and without --bells3-bindir the first node has it turned off.
+has the deployment turned off.
 """
 
 import copy
 import hashlib
 import json
-import os
 from pathlib import Path
 import struct
 
@@ -33,18 +28,13 @@ from test_framework.messages import (
 )
 from test_framework.script import CScript, OP_RETURN
 from test_framework.test_framework import BitcoinTestFramework
-from test_framework.util import Binaries, assert_equal
+from test_framework.util import assert_equal
 
 
 MARKER = b"\xfa\xbemm"
-# Version that nodes report for Bells 3.x binaries, for the test framework: they are based on v28.0
-BELLS3_BASE_VERSION = 280000
 SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
-# Bells 3.1 has the same deployment under its old name
-SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
-# A block that votes for the deployment: bit 3, where this build has it, and bit 2, where
-# Bells 3.1 has its deployment of the opcodes. With both, the two activate at the same block.
-VOTE = 0x2000000c
+# A block that votes for the deployment: bit 3
+VOTE = 0x20000008
 # The height the deployment is active from with this schedule
 ACTIVATION_HEIGHT = 432
 
@@ -107,8 +97,6 @@ def chain_proof(block, height, *, nonce=123, index=None):
 
 class AuxpowCompatibilityTest(BitcoinTestFramework):
     def add_options(self, parser):
-        parser.add_argument("--bells3-bindir", dest="bells3_bindir", default=os.getenv("BELLS3_BINDIR"),
-                            help="Directory with bellsd and bells-cli of a Bells 3.x release to compare with (default: env BELLS3_BINDIR; without it both nodes are this build)")
         parser.add_argument("--evidence-dir", type=Path,
                             help="New directory to write every submitted block and the results to")
 
@@ -117,29 +105,14 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         self.num_nodes = 2
         self.bind_to_localhost_only = False
         isolated = ["-listen=0", "-connect=0", "-dnsseed=0", "-fixedseeds=0", "-discover=0"]
-        # The first node gets the schedule in setup_network if it is Bells 3.1
-        reference = [] if self.options.bells3_bindir else ["-vbparams=quantum_bells:-2:9223372036854775807"]
+        reference = ["-vbparams=quantum_bells:-2:9223372036854775807"]
         self.extra_args = [isolated + reference, isolated + [SCHEDULE]]
         # About 760 blocks are submitted, some of 4 MB
         self.rpc_timeout = 240
 
     def setup_network(self):
-        if self.options.bells3_bindir:
-            self.extra_init = [{"binaries": Binaries(self.binary_paths, self.options.bells3_bindir)}, {}]
-            self.add_nodes(2, self.extra_args, versions=[BELLS3_BASE_VERSION, None])
-        else:
-            self.add_nodes(2, self.extra_args)
+        self.add_nodes(2, self.extra_args)
         self.start_nodes()
-        # Bells 3.0 does not know the deployment and would not start with the
-        # option. The version is asked of the running node: a 3.x bellsd that
-        # is run without a data directory, even for -version, writes to the
-        # default one.
-        self.reference_has_schedule = False
-        if self.options.bells3_bindir and self.nodes[0].getnetworkinfo()["version"] >= 30100:
-            self.reference_has_schedule = True
-            # For this start and the later restarts
-            self.nodes[0].extra_args = self.extra_args[0] + [SCHEDULE_31]
-            self.restart_node(0)
 
     def block(self, label, version=0x00100100):
         node = self.nodes[1]
@@ -332,7 +305,7 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         self.acceptance(label + "-valid", plain, True)
 
     def known_witness_cache_case(self):
-        self.log.info("Confirm the known witness-cache defect of 3.0.0 and its fix")
+        self.log.info("A copy of a block with an oversized witness in its auxpow does not make the block invalid")
         parent = self.nodes[1].getbestblockhash()
         good = self.block("known-witness-cache")
         bad = copy.deepcopy(good)
@@ -344,27 +317,19 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         row = self.submit("known-witness-cache-overweight", bad)
         row["expected"] = [False, False]
         assert_equal(row["accepted"], [False, False])
-        assert_equal(row["invalid"], [self.reference_has_witness_cache_defect, False])
+        assert_equal(row["invalid"], [False, False])
         for i in (0, 1):
             self.restart_node(i)
         row = self.submit("known-witness-cache-original", good)
-        row["expected"] = [not self.reference_has_witness_cache_defect, True]
+        row["expected"] = [True, True]
         assert_equal(row["accepted"], row["expected"])
-        if self.reference_has_witness_cache_defect:
-            # Recovery only for the known 3.0.0 caching defect, after recording
-            # the failure. Other same-hash cases never use reconsiderblock.
-            self.nodes[0].reconsiderblock(good.hash_hex)
-            self.nodes[0].submitblock(block_bytes(good).hex())
-            assert_equal(self.nodes[0].getbestblockhash(), good.hash_hex)
         self.reset_case(good, parent)
 
     def run_test(self):
         if self.options.evidence_dir:
             self.options.evidence_dir.mkdir(parents=True, exist_ok=False)
             (self.options.evidence_dir / "blocks").mkdir()
-        self.results = {"passed": False, "reference_mode": "bells3" if self.options.bells3_bindir else "this-build",
-                        "reference_has_schedule": self.reference_has_schedule,
-                        "schedule": SCHEDULE, "binaries": [], "blocks": []}
+        self.results = {"passed": False, "schedule": SCHEDULE, "binaries": [], "blocks": []}
         try:
             for node in self.nodes:
                 binary = Path(node.args[0])
@@ -376,29 +341,18 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
                 self.results["binaries"].append({"path": str(binary), "sha256": digest.hexdigest(),
                                                 "version": info["version"], "subversion": info["subversion"]})
                 assert_equal(node.getpeerinfo(), [])
-            reference_version = self.nodes[0].getnetworkinfo()["version"]
-            assert_equal(self.nodes[1].getnetworkinfo()["version"] >= 40000, True)
-            if self.options.bells3_bindir:
-                assert_equal(30000 <= reference_version < 40000, True)
-            # 3.0.0 marks the block as invalid when it gets it with an oversized
-            # witness in the auxpow. 3.1.1 and this build do not.
-            self.reference_has_witness_cache_defect = reference_version == 30000
-            self.log.info("Reference: %s%s", self.nodes[0].getnetworkinfo()["subversion"],
-                          " (with the witness-cache defect)" if self.reference_has_witness_cache_defect else "")
             while self.nodes[1].getblockcount() < ACTIVATION_HEIGHT - 2:
                 height = self.nodes[1].getblockcount() + 1
                 block = self.block(f"setup-{height}", VOTE if 144 <= height < 288 else 0x20000000)
                 assert_equal(block_bytes(block), block.serialize())
                 assert_equal(self.submit("setup", block)["accepted"], [True, True])
-            scheduled = self.nodes if self.reference_has_schedule else self.nodes[1:]
             for phase in ("preactivation", "active"):
                 self.matrix(phase)
                 block = self.block(phase + "-common", 0x20100100)
                 assert_equal(self.submit(phase + "-common", block)["accepted"], [True, True])
-                for node in scheduled:
-                    info = node.getdeploymentinfo()["deployments"]["quantum_bells" if node.version is None else "opcat"]["bip9"]
-                    assert_equal(info["status"], "locked_in" if phase == "preactivation" else "active")
-                    assert_equal(info["status_next"], "active")
+                info = self.nodes[1].getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]
+                assert_equal(info["status"], "locked_in" if phase == "preactivation" else "active")
+                assert_equal(info["status_next"], "active")
             self.known_witness_cache_case()
             assert_equal(self.nodes[1].getblockcount(), ACTIVATION_HEIGHT)
             assert_equal(self.nodes[0].getbestblockhash(), self.nodes[1].getbestblockhash())

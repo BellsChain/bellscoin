@@ -4,16 +4,9 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Compare opcode boundary blocks before and after activation with old rules.
 
-Node 0 has the rules before the "quantum_bells" deployment, node 1 is this build with
-the deployment on a schedule. Every block goes to every node and the test
-states for each of them whether it accepts the block.
-
-    --bells30-bindir=DIR  node 0 is the Bells 3.0.0 bellsd of that directory
-                          (or $BELLS30_BINDIR); without it node 0 is this
-                          build with the deployment turned off
-    --bells31-bindir=DIR  adds node 2, the Bells 3.1 bellsd of that directory
-                          (or $BELLS31_BINDIR) with the schedule of node 1; it
-                          has to accept and refuse exactly what node 1 does
+Node 0 has the rules before the "quantum_bells" deployment: it has the
+deployment turned off. Node 1 has it on a schedule. Every block goes to every
+node and the test states for each of them whether it accepts the block.
 
 Individual cases use invalidateblock for isolation. Automatic convergence
 without invalidation is covered by feature_opcat_reorg.py.
@@ -21,7 +14,6 @@ without invalidation is covered by feature_opcat_reorg.py.
 
 import hashlib
 import json
-import os
 from pathlib import Path
 
 from test_framework.blocktools import add_witness_commitment, create_block, create_coinbase
@@ -33,7 +25,7 @@ from test_framework.script import (
     OP_RETURN, OP_TRUE, hash160, taproot_construct,
 )
 from test_framework.test_framework import BitcoinTestFramework
-from test_framework.util import Binaries, assert_equal
+from test_framework.util import assert_equal
 
 
 STACK_ERROR = "Stack size limit exceeded"
@@ -45,18 +37,12 @@ VERIFY_ERROR = "Script failed an OP_CHECKSIGVERIFY operation"
 BUDGET_ERROR = "Too much signature validation relative to witness weight"
 
 SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
-# Bells 3.1 has the same deployment under its old name
-SCHEDULE_31 = "-vbparams=opcat:0:9223372036854775807:432"
-# A block that votes for the deployment: bit 3, where this build has it, and bit 2, where
-# Bells 3.1 has its deployment of the opcodes. With both, the two activate at the same block.
-VOTE = 0x2000000c
+# A block that votes for the deployment: bit 3
+VOTE = 0x20000008
 
 
 def deployment(node):
-    """The deployment in the result of getdeploymentinfo of a 4.0 or a 3.1 node."""
-    return node.getdeploymentinfo()["deployments"]["quantum_bells" if node.version is None else "opcat"]
-# What TestNode needs to know to leave out options that 3.x does not have.
-BELLS3_BASE_VERSION = 280000
+    return node.getdeploymentinfo()["deployments"]["quantum_bells"]
 
 
 def sign_message(secret, message):
@@ -76,35 +62,21 @@ def sign_message(secret, message):
 
 class OpcodeLimitsTest(BitcoinTestFramework):
     def add_options(self, parser):
-        parser.add_argument("--bells30-bindir", dest="bells30_bindir", default=os.getenv("BELLS30_BINDIR"),
-                            help="Directory with the bellsd of Bells 3.0.0 for node 0 (default: $BELLS30_BINDIR)")
-        parser.add_argument("--bells31-bindir", dest="bells31_bindir", default=os.getenv("BELLS31_BINDIR"),
-                            help="Directory with the bellsd of Bells 3.1 for a third node (default: $BELLS31_BINDIR)")
         parser.add_argument("--evidence-dir", type=Path, help="New directory for block bytes and JSON results, outside node datadirs")
 
     def set_test_params(self):
         self.setup_clean_chain = True
-        self.num_nodes = 3 if self.options.bells31_bindir else 2
+        self.num_nodes = 2
         self.bind_to_localhost_only = False
         # Start with the wallet if there is one, but do not create wallets
         self.uses_wallet = None
         # Serial script checking preserves the precise consensus error in RPC.
         isolated = ["-listen=0", "-connect=0", "-dnsseed=0", "-fixedseeds=0", "-discover=0", "-par=1"]
-        reference = [] if self.options.bells30_bindir else ["-vbparams=quantum_bells:-2:9223372036854775807"]
+        reference = ["-vbparams=quantum_bells:-2:9223372036854775807"]
         self.extra_args = [isolated + reference, isolated + [SCHEDULE]]
-        if self.options.bells31_bindir:
-            self.extra_args.append(isolated + [SCHEDULE_31])
 
     def setup_network(self):
-        self.extra_init = [{} for _ in range(self.num_nodes)]
-        versions = [None] * self.num_nodes
-        if self.options.bells30_bindir:
-            self.extra_init[0] = {"binaries": Binaries(self.binary_paths, self.options.bells30_bindir)}
-            versions[0] = BELLS3_BASE_VERSION
-        if self.options.bells31_bindir:
-            self.extra_init[2] = {"binaries": Binaries(self.binary_paths, self.options.bells31_bindir)}
-            versions[2] = BELLS3_BASE_VERSION
-        self.add_nodes(self.num_nodes, self.extra_args, versions=versions)
+        self.add_nodes(self.num_nodes, self.extra_args)
         self.start_nodes()
 
     def add_coin(self, kind, script):
@@ -305,9 +277,7 @@ class OpcodeLimitsTest(BitcoinTestFramework):
         if self.options.evidence_dir:
             self.options.evidence_dir.mkdir(parents=True, exist_ok=False)
             (self.options.evidence_dir / "blocks").mkdir()
-        self.results = {"passed": False, "reference_mode": "3.0.0" if self.options.bells30_bindir else "current-disabled",
-                        "scheduled_3_1_node": bool(self.options.bells31_bindir), "schedule": SCHEDULE,
-                        "binaries": [], "blocks": []}
+        self.results = {"passed": False, "schedule": SCHEDULE, "binaries": [], "blocks": []}
         try:
             for node in self.nodes:
                 digest = hashlib.sha256()
@@ -319,10 +289,6 @@ class OpcodeLimitsTest(BitcoinTestFramework):
                 self.results["binaries"].append({"path": str(binary), "sha256": digest.hexdigest(),
                                                 "version": network["version"], "subversion": network["subversion"]})
                 assert_equal(node.getpeerinfo(), [])
-            if self.options.bells30_bindir:
-                assert_equal(self.nodes[0].getnetworkinfo()["version"], 30000)
-            if self.options.bells31_bindir:
-                assert_equal(self.nodes[2].getnetworkinfo()["version"] // 100, 301)
             everyone = [True] * self.num_nodes
             self.coins, self.vectors = [], []
             self.funding = create_coinbase(1)

@@ -8,10 +8,6 @@ Node 0 never starts the "quantum_bells" deployment, which is the state of
 mainnet in this build. Node 1 has it active, as regtest has by default. The
 nodes are not connected: every block goes to every node by submitblock.
 
-    --bells31-bindir=DIR  adds node 2, the Bells 3.1 bellsd of that directory
-                          (or $BELLS31_BINDIR). It does not know the output
-                          type, so it accepts what node 0 accepts.
-
 The keys in the scripts are ECDSA and Schnorr keys, which a PQ script takes
 besides the keys of the PQ schemes: this framework has no signer for those.
 Signatures of the PQ schemes are covered by src/test/quantum_script_tests.cpp,
@@ -25,8 +21,6 @@ What is checked:
   names the script error, the other nodes accept it;
 - the signature operations of PQ scripts count for the block limit of node 1.
 """
-
-import os
 
 import hashlib
 
@@ -86,11 +80,9 @@ from test_framework.script import (
     bip119_template_hash,
 )
 from test_framework.test_framework import BitcoinTestFramework
-from test_framework.util import Binaries, assert_equal
+from test_framework.util import assert_equal
 
 NEVER_ACTIVE = "-vbparams=quantum_bells:-2:9223372036854775807"
-# What TestNode needs to know to leave out options that 3.x does not have.
-BELLS3_BASE_VERSION = 280000
 # Value of every funded output and fee of every spend, in satoshis
 VALUE = 200_000
 FEE = 50_000
@@ -144,29 +136,18 @@ def script_of_size(size):
 
 
 class QuantumScriptTest(BitcoinTestFramework):
-    def add_options(self, parser):
-        parser.add_argument("--bells31-bindir", dest="bells31_bindir", default=os.getenv("BELLS31_BINDIR"),
-                            help="Directory with the bellsd of Bells 3.1 for a third node (default: $BELLS31_BINDIR)")
-
     def set_test_params(self):
         self.setup_clean_chain = True
-        self.num_nodes = 3 if self.options.bells31_bindir else 2
+        self.num_nodes = 2
         self.bind_to_localhost_only = False
         # Start with the wallet if there is one, but do not create wallets
         self.uses_wallet = None
         # Serial script checking gives the precise script error of a refused block
         isolated = ["-listen=0", "-connect=0", "-dnsseed=0", "-fixedseeds=0", "-discover=0", "-par=1"]
         self.extra_args = [isolated + [NEVER_ACTIVE], isolated]
-        if self.options.bells31_bindir:
-            self.extra_args.append(isolated)
 
     def setup_network(self):
-        self.extra_init = [{} for _ in range(self.num_nodes)]
-        versions = [None] * self.num_nodes
-        if self.options.bells31_bindir:
-            self.extra_init[2] = {"binaries": Binaries(self.binary_paths, self.options.bells31_bindir)}
-            versions[2] = BELLS3_BASE_VERSION
-        self.add_nodes(self.num_nodes, self.extra_args, versions=versions)
+        self.add_nodes(self.num_nodes, self.extra_args)
         self.start_nodes()
 
     # Blocks
@@ -456,13 +437,10 @@ class QuantumScriptTest(BitcoinTestFramework):
 
     def run_test(self):
         inactive, active = self.nodes[0], self.nodes[1]
-        old = self.nodes[2] if self.num_nodes == 3 else None
         assert "quantum_bells" not in inactive.getdeploymentinfo()["deployments"]
         assert_equal(active.getdeploymentinfo()["deployments"]["quantum_bells"]["bip9"]["status"], "active")
         assert "QUANTUM" not in inactive.getdeploymentinfo()["script_flags"]
         assert "QUANTUM" in active.getdeploymentinfo()["script_flags"]
-        if old:
-            assert_equal(old.getnetworkinfo()["version"] // 100, 301)
         for node in self.nodes:
             assert_equal(node.getpeerinfo(), [])
 

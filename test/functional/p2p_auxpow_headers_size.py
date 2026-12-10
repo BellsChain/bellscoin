@@ -15,15 +15,9 @@ node that gets such a message asks for more, as it does after 2000 headers.
 - the same when the new node first checks the work of the chain (-minimumchainwork).
   It then gets the headers twice and keeps those of the second time in a buffer,
   without their auxpow. An auxpow that is refused the second time is refused.
-
-With --bells3-bindir (or BELLS3_BINDIR) the test also shows Bells 3.x on the
-first part of the chain: whether a 3.x node gets the headers from another 3.x
-node (3.1 does not: the message is larger than it accepts), and that it gets
-them from this build, one message for each new block.
 """
 
 import copy
-import os
 
 from test_framework.messages import (
     HEADERS_SIZE_THRESHOLD,
@@ -49,14 +43,10 @@ from test_framework.messages import (
 from test_framework.p2p import P2PInterface
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
-    Binaries,
     assert_equal,
     assert_greater_than,
     assert_greater_than_or_equal,
-    p2p_port,
 )
-
-BELLS3_BASE_VERSION = 280000
 
 # Sizes of the parent coinbase of the blocks the test mines, in order.
 # (bytes in an output script, bytes in the witness)
@@ -64,12 +54,10 @@ SMALL = (0, 0)
 LARGE = (800_000, 0)
 # About the largest header there can be: the witness counts once in the block weight
 HUGE = (0, 3_900_000)
-# Every headers message for this part is smaller than the 4 MiB that Bells 3.1 accepts
+# Every headers message for this part is smaller than 4 MiB
 CHAIN_A = [SMALL] * 10 + [LARGE] * 10 + [SMALL] * 3 + [HUGE] + [SMALL] * 5
 # With this part there is a message that ends with the largest header
 CHAIN_B = [LARGE] * 5 + [HUGE] + [SMALL] * 5
-# Bells 3.1 accepts messages up to this size, Bells 3.0 up to 100 MiB
-BELLS31_MAX_MESSAGE = 4 * 1024 * 1024
 
 
 def large_auxpow(block_hash_hex, target, script_size, witness_size):
@@ -109,28 +97,13 @@ class HeadersPeer(P2PInterface):
 
 
 class AuxpowHeadersSizeTest(BitcoinTestFramework):
-    def add_options(self, parser):
-        parser.add_argument("--bells3-bindir", dest="bells3_bindir", default=os.getenv("BELLS3_BINDIR"),
-                            help="Directory with bellsd and bells-cli of Bells 3.x (default: $BELLS3_BINDIR)")
-
     def set_test_params(self):
         self.num_nodes = 4
         self.setup_clean_chain = True
         self.rpc_timeout = 240
 
-    def setup_chain(self):
-        # Three more nodes, of Bells 3.x, if there are binaries for them
-        self.with_bells3 = bool(self.options.bells3_bindir)
-        self.num_new = self.num_nodes
-        if self.with_bells3:
-            self.num_nodes += 3
-        super().setup_chain()
-
     def setup_nodes(self):
-        versions = [None] * self.num_new + [BELLS3_BASE_VERSION] * (self.num_nodes - self.num_new)
-        self.extra_init = [{} for _ in range(self.num_new)]
-        self.extra_init += [{"binaries": Binaries(self.binary_paths, self.options.bells3_bindir)} for _ in range(self.num_nodes - self.num_new)]
-        self.add_nodes(self.num_nodes, [["-debug=net"]] * self.num_nodes, versions=versions)
+        self.add_nodes(self.num_nodes, [["-debug=net"]] * self.num_nodes)
         self.start_nodes()
 
     def setup_network(self):
@@ -168,8 +141,6 @@ class AuxpowHeadersSizeTest(BitcoinTestFramework):
 
         self.log.info("Mine a chain with large headers")
         hashes = [self.mine(source, *sizes) for sizes in CHAIN_A]
-        if self.with_bells3:
-            self.bells3(hashes)
         hashes = [source.getblockhash(height) for height in range(1, source.getblockcount() + 1)]
         hashes += [self.mine(source, *sizes) for sizes in CHAIN_B]
         headers = self.headers(hashes)
@@ -265,51 +236,6 @@ class AuxpowHeadersSizeTest(BitcoinTestFramework):
             self.connect_nodes(3, 0)
             self.sync_blocks([source, checker], timeout=240)
         assert_equal(checker.getbestblockhash(), tip["hash"])
-
-    def bells3(self, hashes):
-        source = self.nodes[0]
-        old_source, old_fresh, old_from_new = self.nodes[4], self.nodes[5], self.nodes[6]
-        version = old_source.getnetworkinfo()["version"]
-        assert_greater_than(40000, version)
-        headers = self.headers(hashes)
-        messages = self.expected_messages(headers)
-        sizes = [headers_message_size(m) for m in messages]
-        self.log.info(f"Bells {version}: {len(headers)} headers, {headers_message_size(headers)} bytes in one message, cut by size {sizes}")
-        assert_greater_than(len(messages), 2)
-        assert_greater_than(headers_message_size(headers), 2 * BELLS31_MAX_MESSAGE)
-        assert_greater_than(BELLS31_MAX_MESSAGE, max(sizes))
-
-        self.log.info(f"Bells {version}: the blocks are valid there too")
-        for block_hash in hashes:
-            # Bells 3.0 answers "inconclusive" for a block it takes
-            old_source.submitblock(source.getblock(block_hash, 0))
-            assert_equal(old_source.getbestblockhash(), block_hash)
-        assert_equal(old_source.getbestblockhash(), source.getbestblockhash())
-
-        # The answer to the first request of a new node has all headers
-        if version >= 30100:
-            self.log.info(f"Bells {version}: a new node cannot get the headers from another node of that version")
-            with old_fresh.assert_debug_log(["Header error: Size too large (headers,"], timeout=60):
-                old_fresh.addnode(f"127.0.0.1:{p2p_port(4)}", "onetry")
-            assert_equal(old_fresh.getblockchaininfo()["headers"], 0)
-        else:
-            self.log.info(f"Bells {version}: a new node gets the headers from another node of that version in one message")
-            self.connect_nodes(5, 4)
-            self.sync_blocks([old_source, old_fresh], timeout=120)
-
-        self.log.info(f"Bells {version}: it gets them from this build, one message for each new block")
-        self.connect_nodes(6, 0)
-        height = len(messages[0])
-        self.wait_until(lambda: old_from_new.getblockcount() == height, timeout=120)
-        for message in messages[1:]:
-            # It took the message for all there is. A new block makes it ask again.
-            assert_equal(old_from_new.getblockchaininfo()["headers"], height)
-            self.mine(source, *SMALL)
-            height += len(message)
-            self.wait_until(lambda: old_from_new.getblockchaininfo()["headers"] >= height, timeout=120)
-            self.wait_until(lambda: old_from_new.getblockcount() >= height, timeout=120)
-        self.sync_blocks([source, old_from_new], timeout=120)
-        self.disconnect_nodes(6, 0)
 
 
 if __name__ == '__main__':
