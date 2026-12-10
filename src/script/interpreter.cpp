@@ -2741,10 +2741,11 @@ size_t static WitnessSigOps(int witversion, const std::vector<unsigned char>& wi
         }
     }
 
-    // Bells: the PQ output type counts as a witness v0 script does. It does not exist inside P2SH.
+    // Bells: the script of the PQ output type is counted as a witness v0 script is, and each of
+    // its signature operations costs QUANTUM_SIGOP_COST. The type does not exist inside P2SH.
     if (witversion == 2 && witprogram.size() == WITNESS_V2_SCRIPTHASH_SIZE && !is_p2sh && (flags & SCRIPT_VERIFY_QUANTUM) && witness.stack.size() > 0) {
         CScript subscript(witness.stack.back().begin(), witness.stack.back().end());
-        return subscript.GetSigOpCount(true);
+        return size_t{QUANTUM_SIGOP_COST} * subscript.GetSigOpCount(true);
     }
 
     // Future flags may be implemented here.

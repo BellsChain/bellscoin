@@ -45,6 +45,12 @@ inline constexpr int MAX_SCRIPT_SIZE{10'000};
 inline constexpr unsigned int MAX_QUANTUM_SCRIPT_ELEMENT_SIZE = 8192;
 inline constexpr int MAX_QUANTUM_SCRIPT_SIZE{65'536};
 
+// Bells: what one signature operation of a PQ script counts towards the limit of a block
+// (MAX_BLOCK_SIGOPS_COST). The slowest check there, of an ML-DSA-87 signature, takes about
+// eight times as long as the check of an ECDSA signature. The count is taken from the script
+// before it runs, when the key of a check is not known, so it is the same for every key.
+inline constexpr unsigned int QUANTUM_SIGOP_COST{8};
+
 // Maximum number of values on script interpreter stack
 inline constexpr int MAX_STACK_SIZE = 1000;
 

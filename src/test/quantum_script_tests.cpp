@@ -885,13 +885,19 @@ BOOST_AUTO_TEST_CASE(sigop_count)
     const CScript multi{CScript() << OP_2 << a.pubkey << b.pubkey << b.pubkey << OP_3 << OP_CHECKMULTISIG};
     const CScript multi_unknown{CScript() << OP_2 << a.pubkey << b.pubkey << OP_DUP << OP_CHECKMULTISIGVERIFY << OP_1};
 
-    BOOST_CHECK_EQUAL(count(single, CONSENSUS_FLAGS), 1U);
-    BOOST_CHECK_EQUAL(count(verify, CONSENSUS_FLAGS), 2U);
-    BOOST_CHECK_EQUAL(count(multi, CONSENSUS_FLAGS), 3U);
-    BOOST_CHECK_EQUAL(count(multi_unknown, CONSENSUS_FLAGS), 20U);
-    // The same numbers as for a witness v0 script
+    // Each signature operation costs 8, whatever its key
+    BOOST_CHECK_EQUAL(QUANTUM_SIGOP_COST, 8U);
+    BOOST_CHECK_EQUAL(count(single, CONSENSUS_FLAGS), 8U);
+    BOOST_CHECK_EQUAL(count(CScript() << b.pubkey << OP_CHECKSIG, CONSENSUS_FLAGS), 8U);
+    BOOST_CHECK_EQUAL(count(verify, CONSENSUS_FLAGS), 16U);
+    BOOST_CHECK_EQUAL(count(multi, CONSENSUS_FLAGS), 24U);
+    BOOST_CHECK_EQUAL(count(multi_unknown, CONSENSUS_FLAGS), 160U);
+    // Also one that does not run, and none for a script without any
+    BOOST_CHECK_EQUAL(count(CScript() << OP_0 << OP_IF << OP_CHECKSIG << OP_ENDIF << OP_1, CONSENSUS_FLAGS), 8U);
+    BOOST_CHECK_EQUAL(count(CScript() << OP_1, CONSENSUS_FLAGS), 0U);
+    // The operations are counted as in a witness v0 script, where each costs 1
     for (const CScript& script : {single, verify, multi, multi_unknown}) {
-        BOOST_CHECK_EQUAL(count(script, CONSENSUS_FLAGS), count(script, CONSENSUS_FLAGS, OP_0));
+        BOOST_CHECK_EQUAL(count(script, CONSENSUS_FLAGS), 8 * count(script, CONSENSUS_FLAGS, OP_0));
         // Nothing before the activation
         BOOST_CHECK_EQUAL(count(script, before), 0U);
         BOOST_CHECK_EQUAL(count(script, CONSENSUS_FLAGS, OP_3), 0U);
@@ -1067,7 +1073,7 @@ BOOST_FIXTURE_TEST_CASE(spend_through_mempool_and_block, TestChain100Setup)
             LOCK(cs_main);
             const CCoinsViewCache& view{m_node.chainman->ActiveChainstate().CoinsTip()};
             const CTransaction tx{spends.back()};
-            BOOST_CHECK_EQUAL(GetTransactionSigOpCost(tx, view, STANDARD_SCRIPT_VERIFY_FLAGS), 1);
+            BOOST_CHECK_EQUAL(GetTransactionSigOpCost(tx, view, STANDARD_SCRIPT_VERIFY_FLAGS), 8);
             BOOST_CHECK_EQUAL(GetTransactionSigOpCost(tx, view, STANDARD_SCRIPT_VERIFY_FLAGS & ~script_verify_flags{SCRIPT_VERIFY_QUANTUM}), 0);
         }
     }

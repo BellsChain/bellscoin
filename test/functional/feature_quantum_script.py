@@ -83,6 +83,10 @@ BELLS3_BASE_VERSION = 280000
 VALUE = 200_000
 FEE = 50_000
 MAX_BLOCK_SIGOPS_COST = 80_000
+# What one signature operation of a PQ script counts towards it
+QUANTUM_SIGOP_COST = 8
+# The most that one relayed transaction may count
+MAX_STANDARD_TX_SIGOPS_COST = MAX_BLOCK_SIGOPS_COST // 5
 # Dust limit of a PQ output at the default dust rate
 DUST_LIMIT = 3060
 
@@ -353,7 +357,9 @@ class QuantumScriptTest(BitcoinTestFramework):
             ops = [OP_CHECKMULTISIG] * many + [OP_CHECKSIG] * few
             assert len(ops) <= 199
             return [OP_0, OP_IF] + ops + [OP_ENDIF, OP_TRUE]
-        for group, total in (("sigops_at_limit", MAX_BLOCK_SIGOPS_COST), ("sigops_over_limit", MAX_BLOCK_SIGOPS_COST + 1)):
+        assert_equal(MAX_BLOCK_SIGOPS_COST % QUANTUM_SIGOP_COST, 0)
+        most = MAX_BLOCK_SIGOPS_COST // QUANTUM_SIGOP_COST
+        for group, total in (("sigops_at_limit", most), ("sigops_over_limit", most + 1)):
             names = []
             left = total
             while left:
@@ -362,6 +368,9 @@ class QuantumScriptTest(BitcoinTestFramework):
                 self.add_coin(names[-1], sigops(count), None, value=FEE + 1000)
                 left -= count
             setattr(self, group, names)
+        # The most of one relayed transaction, and one more
+        self.add_coin("sigops_relayed", sigops(MAX_STANDARD_TX_SIGOPS_COST // QUANTUM_SIGOP_COST), None)
+        self.add_coin("sigops_not_relayed", sigops(MAX_STANDARD_TX_SIGOPS_COST // QUANTUM_SIGOP_COST + 1), None)
 
     def run_test(self):
         inactive, active = self.nodes[0], self.nodes[1]
@@ -437,6 +446,20 @@ class QuantumScriptTest(BitcoinTestFramework):
         result = active.testmempoolaccept([self.spend("pays_no_dust", outputs=[CTxOut(330, other_output)]).serialize().hex()], 0)[0]
         assert result["allowed"], result
 
+        self.log.info("A relayed transaction has at most 2,000 signature operations of PQ scripts, and they count for its size")
+        pays = [CTxOut(VALUE - 2 * FEE, CScript([OP_0, bytes(20)]))]
+        result = active.testmempoolaccept([self.spend("sigops_relayed", outputs=pays).serialize().hex()], 0)[0]
+        assert result["allowed"], result
+        # 20 weight units for each unit of the count, where the transaction itself is far smaller
+        assert_equal(result["vsize"], MAX_STANDARD_TX_SIGOPS_COST * 20 // 4)
+        result = active.testmempoolaccept([self.spend("sigops_not_relayed", outputs=pays).serialize().hex()], 0)[0]
+        assert_equal((result["allowed"], result["reject-reason"]), (False, "bad-txns-too-many-sigops"))
+        # One signature operation leaves the size of a transaction as it is
+        single = self.spend("pays_no_dust")
+        result = active.testmempoolaccept([single.serialize().hex()], 0)[0]
+        assert result["allowed"], result
+        assert_equal(result["vsize"], single.get_vsize())
+
         self.log.info("Spends that are not valid under the new rules: each one in a block of its own for node 1")
         invalid_spends = []
         for name, error in self.invalid.items():
@@ -464,7 +487,7 @@ class QuantumScriptTest(BitcoinTestFramework):
             for name in self.valid:
                 assert_equal(node.gettxout(self.funding.txid_hex, self.coins[name][0]), None)
 
-        self.log.info("Signature operations of PQ scripts count for the block limit")
+        self.log.info("Each signature operation of a PQ script counts 8 for the block limit: 10,000 fit, 10,001 do not")
         at_limit = self.spend(self.sigops_at_limit)
         over_limit = self.spend(self.sigops_over_limit)
         self.refused_by_active([over_limit], "bad-blk-sigops")
