@@ -5,6 +5,9 @@
 #include <qt/test/wallettests.h>
 #include <qt/test/util.h>
 
+#include <sync.h>
+#include <util/btcsignals.h>
+
 #include <wallet/coincontrol.h>
 #include <addresstype.h>
 #include <interfaces/chain.h>
@@ -18,6 +21,7 @@
 #include <qt/bitcoinamountfield.h>
 #include <qt/bitcoinunits.h>
 #include <qt/clientmodel.h>
+#include <qt/createwalletdialog.h>
 #include <qt/optionsmodel.h>
 #include <qt/overviewpage.h>
 #include <qt/platformstyle.h>
@@ -29,7 +33,9 @@
 #include <qt/sendcoinsentry.h>
 #include <qt/transactiontablemodel.h>
 #include <qt/transactionview.h>
+#include <qt/walletcontroller.h>
 #include <qt/walletmodel.h>
+#include <qt/walletview.h>
 #include <script/solver.h>
 #include <test/util/setup_common.h>
 #include <validation.h>
@@ -40,6 +46,7 @@
 
 #include <chrono>
 #include <memory>
+#include <tuple>
 
 #include <QAbstractButton>
 #include <QAction>
@@ -50,10 +57,12 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QObject>
+#include <QProgressDialog>
 #include <QPushButton>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QTextEdit>
+#include <QThread>
 #include <QListView>
 #include <QDialogButtonBox>
 
@@ -570,9 +579,61 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QCOMPARE(label_of(usual), QString("QUANTUM_1"));
 
     // An address with another scheme: from a descriptor of its own, and the wallet goes on with its scheme.
+    // The keys of that descriptor are made on another thread, with a report of the progress; the
+    // button waits for them, and the address is asked for when they exist.
+    QVERIFY(!walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+    QVERIFY(!walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, 12));
+    QVERIFY(!walletModel.wallet().quantumDescriptorMissing(OutputType::BECH32, pq::kSchemePrefixFalcon512));
+    QVERIFY(walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+    // The window of the wallet shows what the wallet reports. What it showed when each report
+    // arrived: the number, whether a window was there, whether that had a button, its number.
+    const auto progress_windows{[] {
+        QList<QProgressDialog*> windows;
+        for (QWidget* widget : QApplication::topLevelWidgets()) {
+            if (auto* window{qobject_cast<QProgressDialog*>(widget)}; window && !window->isHidden()) windows.push_back(window);
+        }
+        return windows;
+    }};
+    std::vector<std::tuple<int, bool, bool, int>> shown;
+    const QMetaObject::Connection shown_connection{QObject::connect(&walletModel, &WalletModel::showProgress, [&](const QString&, int percent) {
+        const auto windows{progress_windows()};
+        QProgressDialog* window{windows.size() == 1 ? windows[0] : nullptr};
+        shown.emplace_back(percent, window != nullptr, window && window->findChild<QPushButton*>(), window ? window->value() : -1);
+    })};
+    WalletView view(&walletModel, platformStyle.get(), nullptr); // hears the reports after the function above
+    std::vector<std::pair<int, bool>> progress; // the number, and whether it was reported on the thread of the GUI
+    Mutex progress_mutex;
+    const QThread* const gui_thread{QThread::currentThread()};
+    const btcsignals::scoped_connection progress_connection{wallet->ShowProgress.connect([&](const std::string& title, int percent) {
+        LOCK(progress_mutex);
+        if (title == "[default wallet] Generating post-quantum keys…") progress.emplace_back(percent, QThread::currentThread() == gui_thread);
+    })};
     schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixFalcon512)));
     dialog.findChild<QLineEdit*>("reqLabel")->setText("QUANTUM_2");
     request->click();
+    QVERIFY(!request->isEnabled());
+    QVERIFY(walletModel.makingQuantumKeys());
+    QVERIFY(!walletModel.makeQuantumKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024)); // one at a time
+    request->click(); // nothing while the keys are made
+    QVERIFY(TakeRequestedAddress().isEmpty());
+    QTRY_VERIFY(request->isEnabled());
+    QVERIFY(!walletModel.makingQuantumKeys());
+    {
+        LOCK(progress_mutex);
+        QVERIFY((progress == std::vector<std::pair<int, bool>>{{0, false}, {33, false}, {66, false}, {99, false}, {100, false}}));
+        progress.clear();
+    }
+    // The window: none before the first report, then one without a button that shows the number
+    // of the report before (when the window appears after the first report depends on timing).
+    QTRY_COMPARE(shown.size(), size_t{5});
+    QVERIFY((shown[0] == std::tuple{0, false, false, -1}));
+    QCOMPARE(std::get<0>(shown[1]), 33);
+    QVERIFY((shown[2] == std::tuple{66, true, false, 33}));
+    QVERIFY((shown[3] == std::tuple{99, true, false, 66}));
+    QVERIFY((shown[4] == std::tuple{100, true, false, 99}));
+    QTRY_VERIFY(progress_windows().isEmpty());
+    QObject::disconnect(shown_connection);
+    QVERIFY(!walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
     const QString falcon{TakeRequestedAddress()};
     QVERIFY(falcon.startsWith("bcrt1z"));
     QVERIFY(falcon != usual);
@@ -584,6 +645,31 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     // After a request the list is back at the scheme of the wallet, and the type stays.
     QCOMPARE(schemes->currentIndex(), 0);
     QCOMPARE(types->currentData().toInt(), quantum);
+    // The next address of that scheme comes at once: its keys exist.
+    schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixFalcon512)));
+    request->click();
+    QVERIFY(request->isEnabled());
+    const QString falcon_next{TakeRequestedAddress()};
+    QVERIFY(falcon_next.startsWith("bcrt1z") && falcon_next != falcon);
+    QVERIFY(owner(falcon_next) == falcon_owner);
+    QVERIFY(WITH_LOCK(progress_mutex, return progress.empty()));
+    // While keys are made for something else, a request that needs keys of its own does nothing.
+    QVERIFY(walletModel.makeQuantumKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+    schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixMLDSA65)));
+    const QString no_box{"no box"};
+    QString box{no_box};
+    ConfirmMessage(&box, 0ms);
+    request->click();
+    QVERIFY(request->isEnabled());
+    QTRY_VERIFY(!walletModel.makingQuantumKeys());
+    qApp->processEvents();
+    QCOMPARE(box, no_box);
+    QVERIFY(TakeRequestedAddress().isEmpty());
+    QVERIFY(!walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+    QVERIFY(walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixMLDSA65));
+    QTRY_COMPARE(WITH_LOCK(progress_mutex, return progress.size()), size_t{5});
+    WITH_LOCK(progress_mutex, progress.clear());
+    schemes->setCurrentIndex(0);
     request->click();
     const QString next{TakeRequestedAddress()};
     QVERIFY(next != usual);
@@ -603,8 +689,13 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(hybrid_address.startsWith("bcrt1z"));
     QCOMPARE(owner(hybrid_address).second, uint8_t{pq::kSchemePrefixMLDSA65});
     schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixMLDSA87)));
+    const int requests_before{walletModel.getRecentRequestsTableModel()->rowCount({})};
     request->click();
+    QTRY_VERIFY(request->isEnabled());
     QCOMPARE(owner(TakeRequestedAddress()).second, uint8_t{pq::kSchemePrefixMLDSA87});
+    // One request for one click, also the second time that keys had to be made
+    QCOMPARE(walletModel.getRecentRequestsTableModel()->rowCount({}), requests_before + 1);
+    QCOMPARE(WITH_LOCK(progress_mutex, return progress.size()), size_t{5});
 
     // Back to a usual type: the list is hidden and empty, and the address is of that type.
     types->setCurrentIndex(types->findData(static_cast<int>(OutputType::BECH32)));
@@ -621,6 +712,142 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(!addresses->addRow(AddressTableModel::Receive, "", "", OutputType::QUANTUM, pq::kSchemePrefixMLDSA65).isEmpty());
     QCOMPARE(addresses->getEditStatus(), AddressTableModel::OK);
     QVERIFY(addresses->getLastError().isEmpty());
+
+    // The window of the wallet that shows the progress: a rescan can be stopped, the making of keys cannot.
+    qApp->processEvents(); // the reports of the keys made just now are shown and gone
+    const QString keys_title{"[default wallet] Generating post-quantum keys…"};
+    const QString rescan_title{"[default wallet] Rescanning…"};
+    for (const bool rescan : {false, true}) {
+        const QString title{rescan ? rescan_title : keys_title};
+        QVERIFY(progress_windows().isEmpty());
+        view.showProgress(title, 0);
+        view.showProgress(title, 40);
+        QCOMPARE(progress_windows().size(), 1);
+        QProgressDialog* window{progress_windows()[0]};
+        QCOMPARE(window->labelText(), title);
+        QCOMPARE(window->value(), 40);
+        QCOMPARE(window->findChild<QPushButton*>() != nullptr, rescan);
+        // Closed by the user (the Escape key does that without a button): a rescan is stopped,
+        // the window of the keys is back with the next report.
+        window->cancel();
+        QVERIFY(progress_windows().isEmpty());
+        view.showProgress(title, 60);
+        QCOMPARE(wallet->IsAbortingRescan(), rescan);
+        QCOMPARE(progress_windows().size(), rescan ? 0 : 1);
+        view.showProgress(title, 100);
+        qApp->processEvents();
+        QVERIFY(progress_windows().isEmpty());
+    }
+    // Keys are made while a rescan is shown (both asked for by RPC): one window at a time, and none is left.
+    view.showProgress(rescan_title, 0);
+    view.showProgress(rescan_title, 20);
+    view.showProgress(keys_title, 0);
+    view.showProgress(keys_title, 50);
+    QCOMPARE(progress_windows().size(), 1);
+    QCOMPARE(progress_windows()[0]->labelText(), keys_title);
+    QVERIFY(!progress_windows()[0]->findChild<QPushButton*>());
+    view.showProgress(keys_title, 100);
+    view.showProgress(rescan_title, 30);
+    view.showProgress(rescan_title, 100);
+    qApp->processEvents();
+    QVERIFY(progress_windows().isEmpty());
+}
+
+//! Bells: a wallet whose keys are being made is closed: the keys are finished first, and a wallet that was unlocked for them is locked again.
+void TestQuantumKeysAtClose(interfaces::Node& node, TestChain100Setup& test)
+{
+    const std::shared_ptr<CWallet> wallet = SetupDescriptorsWallet(node, test);
+    QVERIFY(wallet->EncryptWallet("passphrase"));
+    WITH_LOCK(wallet->cs_wallet, wallet->m_keypool_size = 3);
+    std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+    {
+        MiniGUI mini_gui(node, platformStyle.get());
+        mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+        WalletModel& walletModel = *mini_gui.walletModel;
+        // Not unlocked: nothing is started
+        QVERIFY(!walletModel.makeQuantumKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+        QVERIFY(!walletModel.makingQuantumKeys());
+        QObject::connect(&walletModel, &WalletModel::requireUnlock, [&] { QVERIFY(wallet->Unlock("passphrase")); });
+        QVERIFY(walletModel.makeQuantumKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+        QVERIFY(walletModel.makingQuantumKeys());
+        QVERIFY(!wallet->IsLocked());
+    }
+    QVERIFY(wallet->IsLocked());
+    LOCK(wallet->cs_wallet);
+    QVERIFY(wallet->IsQuantumActive());
+    QVERIFY(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+    QVERIFY(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+}
+
+//! Bells: what the GUI shows while a wallet is created. For one that makes keys: what the wallet
+//! reports, which the main window shows with a bar. For one that makes none: a window without an end.
+void TestCreateWalletProgress(interfaces::Node& node)
+{
+    std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+    MiniGUI mini_gui(node, platformStyle.get());
+    WalletController controller(*mini_gui.clientModel, platformStyle.get(), nullptr);
+    const auto endless_windows{[] {
+        int count{0};
+        for (QWidget* widget : QApplication::topLevelWidgets()) {
+            if (auto* window{qobject_cast<QProgressDialog*>(widget)}; window && !window->isHidden() && window->maximum() == 0) ++count;
+        }
+        return count;
+    }};
+    std::vector<std::pair<QString, int>> reports;
+    int endless_at_a_report{0};
+    QObject::connect(mini_gui.clientModel.get(), &ClientModel::showProgress, &controller, [&](const QString& title, int percent) {
+        reports.emplace_back(title, percent);
+        endless_at_a_report += endless_windows();
+    });
+    for (const bool blank : {false, true}) {
+        const QString name{blank ? "created blank" : "created with keys"};
+        reports.clear();
+        auto* activity{new CreateWalletActivity(&controller, nullptr)};
+        WalletModel* created{nullptr};
+        bool finished{false};
+        QObject::connect(activity, &CreateWalletActivity::created, [&](WalletModel* model) { created = model; });
+        QObject::connect(activity, &CreateWalletActivity::finished, [&] { finished = true; });
+        QObject::connect(activity, &CreateWalletActivity::finished, activity, &QObject::deleteLater);
+        activity->create();
+        CreateWalletDialog* dialog{nullptr};
+        for (QWidget* widget : QApplication::topLevelWidgets()) {
+            if (auto* found{qobject_cast<CreateWalletDialog*>(widget)}; found && !found->isHidden()) dialog = found;
+        }
+        QVERIFY(dialog);
+        dialog->findChild<QLineEdit*>("wallet_name_line_edit")->setText(name);
+        dialog->findChild<QCheckBox*>("blank_wallet_checkbox")->setChecked(blank);
+        dialog->accept();
+        if (blank) {
+            QTRY_COMPARE(endless_windows(), 1);
+        } else {
+            qApp->processEvents();
+            QCOMPARE(endless_windows(), 0);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(finished, 60000);
+        QVERIFY(created);
+        QTRY_COMPARE(endless_windows(), 0);
+        if (blank) {
+            QVERIFY(reports.empty());
+        } else {
+            const QString title{"[created with keys] Creating wallet…"};
+            QVERIFY(reports.size() >= 3 && reports.size() <= 101);
+            for (size_t i{0}; i < reports.size(); ++i) {
+                QCOMPARE(reports[i].first, title);
+                if (i == 0) {
+                    QCOMPARE(reports[i].second, 0);
+                } else if (i + 1 == reports.size()) {
+                    QCOMPARE(reports[i].second, 100);
+                } else {
+                    QVERIFY(reports[i].second > reports[i - 1].second && reports[i].second <= 99);
+                }
+            }
+            QCOMPARE(endless_at_a_report, 0);
+            // The wallet has its post-quantum keys
+            QVERIFY(created->wallet().getQuantumScheme(OutputType::QUANTUM).has_value());
+        }
+        created->wallet().remove();
+        QTest::qWait(100);
+    }
 }
 
 //! Bells: an encrypted wallet from before post-quantum keys gets them when it is unlocked in the GUI, and the user is told.
@@ -674,6 +901,53 @@ void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
     QCOMPARE(unlock("passphrase", message), int{QDialog::Accepted});
     QCOMPARE(message, no_box);
     QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size()), size_t{4 * OUTPUT_TYPES.size() + 4 + 1});
+
+    // A locked wallet and a scheme that it has no keys of: the passphrase is asked for first, and
+    // the wallet is unlocked for as long as the keys are made.
+    wallet->Lock();
+    WITH_LOCK(wallet->cs_wallet, wallet->m_keypool_size = 3);
+    ReceiveCoinsDialog dialog(platformStyle.get());
+    dialog.setModel(&walletModel);
+    QComboBox* types = dialog.findChild<QComboBox*>("addressType");
+    QComboBox* schemes = dialog.findChild<QComboBox*>("schemeCombo");
+    QPushButton* request = dialog.findChild<QPushButton*>("receiveButton");
+    const size_t count_before{WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size())};
+    const auto choose_falcon{[&] {
+        types->setCurrentIndex(types->findData(static_cast<int>(OutputType::QUANTUM)));
+        schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixFalcon512)));
+    }};
+    // Not unlocked (nothing answers the request for the passphrase here): no keys, and the dialog says so
+    choose_falcon();
+    message = no_box;
+    ConfirmMessage(&message, 0ms);
+    request->click();
+    QApplication::processEvents();
+    QCOMPARE(message, QString("Could not unlock wallet."));
+    QVERIFY(request->isEnabled());
+    QVERIFY(TakeRequestedAddress().isEmpty());
+    QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size()), count_before);
+    // Unlocked on request
+    int asked{0};
+    const QMetaObject::Connection answer{QObject::connect(&walletModel, &WalletModel::requireUnlock, [&] {
+        ++asked;
+        QVERIFY(wallet->Unlock("passphrase"));
+    })};
+    choose_falcon();
+    request->click();
+    QCOMPARE(asked, 1);
+    QVERIFY(!request->isEnabled());
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Unlocked);
+    QTRY_VERIFY(request->isEnabled());
+    const QString falcon{TakeRequestedAddress()};
+    QVERIFY(falcon.startsWith("bcrt1z"));
+    QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size()), count_before + 1);
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+    // Its keys exist now: the next address needs no passphrase
+    choose_falcon();
+    request->click();
+    QVERIFY(TakeRequestedAddress().startsWith("bcrt1z"));
+    QCOMPARE(asked, 1);
+    QObject::disconnect(answer);
 }
 
 void TestGUI(interfaces::Node& node)
@@ -700,6 +974,12 @@ void TestGUI(interfaces::Node& node)
 
     // Bells: post-quantum keys for an encrypted wallet from before them
     TestQuantumUnlock(node, test);
+
+    // Bells: keys of another scheme are being made when the wallet is closed
+    TestQuantumKeysAtClose(node, test);
+
+    // Bells: the progress of a wallet that is created
+    TestCreateWalletProgress(node);
 }
 
 } // namespace

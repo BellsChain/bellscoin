@@ -4,6 +4,7 @@
 
 #include <addresstype.h>
 #include <key_io.h>
+#include <node/interface_ui.h>
 #include <outputtype.h>
 #include <pq/pq_key.h>
 #include <pq/pqhd_kdf.h>
@@ -12,6 +13,7 @@
 #include <script/script.h>
 #include <test/util/setup_common.h>
 #include <tinyformat.h>
+#include <util/btcsignals.h>
 #include <util/strencodings.h>
 #include <util/translation.h>
 #include <wallet/context.h>
@@ -1118,6 +1120,259 @@ BOOST_FIXTURE_TEST_CASE(wallets_with_the_option_off, NewWalletSetup)
     const std::set<uint256> active{wallet->GetQuantumSeedIDs(/*active_only=*/true)};
     BOOST_REQUIRE_EQUAL(active.size(), 1U);
     BOOST_CHECK(*active.begin() != old_id);
+}
+
+//! What a wallet reports through its ShowProgress, and what any wallet reports through the node.
+struct ProgressLog {
+    using Reports = std::vector<std::pair<std::string, int>>;
+    Reports wallet_reports;
+    Reports node_reports;
+    std::optional<btcsignals::scoped_connection> wallet_connection;
+    btcsignals::scoped_connection node_connection;
+    explicit ProgressLog(CWallet* wallet = nullptr)
+        : node_connection{::uiInterface.ShowProgress.connect([this](const std::string& title, int percent, bool resume_possible) {
+              BOOST_CHECK(!resume_possible);
+              node_reports.emplace_back(title, percent);
+          })}
+    {
+        if (wallet) wallet_connection.emplace(wallet->ShowProgress.connect([this](const std::string& title, int percent) { wallet_reports.emplace_back(title, percent); }));
+    }
+    static std::vector<int> Percents(const Reports& reports)
+    {
+        std::vector<int> percents;
+        for (const auto& [_, percent] : reports) percents.push_back(percent);
+        return percents;
+    }
+    //! One report from start to end: 0, rising numbers from 1 to 99, 100; all with the title.
+    static bool IsOneRun(const Reports& reports, const std::string& title, size_t size)
+    {
+        if (reports.size() != size || size < 2) return false;
+        for (size_t i{0}; i < size; ++i) {
+            if (reports[i].first != title) return false;
+            const int percent{reports[i].second};
+            if (i == 0 ? percent != 0 : i == size - 1 ? percent != 100 : (percent < 1 || percent > 99 || percent <= reports[i - 1].second)) return false;
+        }
+        return true;
+    }
+};
+
+BOOST_FIXTURE_TEST_CASE(progress_of_new_descriptors, NewWalletSetup)
+{
+    // Keys of another scheme take seconds to make: the wallet reports each key of the key pool (3 here).
+    const std::string title{"[default wallet] Generating post-quantum keys…"};
+    ProgressLog log{wallet.get()};
+    LOCK(wallet->cs_wallet);
+    // Nothing to make, nothing to report
+    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 9, /*create=*/true));
+    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/false));
+    BOOST_CHECK(log.wallet_reports.empty());
+    // One descriptor
+    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true));
+    BOOST_CHECK((ProgressLog::Percents(log.wallet_reports) == std::vector<int>{0, 33, 66, 99, 100}));
+    BOOST_CHECK(ProgressLog::IsOneRun(log.wallet_reports, title, 5));
+    log.wallet_reports.clear();
+    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true));
+    BOOST_CHECK(log.wallet_reports.empty());
+    // Three at once, one of which exists: the steps are the keys of the two new ones
+    const uint256 seed_id{*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()};
+    const CKeyingMaterial seed{*Assert(wallet->GetQuantumSeed(seed_id))};
+    const auto made{wallet->CreateQuantumScriptPubKeyMans(seed_id, seed, {{OutputType::QUANTUM, false, 7}, {OutputType::QUANTUM, true, 7}, {OutputType::QUANTUM, false, 10}}, nullptr, CWallet::QuantumActivation::NO)};
+    BOOST_REQUIRE(made);
+    BOOST_CHECK_EQUAL(made->size(), 2U);
+    BOOST_CHECK((ProgressLog::Percents(log.wallet_reports) == std::vector<int>{0, 16, 33, 50, 66, 83, 99, 100}));
+    // Refused before anything is made: no report. All of this went through the wallet, not the node.
+    log.wallet_reports.clear();
+    BOOST_CHECK(!wallet->CreateQuantumScriptPubKeyMans(seed_id, seed, {{OutputType::QUANTUM_HYBRID, false, 7}}, nullptr, CWallet::QuantumActivation::NO));
+    BOOST_CHECK(log.wallet_reports.empty());
+    BOOST_CHECK(log.node_reports.empty());
+}
+
+BOOST_FIXTURE_TEST_CASE(progress_of_wallet_creation, NewWalletSetup)
+{
+    // A wallet that is being created reports through the node: a GUI does not know the wallet yet.
+    const std::string title{"[default wallet] Creating wallet…"};
+    const auto create{[&](uint64_t flags, ProgressLog& log) {
+        auto created{TestCreateWallet(CreateMockableWalletDatabase(), context, flags)};
+        TestUnloadWallet(std::move(created));
+        BOOST_CHECK(log.wallet_reports.empty());
+    }};
+    {
+        // 12 descriptors of 3 keys: 36 steps, each a number of its own
+        ProgressLog log;
+        create(WALLET_FLAG_DESCRIPTORS, log);
+        BOOST_CHECK_MESSAGE(ProgressLog::IsOneRun(log.node_reports, title, 38), log.node_reports.size());
+    }
+    {
+        // Wallets that make no keys report nothing
+        ProgressLog log;
+        create(WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET, log);
+        create(WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_DISABLE_PRIVATE_KEYS, log);
+        BOOST_CHECK(log.node_reports.empty());
+    }
+    {
+        // Without PQ keys: 8 descriptors of 3 keys
+        m_args.ForceSetArg("-walletquantumkeys", "0");
+        ProgressLog log;
+        create(WALLET_FLAG_DESCRIPTORS, log);
+        BOOST_CHECK_MESSAGE(ProgressLog::IsOneRun(log.node_reports, title, 26), log.node_reports.size());
+        m_args.ForceSetArg("-walletquantumkeys", "1");
+    }
+    {
+        // More keys than numbers: each number once
+        m_args.ForceSetArg("-keypool", "40");
+        ProgressLog log;
+        create(WALLET_FLAG_DESCRIPTORS, log);
+        BOOST_CHECK_MESSAGE(ProgressLog::IsOneRun(log.node_reports, title, 101), log.node_reports.size());
+        m_args.ForceSetArg("-keypool", "3");
+    }
+    {
+        // A wallet that is created with a passphrase makes its keys when it is encrypted
+        ProgressLog log;
+        DatabaseOptions options;
+        options.require_create = true;
+        options.create_flags = WALLET_FLAG_DESCRIPTORS;
+        options.create_passphrase = "passphrase";
+        DatabaseStatus status;
+        bilingual_str error;
+        std::vector<bilingual_str> warnings;
+        auto born{CreateWallet(context, "born", /*load_on_start=*/std::nullopt, options, status, error, warnings)};
+        BOOST_REQUIRE_MESSAGE(born, error.original);
+        BOOST_CHECK_MESSAGE(ProgressLog::IsOneRun(log.node_reports, "[born] Creating wallet…", 38), log.node_reports.size());
+        BOOST_CHECK_EQUAL(WITH_LOCK(born->cs_wallet, return born->GetActiveQuantumTypes().size()), 4U);
+        BOOST_CHECK(RemoveWallet(context, born, /*load_on_start=*/std::nullopt));
+        TestUnloadWallet(std::move(born));
+    }
+    {
+        // Encryption of a wallet that exists, new keys for a wallet from before PQ keys: no report
+        ProgressLog log{wallet.get()};
+        BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+        auto old{TestCreateWalletWithoutQuantumKeys(CreateMockableWalletDatabase(), context)};
+        log.node_reports.clear();
+        BOOST_REQUIRE(WITH_LOCK(old->cs_wallet, return old->AddMissingQuantumKeys()));
+        TestUnloadWallet(std::move(old));
+        BOOST_CHECK(log.node_reports.empty());
+        BOOST_CHECK(log.wallet_reports.empty());
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_descriptor_missing, NewWalletSetup)
+{
+    // What a GUI asks before it makes the keys of a scheme away from its own thread.
+    LOCK(wallet->cs_wallet);
+    // The schemes of the wallet exist; the others would have to be made.
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA44));
+    for (const uint8_t prefix : {pq::kSchemePrefixFalcon512, pq::kSchemePrefixFalcon1024, pq::kSchemePrefixMLDSA65, pq::kSchemePrefixMLDSA87}) {
+        BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, prefix));
+    }
+    BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA65));
+    // Asking makes nothing
+    const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+    BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+    // Made: not missing any more, for that address type only
+    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, pq::kSchemePrefixFalcon512, /*create=*/true));
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+    BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixFalcon512));
+    // Nothing to make for what the wallet refuses: other address types, schemes that do not exist
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::BECH32, pq::kSchemePrefixFalcon1024));
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::BECH32M, pq::kSchemePrefixFalcon1024));
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, 6));
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, 12));
+    // A wallet without a seed has nothing to make them from
+    auto blank{TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET)};
+    BOOST_CHECK(!WITH_LOCK(blank->cs_wallet, return blank->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512)));
+    TestUnloadWallet(std::move(blank));
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_descriptor_missing_main, MainNetNewWalletSetup)
+{
+    // No address before the rules are in force, so no keys to make for one.
+    LOCK(wallet->cs_wallet);
+    BOOST_REQUIRE(!wallet->IsQuantumActive());
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+}
+
+BOOST_FIXTURE_TEST_CASE(creation_key_steps, NewWalletSetup)
+{
+    // The number of keys that a new wallet makes, which the progress is measured against: 3 for each descriptor here.
+    const auto steps{[&](uint64_t flags, bool quantum_keys) {
+        auto blank{TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET)};
+        uint64_t count;
+        {
+            LOCK(blank->cs_wallet);
+            blank->m_quantum_keys = quantum_keys;
+            if (!(flags & WALLET_FLAG_BLANK_WALLET)) blank->UnsetWalletFlag(WALLET_FLAG_BLANK_WALLET);
+            for (const uint64_t flag : {uint64_t{WALLET_FLAG_DISABLE_PRIVATE_KEYS}, uint64_t{WALLET_FLAG_EXTERNAL_SIGNER}}) {
+                if (flags & flag) blank->SetWalletFlag(flag);
+            }
+            count = blank->CreationKeySteps();
+        }
+        TestUnloadWallet(std::move(blank));
+        return count;
+    }};
+    BOOST_CHECK_EQUAL(steps(0, true), 36U);
+    BOOST_CHECK_EQUAL(steps(0, false), 24U);
+    BOOST_CHECK_EQUAL(steps(WALLET_FLAG_BLANK_WALLET, true), 0U);
+    BOOST_CHECK_EQUAL(steps(WALLET_FLAG_DISABLE_PRIVATE_KEYS, true), 0U);
+    // A wallet of an external signer has no private keys and no post-quantum keys, and fills key pools
+    BOOST_CHECK_EQUAL(steps(WALLET_FLAG_DISABLE_PRIVATE_KEYS | WALLET_FLAG_EXTERNAL_SIGNER, true), 24U);
+    BOOST_CHECK_EQUAL(steps(WALLET_FLAG_DISABLE_PRIVATE_KEYS | WALLET_FLAG_EXTERNAL_SIGNER, false), 24U);
+    // A key pool of no keys still gets one key for each descriptor
+    wallet->m_keypool_size = 0;
+    BOOST_CHECK_EQUAL(WITH_LOCK(wallet->cs_wallet, return wallet->CreationKeySteps()), 12U);
+}
+
+BOOST_FIXTURE_TEST_CASE(progress_steps, NewWalletSetup)
+{
+    const auto run{[&](CWallet::KeyProgress route) {
+        ProgressLog log{wallet.get()};
+        const ProgressLog::Reports& reports{route == CWallet::KeyProgress::WALLET ? log.wallet_reports : log.node_reports};
+        const ProgressLog::Reports& other{route == CWallet::KeyProgress::WALLET ? log.node_reports : log.wallet_reports};
+        // Not started: steps and the end say nothing
+        wallet->WalletCreationProgressStep();
+        wallet->FinishWalletCreationProgress();
+        BOOST_CHECK(!wallet->StartWalletCreationProgress(0, "none", route));
+        wallet->WalletCreationProgressStep();
+        BOOST_CHECK(reports.empty());
+
+        BOOST_CHECK(wallet->StartWalletCreationProgress(1000, "title", route));
+        BOOST_CHECK((ProgressLog::Percents(reports) == std::vector<int>{0}));
+        // The first step shows that something happens; the same number is not reported twice
+        wallet->WalletCreationProgressStep();
+        BOOST_CHECK((ProgressLog::Percents(reports) == std::vector<int>{0, 1}));
+        for (int i{0}; i < 18; ++i) wallet->WalletCreationProgressStep();
+        BOOST_CHECK((ProgressLog::Percents(reports) == std::vector<int>{0, 1}));
+        wallet->WalletCreationProgressStep();
+        BOOST_CHECK((ProgressLog::Percents(reports) == std::vector<int>{0, 1, 2}));
+        // A second report does not start while one is under way, and does not end it
+        {
+            CWallet::KeyProgressScope inner{*wallet, 5, "inner", route};
+            BOOST_CHECK(!wallet->StartWalletCreationProgress(5, "another", route));
+            wallet->WalletCreationProgressStep();
+        }
+        BOOST_CHECK((ProgressLog::Percents(reports) == std::vector<int>{0, 1, 2}));
+        // More steps than were expected: 100 is the end only
+        for (int i{0}; i < 2000; ++i) wallet->WalletCreationProgressStep();
+        BOOST_CHECK_EQUAL(reports.size(), 100U);
+        BOOST_CHECK_EQUAL(reports.back().second, 99);
+        wallet->FinishWalletCreationProgress();
+        BOOST_CHECK(ProgressLog::IsOneRun(reports, "title", 101));
+        wallet->FinishWalletCreationProgress();
+        wallet->WalletCreationProgressStep();
+        BOOST_CHECK_EQUAL(reports.size(), 101U);
+        BOOST_CHECK(other.empty());
+        // The scope reports its start and its end
+        {
+            CWallet::KeyProgressScope scope{*wallet, 2, "scope", route};
+            wallet->WalletCreationProgressStep();
+        }
+        BOOST_CHECK_EQUAL(reports.size(), 104U);
+        BOOST_CHECK((reports.back() == std::pair<std::string, int>{"scope", 100}));
+    }};
+    run(CWallet::KeyProgress::WALLET);
+    run(CWallet::KeyProgress::NODE);
 }
 
 // What the GUI asks for: a new receiving address of a scheme, with its label.

@@ -75,6 +75,14 @@ public:
     virtual bool lock() = 0;
 
     //! Unlock wallet.
+    //! Bells: whether the wallet has to make the keys of this scheme before it can give a receiving
+    //! address of it, which takes seconds: see CWallet::QuantumDescriptorMissing.
+    virtual bool quantumDescriptorMissing(OutputType type, uint8_t scheme) = 0;
+
+    //! Bells: makes those keys (the descriptor of the scheme). Reports its progress through
+    //! handleShowProgress. Meant for a thread other than the one of the GUI.
+    virtual util::Result<void> createQuantumDescriptor(OutputType type, uint8_t scheme) = 0;
+
     //! Bells: warnings gets what the user must be told when unlocking changed the wallet.
     virtual util::Expected<void, wallet::WalletError> unlock(const SecureString& wallet_passphrase, std::vector<bilingual_str>& warnings) = 0;
 

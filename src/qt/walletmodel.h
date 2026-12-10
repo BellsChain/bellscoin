@@ -6,6 +6,7 @@
 #define BITCOIN_QT_WALLETMODEL_H
 
 #include <key.h>
+#include <outputtype.h>
 
 #include <qt/walletmodeltransaction.h>
 
@@ -13,9 +14,13 @@
 #include <primitives/transaction_identifier.h>
 #include <support/allocators/secure.h>
 
+#include <cstdint>
+#include <memory>
 #include <vector>
 
 #include <QObject>
+#include <QPointer>
+#include <QThread>
 
 enum class OutputType;
 
@@ -127,6 +132,17 @@ public:
 
     UnlockContext requestUnlock();
 
+    /**
+     * Bells: makes the keys of a signature scheme that the wallet has not used yet for an address
+     * type (see interfaces::Wallet::quantumDescriptorMissing). They take seconds, so they are
+     * made on a thread of their own, and this one shows the progress that the wallet reports
+     * (showProgress). The passphrase of a locked wallet is asked for first, and the wallet stays
+     * unlocked until the keys exist. Returns false when the wallet stayed locked, or keys are
+     * being made already; otherwise quantumKeysMade follows.
+     */
+    bool makeQuantumKeys(OutputType type, uint8_t scheme);
+    bool makingQuantumKeys() const { return !m_key_thread.isNull(); }
+
     bool bumpFee(Txid hash, Txid& new_hash);
     void displayAddress(std::string sAddress) const;
 
@@ -164,6 +180,11 @@ private:
     ClientModel* m_client_model;
     interfaces::Node& m_node;
 
+    //! Bells: the thread of makeQuantumKeys while it runs, and what keeps the wallet unlocked for it.
+    //! The thread uses m_wallet: the destructor waits for it.
+    QPointer<QThread> m_key_thread;
+    std::unique_ptr<UnlockContext> m_key_unlock;
+
     bool fForceCheckBalanceChanged{false};
 
     // Wallet has an options model for wallet-specific options
@@ -187,6 +208,10 @@ private:
     void checkBalanceChanged(const interfaces::WalletBalances& new_balances);
 
 Q_SIGNALS:
+    // Bells: the thread of makeQuantumKeys is done. Whether it made the keys shows when an
+    // address of the scheme is asked for.
+    void quantumKeysMade();
+
     // Signal that balance in wallet changed
     void balanceChanged(const interfaces::WalletBalances& balances);
 

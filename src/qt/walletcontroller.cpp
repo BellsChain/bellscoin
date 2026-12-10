@@ -246,12 +246,18 @@ void CreateWalletActivity::askPassphrase()
 
 void CreateWalletActivity::createWallet()
 {
-    showProgressDialog(
-        //: Title of window indicating the progress of creation of a new wallet.
-        tr("Create Wallet"),
-        /*: Descriptive text of the create wallet progress window which indicates
-            to the user which wallet is currently being created. */
-        tr("Creating Wallet <b>%1</b>…").arg(m_create_wallet_dialog->walletName().toHtmlEscaped()));
+    // Bells: no window of its own for a wallet that makes keys. The wallet reports how far the
+    // making of its keys is, and the main window shows that with a progress bar (after
+    // Tidecoin). A wallet that makes no keys is created at once, without a report; a wallet of
+    // an external signer reports, since it fills key pools.
+    if ((m_create_wallet_dialog->isDisablePrivateKeysChecked() || m_create_wallet_dialog->isMakeBlankWalletChecked()) && !m_create_wallet_dialog->isExternalSignerChecked()) {
+        showProgressDialog(
+            //: Title of window indicating the progress of creation of a new wallet.
+            tr("Create Wallet"),
+            /*: Descriptive text of the create wallet progress window which indicates
+                to the user which wallet is currently being created. */
+            tr("Creating Wallet <b>%1</b>…").arg(m_create_wallet_dialog->walletName().toHtmlEscaped()));
+    }
 
     std::string name = m_create_wallet_dialog->walletName().toStdString();
     uint64_t flags = 0;

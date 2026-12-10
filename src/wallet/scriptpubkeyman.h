@@ -58,6 +58,9 @@ public:
     virtual bool IsQuantumActive() const = 0;
     //! Callback function for after TopUp completes containing any scripts that were added by a SPKMan
     virtual void TopUpCallback(const std::set<CScript>&, ScriptPubKeyMan*) = 0;
+    //! Bells: called for each key that a descriptor derived for its key pool (after Tidecoin).
+    //! Keys of the post-quantum schemes take long to make; the wallet reports how far it is.
+    virtual void WalletCreationProgressStep() {}
 };
 
 //! Constant representing an unknown spkm creation time

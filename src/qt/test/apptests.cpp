@@ -15,7 +15,12 @@
 #include <validation.h>
 
 #include <QAction>
+#include <QApplication>
 #include <QLineEdit>
+#include <QList>
+#include <QMetaObject>
+#include <QProgressDialog>
+#include <QPushButton>
 #include <QRegularExpression>
 #include <QScopedPointer>
 #include <QSignalSpy>
@@ -73,9 +78,45 @@ void AppTests::appTests()
 }
 
 //! Entry point for BitcoinGUI tests.
+//! Bells: the window of the main window that shows how far the making of the keys of a new wallet is.
+void TestProgressWindow(BitcoinGUI* window)
+{
+    const auto show{[&](const QString& title, int percent) {
+        QVERIFY(QMetaObject::invokeMethod(window, "showProgress", Qt::DirectConnection, Q_ARG(QString, title), Q_ARG(int, percent)));
+    }};
+    const auto windows{[] {
+        QList<QProgressDialog*> found;
+        for (QWidget* widget : QApplication::topLevelWidgets()) {
+            if (auto* progress{qobject_cast<QProgressDialog*>(widget)}; progress && !progress->isHidden()) found.push_back(progress);
+        }
+        return found;
+    }};
+    const QString one{"[one] Creating wallet…"};
+    const QString two{"[two] Creating wallet…"};
+    QVERIFY(windows().isEmpty());
+    show(one, 0);
+    show(one, 50);
+    QCOMPARE(windows().size(), 1);
+    QCOMPARE(windows()[0]->labelText(), one);
+    QCOMPARE(windows()[0]->value(), 50);
+    QVERIFY(!windows()[0]->findChild<QPushButton*>());
+    // Two wallets created at once (by RPC): one window at a time, and none is left when both are done.
+    show(two, 0);
+    show(two, 30);
+    QCOMPARE(windows().size(), 1);
+    QCOMPARE(windows()[0]->labelText(), two);
+    QCOMPARE(windows()[0]->value(), 30);
+    show(one, 100);
+    show(two, 60);
+    show(two, 100);
+    qApp->processEvents();
+    QVERIFY(windows().isEmpty());
+}
+
 void AppTests::guiTests(BitcoinGUI* window)
 {
     HandleCallback callback{"guiTests", *this};
+    TestProgressWindow(window);
     connect(window, &BitcoinGUI::consoleShown, this, &AppTests::consoleTests);
     expectCallback("consoleTests");
     QAction* action = window->findChild<QAction*>("openRPCConsoleAction");

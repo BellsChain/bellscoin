@@ -439,6 +439,8 @@ std::shared_ptr<CWallet> CreateWallet(WalletContext& context, const std::string&
 
     // Encrypt the wallet
     if (born_encrypted) {
+        // Bells: this makes the keys of the wallet; the GUI shows how far it is
+        CWallet::KeyProgressScope progress{*wallet, WITH_LOCK(wallet->cs_wallet, return wallet->CreationKeySteps()), wallet->CreationProgressTitle(), CWallet::KeyProgress::NODE};
         if (!wallet->EncryptWallet(passphrase)) {
             error = Untranslated("Error: Wallet created but failed to encrypt.");
             status = DatabaseStatus::FAILED_ENCRYPT;
@@ -3219,6 +3221,8 @@ std::shared_ptr<CWallet> CWallet::CreateNew(WalletContext& context, const std::s
 
         // Born encrypted wallets will have their keys generated later
         if (!born_encrypted) {
+            // Bells: the GUI shows how far the making of the keys is
+            KeyProgressScope progress{*walletInstance, walletInstance->CreationKeySteps(), walletInstance->CreationProgressTitle(), KeyProgress::NODE};
             walletInstance->SetupWalletGeneration();
         }
 
@@ -3777,6 +3781,85 @@ void CWallet::SetupQuantumDescriptorScriptPubKeyMans(WalletBatch& batch, const C
         const DescriptorScriptPubKeyMan& spkm{AddQuantumScriptPubKeyManWithDb(batch, w_desc, seed_id, seed, hybrid ? &master_key : nullptr)};
         AddActiveScriptPubKeyManWithDb(batch, spkm.GetID(), side.type, side.internal);
     }
+}
+
+bool CWallet::QuantumDescriptorMissing(OutputType type, uint8_t scheme_prefix)
+{
+    AssertLockHeld(cs_wallet);
+    if (!IsQuantumOutputType(type) || !pq::SchemeFromPrefix(scheme_prefix) || !IsQuantumActive()) return false;
+    const auto spk_man{GetQuantumScriptPubKeyMan(type, /*internal=*/false, scheme_prefix, /*create=*/false)};
+    return spk_man && !*spk_man;
+}
+
+std::string CWallet::CreationProgressTitle() const
+{
+    return strprintf("[%s] %s", DisplayName(), _("Creating wallet…"));
+}
+
+uint64_t CWallet::CreationKeySteps() const
+{
+    AssertLockHeld(cs_wallet);
+    // As SetupWalletGeneration decides
+    if (!IsWalletFlagSet(WALLET_FLAG_EXTERNAL_SIGNER) &&
+        (IsWalletFlagSet(WALLET_FLAG_BLANK_WALLET) || IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS))) {
+        return 0;
+    }
+    // A wallet of an external signer gets the descriptors of the signer, and no post-quantum ones
+    const bool quantum{m_quantum_keys && !IsWalletFlagSet(WALLET_FLAG_EXTERNAL_SIGNER)};
+    const uint64_t descriptors{2 * OUTPUT_TYPES.size() + (quantum ? 2 * QUANTUM_OUTPUT_TYPES.size() : 0)};
+    return descriptors * static_cast<uint64_t>(std::max<int64_t>(m_keypool_size, 1));
+}
+
+void CWallet::ReportKeyProgress(const std::string& title, KeyProgress route, int percent)
+{
+    if (route == KeyProgress::WALLET) {
+        ShowProgress(title, percent);
+    } else if (HaveChain()) {
+        chain().showProgress(title, percent, /*resume_possible=*/false);
+    }
+}
+
+bool CWallet::StartWalletCreationProgress(uint64_t total_steps, const std::string& title, KeyProgress route)
+{
+    if (total_steps == 0) return false;
+    {
+        LOCK(m_key_progress_mutex);
+        if (m_key_progress) return false;
+        m_key_progress = KeyProgressState{title, route, total_steps};
+    }
+    ReportKeyProgress(title, route, 0);
+    return true;
+}
+
+void CWallet::FinishWalletCreationProgress()
+{
+    std::optional<KeyProgressState> state;
+    {
+        LOCK(m_key_progress_mutex);
+        state.swap(m_key_progress);
+    }
+    if (state) ReportKeyProgress(state->title, state->route, 100);
+}
+
+void CWallet::WalletCreationProgressStep()
+{
+    std::string title;
+    KeyProgress route;
+    int percent;
+    {
+        LOCK(m_key_progress_mutex);
+        if (!m_key_progress) return;
+        KeyProgressState& state{*m_key_progress};
+        ++state.done;
+        // 0 and 100 are the start and the end; in between at least 1, also when more keys are
+        // made than were expected.
+        percent = static_cast<int>(std::clamp<uint64_t>(state.done * 100 / state.total, 1, 99));
+        if (percent == state.last_percent) return;
+        state.last_percent = percent;
+        title = state.title;
+        route = state.route;
+    }
+    ReportKeyProgress(title, route, percent);
 }
 
 bool CWallet::LacksQuantumKeys() const
@@ -4996,6 +5079,9 @@ util::Result<std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>>> CWa
     // the keys of the addresses it then gave out would be lost when it is closed.
     const std::set<uint256> saved_ids{GetScriptPubKeyManIDs()};
     std::string error;
+    // The keys of some schemes take seconds: the GUI shows how far it is
+    KeyProgressScope progress{*this, todo.size() * static_cast<uint64_t>(std::max<int64_t>(m_keypool_size, 1)),
+                              strprintf("[%s] %s", DisplayName(), _("Generating post-quantum keys…")), KeyProgress::WALLET};
     const bool saved{RunWithinTxn(GetDatabase(), /*process_desc=*/"create PQ descriptors", [&](WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet) {
         try {
             for (New& item : todo) {

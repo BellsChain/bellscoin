@@ -57,7 +57,37 @@ WalletModel::WalletModel(std::unique_ptr<interfaces::Wallet> wallet, ClientModel
 
 WalletModel::~WalletModel()
 {
+    // Bells: the thread that makes keys uses the wallet of this model
+    if (m_key_thread) {
+        m_key_thread->wait();
+        delete m_key_thread;
+    }
+    m_key_unlock.reset();
     unsubscribeFromCoreSignals();
+}
+
+bool WalletModel::makeQuantumKeys(OutputType type, uint8_t scheme)
+{
+    if (m_key_thread) return false;
+    m_key_unlock.reset(new UnlockContext(requestUnlock()));
+    if (!m_key_unlock->isValid()) {
+        m_key_unlock.reset();
+        return false;
+    }
+    interfaces::Wallet* const wallet{m_wallet.get()};
+    m_key_thread = QThread::create([wallet, type, scheme] {
+        // A failure shows when an address of the scheme is asked for
+        (void)wallet->createQuantumDescriptor(type, scheme);
+    });
+    connect(m_key_thread, &QThread::finished, this, [this] {
+        QThread* const thread{m_key_thread};
+        m_key_thread.clear();
+        thread->deleteLater();
+        Q_EMIT quantumKeysMade();
+        m_key_unlock.reset();
+    });
+    m_key_thread->start();
+    return true;
 }
 
 void WalletModel::startPollBalance()

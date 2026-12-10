@@ -22,6 +22,7 @@
 #include <node/interface_ui.h>
 #include <util/strencodings.h>
 
+#include <QCoreApplication>
 #include <QAction>
 #include <QFileDialog>
 #include <QHBoxLayout>
@@ -260,7 +261,16 @@ void WalletView::usedReceivingAddresses()
 void WalletView::showProgress(const QString &title, int nProgress)
 {
     if (nProgress == 0) {
-        progressDialog = new QProgressDialog(title, tr("Cancel"), 0, 100);
+        // Bells: a rescan can be stopped; the making of keys cannot (after Tidecoin)
+        // The title as the wallet words it, in the translation that the wallet used.
+        progressDialogCanCancel = title.endsWith(QCoreApplication::translate("bitcoin-core", "Rescanning…"));
+        // A report that starts while another one is shown (keys made during a rescan) takes its
+        // place: the window of the other one would stay for ever otherwise.
+        if (progressDialog) {
+            progressDialog->close();
+            progressDialog->deleteLater();
+        }
+        progressDialog = new QProgressDialog(title, progressDialogCanCancel ? tr("Cancel") : QString(), 0, 100);
         GUIUtil::PolishProgressDialog(progressDialog);
         progressDialog->setWindowModality(Qt::ApplicationModal);
         progressDialog->setAutoClose(false);
@@ -271,8 +281,9 @@ void WalletView::showProgress(const QString &title, int nProgress)
             progressDialog->deleteLater();
             progressDialog = nullptr;
         }
+        progressDialogCanCancel = false;
     } else if (progressDialog) {
-        if (progressDialog->wasCanceled()) {
+        if (progressDialogCanCancel && progressDialog->wasCanceled()) {
             getWalletModel()->wallet().abortRescan();
         } else {
             progressDialog->setValue(nProgress);

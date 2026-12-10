@@ -181,8 +181,6 @@ void ReceiveCoinsDialog::on_receiveButton_clicked()
     if(!model || !model->getOptionsModel() || !model->getAddressTableModel() || !model->getRecentRequestsTableModel())
         return;
 
-    QString address;
-    QString label = ui->reqLabel->text();
     /* Generate new receiving address */
     const OutputType address_type = (OutputType)ui->addressType->currentData().toInt();
     // Bells: the scheme chosen for a post-quantum address type, if it is not left to the wallet.
@@ -190,7 +188,31 @@ void ReceiveCoinsDialog::on_receiveButton_clicked()
     if (IsQuantumOutputType(address_type) && ui->schemeCombo->currentData().isValid()) {
         scheme = static_cast<uint8_t>(ui->schemeCombo->currentData().toInt());
     }
-    address = model->getAddressTableModel()->addRow(AddressTableModel::Receive, label, "", address_type, scheme);
+    // Bells: the keys of a scheme that the wallet has not used yet take seconds to make. The
+    // wallet model makes them on a thread of their own, so that this one shows the progress
+    // that the wallet reports; the address is asked for when they exist. (Tidecoin makes them
+    // on this thread.)
+    if (scheme && model->wallet().quantumDescriptorMissing(address_type, *scheme)) {
+        if (model->makingQuantumKeys()) return;
+        if (!model->makeQuantumKeys(address_type, *scheme)) {
+            QMessageBox::critical(this, windowTitle(), tr("Could not unlock wallet."), QMessageBox::Ok, QMessageBox::Ok);
+            return;
+        }
+        ui->receiveButton->setEnabled(false);
+        connect(model, &WalletModel::quantumKeysMade, this, [this, address_type, scheme] {
+            ui->receiveButton->setEnabled(true);
+            requestAddress(address_type, scheme);
+        }, Qt::SingleShotConnection);
+        return;
+    }
+    requestAddress(address_type, scheme);
+}
+
+void ReceiveCoinsDialog::requestAddress(OutputType address_type, std::optional<uint8_t> scheme)
+{
+    if (!model || !model->getAddressTableModel() || !model->getRecentRequestsTableModel()) return;
+    const QString label = ui->reqLabel->text();
+    const QString address = model->getAddressTableModel()->addRow(AddressTableModel::Receive, label, "", address_type, scheme);
 
     switch(model->getAddressTableModel()->getEditStatus())
     {

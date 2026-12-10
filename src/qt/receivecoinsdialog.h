@@ -5,6 +5,7 @@
 #ifndef BITCOIN_QT_RECEIVECOINSDIALOG_H
 #define BITCOIN_QT_RECEIVECOINSDIALOG_H
 
+#include <outputtype.h>
 #include <qt/guiutil.h>
 
 #include <QDialog>
@@ -14,6 +15,9 @@
 #include <QMenu>
 #include <QPoint>
 #include <QVariant>
+
+#include <cstdint>
+#include <optional>
 
 class PlatformStyle;
 class WalletModel;
@@ -60,6 +64,8 @@ private:
 
     QModelIndex selectedRow();
     void copyColumnToClipboard(int column);
+    //! Bells: asks the wallet for the address and shows the request, or says why there is none
+    void requestAddress(OutputType address_type, std::optional<uint8_t> scheme);
 
 private Q_SLOTS:
     void on_receiveButton_clicked();

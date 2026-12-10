@@ -1590,6 +1590,12 @@ void BitcoinGUI::detectShutdown()
 void BitcoinGUI::showProgress(const QString &title, int nProgress)
 {
     if (nProgress == 0) {
+        // Bells: a report that starts while another one is shown takes its place. The window of
+        // the other one would stay for ever otherwise: it has no button.
+        if (progressDialog) {
+            progressDialog->close();
+            progressDialog->deleteLater();
+        }
         progressDialog = new QProgressDialog(title, QString(), 0, 100);
         GUIUtil::PolishProgressDialog(progressDialog);
         progressDialog->setWindowModality(Qt::ApplicationModal);

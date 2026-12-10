@@ -610,6 +610,23 @@ public:
     //! Holds a timestamp at which point the wallet is scheduled (externally) to be relocked. Caller must arrange for actual relocking to occur via Lock().
     int64_t nRelockTime GUARDED_BY(cs_wallet){0};
 
+    //! Bells: where the progress of making keys is reported, see StartWalletCreationProgress
+    enum class KeyProgress {
+        NODE,   //!< Through the node (chain().showProgress): for a wallet that is being created, which a GUI does not know yet
+        WALLET, //!< Through ShowProgress of the wallet
+    };
+    // Bells: the progress of making keys that is under way, if any
+    struct KeyProgressState {
+        std::string title;
+        KeyProgress route;
+        uint64_t total;
+        uint64_t done{0};
+        int last_percent{0};
+    };
+    Mutex m_key_progress_mutex;
+    std::optional<KeyProgressState> m_key_progress GUARDED_BY(m_key_progress_mutex);
+    void ReportKeyProgress(const std::string& title, KeyProgress route, int percent);
+
     // Used to prevent concurrent calls to walletpassphrase RPC.
     Mutex m_unlock_mutex;
     // Used to prevent deleting the passphrase from memory when it is still in use.
@@ -890,6 +907,44 @@ public:
 
     /** Show progress e.g. for rescan */
     btcsignals::signal<void (const std::string &title, int nProgress)> ShowProgress;
+
+    /**
+     * Bells: progress of making keys, which takes long for the post-quantum schemes (after
+     * Tidecoin). One step is one key that a descriptor derived for its key pool. Reported as a
+     * title and a number: 0 at the start, 1 to 99 on the way, 100 at the end.
+     */
+    //! Returns false, and starts nothing, when there are no steps or a report is under way already.
+    bool StartWalletCreationProgress(uint64_t total_steps, const std::string& title, KeyProgress route) EXCLUSIVE_LOCKS_REQUIRED(!m_key_progress_mutex);
+    void FinishWalletCreationProgress() EXCLUSIVE_LOCKS_REQUIRED(!m_key_progress_mutex);
+    void WalletCreationProgressStep() override EXCLUSIVE_LOCKS_REQUIRED(!m_key_progress_mutex);
+    //! Reports from its construction to its destruction, unless a report was under way.
+    class KeyProgressScope
+    {
+        CWallet& m_wallet;
+        const bool m_started;
+
+    public:
+        KeyProgressScope(CWallet& wallet, uint64_t total_steps, const std::string& title, KeyProgress route)
+            : m_wallet{wallet}, m_started{wallet.StartWalletCreationProgress(total_steps, title, route)} {}
+        ~KeyProgressScope()
+        {
+            if (m_started) m_wallet.FinishWalletCreationProgress();
+        }
+        KeyProgressScope(const KeyProgressScope&) = delete;
+        KeyProgressScope& operator=(const KeyProgressScope&) = delete;
+    };
+    /**
+     * Bells: whether the wallet would have to make the descriptor of this scheme, with its keys,
+     * to give a receiving address of it: the scheme is not the one in use for the address type
+     * and has no descriptor yet. False also when the wallet would refuse (no address before
+     * activation, unknown scheme, no descriptor to derive it from). For a GUI, which makes the
+     * keys away from its own thread.
+     */
+    bool QuantumDescriptorMissing(OutputType type, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! The title of the progress of a wallet that is being created
+    std::string CreationProgressTitle() const;
+    //! The number of keys that the wallet makes when it is created: none for one that makes no keys of its own
+    uint64_t CreationKeySteps() const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     /** Keypool has new keys */
     btcsignals::signal<void ()> NotifyCanGetAddressesChanged;

@@ -164,6 +164,19 @@ public:
         LOCK(m_wallet->cs_wallet);
         return m_wallet->GetActiveQuantumScheme(type, /*internal=*/false);
     }
+    bool quantumDescriptorMissing(OutputType type, uint8_t scheme) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        return m_wallet->QuantumDescriptorMissing(type, scheme);
+    }
+    util::Result<void> createQuantumDescriptor(OutputType type, uint8_t scheme) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        if (!m_wallet->QuantumDescriptorMissing(type, scheme)) return {};
+        const auto spk_man{m_wallet->GetQuantumScriptPubKeyMan(type, /*internal=*/false, scheme, /*create=*/true)};
+        if (!spk_man) return util::Error{util::ErrorString(spk_man)};
+        return {};
+    }
     bool getPubKey(const CScript& script, const CKeyID& address, CPubKey& pub_key) override
     {
         std::unique_ptr<SigningProvider> provider = m_wallet->GetSolvingProvider(script);

@@ -68,6 +68,8 @@ private:
     TransactionView *transactionView;
 
     QProgressDialog* progressDialog{nullptr};
+    //! Bells: whether the progress that is shown is one that can be stopped (a rescan)
+    bool progressDialogCanCancel{false};
     const PlatformStyle *platformStyle;
 
 public Q_SLOTS:
