@@ -127,6 +127,7 @@ BASE_SCRIPTS = [
     'feature_opcat_limits.py',
     'feature_opcat_recovery.py',
     'feature_opcat_reorg.py',
+    'feature_quantum_covenant.py',
     'feature_quantum_script.py',
     'feature_checktemplateverify.py',
     'feature_bells3_upgrade.py',
