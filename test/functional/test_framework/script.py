@@ -821,6 +821,13 @@ class TestFrameworkScript(unittest.TestCase):
         self.assertEqual(QuantumSignatureHash(script_code, tx, 0, 0x02, spent).hex(),
                          "29a4cfa01d2e01ac0e51e13bf9f9e967be56eafc2b2293cc126bdffb468faae9958d85af3818193a6ab93e081dbe118193cd9985d5c8e544d7b4eec148abc900")
 
+    def test_quantum_message_hash(self):
+        # The two vectors of src/test/quantum_script_tests.cpp (op_checksigfromstack)
+        self.assertEqual(QuantumMessageHash(b"").hex(),
+                         "d57cb056ebb55b82e961ed7ef430339dced17932ca14a2b597711a4beb714ee3502a6b1ed17ef8c7fc651432465823fdb537a2049d6ae79aa555ec3bc6e298e0")
+        self.assertEqual(QuantumMessageHash(b"A wins").hex(),
+                         "40b2a7177213cae3b492080d07300273a3c8f8a3aacf1da4ec730fc75bac0dc59518b31ad6a0412a5d460ecc3cfe8c57d6493c18c1a965f96ba9b65f8583aed0")
+
 def BIP341_sha_prevouts(txTo):
     return sha256(b"".join(i.prevout.serialize() for i in txTo.vin))
 

@@ -819,6 +819,10 @@ BOOST_AUTO_TEST_CASE(op_checksigfromstack)
         CSHA512().Write(tag_hash.data(), 64).Write(tag_hash.data(), 64).Finalize(of_nothing.begin());
         BOOST_CHECK(QuantumMessageHash({}) == of_nothing);
         BOOST_CHECK(QuantumMessageHash(message) != QuantumMessageHash(other));
+        // The same two values as bytes, computed outside of this code (also in test_framework/script.py)
+        const auto hex_of = [](const uint512& hash) { return HexStr(std::span<const unsigned char>{hash.begin(), hash.size()}); };
+        BOOST_CHECK_EQUAL(hex_of(QuantumMessageHash({})), "d57cb056ebb55b82e961ed7ef430339dced17932ca14a2b597711a4beb714ee3502a6b1ed17ef8c7fc651432465823fdb537a2049d6ae79aa555ec3bc6e298e0");
+        BOOST_CHECK_EQUAL(hex_of(QuantumMessageHash(message)), "40b2a7177213cae3b492080d07300273a3c8f8a3aacf1da4ec730fc75bac0dc59518b31ad6a0412a5d460ecc3cfe8c57d6493c18c1a965f96ba9b65f8583aed0");
     }
 
     // <signature> <message> <key> OP_CHECKSIGFROMSTACK, for each of the seven kinds of key
