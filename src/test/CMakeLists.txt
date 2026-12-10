@@ -91,6 +91,7 @@ add_executable(test_bitcoin
   pqhd_keygen_tests.cpp
   prevector_tests.cpp
   quantum_script_tests.cpp
+  quantum_descriptor_tests.cpp
   quantum_sign_tests.cpp
   quantum_sighash_tests.cpp
   pureheader_tests.cpp

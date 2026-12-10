@@ -13,6 +13,10 @@
 #include <key.h>
 #include <key_io.h>
 #include <musig.h>
+#include <pq/pq_key.h>
+#include <pq/pq_scheme.h>
+#include <pq/pqhd_kdf.h>
+#include <pq/pqhd_params.h>
 #include <primitives/transaction.h>
 #include <pubkey.h>
 #include <script/interpreter.h>
@@ -23,6 +27,7 @@
 #include <script/signingprovider.h>
 #include <script/solver.h>
 #include <serialize.h>
+#include <support/allocators/secure.h>
 #include <tinyformat.h>
 #include <uint256.h>
 #include <util/bip32.h>
@@ -33,7 +38,9 @@
 #include <util/vector.h>
 
 #include <algorithm>
+#include <array>
 #include <compare>
+#include <functional>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -2378,6 +2385,11 @@ std::vector<std::unique_ptr<DescriptorImpl>> ParseScript(uint32_t& key_exp_index
     Assume(ctx == ParseScriptContext::TOP || ctx == ParseScriptContext::P2SH || ctx == ParseScriptContext::P2WSH || ctx == ParseScriptContext::P2TR);
     std::vector<std::unique_ptr<DescriptorImpl>> ret;
     auto expr = Expr(sp);
+    // Bells: a qsh() at the top level is read by Parse() and never comes here.
+    if (std::span<const char> inner{expr}; Func("qsh", inner)) {
+        error = "Can only have qsh() at top level";
+        return {};
+    }
     if (Func("pk", expr)) {
         auto pubkeys = ParsePubkey(key_exp_index, expr, ctx, out, error);
         if (pubkeys.empty()) {
@@ -2955,6 +2967,625 @@ std::unique_ptr<DescriptorImpl> InferScript(const CScript& script, ParseScriptCo
 }
 
 
+
+// Bells: the descriptor of the PQ output type, qsh(...).
+//
+// It stands apart from DescriptorImpl: that class and its key expressions are built on
+// CPubKey, which holds a secp256k1 key only. A key inside qsh() is either a PQ key or a
+// compressed secp256k1 key that signs with ECDSA.
+
+/** A key expression inside qsh(). */
+struct QuantumKeyExpr
+{
+    //! Index of this key expression in the descriptor, the position of its keys in the cache
+    const uint32_t m_expr_index;
+    explicit QuantumKeyExpr(uint32_t exp_index) : m_expr_index(exp_index) {}
+    virtual ~QuantumKeyExpr() = default;
+
+    /** The key as it stands in the script. What a signer needs to know about it goes to out. */
+    virtual std::optional<std::vector<unsigned char>> GetKey(int pos, const SigningProvider& arg, FlatSigningProvider& out, const DescriptorCache* read_cache, DescriptorCache* write_cache) const = 0;
+    /** Put the secret key into out, if arg can give it. */
+    virtual void GetPrivKey(int pos, const SigningProvider& arg, FlatSigningProvider& out) const = 0;
+    virtual bool HavePrivateKeys(const SigningProvider& arg) const = 0;
+    virtual bool IsRange() const = 0;
+    /** Whether the key is known without a cache and without secret data. */
+    virtual bool CanSelfExpand() const = 0;
+    virtual std::string ToString(PubkeyProvider::StringType type) const = 0;
+    /** The form with secret data, if arg can give it; the public form and false otherwise. */
+    virtual bool ToPrivateString(const SigningProvider& arg, std::string& out) const = 0;
+    virtual bool ToNormalizedString(const SigningProvider& arg, std::string& out, const DescriptorCache* cache) const = 0;
+    virtual void GetPubKeys(std::set<CPubKey>& pubkeys, std::set<CExtPubKey>& ext_pubs) const {}
+    /** Size of the key in the script. */
+    virtual size_t KeySize() const = 0;
+    /** Largest signature of this key, with the hash type byte. */
+    virtual size_t MaxSigSize(bool use_max_sig) const = 0;
+};
+
+/** A secp256k1 key: any key expression that gives a compressed key. */
+class ECQuantumKeyExpr final : public QuantumKeyExpr
+{
+    const std::unique_ptr<PubkeyProvider> m_provider;
+
+public:
+    explicit ECQuantumKeyExpr(std::unique_ptr<PubkeyProvider> provider) : QuantumKeyExpr(provider->m_expr_index), m_provider(std::move(provider)) {}
+
+    std::optional<std::vector<unsigned char>> GetKey(int pos, const SigningProvider& arg, FlatSigningProvider& out, const DescriptorCache* read_cache, DescriptorCache* write_cache) const override
+    {
+        const std::optional<CPubKey> pubkey{m_provider->GetPubKey(pos, arg, out, read_cache, write_cache)};
+        if (!pubkey || !pubkey->IsCompressed()) return std::nullopt;
+        return ToByteVector(*pubkey);
+    }
+    void GetPrivKey(int pos, const SigningProvider& arg, FlatSigningProvider& out) const override { m_provider->GetPrivKey(pos, arg, out); }
+    bool HavePrivateKeys(const SigningProvider& arg) const override { return m_provider->HavePrivateKeys(arg); }
+    bool IsRange() const override { return m_provider->IsRange(); }
+    bool CanSelfExpand() const override { return m_provider->CanSelfExpand(); }
+    std::string ToString(PubkeyProvider::StringType type) const override { return m_provider->ToString(type); }
+    bool ToPrivateString(const SigningProvider& arg, std::string& out) const override { return m_provider->ToPrivateString(arg, out); }
+    bool ToNormalizedString(const SigningProvider& arg, std::string& out, const DescriptorCache* cache) const override { return m_provider->ToNormalizedString(arg, out, cache); }
+    void GetPubKeys(std::set<CPubKey>& pubkeys, std::set<CExtPubKey>& ext_pubs) const override
+    {
+        if (const auto pub{m_provider->GetRootPubKey()}) pubkeys.insert(*pub);
+        if (const auto ext_pub{m_provider->GetRootExtPubKey()}) ext_pubs.insert(*ext_pub);
+    }
+    size_t KeySize() const override { return CPubKey::COMPRESSED_SIZE; }
+    size_t MaxSigSize(bool use_max_sig) const override { return use_max_sig ? 72 : 71; }
+};
+
+size_t MaxQuantumSigSize(const pq::SchemeInfo& info, bool use_max_sig)
+{
+    return (use_max_sig ? info.sig_bytes_max : info.sig_bytes_sign_max) + 1;
+}
+
+/** A PQ public key written out: the prefix byte of its scheme and the key, in hex. */
+class ConstQuantumKeyExpr final : public QuantumKeyExpr
+{
+    const QuantumPubKey m_pubkey;
+    const pq::SchemeInfo& m_info;
+
+public:
+    ConstQuantumKeyExpr(uint32_t exp_index, QuantumPubKey pubkey) : QuantumKeyExpr(exp_index), m_pubkey(std::move(pubkey)), m_info(*Assert(m_pubkey.Scheme())) {}
+
+    std::optional<std::vector<unsigned char>> GetKey(int, const SigningProvider&, FlatSigningProvider&, const DescriptorCache*, DescriptorCache*) const override { return m_pubkey.Bytes(); }
+    void GetPrivKey(int, const SigningProvider& arg, FlatSigningProvider& out) const override
+    {
+        QuantumKey key;
+        if (arg.GetQuantumKey(m_pubkey.GetID(), key)) out.quantum_keys.emplace(m_pubkey.GetID(), std::move(key));
+    }
+    bool HavePrivateKeys(const SigningProvider& arg) const override
+    {
+        QuantumKey key;
+        return arg.GetQuantumKey(m_pubkey.GetID(), key);
+    }
+    bool IsRange() const override { return false; }
+    bool CanSelfExpand() const override { return true; }
+    std::string ToString(PubkeyProvider::StringType) const override { return HexStr(m_pubkey.Bytes()); }
+    bool ToPrivateString(const SigningProvider&, std::string& out) const override
+    {
+        // A PQ secret key has no form in a descriptor: secret PQ data is written as a seed only.
+        out = ToString(PubkeyProvider::StringType::PUBLIC);
+        return false;
+    }
+    bool ToNormalizedString(const SigningProvider&, std::string& out, const DescriptorCache*) const override
+    {
+        out = ToString(PubkeyProvider::StringType::PUBLIC);
+        return true;
+    }
+    size_t KeySize() const override { return m_pubkey.Bytes().size(); }
+    size_t MaxSigSize(bool use_max_sig) const override { return MaxQuantumSigSize(m_info, use_max_sig); }
+};
+
+/** A PQ key of a seed:
+ *  pqhd(SEEDID)/purposeh/cointypeh/schemeh/accounth/changeh/indexh, or with *h for the index.
+ *  Every step is hardened, so the public keys come from the seed or from the cache.
+ *  With the seed itself, as pqhdseed(SEED)/..., it is the form with secret data. */
+class PQHDQuantumKeyExpr final : public QuantumKeyExpr
+{
+    const uint256 m_seed_id;
+    //! Five elements when ranged, six otherwise; each with the hardened bit
+    const std::vector<uint32_t> m_path;
+    const bool m_ranged;
+    const pq::SchemeInfo& m_info;
+
+    std::optional<std::array<uint32_t, 6>> LeafPath(int pos) const
+    {
+        std::array<uint32_t, 6> path{};
+        if (m_ranged) {
+            if (pos < 0 || m_path.size() != 5) return std::nullopt;
+            std::copy_n(m_path.begin(), 5, path.begin());
+            path[5] = static_cast<uint32_t>(pos) | 0x80000000U;
+        } else {
+            if (m_path.size() != 6) return std::nullopt;
+            std::copy_n(m_path.begin(), 6, path.begin());
+        }
+        if (!pqhd::ValidateV1LeafPath(path)) return std::nullopt;
+        return path;
+    }
+
+    std::optional<QuantumKey> Derive(int pos, const SigningProvider& arg) const
+    {
+        const auto path{LeafPath(pos)};
+        if (!path) return std::nullopt;
+        const auto seed{arg.GetQuantumSeed(m_seed_id)};
+        if (!seed) return std::nullopt;
+        const pqhd::Node master{pqhd::MakeMasterNode(seed->Span())};
+        const auto leaf{pqhd::DerivePath(master, *path)};
+        if (!leaf) return std::nullopt;
+        const auto material{pqhd::DeriveLeafMaterialV1(leaf->node_secret, *path)};
+        if (!material || material->scheme_id != m_info.id) return std::nullopt;
+        return QuantumKey::FromKeyMaterial(material->scheme_id, material->stream_key.Span());
+    }
+
+    std::string PathString() const
+    {
+        std::string ret;
+        for (const uint32_t elem : m_path) ret += strprintf("/%uh", elem & 0x7FFFFFFFU);
+        if (m_ranged) ret += "/*h";
+        return ret;
+    }
+
+public:
+    PQHDQuantumKeyExpr(uint32_t exp_index, const uint256& seed_id, std::vector<uint32_t> path, bool ranged, const pq::SchemeInfo& info)
+        : QuantumKeyExpr(exp_index), m_seed_id(seed_id), m_path(std::move(path)), m_ranged(ranged), m_info(info) {}
+
+    std::optional<std::vector<unsigned char>> GetKey(int pos, const SigningProvider& arg, FlatSigningProvider&, const DescriptorCache* read_cache, DescriptorCache* write_cache) const override
+    {
+        if (m_ranged && pos < 0) return std::nullopt;
+        const uint32_t der_index{m_ranged ? static_cast<uint32_t>(pos) : 0};
+        if (read_cache) {
+            std::vector<unsigned char> cached;
+            if (!read_cache->GetCachedDerivedQuantumPubKey(m_expr_index, der_index, cached)) return std::nullopt;
+            if (cached.size() != 1 + m_info.pubkey_bytes || cached[0] != m_info.prefix) return std::nullopt;
+            return cached;
+        }
+        const auto key{Derive(pos, arg)};
+        if (!key) return std::nullopt;
+        const std::vector<unsigned char>& pubkey{key->GetPubKey().Bytes()};
+        if (write_cache) write_cache->CacheDerivedQuantumPubKey(m_expr_index, der_index, pubkey);
+        return pubkey;
+    }
+    void GetPrivKey(int pos, const SigningProvider& arg, FlatSigningProvider& out) const override
+    {
+        auto key{Derive(pos, arg)};
+        if (!key) return;
+        const QuantumKeyID id{key->GetPubKey().GetID()};
+        out.quantum_keys.emplace(id, std::move(*key));
+    }
+    bool HavePrivateKeys(const SigningProvider& arg) const override { return arg.GetQuantumSeed(m_seed_id).has_value(); }
+    bool IsRange() const override { return m_ranged; }
+    bool CanSelfExpand() const override { return false; }
+    std::string ToString(PubkeyProvider::StringType) const override { return "pqhd(" + m_seed_id.ToString() + ")" + PathString(); }
+    bool ToPrivateString(const SigningProvider& arg, std::string& out) const override
+    {
+        const auto seed{arg.GetQuantumSeed(m_seed_id)};
+        if (!seed) {
+            out = ToString(PubkeyProvider::StringType::PUBLIC);
+            return false;
+        }
+        out = "pqhdseed(" + HexStr(seed->Span()) + ")" + PathString();
+        return true;
+    }
+    bool ToNormalizedString(const SigningProvider&, std::string& out, const DescriptorCache*) const override
+    {
+        out = ToString(PubkeyProvider::StringType::PUBLIC);
+        return true;
+    }
+    size_t KeySize() const override { return 1 + m_info.pubkey_bytes; }
+    size_t MaxSigSize(bool use_max_sig) const override { return MaxQuantumSigSize(m_info, use_max_sig); }
+};
+
+/** Size of the push of a key in a script: no key is shorter than 32 bytes or longer than 65535. */
+int64_t PushSize(size_t data_size)
+{
+    return (data_size < OP_PUSHDATA1 ? 1 : data_size <= 0xFF ? 2 : 3) + data_size;
+}
+
+/** qsh(pk(KEY)), qsh(and(KEY,KEY,...)) and qsh(multi(k,KEY,...)): the script forms that
+ *  SolveQuantumScript knows and the signer signs. */
+class QuantumDescriptor final : public Descriptor
+{
+    const QuantumScriptType m_type;
+    //! Number of signatures of multi(); the number of keys otherwise
+    const unsigned int m_required;
+    const std::vector<std::unique_ptr<QuantumKeyExpr>> m_keys;
+
+    enum class StringType { PUBLIC, PRIVATE, NORMALIZED, CANONICAL, COMPAT };
+
+    CScript MakeWitnessScript(const std::vector<std::vector<unsigned char>>& keys) const
+    {
+        CScript script;
+        if (m_type == QuantumScriptType::MULTISIG) {
+            script << int64_t{m_required};
+            for (const auto& key : keys) script << key;
+            script << static_cast<int64_t>(keys.size()) << OP_CHECKMULTISIG;
+        } else {
+            for (size_t i = 0; i < keys.size(); ++i) script << keys[i] << (i + 1 == keys.size() ? OP_CHECKSIG : OP_CHECKSIGVERIFY);
+        }
+        return script;
+    }
+
+    int64_t WitnessScriptSize() const
+    {
+        int64_t size{0};
+        for (const auto& key : m_keys) size += PushSize(key->KeySize()) + 1;
+        if (m_type == QuantumScriptType::MULTISIG) {
+            size -= m_keys.size();
+            size += (CScript() << int64_t{m_required}).size() + (CScript() << static_cast<int64_t>(m_keys.size())).size() + 1;
+        }
+        return size;
+    }
+
+    bool ToStringHelper(const SigningProvider* arg, std::string& out, StringType type, const DescriptorCache* cache = nullptr) const
+    {
+        std::string ret{"qsh("};
+        if (m_type == QuantumScriptType::MULTISIG) {
+            ret += strprintf("multi(%u,", m_required);
+        } else {
+            ret += m_keys.size() == 1 ? "pk(" : "and(";
+        }
+        // The private form is given if at least one key has its secret data.
+        bool any_private{false};
+        for (size_t i = 0; i < m_keys.size(); ++i) {
+            if (i) ret += ",";
+            std::string tmp;
+            switch (type) {
+            case StringType::NORMALIZED:
+                if (!m_keys[i]->ToNormalizedString(*arg, tmp, cache)) return false;
+                break;
+            case StringType::PRIVATE:
+                any_private = m_keys[i]->ToPrivateString(*arg, tmp) || any_private;
+                break;
+            case StringType::PUBLIC:
+                tmp = m_keys[i]->ToString(PubkeyProvider::StringType::PUBLIC);
+                break;
+            case StringType::COMPAT:
+                tmp = m_keys[i]->ToString(PubkeyProvider::StringType::COMPAT);
+                break;
+            case StringType::CANONICAL:
+                tmp = m_keys[i]->ToString(PubkeyProvider::StringType::CANONICAL);
+                break;
+            }
+            ret += tmp;
+        }
+        out = ret + "))";
+        return type != StringType::PRIVATE || any_private;
+    }
+
+    bool ExpandHelper(int pos, const SigningProvider& arg, const DescriptorCache* read_cache, std::vector<CScript>& output_scripts, FlatSigningProvider& out, DescriptorCache* write_cache) const
+    {
+        // Nothing goes to `out` if a key is missing.
+        FlatSigningProvider subprovider;
+        std::vector<std::vector<unsigned char>> keys;
+        keys.reserve(m_keys.size());
+        for (const auto& key_expr : m_keys) {
+            auto key{key_expr->GetKey(pos, arg, subprovider, read_cache, write_cache)};
+            if (!key) return false;
+            keys.push_back(std::move(*key));
+        }
+        const CScript witness_script{MakeWitnessScript(keys)};
+        subprovider.scripts.emplace(CScriptID(witness_script), witness_script);
+        out.Merge(std::move(subprovider));
+        output_scripts = Vector(GetScriptForDestination(WitnessV2ScriptHash(witness_script)));
+        return true;
+    }
+
+public:
+    QuantumDescriptor(QuantumScriptType type, unsigned int required, std::vector<std::unique_ptr<QuantumKeyExpr>> keys) : m_type(type), m_required(required), m_keys(std::move(keys))
+    {
+        Assert(m_type == QuantumScriptType::ALL_OF || m_type == QuantumScriptType::MULTISIG);
+        Assert(!m_keys.empty() && m_keys.size() <= MAX_PUBKEYS_PER_MULTISIG);
+        Assert(m_required >= 1 && m_required <= m_keys.size());
+    }
+
+    bool IsRange() const override
+    {
+        return std::ranges::any_of(m_keys, [](const auto& key) { return key->IsRange(); });
+    }
+    bool IsSolvable() const override { return true; }
+    bool IsSingleType() const override { return true; }
+    bool HasScripts() const override { return true; }
+    bool CanSelfExpand() const override
+    {
+        return std::ranges::all_of(m_keys, [](const auto& key) { return key->CanSelfExpand(); });
+    }
+    bool HavePrivateKeys(const SigningProvider& provider) const override
+    {
+        return std::ranges::all_of(m_keys, [&](const auto& key) { return key->HavePrivateKeys(provider); });
+    }
+
+    std::string ToString(bool compat_format) const override
+    {
+        std::string ret;
+        ToStringHelper(nullptr, ret, compat_format ? StringType::COMPAT : StringType::PUBLIC);
+        return AddChecksum(ret);
+    }
+    std::string ToCanonicalString() const override
+    {
+        std::string ret;
+        ToStringHelper(nullptr, ret, StringType::CANONICAL);
+        return AddChecksum(ret);
+    }
+    bool ToPrivateString(const SigningProvider& provider, std::string& out) const override
+    {
+        const bool has_private{ToStringHelper(&provider, out, StringType::PRIVATE)};
+        out = AddChecksum(out);
+        return has_private;
+    }
+    bool ToNormalizedString(const SigningProvider& provider, std::string& out, const DescriptorCache* cache) const override
+    {
+        const bool ret{ToStringHelper(&provider, out, StringType::NORMALIZED, cache)};
+        out = AddChecksum(out);
+        return ret;
+    }
+
+    bool Expand(int pos, const SigningProvider& provider, std::vector<CScript>& output_scripts, FlatSigningProvider& out, DescriptorCache* write_cache) const override
+    {
+        return ExpandHelper(pos, provider, nullptr, output_scripts, out, write_cache);
+    }
+    bool ExpandFromCache(int pos, const DescriptorCache& read_cache, std::vector<CScript>& output_scripts, FlatSigningProvider& out) const override
+    {
+        return ExpandHelper(pos, DUMMY_SIGNING_PROVIDER, &read_cache, output_scripts, out, nullptr);
+    }
+    void ExpandPrivate(int pos, const SigningProvider& provider, FlatSigningProvider& out) const override
+    {
+        for (const auto& key : m_keys) key->GetPrivKey(pos, provider, out);
+    }
+
+    // The wallet has no address type for PQ addresses yet.
+    std::optional<OutputType> GetOutputType() const override { return std::nullopt; }
+
+    std::optional<int64_t> ScriptSize() const override { return 1 + 1 + 32; }
+
+    std::optional<int64_t> MaxSatisfactionWeight(bool use_max_sig) const override
+    {
+        std::vector<int64_t> sigs;
+        for (const auto& key : m_keys) {
+            const int64_t sig_size{static_cast<int64_t>(key->MaxSigSize(use_max_sig))};
+            sigs.push_back(GetSizeOfCompactSize(sig_size) + sig_size);
+        }
+        int64_t sat_size{0};
+        if (m_type == QuantumScriptType::MULTISIG) {
+            // The item that OP_CHECKMULTISIG removes, and the largest signatures.
+            std::ranges::sort(sigs, std::greater{});
+            sat_size = 1 + std::accumulate(sigs.begin(), sigs.begin() + m_required, int64_t{0});
+        } else {
+            sat_size = std::accumulate(sigs.begin(), sigs.end(), int64_t{0});
+        }
+        const int64_t script_size{WitnessScriptSize()};
+        return GetSizeOfCompactSize(script_size) + script_size + sat_size;
+    }
+
+    std::optional<int64_t> MaxSatisfactionElems() const override
+    {
+        // The signatures and the witness script, with one more item for OP_CHECKMULTISIG.
+        return m_type == QuantumScriptType::MULTISIG ? int64_t{m_required} + 2 : static_cast<int64_t>(m_keys.size()) + 1;
+    }
+
+    void GetPubKeys(std::set<CPubKey>& pubkeys, std::set<CExtPubKey>& ext_pubs) const override
+    {
+        for (const auto& key : m_keys) key->GetPubKeys(pubkeys, ext_pubs);
+    }
+
+    std::vector<std::string> Warnings() const override { return {}; }
+
+    uint32_t GetMaxKeyExpr() const override
+    {
+        uint32_t max_key_expr{0};
+        for (const auto& key : m_keys) max_key_expr = std::max(max_key_expr, key->m_expr_index);
+        return max_key_expr;
+    }
+    size_t GetKeyCount() const override { return m_keys.size(); }
+};
+
+/** One hardened element of a pqhd() path: a number below 2^31 followed by h or '. */
+std::optional<uint32_t> ParsePQHDPathElement(std::span<const char> elem)
+{
+    if (elem.size() < 2 || (elem.back() != 'h' && elem.back() != '\'')) return std::nullopt;
+    const auto number{ToIntegral<uint32_t>(std::string_view{elem.data(), elem.size() - 1})};
+    if (!number || *number >> 31) return std::nullopt;
+    return *number | 0x80000000U;
+}
+
+/** pqhd(SEEDID)/path and pqhdseed(SEED)/path. `expr` starts after the opening parenthesis. */
+std::unique_ptr<QuantumKeyExpr> ParsePQHDKey(uint32_t key_exp_index, std::span<const char> expr, bool with_seed, FlatSigningProvider& out, std::string& error)
+{
+    const std::string name{with_seed ? "pqhdseed()" : "pqhd()"};
+    const auto split{Split(expr, '/')};
+    const std::string_view first{split[0].data(), split[0].size()};
+    if (first.size() != 65 || first.back() != ')' || !IsHex(first.substr(0, 64))) {
+        error = strprintf("%s needs %s of 64 hex characters", name, with_seed ? "a seed" : "a seed id");
+        return nullptr;
+    }
+    if (split.size() != 7) {
+        error = strprintf("%s needs a path of 6 elements, got %u", name, split.size() - 1);
+        return nullptr;
+    }
+    std::vector<uint32_t> path;
+    bool ranged{false};
+    for (size_t i = 1; i < split.size(); ++i) {
+        const std::string_view elem{split[i].data(), split[i].size()};
+        if (i + 1 == split.size() && (elem == "*h" || elem == "*'")) {
+            ranged = true;
+            continue;
+        }
+        const auto number{ParsePQHDPathElement(split[i])};
+        if (!number) {
+            error = strprintf("%s path element '%s' is not a hardened index", name, elem);
+            return nullptr;
+        }
+        path.push_back(*number);
+    }
+    const uint32_t purpose{path[0] & 0x7FFFFFFFU};
+    if (!pqhd::IsKnownPurpose(purpose)) {
+        error = strprintf("%s purpose %u is not known", name, purpose);
+        return nullptr;
+    }
+    const uint32_t coin_type{path[1] & 0x7FFFFFFFU};
+    if (!pqhd::IsKnownCoinType(coin_type)) {
+        error = strprintf("%s coin type must be %u or %u, got %u", name, pqhd::COIN_TYPE_MAIN, pqhd::COIN_TYPE_TEST, coin_type);
+        return nullptr;
+    }
+    const uint32_t scheme{path[2] & 0x7FFFFFFFU};
+    const pq::SchemeInfo* info{scheme <= 0xFF ? pq::SchemeFromPrefix(static_cast<uint8_t>(scheme)) : nullptr};
+    if (!info) {
+        error = strprintf("%s scheme %u is not known", name, scheme);
+        return nullptr;
+    }
+    const uint32_t change{path[4] & 0x7FFFFFFFU};
+    if (change > 1) {
+        error = strprintf("%s change must be 0 or 1, got %u", name, change);
+        return nullptr;
+    }
+
+    uint256 seed_id;
+    if (with_seed) {
+        std::vector<unsigned char, secure_allocator<unsigned char>> seed(32);
+        for (size_t i = 0; i < 32; ++i) seed[i] = static_cast<unsigned char>((HexDigit(first[2 * i]) << 4) | HexDigit(first[2 * i + 1]));
+        seed_id = pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32});
+        out.quantum_seeds.emplace(seed_id, std::move(seed));
+    } else {
+        seed_id = *Assert(uint256::FromHex(first.substr(0, 64)));
+    }
+    return std::make_unique<PQHDQuantumKeyExpr>(key_exp_index, seed_id, std::move(path), ranged, *info);
+}
+
+/** A key expression inside qsh(). */
+std::unique_ptr<QuantumKeyExpr> ParseQuantumKey(uint32_t& key_exp_index, const std::span<const char>& sp, FlatSigningProvider& out, std::string& error)
+{
+    using namespace script;
+    std::span<const char> expr{sp};
+    const bool with_seed{Const("pqhdseed(", expr)};
+    if (with_seed || Const("pqhd(", expr)) {
+        auto key{ParsePQHDKey(key_exp_index, expr, with_seed, out, error)};
+        if (key) ++key_exp_index;
+        return key;
+    }
+    const std::string_view str{sp.data(), sp.size()};
+    // A PQ public key in hex is longer than any other key expression.
+    if (str.size() > 2 * CPubKey::SIZE && IsHex(str)) {
+        QuantumPubKey pubkey{ParseHex(str)};
+        if (!pubkey.IsValid()) {
+            error = "Key is not a valid PQ public key";
+            return nullptr;
+        }
+        return std::make_unique<ConstQuantumKeyExpr>(key_exp_index++, std::move(pubkey));
+    }
+    // Any other key expression, read as inside wsh(): the key must be compressed.
+    auto providers{ParsePubkey(key_exp_index, sp, ParseScriptContext::P2WSH, out, error)};
+    if (providers.empty()) return nullptr;
+    if (providers.size() != 1) {
+        error = "Multipath keys are not supported in qsh()";
+        return nullptr;
+    }
+    return std::make_unique<ECQuantumKeyExpr>(std::move(providers[0]));
+}
+
+/** `sp` is what stands inside qsh( ). */
+std::unique_ptr<Descriptor> ParseQuantumDescriptor(std::span<const char> sp, FlatSigningProvider& out, std::string& error)
+{
+    using namespace script;
+    uint32_t key_exp_index{0};
+    auto expr{Expr(sp)};
+    if (!sp.empty()) {
+        error = strprintf("qsh(): unexpected '%s'", std::string(sp.begin(), sp.end()));
+        return nullptr;
+    }
+    QuantumScriptType type{QuantumScriptType::NONSTANDARD};
+    std::string name;
+    if (Func("pk", expr)) {
+        type = QuantumScriptType::ALL_OF;
+        name = "pk";
+    } else if (Func("and", expr)) {
+        type = QuantumScriptType::ALL_OF;
+        name = "and";
+    } else if (Func("multi", expr)) {
+        type = QuantumScriptType::MULTISIG;
+        name = "multi";
+    } else {
+        error = "qsh() needs pk(), and() or multi()";
+        return nullptr;
+    }
+
+    unsigned int required{0};
+    if (type == QuantumScriptType::MULTISIG) {
+        const auto threshold{Expr(expr)};
+        const auto number{ToIntegral<uint32_t>(std::string_view{threshold.data(), threshold.size()})};
+        if (!number || *number < 1 || *number > MAX_PUBKEYS_PER_MULTISIG) {
+            error = strprintf("multi(): threshold '%s' is not a number from 1 to %u", std::string(threshold.begin(), threshold.end()), MAX_PUBKEYS_PER_MULTISIG);
+            return nullptr;
+        }
+        required = *number;
+        if (!Const(",", expr)) {
+            error = "multi(): no keys";
+            return nullptr;
+        }
+    }
+    std::vector<std::unique_ptr<QuantumKeyExpr>> keys;
+    while (true) {
+        const auto arg{Expr(expr)};
+        auto key{ParseQuantumKey(key_exp_index, arg, out, error)};
+        if (!key) {
+            error = strprintf("%s(): %s", name, error);
+            return nullptr;
+        }
+        keys.push_back(std::move(key));
+        if (expr.empty()) break;
+        if (!Const(",", expr)) {
+            error = strprintf("%s(): expected ',', got '%c'", name, expr[0]);
+            return nullptr;
+        }
+    }
+    if (name == "pk" && keys.size() != 1) {
+        error = "pk() takes one key";
+        return nullptr;
+    }
+    if (name == "and" && keys.size() < 2) {
+        error = "and() takes two keys or more";
+        return nullptr;
+    }
+    if (keys.size() > MAX_PUBKEYS_PER_MULTISIG) {
+        error = strprintf("%s(): %u keys, the most is %u", name, keys.size(), MAX_PUBKEYS_PER_MULTISIG);
+        return nullptr;
+    }
+    if (type == QuantumScriptType::MULTISIG) {
+        if (required > keys.size()) {
+            error = strprintf("multi(): threshold %u is larger than the number of keys (%u)", required, keys.size());
+            return nullptr;
+        }
+    } else {
+        required = keys.size();
+    }
+    return std::make_unique<QuantumDescriptor>(type, required, std::move(keys));
+}
+
+/** The descriptor of a PQ output whose witness script `provider` knows, if the script has one
+ *  of the forms of qsh(). Its keys are written out. */
+std::unique_ptr<Descriptor> InferQuantumDescriptor(const CScript& script, const SigningProvider& provider)
+{
+    int version;
+    std::vector<unsigned char> program;
+    if (!script.IsWitnessProgram(version, program) || version != 2 || program.size() != WITNESS_V2_SCRIPTHASH_SIZE) return nullptr;
+    CScript witness_script;
+    if (!provider.GetCScript(CScriptID{RIPEMD160(program)}, witness_script)) return nullptr;
+    const QuantumScriptTemplate solved{SolveQuantumScript(witness_script)};
+    if (solved.type == QuantumScriptType::NONSTANDARD) return nullptr;
+    std::vector<std::unique_ptr<QuantumKeyExpr>> keys;
+    uint32_t key_exp_index{0};
+    for (const auto& key : solved.keys) {
+        if (key.size() == CPubKey::COMPRESSED_SIZE) {
+            auto key_provider{InferPubkey(CPubKey{key}, ParseScriptContext::P2WSH, provider)};
+            if (!key_provider) return nullptr;
+            keys.push_back(std::make_unique<ECQuantumKeyExpr>(std::move(key_provider)));
+        } else if (QuantumPubKey pubkey{key}; pubkey.IsValid()) {
+            keys.push_back(std::make_unique<ConstQuantumKeyExpr>(key_exp_index, std::move(pubkey)));
+        } else {
+            // A Schnorr key has no key expression in qsh().
+            return nullptr;
+        }
+        ++key_exp_index;
+    }
+    return std::make_unique<QuantumDescriptor>(solved.type, solved.required, std::move(keys));
+}
+
 } // namespace
 
 /** Check a descriptor checksum, and update desc to be the checksum-less part. */
@@ -2995,6 +3626,15 @@ std::vector<std::unique_ptr<Descriptor>> Parse(std::string_view descriptor, Flat
 {
     std::span<const char> sp{descriptor};
     if (!CheckChecksum(sp, require_checksum, error)) return {};
+    {
+        // Bells: qsh() stands at the top level only and has a descriptor class of its own.
+        std::span<const char> expr{sp};
+        if (script::Func("qsh", expr)) {
+            std::vector<std::unique_ptr<Descriptor>> descs;
+            if (auto desc{ParseQuantumDescriptor(expr, out, error)}) descs.push_back(std::move(desc));
+            return descs;
+        }
+    }
     uint32_t key_exp_index = 0;
     auto ret = ParseScript(key_exp_index, sp, ParseScriptContext::TOP, out, error);
     if (sp.empty() && !ret.empty()) {
@@ -3019,6 +3659,7 @@ std::string GetDescriptorChecksum(const std::string& descriptor)
 
 std::unique_ptr<Descriptor> InferDescriptor(const CScript& script, const SigningProvider& provider)
 {
+    if (auto desc{InferQuantumDescriptor(script, provider)}) return desc;
     return InferScript(script, ParseScriptContext::TOP, provider);
 }
 
@@ -3028,6 +3669,26 @@ uint256 CompatDescriptorHash(const Descriptor& desc)
     uint256 id;
     CSHA256().Write((unsigned char*)desc_str.data(), desc_str.size()).Finalize(id.begin());
     return id;
+}
+
+void DescriptorCache::CacheDerivedQuantumPubKey(uint32_t key_exp_pos, uint32_t der_index, const std::vector<unsigned char>& pubkey)
+{
+    m_derived_quantum_pubkeys[key_exp_pos][der_index] = pubkey;
+}
+
+bool DescriptorCache::GetCachedDerivedQuantumPubKey(uint32_t key_exp_pos, uint32_t der_index, std::vector<unsigned char>& pubkey) const
+{
+    const auto key_exp_it{m_derived_quantum_pubkeys.find(key_exp_pos)};
+    if (key_exp_it == m_derived_quantum_pubkeys.end()) return false;
+    const auto der_it{key_exp_it->second.find(der_index)};
+    if (der_it == key_exp_it->second.end()) return false;
+    pubkey = der_it->second;
+    return true;
+}
+
+std::unordered_map<uint32_t, QuantumPubKeyMap> DescriptorCache::GetCachedDerivedQuantumPubKeys() const
+{
+    return m_derived_quantum_pubkeys;
 }
 
 void DescriptorCache::CacheParentExtPubKey(uint32_t key_exp_pos, const CExtPubKey& xpub)
@@ -3109,6 +3770,19 @@ DescriptorCache DescriptorCache::MergeAndDiff(const DescriptorCache& other)
         }
         CacheLastHardenedExtPubKey(lh_xpub_pair.first, lh_xpub_pair.second);
         diff.CacheLastHardenedExtPubKey(lh_xpub_pair.first, lh_xpub_pair.second);
+    }
+    for (const auto& [key_exp_pos, pubkeys] : other.m_derived_quantum_pubkeys) {
+        for (const auto& [der_index, pubkey] : pubkeys) {
+            std::vector<unsigned char> cached;
+            if (GetCachedDerivedQuantumPubKey(key_exp_pos, der_index, cached)) {
+                if (cached != pubkey) {
+                    throw std::runtime_error(std::string(__func__) + ": New cached derived PQ public key does not match already cached derived PQ public key");
+                }
+                continue;
+            }
+            CacheDerivedQuantumPubKey(key_exp_pos, der_index, pubkey);
+            diff.CacheDerivedQuantumPubKey(key_exp_pos, der_index, pubkey);
+        }
     }
     return diff;
 }

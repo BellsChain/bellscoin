@@ -165,6 +165,10 @@ static UniValue ProcessDescriptorImport(CWallet& wallet, const UniValue& data, c
         if (parsed_descs.empty()) {
             throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, error);
         }
+        // Bells: the wallet does not keep the seed and the derived public keys of a PQ descriptor yet.
+        if (parsed_descs.at(0)->ToString().starts_with("qsh(")) {
+            throw JSONRPCError(RPC_WALLET_ERROR, "qsh() descriptors cannot be imported into a wallet yet");
+        }
         std::optional<bool> internal;
         if (data.exists("internal")) {
             if (parsed_descs.size() > 1) {

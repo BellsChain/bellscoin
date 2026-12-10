@@ -35,3 +35,8 @@ It needs no network.
   with one PQ key and 10003 for addresses with a PQ key and an elliptic-curve key. The same seed therefore gives other keys than
   in a Tidecoin wallet. The declarations of the key generation are in
   `pqhd_keygen.h`, not in `pq_api.h`, which the script interpreter includes.
+- A public key of Bells' `CPubKey` is a secp256k1 key only. PQ keys have the classes
+  of `pq_key.h`, and in descriptors they stand inside `qsh(...)`, which has a
+  descriptor class of its own (`script/descriptor.cpp`, `doc/descriptors.md`).
+  Tidecoin's key expression `pqhd(SEEDID)/...` is kept; `pqhdseed(SEED)/...` is new
+  and is the form with the seed.

@@ -25,6 +25,7 @@ Output descriptors currently support:
 - Public keys (compressed and uncompressed) in hex notation, or [BIP 32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) extended pubkeys with derivation paths.
 - MuSig2 key aggregation, see [BIP 327](https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki).
 - Miniscript expressions in `wsh` (P2WSH) and `tr` (P2TR) functions, see [BIP 379](https://github.com/bitcoin/bips/blob/master/bip-0379.md).
+- Outputs of the post-quantum output type (witness version 2), through the `qsh` function. See [Post-quantum outputs](#post-quantum-outputs).
 
 ## Examples
 
@@ -66,6 +67,7 @@ Descriptors consist of several types of expressions. The top level expression is
 - `multi_a(k,KEY_1,KEY_2,...,KEY_N)` (only inside `tr`): k-of-n multisig script using OP_CHECKSIG, OP_CHECKSIGADD, and OP_NUMEQUAL, defined in [BIP 387](https://github.com/bitcoin/bips/blob/master/bip-0387.mediawiki).
 - `sortedmulti_a(k,KEY_1,KEY_2,...,KEY_N)` (only inside `tr`): similar to `multi_a`, but the (x-only) public keys in it will be sorted lexicographically, defined in [BIP 387](https://github.com/bitcoin/bips/blob/master/bip-0387.mediawiki).
 - `tr(KEY)` or `tr(KEY,TREE)` (top level only): P2TR output with the specified key as internal key, and optionally a tree of script paths, defined in [BIP 386](https://github.com/bitcoin/bips/blob/master/bip-0386.mediawiki).
+- `qsh(pk(QKEY))`, `qsh(and(QKEY_1,...,QKEY_n))` and `qsh(multi(k,QKEY_1,...,QKEY_n))` (top level only): output of the post-quantum output type, see [Post-quantum outputs](#post-quantum-outputs).
 - `addr(ADDR)` (top level only): the script which ADDR expands to, defined in [BIP 385](https://github.com/bitcoin/bips/blob/master/bip-0385.mediawiki).
 - `raw(HEX)` (top level only): the script whose hex encoding is HEX, defined in [BIP 385](https://github.com/bitcoin/bips/blob/master/bip-0385.mediawiki).
 - `rawtr(KEY)` (top level only): P2TR output with the specified key as output key. NOTE: while it's possible to use this to construct wallets, it has several downsides, like being unable to prove no hidden script path exists. Use at your own risk.
@@ -276,6 +278,47 @@ will expand to the 3 descriptors
 
 When this tuple contains only two elements, wallet implementations can use the
 first descriptor for receiving addresses and the second descriptor for change addresses.
+
+### Post-quantum outputs
+
+`qsh(...)` describes an output of the post-quantum output type: witness
+version 2 with the SHA256 of a script. It stands at the top level only, and
+it takes one of three script forms:
+
+- `qsh(pk(QKEY))`: `<key> OP_CHECKSIG`.
+- `qsh(and(QKEY_1,...,QKEY_n))`, two to twenty keys:
+  `<key 1> OP_CHECKSIGVERIFY ... <key n> OP_CHECKSIG`. Every key must sign.
+- `qsh(multi(k,QKEY_1,...,QKEY_n))`, one to twenty keys:
+  `k <key 1> ... <key n> n OP_CHECKMULTISIG`.
+
+A `QKEY` is one of:
+
+- A post-quantum public key in hex: the prefix byte of its scheme (`07`
+  Falcon-512, `08` Falcon-1024, `09` ML-DSA-44, `0a` ML-DSA-65, `0b` ML-DSA-87)
+  followed by the key.
+- A post-quantum key of a seed:
+  `pqhd(SEEDID)/PURPOSEh/COINTYPEh/SCHEMEh/ACCOUNTh/CHANGEh/INDEXh`, or with
+  `*h` as the last element for a range of keys. `SEEDID` is the 64 hex
+  characters that identify the seed. `PURPOSE` is `10002` for a key that
+  stands alone and `10003` for a key that stands next to an elliptic-curve key,
+  `COINTYPE` is `762` on the main network and `1` on test networks, `SCHEME` is
+  the prefix byte of the scheme as a number (7 to 11), and `CHANGE` is 0 or 1.
+  Every element is hardened. The public keys of such an expression can be
+  computed with the seed only, so a descriptor in this form cannot give
+  addresses on its own.
+- The same with the seed itself: `pqhdseed(SEED)/...`, where `SEED` is the 64
+  hex characters of the seed. This is the form with private data, like `xprv`
+  for the other keys.
+- Any `KEY` expression that gives a compressed secp256k1 public key. Such a key
+  signs with ECDSA.
+
+Examples:
+
+- `qsh(pk(pqhd(8388c136482edd991a6f4910946ac73d927e62e2eed5ab92da94942cff72f89d)/10002h/762h/9h/0h/0h/*h))`
+  describes addresses with one ML-DSA-44 key each.
+- `qsh(and(xpub.../0/*,pqhd(8388c136...f89d)/10003h/762h/9h/0h/0h/*h))`
+  describes addresses that need a signature of an elliptic-curve key and a
+  signature of an ML-DSA-44 key.
 
 ### Compatibility with old wallets
 

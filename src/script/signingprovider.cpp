@@ -50,6 +50,12 @@ bool HidingSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey&
     return m_provider->GetQuantumKey(keyid, key);
 }
 
+std::optional<pqhd::SecureSeed32> HidingSigningProvider::GetQuantumSeed(const uint256& seed_id) const
+{
+    if (m_hide_secret) return std::nullopt;
+    return m_provider->GetQuantumSeed(seed_id);
+}
+
 bool HidingSigningProvider::GetKeyOrigin(const CKeyID& keyid, KeyOriginInfo& info) const
 {
     if (m_hide_origin) return false;
@@ -106,6 +112,14 @@ bool FlatSigningProvider::HaveKey(const CKeyID &keyid) const
 }
 bool FlatSigningProvider::GetKey(const CKeyID& keyid, CKey& key) const { return LookupHelper(keys, keyid, key); }
 bool FlatSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const { return LookupHelper(quantum_keys, keyid, key); }
+std::optional<pqhd::SecureSeed32> FlatSigningProvider::GetQuantumSeed(const uint256& seed_id) const
+{
+    const auto it{quantum_seeds.find(seed_id)};
+    if (it == quantum_seeds.end()) return std::nullopt;
+    pqhd::SecureSeed32 seed;
+    if (!seed.Set(it->second)) return std::nullopt;
+    return seed;
+}
 bool FlatSigningProvider::GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const
 {
     TaprootBuilder builder;
@@ -160,6 +174,7 @@ FlatSigningProvider& FlatSigningProvider::Merge(FlatSigningProvider&& b)
     pubkeys.merge(b.pubkeys);
     keys.merge(b.keys);
     quantum_keys.merge(b.quantum_keys);
+    quantum_seeds.merge(b.quantum_seeds);
     origins.merge(b.origins);
     tr_trees.merge(b.tr_trees);
     aggregate_pubkeys.merge(b.aggregate_pubkeys);
@@ -353,6 +368,14 @@ bool MultiSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& 
         if (provider->GetQuantumKey(keyid, key)) return true;
     }
     return false;
+}
+
+std::optional<pqhd::SecureSeed32> MultiSigningProvider::GetQuantumSeed(const uint256& seed_id) const
+{
+    for (const auto& provider : m_providers) {
+        if (auto seed{provider->GetQuantumSeed(seed_id)}) return seed;
+    }
+    return std::nullopt;
 }
 
 bool MultiSigningProvider::GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const

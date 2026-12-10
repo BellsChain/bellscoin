@@ -24,6 +24,8 @@ class SigningProvider;
 struct FlatSigningProvider;
 
 using ExtPubKeyMap = std::unordered_map<uint32_t, CExtPubKey>;
+//! Bells: PQ public keys, each with the prefix byte of its scheme
+using QuantumPubKeyMap = std::unordered_map<uint32_t, std::vector<unsigned char>>;
 
 /** Cache for single descriptor's derived extended pubkeys */
 class DescriptorCache {
@@ -34,6 +36,8 @@ private:
     ExtPubKeyMap m_parent_xpubs;
     /** Map key expression index -> last hardened xpub */
     ExtPubKeyMap m_last_hardened_xpubs;
+    /** Bells: map key expression index -> map of (key derivation index -> PQ public key) */
+    std::unordered_map<uint32_t, QuantumPubKeyMap> m_derived_quantum_pubkeys;
 
 public:
     /** Cache a parent xpub
@@ -74,6 +78,19 @@ public:
      * @param[out] xpub The CExtPubKey to get from cache
      */
     bool GetCachedLastHardenedExtPubKey(uint32_t key_exp_pos, CExtPubKey& xpub) const;
+
+    /** Bells: cache a PQ public key derived at an index. PQ keys are derived from a seed
+     *  with hardened steps only, so the cache is the one source of them without the seed.
+     *
+     * @param[in] key_exp_pos Position of the key expression within the descriptor
+     * @param[in] der_index Derivation index of the key
+     * @param[in] pubkey The public key with the prefix byte of its scheme
+     */
+    void CacheDerivedQuantumPubKey(uint32_t key_exp_pos, uint32_t der_index, const std::vector<unsigned char>& pubkey);
+    /** Bells: retrieve a cached PQ public key derived at an index */
+    bool GetCachedDerivedQuantumPubKey(uint32_t key_exp_pos, uint32_t der_index, std::vector<unsigned char>& pubkey) const;
+    /** Bells: retrieve all cached PQ public keys */
+    std::unordered_map<uint32_t, QuantumPubKeyMap> GetCachedDerivedQuantumPubKeys() const;
 
     /** Retrieve all cached parent xpubs */
     ExtPubKeyMap GetCachedParentExtPubKeys() const;
