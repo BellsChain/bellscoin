@@ -402,16 +402,57 @@ bool UpdateQuantumOrigins(std::set<PSBTProprietary>& records, const std::map<Qua
     return true;
 }
 
-bool QuantumOriginsCompatible(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b)
+bool QuantumOriginsMatchProvider(const std::set<PSBTProprietary>& records, const SigningProvider& provider)
 {
-    for (const auto& [records, other] : {std::pair{&a, &b}, std::pair{&b, &a}}) {
-        for (const PSBTProprietary& entry : *records) {
-            if (!IsQuantumOriginRecord(entry)) continue;
-            if (!DecodeQuantumOrigin(entry)) return false;
-            if (const auto same_key{other->find(entry)}; same_key != other->end() && same_key->value != entry.value) return false;
-        }
+    for (const PSBTProprietary& entry : records) {
+        const auto origin{DecodeQuantumOrigin(entry)};
+        if (!origin) continue;
+        QuantumKeyOrigin known;
+        if (provider.GetQuantumKeyOrigin(QuantumPubKey{origin->pubkey}.GetID(), known) && known != *origin) return false;
     }
     return true;
+}
+
+QuantumOriginConflict FindQuantumOriginConflict(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b)
+{
+    // A record that is not valid is named first, on whichever side it is: its value differs
+    // from a valid one for the same key, and that is not what is wrong with it.
+    for (const auto* records : {&a, &b}) {
+        for (const PSBTProprietary& entry : *records) {
+            if (IsQuantumOriginRecord(entry) && !DecodeQuantumOrigin(entry)) return QuantumOriginConflict::INVALID_RECORD;
+        }
+    }
+    for (const PSBTProprietary& entry : a) {
+        if (!IsQuantumOriginRecord(entry)) continue;
+        if (const auto same_key{b.find(entry)}; same_key != b.end() && same_key->value != entry.value) return QuantumOriginConflict::TWO_ORIGINS;
+    }
+    return QuantumOriginConflict::NONE;
+}
+
+bool QuantumOriginsCompatible(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b)
+{
+    return FindQuantumOriginConflict(a, b) == QuantumOriginConflict::NONE;
+}
+
+QuantumOriginConflict FindQuantumOriginConflict(const std::vector<PartiallySignedTransaction>& psbtxs)
+{
+    // In the order of CombinePSBTs: each PSBT against what the ones before it have together.
+    // A set of records conflicts with their union exactly if it conflicts with one of them.
+    for (size_t next = 1; next < psbtxs.size(); ++next) {
+        const PartiallySignedTransaction& psbt{psbtxs[next]};
+        const auto id{psbt.GetUniqueID()};
+        if (!id || id != psbtxs[0].GetUniqueID() || psbt.GetVersion() != psbtxs[0].GetVersion()) return QuantumOriginConflict::NONE;
+        for (size_t before = 0; before < next; ++before) {
+            const PartiallySignedTransaction& other{psbtxs[before]};
+            for (size_t i = 0; i < psbt.inputs.size() && i < other.inputs.size(); ++i) {
+                if (const auto conflict{FindQuantumOriginConflict(other.inputs[i].m_proprietary, psbt.inputs[i].m_proprietary)}; conflict != QuantumOriginConflict::NONE) return conflict;
+            }
+            for (size_t i = 0; i < psbt.outputs.size() && i < other.outputs.size(); ++i) {
+                if (const auto conflict{FindQuantumOriginConflict(other.outputs[i].m_proprietary, psbt.outputs[i].m_proprietary)}; conflict != QuantumOriginConflict::NONE) return conflict;
+            }
+        }
+    }
+    return QuantumOriginConflict::NONE;
 }
 } // namespace bells_psbt
 
@@ -507,6 +548,11 @@ void PSBTInput::FromSignatureData(const SignatureData& sigdata)
     // Bells: the signatures for the keys of a PQ script. One that is there already stays.
     for (const auto& [pubkey, sig] : sigdata.quantum_signatures) {
         m_proprietary.insert(bells_psbt::MakeQuantumSig(pubkey, sig));
+    }
+    // Bells: and where its PQ keys come from. A record that is there already stays; whoever
+    // fills a PSBT compares the records with what it knows before (QuantumOriginsMatchProvider).
+    for (const auto& [keyid, origin] : sigdata.quantum_origins) {
+        m_proprietary.insert(bells_psbt::MakeQuantumOrigin(origin));
     }
     if (redeem_script.empty() && !sigdata.redeem_script.empty()) {
         redeem_script = sigdata.redeem_script;
@@ -656,6 +702,10 @@ void PSBTOutput::FromSignatureData(const SignatureData& sigdata)
     }
     for (const auto& entry : sigdata.misc_pubkeys) {
         hd_keypaths.emplace(entry.second);
+    }
+    // Bells: where the PQ keys of a PQ script come from. A record that is there already stays.
+    for (const auto& [keyid, origin] : sigdata.quantum_origins) {
+        m_proprietary.insert(bells_psbt::MakeQuantumOrigin(origin));
     }
     if (!sigdata.tr_spenddata.internal_key.IsNull()) {
         m_tap_internal_key = sigdata.tr_spenddata.internal_key;

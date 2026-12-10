@@ -112,3 +112,26 @@ or a 32-byte Schnorr key), value the signature with its hash type byte.
 `decodepsbt` shows these records as `quantum_signatures`. The finalizer builds
 the witness from them and removes them. All signers of an input use the same
 hash type.
+
+Where the keys of such a script come from is written with the derivation
+paths (`bip32derivs`, on by default), in inputs and in outputs, by
+`walletcreatefundedpsbt` and `walletprocesspsbt` for the keys of the wallet
+and by `utxoupdatepsbt` and `descriptorprocesspsbt` for the keys of the
+descriptors they are given:
+
+- A post-quantum key: a proprietary record, identifier `bells`, subtype `2`,
+  key data the key with its scheme prefix, value the id of the seed (32
+  bytes), the number of steps (6) and the steps as 32-bit little-endian
+  numbers, each with the hardened bit. `decodepsbt` shows these records as
+  `quantum_origins`. Outside of a wallet only a descriptor with the seed
+  (`pqhdseed(...)`) gives them: the id of a seed alone derives no key.
+- An ECDSA key: the BIP 32 derivation record (`bip32_derivs`).
+- A Schnorr key: the BIP 32 derivation record of 32-byte keys
+  (`taproot_bip32_derivs`), with an empty list of leaf hashes.
+
+Nothing takes the origin of a post-quantum key from a PSBT. A PSBT whose
+record says something else about a key than the wallet or the descriptors do
+is refused. `combinepsbt` does not combine PSBTs in which one key has two
+origins, or in which an origin record is not valid, and says which of the two
+it is. The records of post-quantum and ECDSA keys leave an input when it
+becomes final.

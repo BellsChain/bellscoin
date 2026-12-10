@@ -151,7 +151,9 @@ static std::vector<RPCArg> CreateTxDoc()
 
 // Update PSBT with information from the mempool, the UTXO set, the txindex, and the provided descriptors.
 // Optionally, sign the inputs that we can using information from the descriptors.
-PartiallySignedTransaction ProcessPSBT(const std::string& psbt_string, const std::any& context, const HidingSigningProvider& provider, std::optional<int> sighash_type, bool finalize)
+/** @param[in] all_origins  Bells: what the descriptors say about where PQ keys come from, whether
+ *                          origins are written or not; a PSBT that says something else is refused. */
+PartiallySignedTransaction ProcessPSBT(const std::string& psbt_string, const std::any& context, const HidingSigningProvider& provider, const SigningProvider& all_origins, std::optional<int> sighash_type, bool finalize)
 {
     // Unserialize the transactions
     util::Result<PartiallySignedTransaction> psbt_res = DecodeBase64PSBT(psbt_string);
@@ -210,6 +212,18 @@ PartiallySignedTransaction ProcessPSBT(const std::string& psbt_string, const std
         throw JSONRPCPSBTError(common::PSBTError::INVALID_TX);
     }
     const PrecomputedTransactionData& txdata = *txdata_res;
+
+    // Bells: an origin record that says something else about a PQ key than the descriptors do
+    // is refused, as the wallet refuses one about its own keys.
+    const auto origins_match{[&](const std::set<PSBTProprietary>& records) {
+        if (!bells_psbt::QuantumOriginsMatchProvider(records, all_origins)) {
+            throw JSONRPCError(RPC_TRANSACTION_ERROR, "The PSBT names another origin for a PQ key than the descriptors");
+        }
+    }};
+    for (const PSBTInput& input : psbtx.inputs) {
+        if (!PSBTInputSigned(input)) origins_match(input.m_proprietary);
+    }
+    for (const PSBTOutput& output : psbtx.outputs) origins_match(output.m_proprietary);
 
     for (unsigned int i = 0; i < psbtx.inputs.size(); ++i) {
         if (PSBTInputSigned(psbtx.inputs.at(i))) {
@@ -1710,6 +1724,15 @@ static RPCMethod combinepsbt()
 
     std::optional<PartiallySignedTransaction> merged_psbt = CombinePSBTs(psbtxs);
     if (!merged_psbt) {
+        // Bells: PSBTs of one transaction are also refused for what they say about the origin of a PQ key
+        switch (bells_psbt::FindQuantumOriginConflict(psbtxs)) {
+        case bells_psbt::QuantumOriginConflict::TWO_ORIGINS:
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "PSBTs not compatible (two origins for one post-quantum key)");
+        case bells_psbt::QuantumOriginConflict::INVALID_RECORD:
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "PSBTs not compatible (an origin record of a post-quantum key is not valid)");
+        case bells_psbt::QuantumOriginConflict::NONE:
+            break;
+        }
         throw JSONRPCError(RPC_INVALID_PARAMETER, "PSBTs not compatible (different transactions)");
     }
 
@@ -1897,7 +1920,8 @@ static RPCMethod utxoupdatepsbt()
 {
     return RPCMethod{
         "utxoupdatepsbt",
-        "Updates all segwit inputs and outputs in a PSBT with data from output descriptors, the UTXO set, txindex, or the mempool.\n",
+        "Updates all segwit inputs and outputs in a PSBT with data from output descriptors, the UTXO set, txindex, or the mempool.\n"
+        "The data from descriptors includes the BIP 32 derivation paths of public keys and the origins of post-quantum keys (seed id and path).\n",
             {
                 {"psbt", RPCArg::Type::STR, RPCArg::Optional::NO, "A base64 string of a PSBT"},
                 {"descriptors", RPCArg::Type::ARR, RPCArg::Optional::OMITTED, "An array of either strings or objects", {
@@ -1930,6 +1954,7 @@ static RPCMethod utxoupdatepsbt()
         request.params[0].get_str(),
         request.context,
         HidingSigningProvider(&provider, /*hide_secret=*/true, /*hide_origin=*/false),
+        /*all_origins=*/provider,
         /*sighash_type=*/std::nullopt,
         /*finalize=*/false);
 
@@ -2156,7 +2181,7 @@ RPCMethod descriptorprocesspsbt()
             "       \"ALL|ANYONECANPAY\"\n"
             "       \"NONE|ANYONECANPAY\"\n"
             "       \"SINGLE|ANYONECANPAY\""},
-                    {"bip32derivs", RPCArg::Type::BOOL, RPCArg::Default{true}, "Include BIP 32 derivation paths for public keys if we know them"},
+                    {"bip32derivs", RPCArg::Type::BOOL, RPCArg::Default{true}, "Include BIP 32 derivation paths for public keys if we know them, and the origins of post-quantum keys (seed id and path)"},
                     {"finalize", RPCArg::Type::BOOL, RPCArg::Default{true}, "Also finalize inputs if possible"},
                 },
                 RPCResult{
@@ -2189,6 +2214,7 @@ RPCMethod descriptorprocesspsbt()
         request.params[0].get_str(),
         request.context,
         HidingSigningProvider(&provider, /*hide_secret=*/false, !bip32derivs),
+        /*all_origins=*/provider,
         sighash_type,
         finalize);
 

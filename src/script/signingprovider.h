@@ -167,6 +167,8 @@ public:
 std::optional<std::vector<std::tuple<int, std::vector<unsigned char>, int>>> InferTaprootTree(const TaprootSpendData& spenddata, const XOnlyPubKey& output);
 
 /** An interface to be implemented by keystores that support signing. */
+struct QuantumKeyOrigin;
+
 class SigningProvider
 {
 public:
@@ -181,6 +183,8 @@ public:
     virtual bool GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const { return false; }
     /** The seed that PQ keys are derived from, by its id (pqhd::ComputeSeedID32AsUint256). */
     virtual std::optional<pqhd::SecureSeed32> GetQuantumSeed(const uint256& seed_id) const { return std::nullopt; }
+    /** Where a PQ public key comes from (seed and path), the counterpart of GetKeyOrigin. */
+    virtual bool GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const { return false; }
     virtual bool GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const { return false; }
     virtual bool GetTaprootBuilder(const XOnlyPubKey& output_key, TaprootBuilder& builder) const { return false; }
     virtual std::vector<CPubKey> GetMuSig2ParticipantPubkeys(const CPubKey& pubkey) const { return {}; }
@@ -230,6 +234,7 @@ public:
     bool GetKey(const CKeyID& keyid, CKey& key) const override;
     bool GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const override;
     std::optional<pqhd::SecureSeed32> GetQuantumSeed(const uint256& seed_id) const override;
+    bool GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const override;
     bool GetKeyOrigin(const CKeyID& keyid, KeyOriginInfo& info) const override;
     bool GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const override;
     bool GetTaprootBuilder(const XOnlyPubKey& output_key, TaprootBuilder& builder) const override;
@@ -270,6 +275,7 @@ struct FlatSigningProvider final : public SigningProvider
     bool GetKey(const CKeyID& keyid, CKey& key) const override;
     bool GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const override;
     std::optional<pqhd::SecureSeed32> GetQuantumSeed(const uint256& seed_id) const override;
+    bool GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const override;
     bool GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const override;
     bool GetTaprootBuilder(const XOnlyPubKey& output_key, TaprootBuilder& builder) const override;
     std::vector<CPubKey> GetMuSig2ParticipantPubkeys(const CPubKey& pubkey) const override;
@@ -370,6 +376,7 @@ public:
     bool GetKey(const CKeyID& keyid, CKey& key) const override;
     bool GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const override;
     std::optional<pqhd::SecureSeed32> GetQuantumSeed(const uint256& seed_id) const override;
+    bool GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const override;
     bool GetTaprootSpendData(const XOnlyPubKey& output_key, TaprootSpendData& spenddata) const override;
     bool GetTaprootBuilder(const XOnlyPubKey& output_key, TaprootBuilder& builder) const override;
 };

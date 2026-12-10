@@ -100,6 +100,7 @@ struct SignatureData {
     std::map<CKeyID, SigPair> signatures; ///< BIP 174 style partial signatures for the input. May contain all signatures necessary for producing a final scriptSig or scriptWitness.
     std::map<CKeyID, std::pair<CPubKey, KeyOriginInfo>> misc_pubkeys;
     std::map<std::vector<unsigned char>, std::vector<unsigned char>> quantum_signatures; ///< Signatures for keys of a PQ script, by the key as it stands in the script. Each ends with its hash type byte.
+    std::map<QuantumKeyID, QuantumKeyOrigin> quantum_origins; ///< Where the PQ keys of a PQ script come from, as far as the provider knows; for the origin records of a PSBT
     std::vector<unsigned char> taproot_key_path_sig; /// Schnorr signature for key path spending
     std::map<std::pair<XOnlyPubKey, uint256>, std::vector<unsigned char>> taproot_script_sigs; ///< (Partial) schnorr signatures, indexed by XOnlyPubKey and leaf_hash.
     std::map<XOnlyPubKey, std::pair<std::set<uint256>, KeyOriginInfo>> taproot_misc_pubkeys; ///< Miscellaneous Taproot pubkeys involved in this input along with their leaf script hashes and key origin data. Also includes the Taproot internal and output keys (may have no leaf script hashes).

@@ -117,6 +117,8 @@ struct PSBTProprietary
 };
 
 //! Bells: the PSBT records of this chain. They are proprietary records (type 0xFC of BIP 174).
+class PartiallySignedTransaction;
+
 namespace bells_psbt {
 /** The identifier of the records (ASCII). */
 inline constexpr std::string_view PROPRIETARY_IDENTIFIER{"bells"};
@@ -158,8 +160,24 @@ std::optional<QuantumKeyOrigin> DecodeQuantumOrigin(const PSBTProprietary& entry
  *  False, with the records unchanged, if a record of a known key says something else. */
 [[nodiscard]] bool UpdateQuantumOrigins(std::set<PSBTProprietary>& records, const std::map<QuantumKeyID, QuantumKeyOrigin>& known, bool add);
 
+/** Compare the origin records with what a provider knows about their keys. False if a record of a
+ *  key that the provider knows says something else. Records that are not valid are passed over. */
+[[nodiscard]] bool QuantumOriginsMatchProvider(const std::set<PSBTProprietary>& records, const SigningProvider& provider);
+
+/** What stands against merging two sets of records, as far as origin records go. */
+enum class QuantumOriginConflict {
+    NONE,
+    INVALID_RECORD, //!< A record with the identifier and subtype of an origin record is not a valid one
+    TWO_ORIGINS,    //!< One key has two different origins
+};
+QuantumOriginConflict FindQuantumOriginConflict(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b);
+
 /** Whether two sets of records can be merged: every origin record is valid, and no key has two origins. */
 bool QuantumOriginsCompatible(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b);
+
+/** For PSBTs that CombinePSBTs refused: the conflict of origin records that it stopped at, or NONE
+ *  if it stopped for another reason (different transactions or versions). */
+QuantumOriginConflict FindQuantumOriginConflict(const std::vector<PartiallySignedTransaction>& psbtxs);
 } // namespace bells_psbt
 
 // Takes a stream and multiple arguments and serializes them as if first serialized into a vector and then into the stream

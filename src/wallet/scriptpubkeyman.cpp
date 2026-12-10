@@ -1614,8 +1614,9 @@ std::optional<PSBTError> DescriptorScriptPubKeyMan::FillPSBT(PartiallySignedTran
         }
 
         // Bells: where the PQ keys of the script come from. A record that says something else about
-        // a key of this wallet is refused, whether origins are asked for or not.
-        if (!bells_psbt::UpdateQuantumOrigins(input.m_proprietary, keys->quantum_origins, /*add=*/options.bip32_derivs)) {
+        // a key of this wallet is refused, whether origins are asked for or not. The records
+        // themselves are written with the BIP 32 derivations, by SignPSBTInput below.
+        if (!bells_psbt::UpdateQuantumOrigins(input.m_proprietary, keys->quantum_origins, /*add=*/false)) {
             return PSBTError::QUANTUM_ORIGIN_MISMATCH;
         }
 
@@ -1639,8 +1640,9 @@ std::optional<PSBTError> DescriptorScriptPubKeyMan::FillPSBT(PartiallySignedTran
         if (!keys) {
             continue;
         }
-        // Bells: and the origins of PQ keys, by which a signer knows its own change
-        if (!bells_psbt::UpdateQuantumOrigins(psbtx.outputs.at(i).m_proprietary, keys->quantum_origins, /*add=*/options.bip32_derivs)) {
+        // Bells: and the origins of PQ keys, by which a signer knows its own change: compared
+        // here, written by UpdatePSBTOutput below
+        if (!bells_psbt::UpdateQuantumOrigins(psbtx.outputs.at(i).m_proprietary, keys->quantum_origins, /*add=*/false)) {
             return PSBTError::QUANTUM_ORIGIN_MISMATCH;
         }
         UpdatePSBTOutput(HidingSigningProvider(keys.get(), /*hide_secret=*/true, /*hide_origin=*/!options.bip32_derivs), psbtx, i);

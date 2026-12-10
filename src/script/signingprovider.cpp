@@ -56,6 +56,12 @@ std::optional<pqhd::SecureSeed32> HidingSigningProvider::GetQuantumSeed(const ui
     return m_provider->GetQuantumSeed(seed_id);
 }
 
+bool HidingSigningProvider::GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const
+{
+    if (m_hide_origin) return false;
+    return m_provider->GetQuantumKeyOrigin(keyid, origin);
+}
+
 bool HidingSigningProvider::GetKeyOrigin(const CKeyID& keyid, KeyOriginInfo& info) const
 {
     if (m_hide_origin) return false;
@@ -112,6 +118,7 @@ bool FlatSigningProvider::HaveKey(const CKeyID &keyid) const
 }
 bool FlatSigningProvider::GetKey(const CKeyID& keyid, CKey& key) const { return LookupHelper(keys, keyid, key); }
 bool FlatSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& key) const { return LookupHelper(quantum_keys, keyid, key); }
+bool FlatSigningProvider::GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const { return LookupHelper(quantum_origins, keyid, origin); }
 std::optional<pqhd::SecureSeed32> FlatSigningProvider::GetQuantumSeed(const uint256& seed_id) const
 {
     const auto it{quantum_seeds.find(seed_id)};
@@ -367,6 +374,14 @@ bool MultiSigningProvider::GetQuantumKey(const QuantumKeyID& keyid, QuantumKey& 
 {
     for (const auto& provider: m_providers) {
         if (provider->GetQuantumKey(keyid, key)) return true;
+    }
+    return false;
+}
+
+bool MultiSigningProvider::GetQuantumKeyOrigin(const QuantumKeyID& keyid, QuantumKeyOrigin& origin) const
+{
+    for (const auto& provider : m_providers) {
+        if (provider->GetQuantumKeyOrigin(keyid, origin)) return true;
     }
     return false;
 }

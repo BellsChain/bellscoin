@@ -9,13 +9,21 @@ the seed and the path from it (proprietary record of the identifier "bells",
 subtype 2). A signer that holds the seed and not the wallet finds its key by it
 and knows its own change. The wallet never takes a path from a PSBT: it only
 compares, and refuses a PSBT that says something else about one of its keys.
+
+utxoupdatepsbt and descriptorprocesspsbt do the same with the descriptors they
+are given. An ECDSA key of a PQ script has its BIP 32 record, a Schnorr key the
+BIP 32 record of 32-byte keys.
 """
 
 import re
 
+from test_framework.address import program_to_witness
 from test_framework.descriptors import descsum_create
-from test_framework.psbt import PSBT
-from test_framework.script import CScript
+from test_framework.key import ECKey, compute_xonly_pubkey
+from test_framework.messages import sha256
+from test_framework.psbt import PSBT, PSBT_IN_WITNESS_SCRIPT
+from test_framework.script import CScript, OP_CHECKSIG
+from test_framework.wallet_util import bytes_to_wif
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -28,7 +36,10 @@ PATH_A = "10002h/1h/9h/0h/0h/0h"  # ML-DSA-44
 PATH_B = "10002h/1h/7h/0h/0h/0h"  # Falcon-512
 RECORD = bytes([0xfc, 5]) + b"bells" + bytes([2])  # the key of an origin record without its key data
 MISMATCH = "The PSBT names another origin for a PQ key than this wallet"
-NOT_COMPATIBLE = "PSBTs not compatible (different transactions)"
+MISMATCH_DESCRIPTORS = "The PSBT names another origin for a PQ key than the descriptors"
+TWO_ORIGINS = "PSBTs not compatible (two origins for one post-quantum key)"
+NOT_VALID = "PSBTs not compatible (an origin record of a post-quantum key is not valid)"
+OTHER_TRANSACTION = "PSBTs not compatible (different transactions)"
 
 
 class PSBTQuantumOriginTest(BitcoinTestFramework):
@@ -171,9 +182,11 @@ class PSBTQuantumOriginTest(BitcoinTestFramework):
                     for derivs in (False, True):
                         assert_raises_rpc_error(-25, MISMATCH, w.walletprocesspsbt, psbt=bad, sign=sign, bip32derivs=derivs)
                 assert_raises_rpc_error(-25, MISMATCH, watch.walletprocesspsbt, psbt=bad, sign=False)
-                # Two PSBTs that differ in it are not combined, in either order
-                assert_raises_rpc_error(-8, NOT_COMPATIBLE, node.combinepsbt, [good, bad])
-                assert_raises_rpc_error(-8, NOT_COMPATIBLE, node.combinepsbt, [bad, good])
+                # Two PSBTs that differ in it are not combined, in either order, and the error says why
+                why = NOT_VALID if change is short_value else TWO_ORIGINS
+                assert_raises_rpc_error(-8, why, node.combinepsbt, [good, bad])
+                assert_raises_rpc_error(-8, why, node.combinepsbt, [bad, good])
+                assert_raises_rpc_error(-8, why, node.combinepsbt, [good, good, bad])
                 # A wallet that does not hold the key has nothing to compare with
                 self.miner.walletprocesspsbt(psbt=bad, sign=False)
         # A record that is not a valid origin is shown as an unknown proprietary record
@@ -182,7 +195,12 @@ class PSBTQuantumOriginTest(BitcoinTestFramework):
         assert_equal([(p["identifier"], p["subtype"]) for p in broken_input["proprietary"]], [(b"bells".hex(), 2)])
         # and it stands in the way of a combination also where both PSBTs have it
         broken = self.change_record(good, short_value)
-        assert_raises_rpc_error(-8, NOT_COMPATIBLE, node.combinepsbt, [broken, broken])
+        assert_raises_rpc_error(-8, NOT_VALID, node.combinepsbt, [broken, broken])
+        # PSBTs of two transactions: the reason is that, whatever their records say
+        other_tx = self.change_record(self.spend(w, [coin_5]), other_index)
+        assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [good, other_tx])
+        assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [other_tx, good])
+        assert_raises_rpc_error(-8, OTHER_TRANSACTION, node.combinepsbt, [good, self.spend(w, [coin_5])])
         # Without the record the wallet writes it again, and the good PSBT is still good
         removed = self.change_record(good, lambda key, value: (None, None))
         assert_equal(self.origins(removed)[0], [[]])
@@ -257,6 +275,108 @@ class PSBTQuantumOriginTest(BitcoinTestFramework):
         done = wallets["b"].walletprocesspsbt(psbt=signed_a)
         assert_equal(done["complete"], True)
         node.sendrawtransaction(done["hex"])
+
+        self.log.info("Without a wallet: utxoupdatepsbt and descriptorprocesspsbt write the origins that their descriptors give")
+        with_seed = descsum_create(f"qsh(pk({key_a}))")
+        with_key = descsum_create(f"qsh(pk({pubs['ka']['pubkey']}))")
+        with_seed_id = descsum_create(f"qsh(pk(pqhd({pubs['ka']['seed_id']})/{PATH_A}))")
+        address_a = node.deriveaddresses(with_seed)[0]
+        assert_equal(node.deriveaddresses(with_key)[0], address_a)
+        (coin_a,) = self.fund([address_a])
+        # It pays to the same script, as change does
+        created = node.createpsbt([coin_a], [{address_a: 0.5}, {self.sink: 0.4999}])
+        assert_equal(self.origins(created), ([[]], [[], []]))
+        updated = node.utxoupdatepsbt(created, [with_seed])
+        updated_decoded = node.decodepsbt(updated)
+        assert_equal(self.origins(updated), ([[pubs["ka"]]], [[pubs["ka"]], []]))
+        assert_equal(self.script_keys(updated_decoded["inputs"][0]), [pubs["ka"]["pubkey"]])
+        assert_equal(self.script_keys(updated_decoded["outputs"][0]), [pubs["ka"]["pubkey"]])
+        assert "quantum_signatures" not in updated_decoded["inputs"][0]
+        assert_equal(node.utxoupdatepsbt(updated, [with_seed]), updated)
+        # The key alone gives the script and no origin; no descriptor gives neither
+        from_key = node.decodepsbt(node.utxoupdatepsbt(created, [with_key]))
+        assert_equal(self.script_keys(from_key["inputs"][0]), [pubs["ka"]["pubkey"]])
+        assert "quantum_origins" not in from_key["inputs"][0] and "quantum_origins" not in from_key["outputs"][0]
+        assert "witness_script" not in node.decodepsbt(node.utxoupdatepsbt(created))["inputs"][0]
+        # The id of a seed without the seed gives no key outside of a wallet (only a wallet has stored the keys)
+        assert_raises_rpc_error(-5, "Cannot derive script without private keys", node.utxoupdatepsbt, created, [with_seed_id])
+        # What a wallet writes for the same key is the same record
+        ka = node.get_wallet_rpc("ka")
+        assert_equal(self.origins(ka.walletprocesspsbt(psbt=created, sign=False)["psbt"]), self.origins(updated))
+
+        processed = node.descriptorprocesspsbt(psbt=created, descriptors=[with_seed], finalize=False)
+        assert_equal(processed["complete"], False)
+        processed_input = node.decodepsbt(processed["psbt"])["inputs"][0]
+        assert_equal(list(processed_input["quantum_signatures"]), [pubs["ka"]["pubkey"]])
+        assert_equal(self.origins(processed["psbt"]), self.origins(updated))
+        # not without the derivation paths; added by a later call, also for the key that has its signature
+        without = node.descriptorprocesspsbt(psbt=created, descriptors=[with_seed], bip32derivs=False, finalize=False)["psbt"]
+        assert_equal(self.origins(without), ([[]], [[], []]))
+        assert_equal(len(node.decodepsbt(without)["inputs"][0]["quantum_signatures"]), 1)
+        assert_equal(self.origins(node.utxoupdatepsbt(without, [with_seed])), self.origins(updated))
+        final = node.descriptorprocesspsbt(psbt=updated, descriptors=[with_seed])
+        assert_equal(final["complete"], True)
+        assert_equal(self.origins(final["psbt"]), ([[]], [[pubs["ka"]], []]))
+        assert_equal(node.testmempoolaccept([final["hex"]])[0]["allowed"], True)
+
+        self.log.info("They refuse a PSBT that says something else than their descriptors")
+        for change in (other_index, other_seed):
+            for output in (False, True):
+                bad = self.change_record(updated, change, output=output)
+                assert_raises_rpc_error(-25, MISMATCH_DESCRIPTORS, node.utxoupdatepsbt, bad, [with_seed])
+                for derivs in (False, True):
+                    assert_raises_rpc_error(-25, MISMATCH_DESCRIPTORS, node.descriptorprocesspsbt, psbt=bad, descriptors=[with_seed], bip32derivs=derivs)
+                # Descriptors that say nothing about the key have nothing to compare with
+                assert_equal(node.utxoupdatepsbt(bad, [with_key]), bad)
+                node.utxoupdatepsbt(bad)
+                node.descriptorprocesspsbt(psbt=bad, descriptors=[multi["b"]])
+        # A record that is no origin is not compared, as in the wallet of another key
+        node.utxoupdatepsbt(self.change_record(updated, short_value), [with_key])
+
+        self.log.info("The combined form with descriptors: the record of the PQ key and the BIP 32 path of the ECDSA key")
+        ec = ECKey()
+        ec.generate()
+        ec_pub = ec.get_pubkey().get_bytes().hex()
+        hybrid_path = "10003h/1h/9h/0h/0h/4h"
+        hybrid_desc = descsum_create(f"qsh(and([a1b2c3d4/84h/1h/0h/0/6]{ec_pub},pqhdseed({SEED_A})/{hybrid_path}))")
+        (hybrid_coin,) = self.fund([node.deriveaddresses(hybrid_desc)[0]])
+        hybrid_updated = node.decodepsbt(node.utxoupdatepsbt(node.createpsbt([hybrid_coin], [{self.sink: 0.999}]), [hybrid_desc]))["inputs"][0]
+        (hybrid_pq,) = hybrid_updated["quantum_origins"]
+        assert_equal((hybrid_pq["seed_id"], hybrid_pq["path"]), (pubs["ka"]["seed_id"], "m/" + hybrid_path))
+        assert_equal(hybrid_updated["bip32_derivs"], [{"pubkey": ec_pub, "master_fingerprint": "a1b2c3d4", "path": "m/84h/1h/0h/0/6"}])
+
+        self.log.info("A Schnorr key in a PQ script: its origin is the BIP 32 record of 32-byte keys, without leaves")
+        schnorr = ECKey()
+        schnorr.generate()
+        xonly = compute_xonly_pubkey(schnorr.get_bytes())[0]
+        schnorr_script = CScript([xonly, OP_CHECKSIG])
+        (schnorr_coin,) = self.fund([program_to_witness(2, sha256(schnorr_script))])
+        # No descriptor describes this script: the creator of the PSBT gives it
+        with_script = PSBT.from_base64(node.utxoupdatepsbt(node.createpsbt([schnorr_coin], [{self.sink: 0.999}])))
+        with_script.i[0].map[PSBT_IN_WITNESS_SCRIPT] = bytes(schnorr_script)
+        with_script = with_script.to_base64()
+        key_origin = "[d34db33f/86h/1h/0h/0/3]"
+        schnorr_secret = descsum_create(f"pk({key_origin}{bytes_to_wif(schnorr.get_bytes())})")
+        schnorr_public = descsum_create(f"pk({key_origin}{schnorr.get_pubkey().get_bytes().hex()})")
+        expected_record = [{"pubkey": xonly.hex(), "master_fingerprint": "d34db33f", "path": "m/86h/1h/0h/0/3", "leaf_hashes": []}]
+        only_origin = node.decodepsbt(node.utxoupdatepsbt(with_script, [schnorr_public]))["inputs"][0]
+        assert_equal(only_origin["taproot_bip32_derivs"], expected_record)
+        assert "quantum_signatures" not in only_origin and "bip32_derivs" not in only_origin
+        assert "taproot_bip32_derivs" not in node.decodepsbt(node.utxoupdatepsbt(with_script))["inputs"][0]
+        schnorr_signed = node.descriptorprocesspsbt(psbt=with_script, descriptors=[schnorr_secret], finalize=False)
+        schnorr_input = node.decodepsbt(schnorr_signed["psbt"])["inputs"][0]
+        assert_equal(schnorr_input["taproot_bip32_derivs"], expected_record)
+        assert_equal(list(schnorr_input["quantum_signatures"]), [xonly.hex()])
+        no_derivs = node.decodepsbt(node.descriptorprocesspsbt(psbt=with_script, descriptors=[schnorr_secret], bip32derivs=False, finalize=False)["psbt"])["inputs"][0]
+        assert "taproot_bip32_derivs" not in no_derivs
+        assert_equal(list(no_derivs["quantum_signatures"]), [xonly.hex()])
+        schnorr_final = node.descriptorprocesspsbt(psbt=schnorr_signed["psbt"], descriptors=[schnorr_secret])
+        assert_equal(schnorr_final["complete"], True)
+        node.sendrawtransaction(schnorr_final["hex"])
+
+        self.log.info("The help of the commands says so")
+        for command in (w.help("walletprocesspsbt"), w.help("walletcreatefundedpsbt"), node.help("descriptorprocesspsbt"), node.help("utxoupdatepsbt")):
+            assert "origins of post-quantum keys (seed id and path)" in command
 
 
 if __name__ == '__main__':

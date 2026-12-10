@@ -345,19 +345,43 @@ static bool CreateSig(const BaseSignatureCreator& creator, SignatureData& sigdat
 /** A signature for one key of a PQ script: from sigdata if it is there, otherwise made with the creator. */
 static bool CreateQuantumSig(const BaseSignatureCreator& creator, SignatureData& sigdata, const SigningProvider& provider, std::vector<unsigned char>& sig_out, const std::vector<unsigned char>& pubkey, const CScript& script)
 {
-    const auto it = sigdata.quantum_signatures.find(pubkey);
-    if (it != sigdata.quantum_signatures.end()) {
-        sig_out = it->second;
-        return true;
+    // Where the key comes from, if the provider knows it; for a PSBT. A key that has its
+    // signature already is not left out, so that an updater after a signer adds what it knows.
+    switch (ClassifyQuantumPubKey(pubkey)) {
+    case QuantumKeyForm::PQ: {
+        // Seed and path, a record of its own (bells_psbt::MakeQuantumOrigin)
+        const QuantumKeyID keyid{QuantumPubKey{pubkey}.GetID()};
+        QuantumKeyOrigin origin;
+        if (provider.GetQuantumKeyOrigin(keyid, origin)) sigdata.quantum_origins.emplace(keyid, std::move(origin));
+        break;
     }
-    // The BIP 32 origin of an ECDSA key of the script goes to the PSBT like that of any other ECDSA key.
-    // (The origin of a PQ key is a record of its own, which the wallet writes: bells_psbt::UpdateQuantumOrigins.)
-    if (ClassifyQuantumPubKey(pubkey) == QuantumKeyForm::ECDSA) {
+    case QuantumKeyForm::ECDSA: {
+        // The BIP 32 origin, like that of any other ECDSA key
         const CPubKey ec_pubkey{pubkey};
         KeyOriginInfo info;
         if (provider.GetKeyOrigin(ec_pubkey.GetID(), info)) {
             sigdata.misc_pubkeys.emplace(ec_pubkey.GetID(), std::make_pair(ec_pubkey, std::move(info)));
         }
+        break;
+    }
+    case QuantumKeyForm::SCHNORR: {
+        // The BIP 32 origin, in the record that PSBTs have for 32-byte keys (BIP 371). There
+        // are no leaves in a PQ script, so the list of leaf hashes is empty.
+        const XOnlyPubKey xonly{pubkey};
+        KeyOriginInfo info;
+        if (provider.GetKeyOriginByXOnly(xonly, info)) {
+            sigdata.taproot_misc_pubkeys.emplace(xonly, std::make_pair(std::set<uint256>{}, std::move(info)));
+        }
+        break;
+    }
+    case QuantumKeyForm::RESERVED:
+    case QuantumKeyForm::INVALID:
+        break;
+    }
+    const auto it = sigdata.quantum_signatures.find(pubkey);
+    if (it != sigdata.quantum_signatures.end()) {
+        sig_out = it->second;
+        return true;
     }
     if (creator.CreateQuantumSig(provider, sig_out, pubkey, script)) {
         sigdata.quantum_signatures.emplace(pubkey, sig_out);
@@ -1111,6 +1135,7 @@ void SignatureData::MergeSignatureData(SignatureData sigdata)
     }
     signatures.insert(std::make_move_iterator(sigdata.signatures.begin()), std::make_move_iterator(sigdata.signatures.end()));
     quantum_signatures.insert(std::make_move_iterator(sigdata.quantum_signatures.begin()), std::make_move_iterator(sigdata.quantum_signatures.end()));
+    quantum_origins.merge(sigdata.quantum_origins);
 }
 
 namespace {

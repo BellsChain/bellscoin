@@ -1014,6 +1014,233 @@ BOOST_AUTO_TEST_CASE(psbt_origin_record)
     }
 }
 
+// The origins of the keys of a PQ script reach a PSBT from the provider, on the way of the BIP 32
+// derivations: for the PQ keys the record of their own, for an ECDSA key the BIP 32 record, for a
+// Schnorr key the BIP 32 record of 32-byte keys.
+BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
+{
+    constexpr uint32_t H{0x80000000U};
+    const auto origin_of{[&](const SignKey& key, uint32_t index = 5) {
+        const uint32_t scheme{key.pubkey[0]};
+        return QuantumKeyOrigin{key.pubkey, uint256{0xa5}, {pqhd::PURPOSE_QUANTUM | H, pqhd::COIN_TYPE_MAIN | H, scheme | H, 0 | H, 1 | H, index | H}};
+    }};
+    const QuantumKeyOrigin mldsa{origin_of(MLDSA44())};
+    const QuantumKeyOrigin falcon{origin_of(Falcon512())};
+    const QuantumKeyID mldsa_id{QuantumPubKey{mldsa.pubkey}.GetID()};
+    const QuantumKeyID falcon_id{QuantumPubKey{falcon.pubkey}.GetID()};
+    KeyOriginInfo ec_info, schnorr_info;
+    ec_info.fingerprint[0] = 0x11;
+    ec_info.path = {84 | H, 1 | H, 0 | H, 0, 7};
+    schnorr_info.fingerprint[0] = 0x22;
+    schnorr_info.path = {86 | H, 1 | H, 0 | H, 1, 9};
+    const CPubKey ec_pubkey{EC().ec.GetPubKey()};
+    const CPubKey schnorr_full{Schnorr().ec.GetPubKey()};
+    const XOnlyPubKey schnorr_xonly{schnorr_full};
+
+    // What the providers answer
+    {
+        FlatSigningProvider flat;
+        flat.quantum_origins.emplace(mldsa_id, mldsa);
+        QuantumKeyOrigin got;
+        BOOST_CHECK(flat.GetQuantumKeyOrigin(mldsa_id, got) && got == mldsa);
+        BOOST_CHECK(!flat.GetQuantumKeyOrigin(falcon_id, got));
+        BOOST_CHECK(!DUMMY_SIGNING_PROVIDER.GetQuantumKeyOrigin(mldsa_id, got));
+        QuantumKeyOrigin hidden;
+        BOOST_CHECK(!HidingSigningProvider(&flat, /*hide_secret=*/false, /*hide_origin=*/true).GetQuantumKeyOrigin(mldsa_id, hidden));
+        BOOST_CHECK(HidingSigningProvider(&flat, /*hide_secret=*/true, /*hide_origin=*/false).GetQuantumKeyOrigin(mldsa_id, hidden) && hidden == mldsa);
+        MultiSigningProvider multi;
+        multi.AddProvider(std::make_unique<FlatSigningProvider>());
+        multi.AddProvider(std::make_unique<FlatSigningProvider>(flat));
+        QuantumKeyOrigin from_multi;
+        BOOST_CHECK(multi.GetQuantumKeyOrigin(mldsa_id, from_multi) && from_multi == mldsa);
+        BOOST_CHECK(!multi.GetQuantumKeyOrigin(falcon_id, from_multi));
+    }
+
+    // A script with a key of each kind that has an origin, and one PQ key that the provider has no origin for
+    const SignKey& no_origin{keys[4]};
+    const std::vector<const SignKey*> script_keys{&MLDSA44(), &EC(), &Falcon512(), &Schnorr(), &no_origin};
+    Spend spend{AllOfScript(script_keys)};
+    spend.tx.vout[0].scriptPubKey = OutputScript(spend.script); // the same script receives, as change does
+    const auto with_origins{[&](FlatSigningProvider provider) {
+        provider.quantum_origins.emplace(mldsa_id, mldsa);
+        provider.quantum_origins.emplace(falcon_id, falcon);
+        provider.origins.emplace(ec_pubkey.GetID(), std::make_pair(ec_pubkey, ec_info));
+        provider.origins.emplace(schnorr_full.GetID(), std::make_pair(schnorr_full, schnorr_info));
+        return provider;
+    }};
+    const FlatSigningProvider updater{with_origins(spend.Provider({}))};
+    const std::set<PSBTProprietary> both_origins{bells_psbt::MakeQuantumOrigin(mldsa), bells_psbt::MakeQuantumOrigin(falcon)};
+    const auto origin_records{[](const std::set<PSBTProprietary>& records) {
+        std::set<PSBTProprietary> ret;
+        for (const PSBTProprietary& entry : records) {
+            if (bells_psbt::IsQuantumOriginRecord(entry)) ret.insert(entry);
+        }
+        return ret;
+    }};
+    const auto values_equal{[](const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b) {
+        return std::ranges::equal(a, b, [](const PSBTProprietary& x, const PSBTProprietary& y) { return x.key == y.key && x.value == y.value; });
+    }};
+    const auto check_ec_origins{[&](const auto& in_or_out, bool expected) {
+        BOOST_CHECK_EQUAL(in_or_out.hd_keypaths.size(), expected ? 1U : 0U);
+        BOOST_CHECK_EQUAL(in_or_out.m_tap_bip32_paths.size(), expected ? 1U : 0U);
+        if (!expected) return;
+        const auto ec_it{in_or_out.hd_keypaths.find(ec_pubkey)};
+        BOOST_REQUIRE(ec_it != in_or_out.hd_keypaths.end());
+        BOOST_CHECK(ec_it->second.fingerprint[0] == 0x11 && ec_it->second.path == ec_info.path);
+        const auto schnorr_it{in_or_out.m_tap_bip32_paths.find(schnorr_xonly)};
+        BOOST_REQUIRE(schnorr_it != in_or_out.m_tap_bip32_paths.end());
+        BOOST_CHECK(schnorr_it->second.first.empty()); // no leaves in a PQ script
+        BOOST_CHECK(schnorr_it->second.second.fingerprint[0] == 0x22 && schnorr_it->second.second.path == schnorr_info.path);
+    }};
+
+    // An updater: no secret key
+    {
+        PartiallySignedTransaction psbt{spend.MakePSBT()};
+        const auto result{SignPSBT(psbt, updater, /*finalize=*/false)};
+        BOOST_CHECK(!result && result.error() == common::PSBTError::INCOMPLETE);
+        const PSBTInput& input{psbt.inputs[Spend::IN]};
+        BOOST_CHECK(input.witness_script == spend.script);
+        BOOST_CHECK(values_equal(input.m_proprietary, both_origins)); // and no signature record
+        check_ec_origins(input, true);
+        // The other input is not touched
+        BOOST_CHECK(psbt.inputs[0].m_proprietary.empty());
+        // Written and read, and decoded
+        const PartiallySignedTransaction read{RoundTrip(psbt)};
+        BOOST_CHECK(values_equal(read.inputs[Spend::IN].m_proprietary, both_origins));
+        check_ec_origins(read.inputs[Spend::IN], true);
+        // Again: nothing changes
+        const PartiallySignedTransaction once{psbt};
+        BOOST_CHECK(!SignPSBT(psbt, updater, /*finalize=*/false));
+        BOOST_CHECK(values_equal(psbt.inputs[Spend::IN].m_proprietary, once.inputs[Spend::IN].m_proprietary));
+
+        // The outputs: the one with the script, and not the other
+        UpdatePSBTOutput(updater, psbt, 0);
+        UpdatePSBTOutput(updater, psbt, 1);
+        BOOST_CHECK(psbt.outputs[0].witness_script == spend.script);
+        BOOST_CHECK(values_equal(psbt.outputs[0].m_proprietary, both_origins));
+        check_ec_origins(psbt.outputs[0], true);
+        BOOST_CHECK(psbt.outputs[1].m_proprietary.empty());
+        check_ec_origins(psbt.outputs[1], false);
+        const PartiallySignedTransaction read_out{RoundTrip(psbt)};
+        BOOST_CHECK(values_equal(read_out.outputs[0].m_proprietary, both_origins));
+        check_ec_origins(read_out.outputs[0], true);
+    }
+
+    // Origins hidden: the script is still filled in
+    {
+        PartiallySignedTransaction psbt{spend.MakePSBT()};
+        const HidingSigningProvider hiding{&updater, /*hide_secret=*/true, /*hide_origin=*/true};
+        BOOST_CHECK(!SignPSBT(psbt, hiding, /*finalize=*/false));
+        BOOST_CHECK(psbt.inputs[Spend::IN].witness_script == spend.script);
+        BOOST_CHECK(psbt.inputs[Spend::IN].m_proprietary.empty());
+        check_ec_origins(psbt.inputs[Spend::IN], false);
+        UpdatePSBTOutput(hiding, psbt, 0);
+        BOOST_CHECK(psbt.outputs[0].witness_script == spend.script);
+        BOOST_CHECK(psbt.outputs[0].m_proprietary.empty());
+        check_ec_origins(psbt.outputs[0], false);
+    }
+
+    // A signer that knows no origins, then the updater: the origins of keys that have their
+    // signature are added too. Then a finalizer.
+    {
+        PartiallySignedTransaction psbt{spend.MakePSBT()};
+        const FlatSigningProvider signer{spend.Provider(script_keys)};
+        BOOST_CHECK(SignPSBT(psbt, signer, /*finalize=*/false));
+        BOOST_CHECK_EQUAL(QuantumSigs(psbt).size(), 5U);
+        BOOST_CHECK(origin_records(psbt.inputs[Spend::IN].m_proprietary).empty());
+        check_ec_origins(psbt.inputs[Spend::IN], false);
+        BOOST_CHECK(SignPSBT(psbt, updater, /*finalize=*/false));
+        BOOST_CHECK_EQUAL(QuantumSigs(psbt).size(), 5U);
+        BOOST_CHECK(values_equal(origin_records(psbt.inputs[Spend::IN].m_proprietary), both_origins));
+        check_ec_origins(psbt.inputs[Spend::IN], true);
+
+        BOOST_CHECK(FinalizeInput(psbt));
+        CHECK_RESULT(spend.VerifyFinal(psbt), SCRIPT_ERR_OK);
+        // A final input keeps no signature and no origin of a PQ key, and no BIP 32 record of the
+        // ECDSA key. The record of the Schnorr key stays, as the records of 32-byte keys stay in
+        // a final Taproot input.
+        BOOST_CHECK(psbt.inputs[Spend::IN].m_proprietary.empty());
+        BOOST_CHECK(psbt.inputs[Spend::IN].hd_keypaths.empty());
+        BOOST_CHECK_EQUAL(psbt.inputs[Spend::IN].m_tap_bip32_paths.size(), 1U);
+    }
+
+    // A signer with keys and origins, in one step
+    {
+        PartiallySignedTransaction psbt{spend.MakePSBT()};
+        BOOST_CHECK(SignPSBT(psbt, with_origins(spend.Provider(script_keys)), /*finalize=*/false));
+        BOOST_CHECK_EQUAL(QuantumSigs(psbt).size(), 5U);
+        BOOST_CHECK(values_equal(origin_records(psbt.inputs[Spend::IN].m_proprietary), both_origins));
+        check_ec_origins(psbt.inputs[Spend::IN], true);
+    }
+
+    // A record that is there is not replaced. Whoever fills a PSBT compares first:
+    const PSBTProprietary other_index{bells_psbt::MakeQuantumOrigin(origin_of(MLDSA44(), 6))};
+    {
+        PartiallySignedTransaction psbt{spend.MakePSBT()};
+        psbt.inputs[Spend::IN].m_proprietary.insert(other_index);
+        BOOST_CHECK(!SignPSBT(psbt, updater, /*finalize=*/false));
+        BOOST_CHECK(values_equal(psbt.inputs[Spend::IN].m_proprietary, {other_index, bells_psbt::MakeQuantumOrigin(falcon)}));
+    }
+    PSBTProprietary other_seed{bells_psbt::MakeQuantumOrigin(mldsa)};
+    other_seed.value[31] ^= 0x01;
+    PSBTProprietary not_valid{bells_psbt::MakeQuantumOrigin(mldsa)};
+    not_valid.value.pop_back();
+    const PSBTProprietary unknown_key{bells_psbt::MakeQuantumOrigin(origin_of(no_origin))};
+    const PSBTProprietary sig_record{bells_psbt::MakeQuantumSig(mldsa.pubkey, Bytes{0x01, SIGHASH_ALL})};
+    BOOST_CHECK(bells_psbt::QuantumOriginsMatchProvider({}, updater));
+    BOOST_CHECK(bells_psbt::QuantumOriginsMatchProvider(both_origins, updater));
+    BOOST_CHECK(bells_psbt::QuantumOriginsMatchProvider({sig_record, unknown_key, bells_psbt::MakeQuantumOrigin(falcon)}, updater));
+    BOOST_CHECK(!bells_psbt::QuantumOriginsMatchProvider({other_index}, updater));
+    BOOST_CHECK(!bells_psbt::QuantumOriginsMatchProvider({bells_psbt::MakeQuantumOrigin(falcon), other_seed}, updater));
+    // a record that is no origin is passed over; a provider that knows nothing, or hides it, has nothing to compare
+    BOOST_CHECK(bells_psbt::QuantumOriginsMatchProvider({not_valid}, updater));
+    BOOST_CHECK(bells_psbt::QuantumOriginsMatchProvider({other_index}, DUMMY_SIGNING_PROVIDER));
+    BOOST_CHECK(bells_psbt::QuantumOriginsMatchProvider({other_index}, HidingSigningProvider(&updater, /*hide_secret=*/true, /*hide_origin=*/true)));
+    BOOST_CHECK(!bells_psbt::QuantumOriginsMatchProvider({other_index}, HidingSigningProvider(&updater, /*hide_secret=*/true, /*hide_origin=*/false)));
+
+    // Why PSBTs are not combined
+    using Conflict = bells_psbt::QuantumOriginConflict;
+    const PSBTProprietary good{bells_psbt::MakeQuantumOrigin(mldsa)};
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{good, sig_record}, std::set<PSBTProprietary>{good}) == Conflict::NONE);
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{good}, std::set<PSBTProprietary>{other_index}) == Conflict::TWO_ORIGINS);
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{other_seed}, std::set<PSBTProprietary>{good}) == Conflict::TWO_ORIGINS);
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{not_valid}, std::set<PSBTProprietary>{}) == Conflict::INVALID_RECORD);
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{}, std::set<PSBTProprietary>{not_valid}) == Conflict::INVALID_RECORD);
+    // next to a valid record of the same key, on either side, it is still the record that is not valid
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{good}, std::set<PSBTProprietary>{not_valid}) == Conflict::INVALID_RECORD);
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{not_valid}, std::set<PSBTProprietary>{good}) == Conflict::INVALID_RECORD);
+    BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(std::set<PSBTProprietary>{other_index}, std::set<PSBTProprietary>{good}) == Conflict::TWO_ORIGINS);
+    const PartiallySignedTransaction blank{spend.MakePSBT()};
+    for (const bool in_output : {false, true}) {
+        const auto with_record{[&](const PSBTProprietary& entry) {
+            PartiallySignedTransaction psbt{blank};
+            (in_output ? psbt.outputs[1].m_proprietary : psbt.inputs[Spend::IN].m_proprietary).insert(entry);
+            return psbt;
+        }};
+        const auto check{[&](const std::vector<PartiallySignedTransaction>& psbts, bool combines, Conflict conflict) {
+            BOOST_CHECK_EQUAL(CombinePSBTs(psbts).has_value(), combines);
+            BOOST_CHECK(bells_psbt::FindQuantumOriginConflict(psbts) == conflict);
+        }};
+        check({blank}, true, Conflict::NONE);
+        check({blank, with_record(good), with_record(bells_psbt::MakeQuantumOrigin(falcon)), with_record(good)}, true, Conflict::NONE);
+        check({with_record(good), with_record(other_index)}, false, Conflict::TWO_ORIGINS);
+        check({with_record(other_index), blank, with_record(good)}, false, Conflict::TWO_ORIGINS);
+        check({blank, with_record(good), blank, with_record(other_seed)}, false, Conflict::TWO_ORIGINS);
+        check({blank, with_record(not_valid)}, false, Conflict::INVALID_RECORD);
+        check({with_record(not_valid), blank}, false, Conflict::INVALID_RECORD);
+        // The record that is met first decides
+        check({blank, with_record(not_valid), with_record(good)}, false, Conflict::INVALID_RECORD);
+        check({with_record(good), with_record(other_index), with_record(not_valid)}, false, Conflict::TWO_ORIGINS);
+        // Another transaction: that is the reason then, whatever the records say after it
+        Spend other_spend{SingleKeyScript(MLDSA44())};
+        other_spend.tx.nLockTime = 78;
+        const PartiallySignedTransaction other_tx{other_spend.MakePSBT()};
+        check({blank, other_tx}, false, Conflict::NONE);
+        check({with_record(good), other_tx, with_record(other_index)}, false, Conflict::NONE);
+        check({with_record(good), with_record(other_index), other_tx}, false, Conflict::TWO_ORIGINS);
+    }
+}
+
 // Two signers, one after the other, and a finalizer that has nothing but the PSBT.
 BOOST_AUTO_TEST_CASE(psbt_signers_in_turn)
 {
