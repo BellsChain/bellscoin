@@ -453,10 +453,11 @@ static bool EvalChecksigFromStack(const valtype& sig, const valtype& msg, const 
  * A return value of false means the script fails entirely. When true is returned, the
  * success variable indicates whether the signature check itself succeeded.
  */
-/** The opcodes that the PQ output type reserves for upgrades: those of tapscript
- *  and OP_CHECKSIGADD, which has no meaning in a PQ script yet. */
+/** The opcodes that the PQ output type reserves for upgrades: those of tapscript without the
+ *  two that a PQ script has (OP_CAT, OP_SHA512), and OP_CHECKSIGADD, which has no meaning there yet. */
 static bool IsQuantumOpSuccess(opcodetype opcode)
 {
+    if (opcode == OP_CAT || opcode == OP_SHA512) return false;
     return IsOpSuccess(opcode) || opcode == OP_CHECKSIGADD;
 }
 
@@ -672,7 +673,8 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                         return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
                     valtype& vch1 = stacktop(-2);
                     valtype& vch2 = stacktop(-1);
-                    if (vch1.size() + vch2.size() > MAX_SCRIPT_ELEMENT_SIZE)
+                    // Bells: in a PQ script up to the item size of PQ scripts
+                    if (vch1.size() + vch2.size() > max_element_size)
                         return set_error(serror, SCRIPT_ERR_PUSH_SIZE);
                     vch1.insert(vch1.end(), vch2.begin(), vch2.end());
                     stack.pop_back();
@@ -1239,6 +1241,22 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                         CHash160().Write(vch).Finalize(vchHash);
                     else if (opcode == OP_HASH256)
                         CHash256().Write(vch).Finalize(vchHash);
+                    popstack(stack);
+                    stack.push_back(vchHash);
+                }
+                break;
+
+                case OP_SHA512:
+                {
+                    // Bells: an opcode of PQ scripts only. Elsewhere this byte is what it was: an opcode
+                    // without a meaning (in tapscript OP_SUCCESS240, which is not met here).
+                    if (!quantum) return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
+                    // (in -- hash)
+                    if (stack.size() < 1)
+                        return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
+                    const valtype& vch = stacktop(-1);
+                    valtype vchHash(CSHA512::OUTPUT_SIZE);
+                    CSHA512().Write(vch.data(), vch.size()).Finalize(vchHash.data());
                     popstack(stack);
                     stack.push_back(vchHash);
                 }

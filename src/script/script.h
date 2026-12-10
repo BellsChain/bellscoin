@@ -227,6 +227,10 @@ enum opcodetype
     OP_INTERNALKEY = 0xcb,
     OP_CHECKSIGFROMSTACK = 0xcc,
 
+    // Bells: an opcode of PQ scripts (witness version 2) only. In tapscript this byte stays
+    // OP_SUCCESS240, and in older scripts an opcode without a meaning.
+    OP_SHA512 = 0xf0,
+
     OP_INVALIDOPCODE = 0xff,
 };
 

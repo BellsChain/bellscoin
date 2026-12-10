@@ -28,6 +28,8 @@ What is checked:
 
 import os
 
+import hashlib
+
 from test_framework.address import program_to_witness
 from test_framework.blocktools import (
     COINBASE_MATURITY,
@@ -57,15 +59,21 @@ from test_framework.script import (
     OP_CHECKLOCKTIMEVERIFY,
     OP_CHECKSEQUENCEVERIFY,
     OP_CHECKSIGADD,
+    OP_CHECKSIGFROMSTACK,
     OP_CHECKSIGVERIFY,
     OP_CHECKTEMPLATEVERIFY,
     OP_CODESEPARATOR,
     OP_DROP,
     OP_ELSE,
     OP_ENDIF,
+    OP_EQUAL,
+    OP_EQUALVERIFY,
     OP_IF,
+    OP_INTERNALKEY,
     OP_NOP,
     OP_NOP5,
+    OP_SHA512,
+    OP_SIZE,
     OP_TRUE,
     QuantumECMessage,
     QuantumSignatureHash,
@@ -103,6 +111,7 @@ PUSH_ERROR = "Push value size limit exceeded"
 SIZE_ERROR = "Script is too big"
 COUNT_ERROR = "Operation limit exceeded"
 STACK_ERROR = "Stack size limit exceeded"
+STACK_OPERATION_ERROR = "Operation not valid with the current stack size"
 DUMMY_ERROR = "Dummy CHECKMULTISIG argument must be zero"
 MISMATCH_ERROR = "Witness program hash mismatch"
 EMPTY_ERROR = "Witness program was passed an empty witness"
@@ -290,8 +299,18 @@ class QuantumScriptTest(BitcoinTestFramework):
         valid("key_form_without_meaning", [b"\x0c" + bytes(1312), OP_CHECKSIG], lambda h: [b"\x01"], KEY_REASON)
         valid("key_form_without_meaning_large", [bytes(8192), OP_CHECKSIG], lambda h: [bytes(4000)], KEY_REASON)
         valid("reserved_opcode_checksigadd", [OP_CHECKSIGADD], None, SUCCESS_REASON)
-        valid("reserved_opcode_cat", [OP_CAT, OP_0], None, SUCCESS_REASON)
-        valid("reserved_opcode_not_executed", [OP_TRUE, OP_IF, OP_TRUE, OP_ELSE, OP_CAT, OP_ENDIF], None, SUCCESS_REASON)
+        valid("reserved_opcode_checksigfromstack", [OP_CHECKSIGFROMSTACK, OP_0], None, SUCCESS_REASON)
+        valid("reserved_opcode_not_executed", [OP_TRUE, OP_IF, OP_TRUE, OP_ELSE, OP_INTERNALKEY, OP_ENDIF], None, SUCCESS_REASON)
+
+        # OP_CAT and OP_SHA512 are opcodes of a PQ script
+        valid("cat", [b"\x01\x02", b"\x03\x04", OP_CAT, b"\x01\x02\x03\x04", OP_EQUAL], None)
+        valid("sha512", [b"abc", OP_SHA512, hashlib.sha512(b"abc").digest(), OP_EQUAL], None)
+        # Two witness items joined to the largest item, 8192 bytes, and hashed
+        valid("cat_sha512_largest_item", [OP_CAT, OP_SIZE, 8192, OP_EQUALVERIFY, OP_SHA512, hashlib.sha512(bytes(4096) + b"\x01" * 4096).digest(), OP_EQUAL],
+              lambda h: [bytes(4096), b"\x01" * 4096])
+        invalid("cat_too_long", [OP_CAT, OP_DROP, OP_TRUE], lambda h: [bytes(4096), bytes(4097)], PUSH_ERROR)
+        invalid("cat_one_item", [OP_CAT, OP_TRUE], lambda h: [bytes(1)], STACK_OPERATION_ERROR)
+        invalid("sha512_no_item", [OP_SHA512, OP_TRUE], None, STACK_OPERATION_ERROR)
         valid("nop5", [OP_NOP5, OP_TRUE], None, NOP_REASON)
         valid("script_65536_bytes", script_of_size(65536), None, "skip")
         valid("opcodes_201", [OP_NOP] * 201 + [OP_TRUE], None)

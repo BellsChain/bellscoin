@@ -260,6 +260,8 @@ OP_CHECKSIGADD = CScriptOp(0xba)
 # Bells: tapscript opcodes of the "quantum_bells" deployment (OP_CAT is 0x7e)
 OP_INTERNALKEY = CScriptOp(0xcb)
 OP_CHECKSIGFROMSTACK = CScriptOp(0xcc)
+# Bells: an opcode of PQ scripts only
+OP_SHA512 = CScriptOp(0xf0)
 
 OP_INVALIDOPCODE = CScriptOp(0xff)
 

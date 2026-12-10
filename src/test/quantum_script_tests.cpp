@@ -7,6 +7,7 @@
 #include <coins.h>
 #include <consensus/tx_verify.h>
 #include <crypto/sha256.h>
+#include <crypto/sha512.h>
 #include <hash.h>
 #include <key.h>
 #include <key_io.h>
@@ -231,9 +232,10 @@ CScript ScriptOfSize(size_t size)
 
 bool IsReserved(int opcode)
 {
-    return opcode == 80 || opcode == 98 || (opcode >= 126 && opcode <= 129) || (opcode >= 131 && opcode <= 134) ||
+    // OP_CAT (126) and OP_SHA512 (240) are opcodes of a PQ script.
+    return opcode == 80 || opcode == 98 || (opcode >= 127 && opcode <= 129) || (opcode >= 131 && opcode <= 134) ||
            (opcode >= 137 && opcode <= 138) || (opcode >= 141 && opcode <= 142) || (opcode >= 149 && opcode <= 153) ||
-           opcode == 186 || (opcode >= 187 && opcode <= 254);
+           opcode == 186 || (opcode >= 187 && opcode <= 239) || (opcode >= 241 && opcode <= 254);
 }
 
 } // namespace
@@ -613,7 +615,7 @@ BOOST_AUTO_TEST_CASE(reserved_opcodes)
             }
         }
     }
-    BOOST_CHECK_EQUAL(reserved, 88);
+    BOOST_CHECK_EQUAL(reserved, 86);
 
     // The first of the two decides: a reserved opcode, or a script that cannot be read.
     const Bytes reserved_first{OP_RESERVED, OP_PUSHDATA1, 0x05};
@@ -631,9 +633,11 @@ BOOST_AUTO_TEST_CASE(reserved_opcodes)
         CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OK);
     }
 
-    // OP_CAT is one of them, also with the flag that enables it in tapscript.
-    const Case cat{CScript() << OP_CAT << OP_0};
-    CHECK_RESULT(cat.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_OP_CAT), SCRIPT_ERR_OK);
+    // OP_INTERNALKEY and OP_CHECKSIGFROMSTACK are among them, also with the flags that enable them in tapscript.
+    for (const opcodetype opcode : {OP_INTERNALKEY, OP_CHECKSIGFROMSTACK}) {
+        const Case c{CScript() << opcode << OP_0};
+        CHECK_RESULT(c.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_INTERNALKEY | SCRIPT_VERIFY_CHECKSIGFROMSTACK | SCRIPT_VERIFY_OP_CAT), SCRIPT_ERR_OK);
+    }
     // In a witness v0 script the same opcodes fail as before.
     CHECK_RESULT(Case(CScript() << OP_CAT << OP_0, OP_0).Run({}), SCRIPT_ERR_DISABLED_OPCODE);
     CHECK_RESULT(Case(CScript() << OP_1 << OP_RESERVED, OP_0).Run({}), SCRIPT_ERR_BAD_OPCODE);
@@ -644,6 +648,139 @@ BOOST_AUTO_TEST_CASE(reserved_opcodes)
     CHECK_RESULT(Case{nop5}.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK), SCRIPT_ERR_OK);
     CHECK_RESULT(Case{nop5}.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_NOPS), SCRIPT_ERR_DISCOURAGE_UPGRADABLE_NOPS);
     CHECK_RESULT(Case(nop5, OP_0).Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK), SCRIPT_ERR_INVALID_STACK_OPERATION);
+}
+
+BOOST_AUTO_TEST_CASE(op_cat)
+{
+    const Bytes a{0x01, 0x02, 0x03};
+    const Bytes b{0x04, 0x05};
+    const Bytes ab{0x01, 0x02, 0x03, 0x04, 0x05};
+    const Bytes ba{0x04, 0x05, 0x01, 0x02, 0x03};
+
+    // The item below the top, then the top
+    CHECK_RESULT(Case{CScript() << a << b << OP_CAT << ab << OP_EQUAL}.Run({}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << a << b << OP_CAT << ba << OP_EQUAL}.Run({}), SCRIPT_ERR_EVAL_FALSE);
+    CHECK_RESULT(Case{CScript() << OP_CAT << ab << OP_EQUAL}.Run({a, b}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << OP_CAT << ab << OP_EQUAL}.Run({b, a}), SCRIPT_ERR_EVAL_FALSE);
+    // One item is left of the two, and nothing else of the stack is touched
+    CHECK_RESULT(Case{CScript() << OP_CAT << OP_DEPTH << OP_2 << OP_EQUALVERIFY << ab << OP_EQUALVERIFY}.Run({Bytes{0x07}, a, b}), SCRIPT_ERR_OK);
+    // Empty items
+    CHECK_RESULT(Case{CScript() << OP_CAT << a << OP_EQUAL}.Run({a, Bytes{}}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << OP_CAT << a << OP_EQUAL}.Run({Bytes{}, a}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << OP_CAT << OP_SIZE << OP_0 << OP_EQUALVERIFY << OP_DROP << OP_1}.Run({Bytes{}, Bytes{}}), SCRIPT_ERR_OK);
+    // Two items are needed
+    CHECK_RESULT(Case{CScript() << OP_CAT}.Run({}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+    CHECK_RESULT(Case{CScript() << OP_CAT}.Run({a}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+    CHECK_RESULT(Case{CScript() << a << OP_TOALTSTACK << OP_CAT}.Run({b}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+
+    // The result has at most the item size of a PQ script, 8192 bytes
+    const CScript sized{CScript() << OP_CAT << OP_SIZE << OP_SWAP << OP_DROP};
+    for (const auto& [first, second] : {std::pair{4096, 4096}, std::pair{8192, 0}, std::pair{0, 8192}, std::pair{1, 8191}, std::pair{8191, 1}, std::pair{520, 1}, std::pair{521, 521}}) {
+        BOOST_TEST_CONTEXT(first << " and " << second) {
+            CHECK_RESULT(Case{CScript{sized} << int64_t{first + second} << OP_EQUAL}.Run({Bytes(first, 0x11), Bytes(second, 0x22)}), SCRIPT_ERR_OK);
+        }
+    }
+    for (const auto& [first, second] : {std::pair{4096, 4097}, std::pair{8192, 1}, std::pair{1, 8192}, std::pair{8192, 8192}}) {
+        BOOST_TEST_CONTEXT(first << " and " << second) {
+            CHECK_RESULT(Case{sized}.Run({Bytes(first, 0x11), Bytes(second, 0x22)}), SCRIPT_ERR_PUSH_SIZE);
+        }
+    }
+    // Built in steps: 13 doublings of one byte give 8192, one more byte is too much
+    {
+        CScript doubling;
+        doubling << Bytes{0x42};
+        for (int i = 0; i < 13; ++i) doubling << OP_DUP << OP_CAT;
+        CHECK_RESULT(Case{CScript{doubling} << OP_SIZE << int64_t{8192} << OP_EQUALVERIFY << Bytes(8192, 0x42) << OP_EQUAL}.Run({}), SCRIPT_ERR_OK);
+        CHECK_RESULT(Case{CScript{doubling} << OP_1 << OP_CAT}.Run({}), SCRIPT_ERR_PUSH_SIZE);
+    }
+
+    // The opcode is one of the at most 201 of a script
+    {
+        CScript script;
+        script << a;
+        for (int i = 0; i < 201; ++i) script << OP_0 << OP_CAT;
+        CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OK);
+        script << OP_0 << OP_CAT;
+        CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OP_COUNT);
+    }
+
+    // A script with it has the limits of every PQ script, and it is relayed
+    const CScript unused{CScript() << OP_0 << OP_IF << OP_CAT << OP_ENDIF << OP_1};
+    CHECK_RESULT(Case{unused}.Run({}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{unused}.Run({}, STANDARD_SCRIPT_VERIFY_FLAGS), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << a << b << OP_CAT << ab << OP_EQUAL}.Run({}, STANDARD_SCRIPT_VERIFY_FLAGS), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript{unused} << OP_NIP}.Run({Bytes(8193, 0x01)}), SCRIPT_ERR_PUSH_SIZE);
+    CHECK_RESULT(Case{unused}.Run(std::vector<Bytes>(1001, Bytes{0x01})), SCRIPT_ERR_STACK_SIZE);
+    // The flag of the opcode in tapscript changes nothing here
+    CHECK_RESULT(Case{CScript() << a << b << OP_CAT << ab << OP_EQUAL}.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_OP_CAT), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << OP_CAT}.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_OP_CAT), SCRIPT_ERR_INVALID_STACK_OPERATION);
+
+    // A witness v0 script: disabled as before, also where it does not run
+    CHECK_RESULT(Case(CScript() << a << b << OP_CAT << ab << OP_EQUAL, OP_0).Run({}), SCRIPT_ERR_DISABLED_OPCODE);
+    CHECK_RESULT(Case(unused, OP_0).Run({}), SCRIPT_ERR_DISABLED_OPCODE);
+}
+
+BOOST_AUTO_TEST_CASE(op_sha512)
+{
+    BOOST_CHECK_EQUAL(static_cast<int>(OP_SHA512), 240);
+    BOOST_CHECK_EQUAL(GetOpName(OP_SHA512), "OP_SHA512");
+    // In tapscript the byte is still reserved
+    BOOST_CHECK(IsOpSuccess(OP_SHA512));
+
+    // The values of the standard (FIPS 180-4) for no bytes and for "abc"
+    const Bytes of_nothing{ParseHex("cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e")};
+    const Bytes of_abc{ParseHex("ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f")};
+    const Bytes abc{'a', 'b', 'c'};
+    CHECK_RESULT(Case{CScript() << OP_0 << OP_SHA512 << of_nothing << OP_EQUAL}.Run({}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << abc << OP_SHA512 << of_abc << OP_EQUAL}.Run({}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << OP_SHA512 << of_abc << OP_EQUAL}.Run({abc}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << abc << OP_SHA512 << of_nothing << OP_EQUAL}.Run({}), SCRIPT_ERR_EVAL_FALSE);
+    // 64 bytes take the place of the item, and nothing else of the stack is touched
+    CHECK_RESULT(Case{CScript() << OP_SHA512 << OP_SIZE << int64_t{64} << OP_EQUALVERIFY << OP_DROP << OP_DEPTH << OP_1 << OP_EQUALVERIFY << Bytes{0x07} << OP_EQUAL}.Run({Bytes{0x07}, abc}), SCRIPT_ERR_OK);
+    // An item of the largest size, and the hash of a hash
+    {
+        const Bytes large(8192, 0x5a);
+        Bytes once(64), twice(64);
+        CSHA512().Write(large.data(), large.size()).Finalize(once.data());
+        CSHA512().Write(once.data(), once.size()).Finalize(twice.data());
+        CHECK_RESULT(Case{CScript() << OP_SHA512 << once << OP_EQUAL}.Run({large}), SCRIPT_ERR_OK);
+        CHECK_RESULT(Case{CScript() << OP_SHA512 << OP_SHA512 << twice << OP_EQUAL}.Run({large}), SCRIPT_ERR_OK);
+    }
+    // An item is needed
+    CHECK_RESULT(Case{CScript() << OP_SHA512}.Run({}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+    CHECK_RESULT(Case{CScript() << abc << OP_TOALTSTACK << OP_SHA512}.Run({}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+
+    // One of the at most 201 opcodes of a script
+    {
+        CScript script;
+        script << abc;
+        for (int i = 0; i < 201; ++i) script << OP_SHA512;
+        CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OK);
+        script << OP_SHA512;
+        CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OP_COUNT);
+    }
+
+    // A script with it has the limits of every PQ script, and it is relayed
+    const CScript unused{CScript() << OP_0 << OP_IF << OP_SHA512 << OP_ENDIF << OP_1};
+    CHECK_RESULT(Case{unused}.Run({}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{unused}.Run({}, STANDARD_SCRIPT_VERIFY_FLAGS), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << abc << OP_SHA512 << of_abc << OP_EQUAL}.Run({}, STANDARD_SCRIPT_VERIFY_FLAGS), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript{unused} << OP_NIP}.Run({Bytes(8193, 0x01)}), SCRIPT_ERR_PUSH_SIZE);
+
+    // With OP_CAT: a hash with a tag, as the signature hash of a PQ script begins
+    {
+        const std::string tag{"Bells/QuantumSighash/v1"};
+        Bytes tag_hash(64), expected(64);
+        CSHA512().Write(UCharCast(tag.data()), tag.size()).Finalize(tag_hash.data());
+        CSHA512().Write(tag_hash.data(), 64).Write(tag_hash.data(), 64).Write(abc.data(), abc.size()).Finalize(expected.data());
+        const CScript tagged{CScript() << Bytes(tag.begin(), tag.end()) << OP_SHA512 << OP_DUP << OP_CAT << OP_SWAP << OP_CAT << OP_SHA512 << expected << OP_EQUAL};
+        CHECK_RESULT(Case{tagged}.Run({abc}), SCRIPT_ERR_OK);
+        CHECK_RESULT(Case{tagged}.Run({Bytes{'a', 'b', 'd'}}), SCRIPT_ERR_EVAL_FALSE);
+    }
+
+    // A witness v0 script: an opcode without a meaning, as before; no error where it does not run
+    CHECK_RESULT(Case(CScript() << abc << OP_SHA512 << of_abc << OP_EQUAL, OP_0).Run({}), SCRIPT_ERR_BAD_OPCODE);
+    CHECK_RESULT(Case(unused, OP_0).Run({}), SCRIPT_ERR_OK);
 }
 
 BOOST_AUTO_TEST_CASE(output_form)

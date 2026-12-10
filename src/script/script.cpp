@@ -153,6 +153,7 @@ std::string GetOpName(opcodetype opcode)
     // Bells: opcodes of the "quantum_bells" deployment in tapscript
     case OP_INTERNALKEY            : return "OP_INTERNALKEY";
     case OP_CHECKSIGFROMSTACK      : return "OP_CHECKSIGFROMSTACK";
+    case OP_SHA512                 : return "OP_SHA512";
 
     case OP_INVALIDOPCODE          : return "OP_INVALIDOPCODE";
 
