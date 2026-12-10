@@ -39,6 +39,8 @@ std::unique_ptr<CWallet> CreateSyncedWallet(interfaces::Chain& chain, CChain& cc
 
 std::shared_ptr<CWallet> TestCreateWallet(WalletContext& context);
 std::shared_ptr<CWallet> TestCreateWallet(std::unique_ptr<WalletDatabase> database, WalletContext& context, uint64_t create_flags);
+//! Bells: a wallet as 3.x made it, and 4.0 before it gave every new wallet its PQ keys: the usual descriptors only.
+std::shared_ptr<CWallet> TestCreateWalletWithoutQuantumKeys(std::unique_ptr<WalletDatabase> database, WalletContext& context);
 std::shared_ptr<CWallet> TestLoadWallet(WalletContext& context);
 std::shared_ptr<CWallet> TestLoadWallet(std::unique_ptr<WalletDatabase> database, WalletContext& context);
 void TestUnloadWallet(std::shared_ptr<CWallet>&& wallet);
@@ -82,6 +84,8 @@ public:
     }
     void FailNextErase(std::string record_type) { m_fail_erase = {std::move(record_type)}; }
     void FailNextCommit(size_t skip_count = 0) { m_fail_commit = skip_count; }
+    //! Whether a failure that was asked for has not happened yet
+    bool HasPendingFailure() const { return m_fail_write || m_fail_erase || m_fail_commit; }
 
     std::optional<SerializeData> GetRecordValue(const std::string& record_type)
     {

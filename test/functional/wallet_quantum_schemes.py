@@ -12,6 +12,7 @@ scheme of the address type. Descriptors of other schemes come from the same seed
 import re
 
 from test_framework.descriptors import descsum_create
+from test_framework.quantum_wallet import create_wallet_without_quantum_keys
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -63,7 +64,7 @@ class WalletQuantumSchemesTest(BitcoinTestFramework):
         outside = node.deriveaddresses(descsum_create("wpkh(tpubD6NzVbkrYhZ4WaWSyoBvQwbpLkojyoTZPRsgXELWz3Popb3qkjcJyJUGLnL4qHHoQvao8ESaAstxYSnhyswJ76uZPStJRJCTKvosUCJZL5B/7/0)"))[0]
 
         self.log.info("Without a PQ descriptor there is no scheme to choose")
-        node.createwallet(wallet_name="w")
+        create_wallet_without_quantum_keys(node, "w")
         w = node.get_wallet_rpc("w")
         assert_equal(w.getwalletinfo()["quantum"], [])
         assert_raises_rpc_error(-12, "Error: No quantum addresses available.", w.getnewaddress, "", "quantum", "falcon-512")
@@ -202,7 +203,7 @@ class WalletQuantumSchemesTest(BitcoinTestFramework):
         assert_equal(self.pq_key(w, w.getnewaddress("", "quantum-hybrid"))[:2], "07")
 
         self.log.info("An address type with one side only")
-        node.createwallet(wallet_name="oneside")
+        create_wallet_without_quantum_keys(node, "oneside")
         oneside = node.get_wallet_rpc("oneside")
         oneside.createwalletdescriptor("quantum", internal=False)
         assert_equal(self.in_use(oneside), {("quantum", False): "ml-dsa-44"})
@@ -215,7 +216,7 @@ class WalletQuantumSchemesTest(BitcoinTestFramework):
         assert_equal(self.in_use(oneside), {("quantum", False): "ml-dsa-65", ("quantum", True): "ml-dsa-65"})
 
         self.log.info("A locked wallet has the schemes it has descriptors of")
-        node.createwallet(wallet_name="enc", passphrase=PASSPHRASE)
+        create_wallet_without_quantum_keys(node, "enc", passphrase=PASSPHRASE)
         enc = node.get_wallet_rpc("enc")
         enc.walletpassphrase(PASSPHRASE, 600)
         enc.createwalletdescriptor("quantum")
@@ -248,12 +249,12 @@ class WalletQuantumSchemesTest(BitcoinTestFramework):
         self.log.info("After encryption the other schemes come from the new seed")
         node.createwallet(wallet_name="later")
         later = node.get_wallet_rpc("later")
-        old_seed_id = later.createwalletdescriptor("quantum")["seedid"]
+        old_seed_id = later.getwalletinfo()["quantum"][0]["seedid"]
         later.getnewaddress("", "quantum", "falcon-512")
         later.encryptwallet(PASSPHRASE)
         new_seed_id = later.getwalletinfo()["quantum"][0]["seedid"]
         assert new_seed_id != old_seed_id
-        assert_equal(self.in_use(later), {("quantum", False): "ml-dsa-44", ("quantum", True): "ml-dsa-44"})
+        assert_equal(self.in_use(later), {("quantum", False): "ml-dsa-44", ("quantum", True): "ml-dsa-44", ("quantum-hybrid", False): "ml-dsa-44", ("quantum-hybrid", True): "ml-dsa-44"})
         # The Falcon-512 descriptor of the old seed is not the one of the address type any more.
         assert_raises_rpc_error(-13, UNLOCK, later.getnewaddress, "", "quantum", "falcon-512")
         later.walletpassphrase(PASSPHRASE, 600)

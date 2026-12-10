@@ -107,6 +107,15 @@ struct EncryptionFailureSetup : TestingSetup {
         wallet = TestCreateWallet(std::move(database), context, create_flags);
     }
 
+    //! Bells: a wallet without PQ keys, as 3.x made it
+    void RecreateWalletWithoutQuantumKeys()
+    {
+        if (wallet) TestUnloadWallet(std::move(wallet));
+        auto database{std::make_unique<FaultInjectingDatabase>()};
+        fail_db = database.get();
+        wallet = TestCreateWalletWithoutQuantumKeys(std::move(database), context);
+    }
+
     ~EncryptionFailureSetup() { TestUnloadWallet(std::move(wallet)); }
 };
 
@@ -438,13 +447,22 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
 {
     // Encrypting a wallet first saves its keys encrypted, and then makes a new set of keys in a
     // second database transaction. When the second one fails, the wallet is encrypted already.
-    enum class Failure { DescriptorWrite, ActiveWrite, Commit };
-    for (const auto failure : {Failure::DescriptorWrite, Failure::ActiveWrite, Failure::Commit}) {
+    // Bells: the new set has the PQ keys in it. A failure there leaves nothing of the set either.
+    enum class Failure { DescriptorWrite, ActiveWrite, QuantumSeedWrite, QuantumKeysWrite, QuantumActiveWrite, Commit };
+    for (const auto failure : {Failure::DescriptorWrite, Failure::ActiveWrite, Failure::QuantumSeedWrite, Failure::QuantumKeysWrite, Failure::QuantumActiveWrite, Failure::Commit}) {
         RecreateWallet(WALLET_FLAG_DESCRIPTORS);
         const auto active_before{ActiveDescriptors(*wallet)};
         const auto all_before{AllDescriptors(*wallet)};
+        std::pair<std::set<uint256>, uint256> quantum_before;
+        {
+            LOCK(wallet->cs_wallet);
+            quantum_before.first = wallet->GetQuantumSeedIDs(/*active_only=*/false);
+            quantum_before.second = Assert(wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, true))->GetID();
+        }
         BOOST_REQUIRE_EQUAL(active_before.size(), 2 * OUTPUT_TYPES.size());
-        BOOST_REQUIRE_EQUAL(all_before.size(), active_before.size());
+        BOOST_REQUIRE_EQUAL(all_before.size(), active_before.size() + 4); // Bells: the four PQ descriptors
+        BOOST_REQUIRE_EQUAL(quantum_before.first.size(), 1U);
+        const size_t quantum_cache_records{CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQCACHE)};
         const size_t descriptor_records{CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR)};
         BOOST_REQUIRE_EQUAL(descriptor_records, all_before.size());
         const CTxDestination address_before{*Assert(wallet->GetNewDestination(OutputType::BECH32, ""))};
@@ -465,6 +483,15 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
         case Failure::ActiveWrite: // After three of the new descriptors were taken into use
             fail_db->FailNextWrite(DBKeys::ACTIVEEXTERNALSPK, /*match_skip_count=*/3);
             break;
+        case Failure::QuantumSeedWrite: // The new seed of PQ keys. The first four writes of this kind encrypt the seed that the wallet had, once for each descriptor.
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTORCQSEED, /*match_skip_count=*/4);
+            break;
+        case Failure::QuantumKeysWrite: // The public keys of the third new PQ descriptor
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTORQCACHE, /*match_skip_count=*/2);
+            break;
+        case Failure::QuantumActiveWrite: // Taking the last new PQ descriptor into use
+            fail_db->FailNextWrite(DBKeys::ACTIVEINTERNALSPK, /*match_skip_count=*/OUTPUT_TYPES.size() + 1);
+            break;
         case Failure::Commit: // After all of them were. The first commit is the one of the encryption.
             fail_db->FailNextCommit(/*skip_count=*/1);
             break;
@@ -472,6 +499,7 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
         BOOST_CHECK_EXCEPTION(wallet->EncryptWallet("passphrase"), std::runtime_error,
                               HasReason{"The wallet is encrypted and locked, but new keys could not be created for it"});
         connection.disconnect();
+        BOOST_CHECK(!fail_db->HasPendingFailure());
         BOOST_CHECK_EQUAL(scripts_seen.empty(), failure == Failure::DescriptorWrite);
 
         // Encrypted, and locked like after any other encryption
@@ -479,14 +507,21 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
         BOOST_CHECK(wallet->IsLocked());
         BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::MASTER_KEY), 1U);
         BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORKEY), 0U);
-        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCKEY), all_before.size());
+        // Bells: the two descriptors of the type quantum have no secp256k1 key
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCKEY), all_before.size() - 2);
 
         // Nothing of the new keys is saved, so the wallet does not use them either
         BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR), descriptor_records);
         BOOST_CHECK(ActiveDescriptors(*wallet) == active_before);
         BOOST_CHECK(AllDescriptors(*wallet) == all_before);
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQCACHE), quantum_cache_records);
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQSEED), 0U);
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 4U);
         {
             LOCK(wallet->cs_wallet);
+            BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/false) == quantum_before.first);
+            BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/true) == quantum_before.first);
+            BOOST_CHECK(Assert(wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, true))->GetID() == quantum_before.second);
             for (const CScript& script : scripts_seen) {
                 BOOST_CHECK(!wallet->IsMine(script));
                 BOOST_CHECK(wallet->GetScriptPubKeyMans(script).empty());
@@ -533,6 +568,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_descriptor_write_failure, EncryptionFailureSetup
         BOOST_REQUIRE_EQUAL(expanded.size(), 1U);
         scripts.push_back(expanded.at(0));
     }
+    RecreateWalletWithoutQuantumKeys();
     const auto all_before{AllDescriptors(*wallet)};
     const size_t records_before{CountAllRecords(*fail_db)};
     LOCK(wallet->cs_wallet);
@@ -636,9 +672,9 @@ BOOST_FIXTURE_TEST_CASE(quantum_descriptor_write_failure, EncryptionFailureSetup
 
 BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_quantum_keys_failure, QuantumEncryptionFailureSetup)
 {
-    // Bells: after the new keys of the usual address types, the PQ address types get descriptors
-    // of a new seed, in a database transaction of their own. When it fails, the wallet goes on
-    // with the PQ descriptors it had, and has nothing of the new ones.
+    // Bells: with the new keys of the usual address types, the PQ address types get descriptors
+    // of a new seed, in the same database transaction. When the PQ part fails, the wallet goes on
+    // with the descriptors it had, of every kind, and has nothing of the new ones.
     const std::vector<unsigned char> seed_bytes{ParseHex(QUANTUM_SEED_HEX)};
     const CKeyingMaterial seed(seed_bytes.begin(), seed_bytes.end());
     const uint256 seed_id{pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32})};
@@ -648,7 +684,7 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_quantum_keys_failure, QuantumEncrypti
     }};
     enum class Failure { SeedWrite, KeysWrite, SecondKeysWrite, ActiveWrite, SecondActiveWrite, Commit };
     for (const auto failure : {Failure::SeedWrite, Failure::KeysWrite, Failure::SecondKeysWrite, Failure::ActiveWrite, Failure::SecondActiveWrite, Failure::Commit}) {
-        RecreateWallet(WALLET_FLAG_DESCRIPTORS);
+        RecreateWalletWithoutQuantumKeys();
         {
             LOCK(wallet->cs_wallet);
             BOOST_REQUIRE(wallet->CreateQuantumScriptPubKeyMans(seed_id, seed, {{OutputType::QUANTUM, false, pq::kSchemePrefixMLDSA44}, {OutputType::QUANTUM, true, pq::kSchemePrefixMLDSA44}}, nullptr, CWallet::QuantumActivation::ALWAYS));
@@ -677,12 +713,13 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_quantum_keys_failure, QuantumEncrypti
         case Failure::SecondActiveWrite: // Taking the second into use
             fail_db->FailNextWrite(DBKeys::ACTIVEINTERNALSPK, /*match_skip_count=*/OUTPUT_TYPES.size());
             break;
-        case Failure::Commit: // After the commits of the encryption and of the keys of the usual address types
-            fail_db->FailNextCommit(/*skip_count=*/2);
+        case Failure::Commit: // After the commit of the encryption
+            fail_db->FailNextCommit(/*skip_count=*/1);
             break;
         }
         BOOST_CHECK_EXCEPTION(wallet->EncryptWallet("passphrase"), std::runtime_error,
-                              HasReason{"The wallet is encrypted and locked, but new keys could not be created for it (the post-quantum address types: "});
+                              HasReason{"The wallet is encrypted and locked, but new keys could not be created for it ("});
+        BOOST_CHECK(!fail_db->HasPendingFailure());
 
         // Encrypted and locked, with no seed left unencrypted
         BOOST_CHECK(wallet->HasEncryptionKeys());
@@ -691,14 +728,12 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_quantum_keys_failure, QuantumEncrypti
         BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 2U);
         BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORKEY), 0U);
 
-        // The usual address types have their new keys
-        const auto active_after{ActiveDescriptors(*wallet)};
-        BOOST_CHECK_EQUAL(active_after.size(), active_before.size());
-        for (const auto& [type, id] : active_after) BOOST_CHECK(!all_before.contains(id));
+        // The usual address types have no new keys either
+        BOOST_CHECK(ActiveDescriptors(*wallet) == active_before);
 
-        // Nothing of the new PQ descriptors, in memory or on disk
-        BOOST_CHECK_EQUAL(AllDescriptors(*wallet).size(), all_before.size() + 2 * OUTPUT_TYPES.size());
-        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR), all_before.size() + 2 * OUTPUT_TYPES.size());
+        // Nothing of the new descriptors, in memory or on disk
+        BOOST_CHECK(AllDescriptors(*wallet) == all_before);
+        BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR), all_before.size());
         BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQCACHE), cache_records);
         BOOST_CHECK(quantum_active() == quantum_before);
         {
@@ -1268,11 +1303,9 @@ BOOST_FIXTURE_TEST_CASE(BasicOutputTypesTest, ListCoinsTest)
         WalletDescriptor w_desc(std::move(descs.at(0)), 0, 0, 3, 0);
         auto spkm{wallet->AddWalletDescriptor(w_desc, provider, "", false)};
         BOOST_REQUIRE(spkm);
-        BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false));
         wallet->AddActiveScriptPubKeyMan(spkm->get().GetID(), OutputType::QUANTUM, /*internal=*/false);
         BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false) == &spkm->get());
         BOOST_CHECK(wallet->GetActiveScriptPubKeyMans().contains(&spkm->get()));
-        BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, /*internal=*/false));
     }
     expected_coins_sizes[OutputType::QUANTUM] = 1U;
     expected_coins_sizes[OutputType::QUANTUM_HYBRID] = 0U;

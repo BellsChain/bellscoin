@@ -60,6 +60,20 @@ std::shared_ptr<CWallet> TestCreateWallet(std::unique_ptr<WalletDatabase> databa
     return wallet;
 }
 
+std::shared_ptr<CWallet> TestCreateWalletWithoutQuantumKeys(std::unique_ptr<WalletDatabase> database, WalletContext& context)
+{
+    auto wallet{TestCreateWallet(std::move(database), context, WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET)};
+    LOCK(wallet->cs_wallet);
+    const bool saved{RunWithinTxn(wallet->GetDatabase(), "usual descriptors", [&](WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(wallet->cs_wallet) {
+        wallet->SetupOwnDescriptorScriptPubKeyMans(batch);
+        return true;
+    })};
+    assert(saved);
+    if (wallet->IsWalletFlagSet(WALLET_FLAG_BLANK_WALLET)) wallet->UnsetWalletFlag(WALLET_FLAG_BLANK_WALLET);
+    assert(wallet->GetAllScriptPubKeyMans().size() == 2 * OUTPUT_TYPES.size());
+    return wallet;
+}
+
 std::shared_ptr<CWallet> TestCreateWallet(WalletContext& context)
 {
     DatabaseOptions options;

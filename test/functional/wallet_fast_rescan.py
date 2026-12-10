@@ -63,7 +63,9 @@ class WalletFastRescanTest(BitcoinTestFramework):
         for i in range(1, NUM_BLOCKS):
             self.log.debug(f"Block {i+1}/{NUM_BLOCKS}")
             # Get descriptors with updated ranges
-            ranged_descs = [desc for desc in w.listdescriptors()['descriptors'] if 'range' in desc]
+            # Bells: the addresses of a PQ descriptor are not derived from what is listed without its
+            # seed. The PQ address types are covered by wallet_quantum_descriptors.py.
+            ranged_descs = [desc for desc in w.listdescriptors()['descriptors'] if 'range' in desc and not desc['desc'].startswith('qsh(')]
             for desc_info in ranged_descs:
                 start_range, end_range = desc_info['range']
                 addr = w.deriveaddresses(desc_info['desc'], [end_range, end_range])[0]

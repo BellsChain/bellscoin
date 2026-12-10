@@ -74,15 +74,30 @@ struct QuantumWalletSetup : TestingSetup {
     WalletContext context;
     std::shared_ptr<CWallet> wallet;
 
-    explicit QuantumWalletSetup(ChainType chain = ChainType::REGTEST) : TestingSetup{chain}
+    explicit QuantumWalletSetup(ChainType chain = ChainType::REGTEST, bool with_quantum_keys = false) : TestingSetup{chain}
     {
         context.args = &m_args;
         m_args.ForceSetArg("-keypool", "3");
         context.chain = m_node.chain.get();
-        wallet = TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS);
+        if (with_quantum_keys) {
+            wallet = TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS);
+            return;
+        }
+        // A wallet without PQ keys, as 3.x made it
+        wallet = TestCreateWalletWithoutQuantumKeys(CreateMockableWalletDatabase(), context);
+        LOCK(wallet->cs_wallet);
+        BOOST_REQUIRE(wallet->GetQuantumSeedIDs(/*active_only=*/false).empty());
     }
 
     ~QuantumWalletSetup() { TestUnloadWallet(std::move(wallet)); }
+};
+
+//! A wallet as it is created now, on regtest and on the main network.
+struct NewWalletSetup : QuantumWalletSetup {
+    explicit NewWalletSetup(ChainType chain = ChainType::REGTEST) : QuantumWalletSetup{chain, /*with_quantum_keys=*/true} {}
+};
+struct MainNetNewWalletSetup : NewWalletSetup {
+    MainNetNewWalletSetup() : NewWalletSetup{ChainType::MAIN} {}
 };
 
 //! A wallet on the main network, where the deployment quantum_bells has no schedule yet.
@@ -278,8 +293,10 @@ BOOST_FIXTURE_TEST_CASE(locked_wallet, QuantumWalletSetup)
     BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
     BOOST_REQUIRE(wallet->IsLocked());
     LOCK(wallet->cs_wallet);
-    // The ids are known, the seed is not.
-    BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/false) == std::set<uint256>{seed_id});
+    // The ids are known, the seed is not. Encryption gave the wallet a second seed.
+    BOOST_CHECK_EQUAL(wallet->GetQuantumSeedIDs(/*active_only=*/false).size(), 2U);
+    BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/false).contains(seed_id));
+    BOOST_CHECK(!wallet->GetQuantumSeedIDs(/*active_only=*/true).contains(seed_id));
     BOOST_CHECK(!wallet->GetQuantumSeed(seed_id));
     // A descriptor that exists is found; a new one cannot be made.
     auto existing{wallet->SetupQuantumScriptPubKeyMan(seed_id, seed, 9, OutputType::QUANTUM, false, nullptr)};
@@ -561,15 +578,18 @@ BOOST_FIXTURE_TEST_CASE(encryption_renews_the_seed, QuantumWalletSetup)
     BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
     BOOST_REQUIRE(wallet->IsLocked());
     LOCK(wallet->cs_wallet);
-    // The ids of the seeds are known when locked: one new seed, for all three.
+    // The ids of the seeds are known when locked: one new seed, for all four sides.
     const std::set<uint256> active_ids{wallet->GetQuantumSeedIDs(/*active_only=*/true)};
     BOOST_REQUIRE_EQUAL(active_ids.size(), 1U);
     const uint256 new_id{*active_ids.begin()};
     BOOST_CHECK(new_id != seed_id);
     BOOST_CHECK((wallet->GetQuantumSeedIDs(/*active_only=*/false) == std::set<uint256>{seed_id, new_id}));
-    // The same address types, sides and schemes; the descriptors of before are kept.
-    BOOST_CHECK(same(wallet->GetActiveQuantumTypes(), expected));
-    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count_before + 2 * OUTPUT_TYPES.size() + 3);
+    // The same address types, sides and schemes; the side that had no descriptor has one now, of
+    // the scheme that the wallet takes when none is chosen. The descriptors of before are kept.
+    auto expected_after{expected};
+    expected_after.emplace_back(OutputType::QUANTUM_HYBRID, true, DEFAULT_QUANTUM_SCHEME);
+    BOOST_CHECK(same(wallet->GetActiveQuantumTypes(), expected_after));
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count_before + 2 * OUTPUT_TYPES.size() + 4);
     BOOST_CHECK(wallet->IsMine(GetScriptForDestination(old_dest)));
     // Locked, it gives the addresses of the new seed that it has keys for.
     const auto dest{wallet->GetNewDestination(OutputType::QUANTUM, "")};
@@ -598,13 +618,17 @@ BOOST_FIXTURE_TEST_CASE(encryption_renews_the_seed, QuantumWalletSetup)
     std::string desc_str;
     BOOST_CHECK(hybrid->GetDescriptorString(desc_str, /*priv=*/true));
     BOOST_CHECK(desc_str.starts_with("qsh(and(" + EncodeExtKey(*Assert(wallet->GetExtKey(*xpubs.begin()))) + "/10003h/1h/0h/0/*,pqhdseed(" + HexStr(*new_seed) + ")/10003h/1h/10h/0h/0h/*h))#"));
-    BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, /*internal=*/true));
+    const auto* hybrid_change{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, /*internal=*/true))};
+    BOOST_REQUIRE(hybrid_change);
+    BOOST_CHECK(hybrid_change->GetQuantumSeedIDs() == std::set<uint256>{new_id});
+    BOOST_CHECK(hybrid_change->GetDescriptorString(desc_str, /*priv=*/true));
+    BOOST_CHECK(desc_str.starts_with("qsh(and(" + EncodeExtKey(*Assert(wallet->GetExtKey(*xpubs.begin()))) + "/10003h/1h/0h/1/*,pqhdseed(" + HexStr(*new_seed) + ")/10003h/1h/9h/0h/1h/*h))#"));
 }
 
-BOOST_FIXTURE_TEST_CASE(encryption_without_quantum_seed, QuantumWalletSetup)
+BOOST_FIXTURE_TEST_CASE(encryption_keeps_descriptors_taken_into_use, QuantumWalletSetup)
 {
     const std::string seed{HexStr(Seed(0x90))};
-    // An active PQ descriptor that is not of one scheme stays as it is, and the wallet gets no other.
+    // An active PQ descriptor that is not of one scheme stays in use for its address type and side.
     const DescriptorScriptPubKeyMan* two_schemes{CreateDescriptor(*wallet, strprintf("qsh(multi(1,pqhdseed(%s)/10002h/1h/9h/0h/0h/*h,pqhdseed(%s)/10002h/1h/7h/0h/0h/*h))", seed, seed), /*success=*/true)};
     BOOST_REQUIRE(two_schemes);
     // The same for one that the wallet has no seed of: a key that is written out.
@@ -620,10 +644,22 @@ BOOST_FIXTURE_TEST_CASE(encryption_without_quantum_seed, QuantumWalletSetup)
     const size_t count_before{WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size())};
     BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
     LOCK(wallet->cs_wallet);
-    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count_before + 2 * OUTPUT_TYPES.size());
+    // The other address type had no descriptor: it gets its two, of a new seed.
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count_before + 2 * OUTPUT_TYPES.size() + 2);
     BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false) == two_schemes);
     BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/true) == watched);
-    BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/false) == std::set<uint256>{SeedID(Seed(0x90))});
+    const std::set<uint256> ids{wallet->GetQuantumSeedIDs(/*active_only=*/false)};
+    BOOST_CHECK_EQUAL(ids.size(), 2U);
+    BOOST_CHECK(ids.contains(SeedID(Seed(0x90))));
+    const auto types{wallet->GetActiveQuantumTypes()};
+    BOOST_REQUIRE_EQUAL(types.size(), 2U);
+    for (const auto& kind : types) {
+        BOOST_CHECK(kind.type == OutputType::QUANTUM_HYBRID);
+        BOOST_CHECK_EQUAL(kind.scheme, DEFAULT_QUANTUM_SCHEME);
+        const auto* spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(kind.type, kind.internal))};
+        BOOST_REQUIRE(spkm);
+        BOOST_CHECK(!spkm->GetQuantumSeedIDs().contains(SeedID(Seed(0x90))));
+    }
 }
 
 BOOST_FIXTURE_TEST_CASE(encryption_of_a_blank_wallet, QuantumWalletSetup)
@@ -672,6 +708,206 @@ BOOST_FIXTURE_TEST_CASE(wallet_with_external_signer, QuantumWalletSetup)
     BOOST_CHECK_EQUAL(util::ErrorString(wallet->SetupQuantumScriptPubKeyMan(SeedID(seed), seed, 9, OutputType::QUANTUM, false, nullptr)).original,
                       "This wallet cannot hold the seed of PQ keys");
     BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+}
+
+// Bells: a new wallet has a seed of PQ keys and the descriptors of both PQ address types.
+static void CheckNewWallet(CWallet& wallet, uint32_t coin) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet)
+{
+    const std::string c{util::ToString(coin)};
+    BOOST_CHECK_EQUAL(wallet.GetAllScriptPubKeyMans().size(), 2 * OUTPUT_TYPES.size() + 4);
+    BOOST_CHECK_EQUAL(wallet.GetActiveScriptPubKeyMans().size(), 2 * OUTPUT_TYPES.size() + 4);
+    // One seed, which the wallet gives out
+    const std::set<uint256> ids{wallet.GetQuantumSeedIDs(/*active_only=*/false)};
+    BOOST_REQUIRE_EQUAL(ids.size(), 1U);
+    BOOST_CHECK(wallet.GetQuantumSeedIDs(/*active_only=*/true) == ids);
+    const std::string id{ids.begin()->ToString()};
+    const auto seed{wallet.GetQuantumSeed(*ids.begin())};
+    BOOST_REQUIRE(seed);
+    BOOST_CHECK(SeedID(*seed) == *ids.begin());
+    // The HD key of the usual descriptors is the one of the quantum-hybrid descriptors
+    const std::set<CExtPubKey> xpubs{wallet.GetActiveHDPubKeysOfDefaultTypes()};
+    BOOST_REQUIRE_EQUAL(xpubs.size(), 1U);
+    BOOST_CHECK_EQUAL(wallet.GetHDPubKeys(CWallet::HDKeyFilter::Active).size(), 1U);
+    const std::string XPRV{EncodeExtKey(*Assert(wallet.GetExtKey(*xpubs.begin())))};
+    const std::string SEED{HexStr(*seed)};
+
+    // The descriptors as the wallet writes them out with their secrets
+    const std::map<std::pair<OutputType, bool>, std::string> expected{
+        {{OutputType::QUANTUM, false}, "qsh(pk(pqhdseed(" + SEED + ")/10002h/" + c + "h/9h/0h/0h/*h))"},
+        {{OutputType::QUANTUM, true}, "qsh(pk(pqhdseed(" + SEED + ")/10002h/" + c + "h/9h/0h/1h/*h))"},
+        {{OutputType::QUANTUM_HYBRID, false}, "qsh(and(" + XPRV + "/10003h/" + c + "h/0h/0/*,pqhdseed(" + SEED + ")/10003h/" + c + "h/9h/0h/0h/*h))"},
+        {{OutputType::QUANTUM_HYBRID, true}, "qsh(and(" + XPRV + "/10003h/" + c + "h/0h/1/*,pqhdseed(" + SEED + ")/10003h/" + c + "h/9h/0h/1h/*h))"},
+    };
+    std::set<uint256> managers;
+    for (const auto& [side, desc] : expected) {
+        const auto* spkm{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet.GetScriptPubKeyMan(side.first, side.second))};
+        BOOST_REQUIRE(spkm);
+        managers.insert(spkm->GetID());
+        std::string desc_str;
+        BOOST_CHECK(spkm->GetDescriptorString(desc_str, /*priv=*/true));
+        BOOST_CHECK_EQUAL(desc_str, desc + "#" + GetDescriptorChecksum(desc));
+        // Without the secrets it names the seed by its id
+        BOOST_CHECK(spkm->GetDescriptorString(desc_str, /*priv=*/false));
+        BOOST_CHECK(desc_str.find("pqhd(" + id + ")/") != std::string::npos);
+        BOOST_CHECK(desc_str.find(SEED) == std::string::npos);
+        BOOST_CHECK(desc_str.find(XPRV) == std::string::npos);
+        BOOST_CHECK(wallet.GetActiveQuantumScheme(side.first, side.second) == std::optional<uint8_t>{DEFAULT_QUANTUM_SCHEME});
+        BOOST_CHECK(spkm->HavePrivateKeys());
+        // The key pool is filled as that of any other descriptor
+        BOOST_CHECK_EQUAL(spkm->GetKeyPoolSize(), 3U);
+        BOOST_CHECK_EQUAL(spkm->GetScriptPubKeys().size(), 3U);
+    }
+    BOOST_CHECK_EQUAL(managers.size(), 4U);
+    BOOST_CHECK_EQUAL(wallet.GetActiveQuantumTypes().size(), 4U);
+    // The address type that the wallet gives when none is asked for stays the usual one
+    BOOST_CHECK(wallet.m_default_address_type == OutputType::BECH32);
+    BOOST_CHECK(std::holds_alternative<WitnessV0KeyHash>(*Assert(wallet.GetNewDestination(wallet.m_default_address_type, ""))));
+    // The change of a payment is of a usual type, as before: bech32m when nothing else decides it.
+    BOOST_CHECK(wallet.TransactionChangeType(std::nullopt, {}) == OutputType::BECH32M);
+    BOOST_CHECK(wallet.TransactionChangeType(std::nullopt, {CRecipient{WitnessV2ScriptHash{uint256::ONE}, 1, false}}) == OutputType::BECH32M);
+    BOOST_CHECK(wallet.TransactionChangeType(std::nullopt, {CRecipient{WitnessV0KeyHash{}, 1, false}}) == OutputType::BECH32);
+}
+
+BOOST_FIXTURE_TEST_CASE(new_wallet, NewWalletSetup)
+{
+    LOCK(wallet->cs_wallet);
+    CheckNewWallet(*wallet, 1);
+    BOOST_CHECK_EQUAL(DEFAULT_QUANTUM_SCHEME, 9); // ML-DSA-44: the paths above have it
+    // On regtest the output type is in force: the wallet gives the addresses at once.
+    const CKeyingMaterial seed{*Assert(wallet->GetQuantumSeed(*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()))};
+    BOOST_CHECK(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, "")) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 9, /*change=*/0, 0)}});
+    BOOST_CHECK(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, "")) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 9, /*change=*/0, 1)}});
+    BOOST_CHECK(*Assert(wallet->GetNewChangeDestination(OutputType::QUANTUM)) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 9, /*change=*/1, 0)}});
+    const auto hybrid{wallet->GetNewDestination(OutputType::QUANTUM_HYBRID, "")};
+    BOOST_REQUIRE(hybrid);
+    BOOST_CHECK(std::holds_alternative<WitnessV2ScriptHash>(*hybrid));
+    BOOST_CHECK(wallet->IsMine(*hybrid));
+    // Another scheme comes from the same seed.
+    BOOST_CHECK(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, "", 7)) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 7, /*change=*/0, 0)}});
+    BOOST_CHECK_EQUAL(wallet->GetQuantumSeedIDs(/*active_only=*/false).size(), 1U);
+}
+
+BOOST_FIXTURE_TEST_CASE(new_wallet_main, MainNetNewWalletSetup)
+{
+    LOCK(wallet->cs_wallet);
+    CheckNewWallet(*wallet, 762);
+    // The keys are there for the first backup, the addresses are not given yet.
+    for (const OutputType type : QUANTUM_OUTPUT_TYPES) {
+        BOOST_CHECK(!wallet->GetNewDestination(type, ""));
+        BOOST_CHECK(!wallet->GetNewChangeDestination(type));
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(new_wallets_differ, NewWalletSetup)
+{
+    // Each wallet has a seed of its own.
+    auto other{TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS)};
+    const uint256 id{WITH_LOCK(wallet->cs_wallet, return uint256{*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()})};
+    const uint256 other_id{WITH_LOCK(other->cs_wallet, return uint256{*other->GetQuantumSeedIDs(/*active_only=*/true).begin()})};
+    BOOST_CHECK(id != other_id);
+    TestUnloadWallet(std::move(other));
+}
+
+BOOST_FIXTURE_TEST_CASE(new_wallet_without_keys, NewWalletSetup)
+{
+    // No keys of any kind for a blank wallet and for one that has no private keys.
+    for (const uint64_t flags : {WALLET_FLAG_BLANK_WALLET, WALLET_FLAG_DISABLE_PRIVATE_KEYS}) {
+        auto other{TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS | flags)};
+        {
+            LOCK(other->cs_wallet);
+            BOOST_CHECK(other->GetAllScriptPubKeyMans().empty());
+            BOOST_CHECK(other->GetQuantumSeedIDs(/*active_only=*/false).empty());
+        }
+        TestUnloadWallet(std::move(other));
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(new_wallet_is_reloaded, NewWalletSetup)
+{
+    // What was made at creation is what the wallet has after it was closed and opened.
+    std::map<std::pair<OutputType, bool>, uint256> ids;
+    uint256 seed_id;
+    CKeyingMaterial seed;
+    {
+        LOCK(wallet->cs_wallet);
+        seed_id = *wallet->GetQuantumSeedIDs(/*active_only=*/true).begin();
+        seed = *Assert(wallet->GetQuantumSeed(seed_id));
+        for (const auto& kind : wallet->GetActiveQuantumTypes()) ids[{kind.type, kind.internal}] = Assert(wallet->GetScriptPubKeyMan(kind.type, kind.internal))->GetID();
+    }
+    BOOST_REQUIRE_EQUAL(ids.size(), 4U);
+    auto database{CreateMockableWalletDatabase()};
+    {
+        // The records of the wallet, copied to a second database
+        MockableSQLiteBatch to{static_cast<MockableSQLiteDatabase&>(*database)};
+        const auto from{wallet->GetDatabase().MakeBatch()};
+        const auto cursor{from->GetNewCursor()};
+        size_t records{0};
+        while (true) {
+            DataStream key, value;
+            if (cursor->Next(key, value) != DatabaseCursor::Status::MORE) break;
+            BOOST_REQUIRE(to.WriteKey(std::move(key), std::move(value)));
+            ++records;
+        }
+        BOOST_REQUIRE_GT(records, 30U);
+    }
+    TestUnloadWallet(std::move(wallet));
+    wallet = TestLoadWallet(std::move(database), context);
+    LOCK(wallet->cs_wallet);
+    CheckNewWallet(*wallet, 1);
+    BOOST_CHECK(wallet->GetQuantumSeed(seed_id) == seed);
+    for (const auto& [side, id] : ids) BOOST_CHECK(Assert(wallet->GetScriptPubKeyMan(side.first, side.second))->GetID() == id);
+}
+
+BOOST_FIXTURE_TEST_CASE(encryption_of_a_new_wallet, NewWalletSetup)
+{
+    // Encryption gives new keys of every kind: the seed of PQ keys was stored unencrypted, too.
+    uint256 old_id;
+    CTxDestination old_dest;
+    {
+        LOCK(wallet->cs_wallet);
+        old_id = *wallet->GetQuantumSeedIDs(/*active_only=*/true).begin();
+        old_dest = *Assert(wallet->GetNewDestination(OutputType::QUANTUM, ""));
+        // The wallet was switched to another scheme for one address type and side.
+        const auto falcon{wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false, 7, /*create=*/true)};
+        BOOST_REQUIRE(falcon);
+        wallet->AddActiveScriptPubKeyMan((*falcon)->GetID(), OutputType::QUANTUM, /*internal=*/false);
+        BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, false) == std::optional<uint8_t>{7});
+    }
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    LOCK(wallet->cs_wallet);
+    const std::set<uint256> active{wallet->GetQuantumSeedIDs(/*active_only=*/true)};
+    BOOST_REQUIRE_EQUAL(active.size(), 1U);
+    BOOST_CHECK(*active.begin() != old_id);
+    BOOST_CHECK((wallet->GetQuantumSeedIDs(/*active_only=*/false) == std::set<uint256>{old_id, *active.begin()}));
+    // 12 of creation, the one of the other scheme, and 12 new ones
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), 2 * (2 * OUTPUT_TYPES.size() + 4) + 1);
+    BOOST_CHECK_EQUAL(wallet->GetActiveQuantumTypes().size(), 4U);
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, false) == std::optional<uint8_t>{7});
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, true) == std::optional<uint8_t>{9});
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM_HYBRID, false) == std::optional<uint8_t>{9});
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM_HYBRID, true) == std::optional<uint8_t>{9});
+    BOOST_CHECK(wallet->IsMine(old_dest));
+    BOOST_CHECK(!wallet->GetQuantumSeed(*active.begin()));
+    BOOST_REQUIRE(wallet->Unlock("passphrase"));
+    const auto seed{wallet->GetQuantumSeed(*active.begin())};
+    BOOST_REQUIRE(seed);
+    BOOST_CHECK(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, "")) == CTxDestination{WitnessV2ScriptHash{KeyScript(*seed, 10002, 1, 7, /*change=*/0, 0)}});
+    BOOST_CHECK(wallet->GetQuantumSeed(old_id).has_value());
+}
+
+BOOST_FIXTURE_TEST_CASE(encryption_gives_quantum_keys, QuantumWalletSetup)
+{
+    // A wallet without PQ keys gets them with the other new keys when it is encrypted.
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    LOCK(wallet->cs_wallet);
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), 2 * OUTPUT_TYPES.size() + 2 * OUTPUT_TYPES.size() + 4);
+    BOOST_CHECK_EQUAL(wallet->GetQuantumSeedIDs(/*active_only=*/true).size(), 1U);
+    BOOST_CHECK_EQUAL(wallet->GetActiveQuantumTypes().size(), 4U);
+    for (const auto& kind : wallet->GetActiveQuantumTypes()) BOOST_CHECK_EQUAL(kind.scheme, DEFAULT_QUANTUM_SCHEME);
+    // The seed is stored encrypted
+    BOOST_CHECK(!wallet->GetQuantumSeed(*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()));
+    BOOST_REQUIRE(wallet->Unlock("passphrase"));
+    BOOST_CHECK(wallet->GetQuantumSeed(*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()).has_value());
 }
 
 // What the GUI asks for: a new receiving address of a scheme, with its label.

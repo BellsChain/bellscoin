@@ -12,6 +12,7 @@ gives the descriptor out with the seed, from which another wallet restores them.
 from decimal import Decimal
 
 from test_framework.descriptors import descsum_create
+from test_framework.quantum_wallet import create_wallet_without_quantum_keys
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -104,7 +105,7 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         addresses = node.deriveaddresses(private, [0, 20])
 
         self.log.info("Import a qsh() descriptor with its seed")
-        node.createwallet(wallet_name="w")
+        create_wallet_without_quantum_keys(node, "w")
         w = node.get_wallet_rpc("w")
         # The public keys need the seed.
         self.import_fails(w, public, -4, "Cannot expand descriptor. Probably because of hardened derivations without private keys provided", range_end=3)
@@ -213,7 +214,7 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         assert_greater_than(len(remaining), 0)
 
         self.log.info("Another wallet restores the coins from the descriptor with the seed")
-        node.createwallet(wallet_name="restored")
+        create_wallet_without_quantum_keys(node, "restored")
         restored = node.get_wallet_rpc("restored")
         self.import_ok(restored, private, range_end=20, timestamp=0)
         assert_equal(self.quantum_coins(restored), remaining)
@@ -255,7 +256,7 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         assert_equal(restored.signrawtransactionwithwallet(raw)["complete"], True)
 
         self.log.info("A secp256k1 key with a PQ key, and two of two")
-        node.createwallet(wallet_name="hybrid")
+        create_wallet_without_quantum_keys(node, "hybrid")
         hybrid = node.get_wallet_rpc("hybrid")
         hybrid_private = descsum_create(f"qsh(and({XPRV}/0/*,pqhdseed({SEED})/10003h/1h/7h/0h/0h/*h))")
         multi_private = descsum_create(f"qsh(multi(2,pqhdseed({SEED})/10002h/1h/11h/0h/0h/*h,{XPRV}/1/*))")
@@ -278,12 +279,12 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         # and(): two signatures and the script. multi(): the empty item, two signatures and the script.
         assert_equal(witness_sizes, [3, 4])
         # With the secp256k1 key only, the PQ public keys cannot be derived.
-        node.createwallet(wallet_name="half")
+        create_wallet_without_quantum_keys(node, "half")
         half = node.get_wallet_rpc("half")
         self.import_fails(half, descsum_create(f"qsh(and({XPRV}/0/*,pqhd({seed_id})/10003h/1h/7h/0h/0h/*h))"), -4, "Cannot expand descriptor. Probably because of hardened derivations without private keys provided", range_end=2)
 
         self.log.info("Active descriptors: the address types quantum and quantum-hybrid")
-        node.createwallet(wallet_name="active")
+        create_wallet_without_quantum_keys(node, "active")
         active = node.get_wallet_rpc("active")
         assert_raises_rpc_error(-12, "Error: No quantum addresses available.", active.getnewaddress, "", "quantum")
         assert_raises_rpc_error(-12, "Error: No quantum-hybrid addresses available.", active.getnewaddress, "", "quantum-hybrid")

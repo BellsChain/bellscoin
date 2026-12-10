@@ -91,11 +91,12 @@ class WalletDescriptorTest(BitcoinTestFramework):
         wallet = self.nodes[0].get_wallet_rpc("desc1")
 
         # A descriptor wallet should have 100 addresses * 4 types = 400 keys
+        # Bells: and 100 for each of the two post-quantum address types
         self.log.info("Checking wallet info")
         wallet_info = wallet.getwalletinfo()
         assert_equal(wallet_info['format'], 'sqlite')
-        assert_equal(wallet_info['keypoolsize'], 400)
-        assert_equal(wallet_info['keypoolsize_hd_internal'], 400)
+        assert_equal(wallet_info['keypoolsize'], 600)
+        assert_equal(wallet_info['keypoolsize_hd_internal'], 600)
         assert 'keypoololdest' not in wallet_info
 
         # Check that getnewaddress works

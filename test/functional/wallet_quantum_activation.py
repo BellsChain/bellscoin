@@ -10,6 +10,7 @@ from the block on for which getdeploymentinfo reports the deployment as active.
 """
 
 from test_framework.descriptors import descsum_create
+from test_framework.quantum_wallet import create_wallet_without_quantum_keys
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -50,7 +51,7 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
 
     def run_test(self):
         node = self.nodes[0]
-        node.createwallet(wallet_name="w")
+        create_wallet_without_quantum_keys(node, "w")
         w = node.get_wallet_rpc("w")
         coinbase_address = w.getnewaddress()
         for _ in range(11):  # in parts: one call for all of them is too long for a slow node

@@ -13,6 +13,7 @@ the transaction.
 from decimal import Decimal
 
 from test_framework.descriptors import descsum_create
+from test_framework.quantum_wallet import create_wallet_without_quantum_keys
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -81,7 +82,7 @@ class WalletQuantumChangeTest(BitcoinTestFramework):
         for _ in range(13):  # in parts: one call for all of them is too long for a slow node
             self.generatetoaddress(node, 10, self.sink)
 
-        node.createwallet(wallet_name="w")
+        create_wallet_without_quantum_keys(node, "w")
         w = node.get_wallet_rpc("w")
         w.createwalletdescriptor("quantum")
         w.createwalletdescriptor("quantum-hybrid")
@@ -137,7 +138,7 @@ class WalletQuantumChangeTest(BitcoinTestFramework):
         assert_equal(self.change_addresses(self.psbt_tx(psbt["psbt"])), [own])
 
         self.log.info("A coin of another wallet among the inputs counts as quantum")
-        node.createwallet(wallet_name="only")
+        create_wallet_without_quantum_keys(node, "only")
         only = node.get_wallet_rpc("only")
         only.createwalletdescriptor("quantum")
         (foreign,) = self.fund(only, [("quantum", 6)])
@@ -197,7 +198,7 @@ class WalletQuantumChangeTest(BitcoinTestFramework):
         self.miner = node.get_wallet_rpc("miner")
 
         self.log.info("A wallet with a change descriptor of one PQ type only")
-        node.createwallet(wallet_name="one")
+        create_wallet_without_quantum_keys(node, "one")
         one = node.get_wallet_rpc("one")
         one.createwalletdescriptor("quantum-hybrid", {"internal": False})
         one.createwalletdescriptor("quantum", {"internal": True})
@@ -205,7 +206,7 @@ class WalletQuantumChangeTest(BitcoinTestFramework):
         assert_equal(self.change(one, [hybrid_coin]), ("quantum", True))
 
         self.log.info("A wallet without a PQ change descriptor")
-        node.createwallet(wallet_name="none")
+        create_wallet_without_quantum_keys(node, "none")
         none = node.get_wallet_rpc("none")
         imported = descsum_create(f"qsh(pk(pqhdseed({SEED})/10002h/1h/9h/0h/0h/*h))")
         assert_equal(none.importdescriptors([{"desc": imported, "timestamp": "now", "active": True, "range": [0, 4]}])[0]["success"], True)

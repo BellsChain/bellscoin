@@ -166,8 +166,9 @@ class CreateWalletTest(BitcoinTestFramework):
             w6.signmessage(w6.getnewaddress('', 'legacy'), "test")
             w6.keypoolrefill(1)
             # There should only be 1 key for legacy, 3 for descriptors
+            # Bells: and one for each of the two post-quantum address types
             walletinfo = w6.getwalletinfo()
-            keys = 4
+            keys = 6
             assert_equal(walletinfo['keypoolsize'], keys)
             assert_equal(walletinfo['keypoolsize_hd_internal'], keys)
         # Allow empty passphrase, but there should be a warning

@@ -13,6 +13,7 @@ from decimal import Decimal
 import re
 
 from test_framework.descriptors import descsum_create
+from test_framework.quantum_wallet import create_wallet_without_quantum_keys
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_equal,
@@ -64,7 +65,7 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         self.outside = node.deriveaddresses(descsum_create("wpkh(tpubD6NzVbkrYhZ4WaWSyoBvQwbpLkojyoTZPRsgXELWz3Popb3qkjcJyJUGLnL4qHHoQvao8ESaAstxYSnhyswJ76uZPStJRJCTKvosUCJZL5B/7/0)"))[0]
 
         self.log.info("The first call creates the seed and the two descriptors of ML-DSA-44")
-        node.createwallet(wallet_name="w")
+        create_wallet_without_quantum_keys(node, "w")
         w = node.get_wallet_rpc("w")
         descriptors_before = len(w.listdescriptors()["descriptors"])
         assert_equal(self.quantum_descriptors(w), {})
@@ -190,7 +191,7 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         assert_equal(len(self.spend_all_quantum(restored)), 2)
 
         self.log.info("The scheme of the first descriptor is the scheme of the address type")
-        node.createwallet(wallet_name="falcon")
+        create_wallet_without_quantum_keys(node, "falcon")
         falcon = node.get_wallet_rpc("falcon")
         first = falcon.createwalletdescriptor("quantum", internal=False, scheme="falcon-512")
         assert_equal((first["seed_created"], first["scheme"], len(first["descs"])), (True, "falcon-512", 1))
@@ -205,7 +206,7 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         assert_equal(falcon.createwalletdescriptor("quantum-hybrid")["scheme"], "ml-dsa-44")
 
         self.log.info("Which seed: the one of the active descriptors, else the only one, else it must be named")
-        node.createwallet(wallet_name="seeds")
+        create_wallet_without_quantum_keys(node, "seeds")
         seeds = node.get_wallet_rpc("seeds")
         imported_a = descsum_create(f"qsh(pk(pqhdseed({SEED_A})/10002h/1h/9h/5h/0h/*h))")
         imported_b = descsum_create(f"qsh(pk(pqhdseed({SEED_B})/10002h/1h/9h/5h/0h/*h))")
@@ -235,10 +236,10 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         assert_raises_rpc_error(-5, "Unable to determine which HD key to use from active descriptors. Please specify with 'hdkey'", two.createwalletdescriptor, "quantum-hybrid")
 
         self.log.info("quantum-hybrid in a wallet with two HD keys: the key must be named")
-        node.createwallet(wallet_name="donor")
+        create_wallet_without_quantum_keys(node, "donor")
         donor_private = [d["desc"] for d in node.get_wallet_rpc("donor").listdescriptors(True)["descriptors"] if d["desc"].startswith("wpkh(") and not d["internal"]][0]
         donor_xpub = node.get_wallet_rpc("donor").gethdkeys()[0]["xpub"]
-        node.createwallet(wallet_name="twokeys")
+        create_wallet_without_quantum_keys(node, "twokeys")
         twokeys = node.get_wallet_rpc("twokeys")
         own_xpub = twokeys.gethdkeys()[0]["xpub"]
         assert_equal(twokeys.importdescriptors([{"desc": donor_private, "timestamp": "now", "active": True, "range": [0, 1]}])[0]["success"], True)
@@ -276,7 +277,7 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         assert_raises_rpc_error(-4, "Error: Private keys are disabled for this wallet", watch.createwalletdescriptor, "quantum")
 
         self.log.info("An encrypted wallet must be unlocked; the seed is stored encrypted")
-        node.createwallet(wallet_name="enc", passphrase=PASSPHRASE)
+        create_wallet_without_quantum_keys(node, "enc", passphrase=PASSPHRASE)
         enc = node.get_wallet_rpc("enc")
         assert_raises_rpc_error(-13, "Please enter the wallet passphrase with walletpassphrase first", enc.createwalletdescriptor, "quantum")
         enc.walletpassphrase(PASSPHRASE, 600)
@@ -302,22 +303,27 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         self.log.info("Encrypting a wallet gives its PQ address types a new seed")
         node.createwallet(wallet_name="later")
         later = node.get_wallet_rpc("later")
+        # A new wallet has the four descriptors of ML-DSA-44. The type quantum is switched to ML-DSA-65.
         old = later.createwalletdescriptor("quantum", scheme="ml-dsa-65")
-        old_hybrid = later.createwalletdescriptor("quantum-hybrid", internal=False)
+        later.setquantumscheme("ml-dsa-65", "quantum")
         later.createwalletdescriptor("quantum", scheme="ml-dsa-87")
-        assert_equal(old_hybrid["scheme"], "ml-dsa-44")
+        before = self.quantum_descriptors(later)
+        old_hybrid = [d for d, entry in before.items() if d.startswith("qsh(and(") and not entry["internal"]]
+        assert_equal(len(old_hybrid), 1)
+        assert_equal(sorted(d for d, entry in before.items() if entry["active"] and d.startswith("qsh(pk(")), sorted(old["descs"]))
         old_address = later.getnewaddress("", "quantum")
         self.fund(old_address, COIN // 10)
         old_hd_key = later.gethdkeys()[0]["xpub"]
-        count = len(self.quantum_descriptors(later))
-        assert_equal(count, 5)
+        count = len(before)
+        assert_equal(count, 8)
         assert "new HD seed was generated" in later.encryptwallet(PASSPHRASE)
         listed = self.quantum_descriptors(later)
-        assert_equal(len(listed), count + 3)
+        # Both address types, both sides
+        assert_equal(len(listed), count + 4)
         # The descriptors of before are kept, and no longer give addresses.
-        assert_equal([listed[d]["active"] for d in old["descs"] + old_hybrid["descs"]], [False, False, False])
+        assert_equal([listed[d]["active"] for d in before], [False] * count)
         active = sorted((entry["internal"], d) for d, entry in listed.items() if entry["active"])
-        assert_equal(len(active), 3)
+        assert_equal(len(active), 4)
         new_seed_id = re.search(r"pqhd\(([0-9a-f]{64})\)", active[0][1]).group(1)
         assert new_seed_id != old["seedid"]
         new_hd_keys = later.gethdkeys(active_only=True)
@@ -326,9 +332,10 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         # The same address types and schemes, of the new seed; quantum-hybrid has the new HD key.
         assert_equal(sorted(d for _, d in active if d.startswith("qsh(pk(")), sorted(descsum_create(f"qsh(pk(pqhd({new_seed_id})/10002h/1h/10h/0h/{change}h/*h))") for change in (0, 1)))
         new_hybrid = [d for _, d in active if d.startswith("qsh(and(")]
-        assert_equal(len(new_hybrid), 1)
+        assert_equal(len(new_hybrid), 2)
         assert f"pqhd({new_seed_id})/10003h/1h/9h/0h/0h/*h" in new_hybrid[0]
-        assert new_hybrid[0].split("]")[0] != old_hybrid["descs"][0].split("]")[0]
+        assert f"pqhd({new_seed_id})/10003h/1h/9h/0h/1h/*h" in new_hybrid[1]
+        assert new_hybrid[0].split("]")[0] != old_hybrid[0].split("]")[0]
         new_address = later.getnewaddress("", "quantum")
         info = later.getaddressinfo(new_address)
         assert_equal((info["ismine"], info["pubkeys"][0][:2]), (True, "0a"))
@@ -338,7 +345,7 @@ class WalletQuantumCreateTest(BitcoinTestFramework):
         later.walletpassphrase(PASSPHRASE, 600)
         assert_equal(later.createwalletdescriptor("quantum", scheme="falcon-512")["seedid"], new_seed_id)
         private = self.quantum_descriptors(later, private=True)
-        assert_equal(len(private), count + 3 + 2)
+        assert_equal(len(private), count + 4 + 2)
         assert_equal(len({re.search(r"pqhdseed\(([0-9a-f]{64})\)", d).group(1) for d in private}), 2)
         self.fund(new_address, COIN // 10)
         self.restart_node(0)

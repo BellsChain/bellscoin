@@ -199,15 +199,21 @@ void SyncUpWallet(const std::shared_ptr<CWallet>& wallet, interfaces::Node& node
     QVERIFY(result.last_failed_block.IsNull());
 }
 
-std::shared_ptr<CWallet> SetupDescriptorsWallet(interfaces::Node& node, TestChain100Setup& test, bool watch_only = false)
+//! quantum_keys: Bells: as a new wallet has them. Without them the wallet is as 3.x made it.
+std::shared_ptr<CWallet> SetupDescriptorsWallet(interfaces::Node& node, TestChain100Setup& test, bool watch_only = false, bool quantum_keys = true)
 {
     std::shared_ptr<CWallet> wallet = std::make_shared<CWallet>(node.context()->chain.get(), "", CreateMockableWalletDatabase());
     LOCK(wallet->cs_wallet);
     wallet->SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
     if (watch_only) {
         wallet->SetWalletFlag(WALLET_FLAG_DISABLE_PRIVATE_KEYS);
-    } else {
+    } else if (quantum_keys) {
         wallet->SetupDescriptorScriptPubKeyMans();
+    } else {
+        Assert(RunWithinTxn(wallet->GetDatabase(), "usual descriptors", [&](wallet::WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(wallet->cs_wallet) {
+            wallet->SetupOwnDescriptorScriptPubKeyMans(batch);
+            return true;
+        }));
     }
 
     // Add the coinbase key
@@ -464,45 +470,50 @@ QString TakeRequestedAddress()
 //! Bells: the post-quantum address types and the list of signature schemes in the receive dialog.
 void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
 {
-    const std::shared_ptr<CWallet> wallet = SetupDescriptorsWallet(node, test);
     std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
-    MiniGUI mini_gui(node, platformStyle.get());
-    mini_gui.initModelForWallet(node, wallet, platformStyle.get());
-    WalletModel& walletModel = *mini_gui.walletModel;
     const int quantum{static_cast<int>(OutputType::QUANTUM)};
     const int hybrid{static_cast<int>(OutputType::QUANTUM_HYBRID)};
 
-    // A wallet without post-quantum descriptors: the types are not offered, and there is no list of schemes.
+    // A wallet without post-quantum descriptors, as 3.x made it: the types are not offered, and there is no list of schemes.
     {
+        const std::shared_ptr<CWallet> old_wallet = SetupDescriptorsWallet(node, test, /*watch_only=*/false, /*quantum_keys=*/false);
+        MiniGUI old_gui(node, platformStyle.get());
+        old_gui.initModelForWallet(node, old_wallet, platformStyle.get());
         ReceiveCoinsDialog dialog(platformStyle.get());
-        dialog.setModel(&walletModel);
+        dialog.setModel(old_gui.walletModel.get());
         QComboBox* types = dialog.findChild<QComboBox*>("addressType");
         QCOMPARE(types->count(), 4);
         QCOMPARE(types->findData(quantum), -1);
         QCOMPARE(types->findData(hybrid), -1);
         QVERIFY(dialog.findChild<QComboBox*>("schemeCombo")->isHidden());
-        QVERIFY(!walletModel.wallet().getQuantumScheme(OutputType::QUANTUM));
+        QVERIFY(!old_gui.walletModel->wallet().getQuantumScheme(OutputType::QUANTUM));
     }
 
-    // Descriptors of both types, ML-DSA-44 for the one and ML-DSA-65 for the other.
-    std::vector<unsigned char> seed_bytes(32);
-    for (size_t i = 0; i < seed_bytes.size(); ++i) seed_bytes[i] = static_cast<unsigned char>(0x60 + i);
-    const CKeyingMaterial seed(seed_bytes.begin(), seed_bytes.end());
+    // A wallet as it is created: it has the descriptors of both types, of ML-DSA-44.
+    const std::shared_ptr<CWallet> wallet = SetupDescriptorsWallet(node, test);
+    MiniGUI mini_gui(node, platformStyle.get());
+    mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+    WalletModel& walletModel = *mini_gui.walletModel;
+    QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM_HYBRID) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    {
+        // The dialog of a new wallet offers the types without another step.
+        ReceiveCoinsDialog dialog(platformStyle.get());
+        dialog.setModel(&walletModel);
+        QCOMPARE(dialog.findChild<QComboBox*>("addressType")->count(), 6);
+    }
+    // The other type is switched to ML-DSA-65, so that the two differ below.
     uint256 quantum_id, quantum_change_id;
     {
         LOCK(wallet->cs_wallet);
         wallet->m_keypool_size = 3;
-        const auto hd_key{wallet->GetExtKey(*wallet->GetActiveHDPubKeysOfDefaultTypes().begin())};
-        QVERIFY(hd_key.has_value());
-        const auto made{wallet->CreateQuantumScriptPubKeyMans(
-            pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32}), seed,
-            {{OutputType::QUANTUM, false, pq::kSchemePrefixMLDSA44}, {OutputType::QUANTUM, true, pq::kSchemePrefixMLDSA44},
-             {OutputType::QUANTUM_HYBRID, false, pq::kSchemePrefixMLDSA65}, {OutputType::QUANTUM_HYBRID, true, pq::kSchemePrefixMLDSA65}},
-            &*hd_key, CWallet::QuantumActivation::IF_NONE)};
-        QVERIFY(made.has_value());
-        QCOMPARE(made->size(), size_t{4});
-        quantum_id = made->at(0).get().GetID();
-        quantum_change_id = made->at(1).get().GetID();
+        quantum_id = Assert(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false))->GetID();
+        quantum_change_id = Assert(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/true))->GetID();
+        for (const bool internal : {false, true}) {
+            const auto other{wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM_HYBRID, internal, pq::kSchemePrefixMLDSA65, /*create=*/true)};
+            QVERIFY(other.has_value());
+            wallet->AddActiveScriptPubKeyMan((*other)->GetID(), OutputType::QUANTUM_HYBRID, internal);
+        }
     }
     QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
     QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM_HYBRID) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA65});

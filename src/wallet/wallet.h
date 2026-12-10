@@ -431,6 +431,10 @@ private:
     // Same as 'AddActiveScriptPubKeyMan' but designed for use within a batch transaction context
     void AddActiveScriptPubKeyManWithDb(WalletBatch& batch, uint256 id, OutputType type, bool internal);
 
+    //! Bells: make the manager of a PQ descriptor with its keys, add it to the wallet and write it.
+    //! master_key is given for a descriptor with an ECDSA key. Throws std::runtime_error.
+    DescriptorScriptPubKeyMan& AddQuantumScriptPubKeyManWithDb(WalletBatch& batch, WalletDescriptor& desc, const uint256& seed_id, const CKeyingMaterial& seed, const CExtKey* master_key) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+
     /** Store wallet flags */
     void SetWalletFlagWithDB(WalletBatch& batch, uint64_t flags);
 
@@ -1065,7 +1069,8 @@ public:
     void SetupDescriptorScriptPubKeyMans() EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     //! Create new seed and default DescriptorScriptPubKeyMans for this wallet
-    void SetupOwnDescriptorScriptPubKeyMans(WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Returns the HD key that the descriptors were made from.
+    CExtKey SetupOwnDescriptorScriptPubKeyMans(WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     //! Setup new descriptors or seed for new address generation
     void SetupWalletGeneration() EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
@@ -1163,12 +1168,20 @@ public:
      */
     util::Result<DescriptorScriptPubKeyMan*> GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     /**
-     * Bells: give the listed PQ address types descriptors of a new seed, and make these active.
-     * Used when a wallet that is not blank is encrypted: the seed it had was stored unencrypted
-     * until then. The descriptors of the old seed stay in the wallet. quantum-hybrid needs the wallet to have
-     * one HD key, to take the secp256k1 keys from. Throws std::runtime_error.
+     * Bells: a new seed of PQ keys and, from it, the descriptors of the address types quantum and
+     * quantum-hybrid for receiving and for change. They become the descriptors in use. A side
+     * that is listed in quantum_schemes gets the scheme given there, the others get
+     * DEFAULT_QUANTUM_SCHEME. Done in the database transaction of the wallet's other new
+     * descriptors. Throws std::runtime_error.
      */
-    void RenewQuantumDescriptors(const std::vector<QuantumDescriptorKind>& kinds) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    void SetupQuantumDescriptorScriptPubKeyMans(WalletBatch& batch, const CExtKey& master_key, const std::vector<QuantumDescriptorKind>& quantum_schemes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: the functions of the same names without the argument, with the schemes for the new
+     * PQ descriptors. Used when a wallet is encrypted: it gets new keys of every kind, since the
+     * old ones were stored unencrypted until then, and its PQ address types keep their schemes.
+     */
+    void SetupDescriptorScriptPubKeyMans(const std::vector<QuantumDescriptorKind>& quantum_schemes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    void SetupWalletGeneration(const std::vector<QuantumDescriptorKind>& quantum_schemes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     /**
      * Bells: the descriptor of the wallet for a PQ address type, a seed and a scheme. It is
      * created if the wallet does not have it (see CreateQuantumScriptPubKeyMans); it is not

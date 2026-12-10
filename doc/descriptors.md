@@ -327,10 +327,15 @@ when the wallet is encrypted, and the public keys that it derived.
 seed, a wallet takes only descriptors whose post-quantum keys are written out
 in hex, which is what a wallet without private keys can watch.
 
-A wallet makes its own post-quantum descriptors with
+A new wallet has its own post-quantum descriptors from the start: when it is
+created, it makes one seed of post-quantum keys and, from it, the descriptors
+of the address types `quantum` and `quantum-hybrid` for receiving and for
+change, so that its first backup holds them. A wallet that was created
+without them (by an earlier version, blank, or by import) makes them with
 `createwalletdescriptor "quantum"` and `createwalletdescriptor "quantum-hybrid"`.
-The first call creates a seed of post-quantum keys in the wallet; backups made
-before it do not contain the seed. The descriptors are
+The first call creates the seed in the wallet; backups made before it do not
+contain the seed. A wallet that has these descriptors cannot be opened by
+version 3. The descriptors are
 
 - `qsh(pk(pqhd(SEEDID)/10002h/COINh/SCHEMEh/0h/CHANGEh/*h))` for `quantum`,
 - `qsh(and(XPUB/10003h/COINh/0h/CHANGE/*,pqhd(SEEDID)/10003h/COINh/SCHEMEh/0h/CHANGEh/*h))`
