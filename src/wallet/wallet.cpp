@@ -301,6 +301,8 @@ std::shared_ptr<CWallet> LoadWalletInternal(WalletContext& context, const std::s
             status = DatabaseStatus::FAILED_LOAD;
             return nullptr;
         }
+        // Bells: a wallet from before PQ keys gets them here (an encrypted one when it is unlocked)
+        if (auto notice{WITH_LOCK(wallet->cs_wallet, return wallet->AddMissingQuantumKeys())}) warnings.push_back(std::move(*notice));
 
         NotifyWalletLoaded(context, wallet);
         AddWallet(context, wallet);
@@ -644,7 +646,7 @@ static util::Unexpected<WalletError> UnlockPassphraseError(const SecureString& p
     return util::Unexpected{WalletError{WalletErrorCode::PassphraseIncorrect, std::move(message)}};
 }
 
-util::Expected<void, WalletError> CWallet::Unlock(const SecureString& strWalletPassphrase)
+util::Expected<void, WalletError> CWallet::Unlock(const SecureString& strWalletPassphrase, std::vector<bilingual_str>* warnings)
 {
     CKeyingMaterial plain_master_key;
 
@@ -658,6 +660,10 @@ util::Expected<void, WalletError> CWallet::Unlock(const SecureString& strWalletP
             if (Unlock(plain_master_key)) {
                 // Now that we've unlocked, upgrade the descriptor cache
                 UpgradeDescriptorCache();
+                // Bells: an encrypted wallet from before PQ keys gets them at its first unlock
+                if (auto notice{AddMissingQuantumKeys()}) {
+                    if (warnings) warnings->push_back(std::move(*notice));
+                }
                 return {};
             }
         }
@@ -915,9 +921,12 @@ bool CWallet::EncryptWallet(const SecureString& strWalletPassphrase)
         mapMasterKeys[new_master_key_id] = std::move(master_key);
 
         Lock();
-        if (!Unlock(strWalletPassphrase)) {
+        // Bells: with the key itself, not with Unlock(passphrase), which would add post-quantum
+        // keys to a wallet without them: the new keys of every kind are made right below.
+        if (!Unlock(plain_master_key)) {
             return false;
         }
+        UpgradeDescriptorCache();
 
         // The wallet is encrypted from here on, also when the new keys cannot be created. It is
         // locked and its file is rewritten in either case, and the failure is reported after that.
@@ -3172,6 +3181,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     wallet->m_keypool_size = std::max(args.GetIntArg("-keypool", DEFAULT_KEYPOOL_SIZE), int64_t{1});
+    wallet->m_quantum_keys = args.GetBoolArg("-walletquantumkeys", DEFAULT_WALLET_QUANTUM_KEYS);
     wallet->m_notify_tx_changed_script = args.GetArg("-walletnotify", "");
     wallet->SetBroadcastTransactions(args.GetBoolArg("-walletbroadcast", DEFAULT_WALLETBROADCAST));
 
@@ -3769,6 +3779,72 @@ void CWallet::SetupQuantumDescriptorScriptPubKeyMans(WalletBatch& batch, const C
     }
 }
 
+bool CWallet::LacksQuantumKeys() const
+{
+    AssertLockHeld(cs_wallet);
+    if (!IsWalletFlagSet(WALLET_FLAG_DESCRIPTORS)) return false;
+    if (IsWalletFlagSet(WALLET_FLAG_BLANK_WALLET) || IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS) || IsWalletFlagSet(WALLET_FLAG_EXTERNAL_SIGNER)) return false;
+    // A wallet with a seed, or with a descriptor of these types in use, is one whose user (or an
+    // earlier call of AddMissingQuantumKeys) decided about its PQ keys.
+    if (!GetQuantumSeedIDs(/*active_only=*/false).empty()) return false;
+    for (const OutputType type : QUANTUM_OUTPUT_TYPES) {
+        for (const bool internal : {false, true}) {
+            if (GetScriptPubKeyMan(type, internal)) return false;
+        }
+    }
+    return true;
+}
+
+std::optional<bilingual_str> CWallet::AddMissingQuantumKeys()
+{
+    AssertLockHeld(cs_wallet);
+    if (!m_quantum_keys || !LacksQuantumKeys() || IsLocked()) return std::nullopt;
+    const std::set<CExtPubKey> xpubs{GetActiveHDPubKeysOfDefaultTypes()};
+    if (xpubs.size() != 1) return std::nullopt;
+    const std::optional<CExtKey> hd_key{GetExtKey(*xpubs.begin())};
+    if (!hd_key) return std::nullopt;
+
+    // The copy, named as the one that migration makes: by the directory of the wallet, or by the
+    // data file when the wallet name is a path to one.
+    const std::string prefix{GetName().empty() ? "default_wallet" : fs::PathToString(fs::weakly_canonical(GetWalletDir() / fs::PathFromString(GetName())).filename())};
+    const fs::path backup_path{fsbridge::AbsPathJoin(GetWalletDir(), fs::PathFromString(strprintf("%s_%d.pre-quantum.bak", prefix, GetTime())))};
+    const std::string backup_shown{fs::PathToString(backup_path)};
+    const std::string name_shown{DisplayName()};
+    if (fs::exists(backup_path) || !BackupWallet(backup_shown)) {
+        WalletLogPrintf("Post-quantum keys not added: no copy of the wallet file could be made at %s\n", backup_shown);
+        return strprintf(_("Post-quantum keys were not added to the wallet \"%s\", because a copy of the wallet file could not be made at \"%s\"."), name_shown, backup_shown);
+    }
+
+    // As when the first keys of a wallet are made: all of it in one database transaction, and
+    // nothing of it stays in memory when that fails.
+    const std::set<uint256> saved_ids{GetScriptPubKeyManIDs()};
+    const auto external_before{m_external_spk_managers};
+    const auto internal_before{m_internal_spk_managers};
+    std::optional<std::string> failure;
+    try {
+        if (!RunWithinTxn(GetDatabase(), /*process_desc=*/"add PQ descriptors", [&](WalletBatch& batch) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet) {
+            SetupQuantumDescriptorScriptPubKeyMans(batch, *hd_key, {});
+            return true;
+        })) failure = "the database transaction failed";
+    } catch (const std::exception& e) {
+        failure = e.what();
+    }
+    if (failure) {
+        m_external_spk_managers = external_before;
+        m_internal_spk_managers = internal_before;
+        DropScriptPubKeyMansExcept(saved_ids);
+        // The file is unchanged, so the copy is of no use, and the next attempt makes another.
+        std::error_code ec;
+        fs::remove(backup_path, ec);
+        WalletLogPrintf("Post-quantum keys not added: %s\n", *failure);
+        return strprintf(_("Post-quantum keys could not be added to the wallet \"%s\" (%s). The wallet is unchanged."), name_shown, *failure);
+    }
+    WalletLogPrintf("Post-quantum keys added. Copy of the wallet file from before: %s\n", backup_shown);
+    return strprintf(_("Post-quantum keys were added to the wallet \"%s\". Make a new backup of it: earlier backups do not contain these keys. "
+                       "Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \"%s\"."),
+                     name_shown, backup_shown);
+}
+
 void CWallet::SetupDescriptorScriptPubKeyMans()
 {
     AssertLockHeld(cs_wallet);
@@ -3784,7 +3860,8 @@ void CWallet::SetupDescriptorScriptPubKeyMans(const std::vector<QuantumDescripto
             const CExtKey master_key{SetupOwnDescriptorScriptPubKeyMans(batch)};
             // Bells: a new wallet has the keys of the post-quantum address types from the start, so
             // that its first backup holds them. It gives their addresses once quantum_bells is active.
-            SetupQuantumDescriptorScriptPubKeyMans(batch, master_key, quantum_schemes);
+            // With -walletquantumkeys=0 only a wallet that has such keys gets new ones (encryption).
+            if (m_quantum_keys || !quantum_schemes.empty()) SetupQuantumDescriptorScriptPubKeyMans(batch, master_key, quantum_schemes);
             return true;
         })) throw std::runtime_error("Error: cannot process db transaction for descriptors setup");
     } else {
@@ -4165,11 +4242,15 @@ util::Result<void> CWallet::ApplyMigrationData(WalletBatch& local_wallet_batch, 
     SetWalletFlagWithDB(local_wallet_batch, WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_LAST_HARDENED_XPUB_CACHED);
     if (has_spendable_material && !IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS)) {
         // Use the existing master key if we have it
+        // Bells: the migrated wallet gets post-quantum keys as a new wallet does. The copy of the
+        // old wallet file was made before the migration began.
         if (data.master_key.key.IsValid()) {
             SetupDescriptorScriptPubKeyMans(local_wallet_batch, data.master_key);
+            if (m_quantum_keys) SetupQuantumDescriptorScriptPubKeyMans(local_wallet_batch, data.master_key, {});
         } else {
             // Setup with a new seed if we don't.
-            SetupOwnDescriptorScriptPubKeyMans(local_wallet_batch);
+            const CExtKey master_key{SetupOwnDescriptorScriptPubKeyMans(local_wallet_batch)};
+            if (m_quantum_keys) SetupQuantumDescriptorScriptPubKeyMans(local_wallet_batch, master_key, {});
         }
     }
 

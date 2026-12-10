@@ -148,6 +148,10 @@ bool LoadWallets(WalletContext& context)
             }
             chain.initMessage(_("Loading wallet…"));
             std::shared_ptr<CWallet> pwallet = database ? CWallet::LoadExisting(context, name, std::move(database), error, warnings) : nullptr;
+            // Bells: a wallet from before PQ keys gets them here (an encrypted one when it is unlocked)
+            if (pwallet) {
+                if (auto notice{WITH_LOCK(pwallet->cs_wallet, return pwallet->AddMissingQuantumKeys())}) warnings.push_back(std::move(*notice));
+            }
             if (!warnings.empty()) chain.initWarning(Join(warnings, Untranslated("\n")));
             if (!pwallet) {
                 chain.initError(error);

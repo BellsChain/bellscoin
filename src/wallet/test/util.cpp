@@ -12,6 +12,7 @@
 #include <wallet/context.h>
 #include <wallet/wallet.h>
 #include <wallet/walletdb.h>
+#include <wallet/walletutil.h>
 
 #include <sqlite3.h>
 
@@ -58,6 +59,15 @@ std::shared_ptr<CWallet> TestCreateWallet(std::unique_ptr<WalletDatabase> databa
         wallet->postInitProcess();
     }
     return wallet;
+}
+
+std::vector<fs::path> PreQuantumCopies()
+{
+    std::vector<fs::path> copies;
+    for (const auto& entry : fs::directory_iterator(GetWalletDir())) {
+        if (fs::PathToString(entry.path().filename()).ends_with(".pre-quantum.bak")) copies.push_back(entry.path());
+    }
+    return copies;
 }
 
 std::shared_ptr<CWallet> TestCreateWalletWithoutQuantumKeys(std::unique_ptr<WalletDatabase> database, WalletContext& context)

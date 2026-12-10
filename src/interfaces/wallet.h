@@ -75,7 +75,8 @@ public:
     virtual bool lock() = 0;
 
     //! Unlock wallet.
-    virtual util::Expected<void, wallet::WalletError> unlock(const SecureString& wallet_passphrase) = 0;
+    //! Bells: warnings gets what the user must be told when unlocking changed the wallet.
+    virtual util::Expected<void, wallet::WalletError> unlock(const SecureString& wallet_passphrase, std::vector<bilingual_str>& warnings) = 0;
 
     //! Return whether wallet is locked.
     virtual bool isLocked() = 0;

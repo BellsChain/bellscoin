@@ -14,6 +14,7 @@
 #include <pq/pq_scheme.h>
 #include <pq/pqhd_kdf.h>
 #include <qt/addresstablemodel.h>
+#include <qt/askpassphrasedialog.h>
 #include <qt/bitcoinamountfield.h>
 #include <qt/bitcoinunits.h>
 #include <qt/clientmodel.h>
@@ -622,6 +623,59 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(addresses->getLastError().isEmpty());
 }
 
+//! Bells: an encrypted wallet from before post-quantum keys gets them when it is unlocked in the GUI, and the user is told.
+void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
+{
+    const std::shared_ptr<CWallet> wallet = SetupDescriptorsWallet(node, test, /*watch_only=*/false, /*quantum_keys=*/false);
+    wallet->m_quantum_keys = false;
+    QVERIFY(wallet->EncryptWallet("passphrase"));
+    wallet->m_quantum_keys = true;
+    QVERIFY(WITH_LOCK(wallet->cs_wallet, return wallet->LacksQuantumKeys()));
+    std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+    MiniGUI mini_gui(node, platformStyle.get());
+    mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+    WalletModel& walletModel = *mini_gui.walletModel;
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+
+    // Fills in the dialog and confirms it. message: the text of the message box that it showed, if any.
+    const QString no_box{"no message box"};
+    const auto unlock{[&](const QString& passphrase, QString& message) {
+        message = no_box;
+        AskPassphraseDialog dialog(AskPassphraseDialog::Unlock, nullptr);
+        dialog.setModel(&walletModel);
+        dialog.findChild<QLineEdit*>("passEdit1")->setText(passphrase);
+        ConfirmMessage(&message, 0ms);
+        dialog.accept();
+        QApplication::processEvents(); // without a message box the timer is still to run
+        return dialog.result();
+    }};
+
+    QString message;
+    QCOMPARE(unlock("another passphrase", message), int{QDialog::Rejected});
+    QCOMPARE(message, QString("Error: The wallet passphrase entered was incorrect."));
+    QVERIFY(WITH_LOCK(wallet->cs_wallet, return wallet->LacksQuantumKeys()));
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+
+    QCOMPARE(unlock("passphrase", message), int{QDialog::Accepted});
+    QVERIFY2(message.startsWith("Post-quantum keys were added to the wallet \"default wallet\". Make a new backup of it: earlier backups do not contain these keys. "
+                                "Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \""), qPrintable(message));
+    QVERIFY(message.endsWith(".pre-quantum.bak\"."));
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Unlocked);
+    QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetActiveQuantumTypes().size()), size_t{4});
+    {
+        // The receive dialog offers the types now
+        ReceiveCoinsDialog dialog(platformStyle.get());
+        dialog.setModel(&walletModel);
+        QCOMPARE(dialog.findChild<QComboBox*>("addressType")->count(), 6);
+    }
+
+    // The next unlock says nothing
+    wallet->Lock();
+    QCOMPARE(unlock("passphrase", message), int{QDialog::Accepted});
+    QCOMPARE(message, no_box);
+    QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size()), size_t{4 * OUTPUT_TYPES.size() + 4 + 1});
+}
+
 void TestGUI(interfaces::Node& node)
 {
     // Set up wallet and chain with 105 blocks (5 mature blocks for spending).
@@ -643,6 +697,9 @@ void TestGUI(interfaces::Node& node)
 
     // Bells: post-quantum address types in the receive dialog
     TestQuantumReceive(node, test);
+
+    // Bells: post-quantum keys for an encrypted wallet from before them
+    TestQuantumUnlock(node, test);
 }
 
 } // namespace

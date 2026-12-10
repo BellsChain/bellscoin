@@ -143,7 +143,7 @@ public:
     }
     bool isCrypted() override { return m_wallet->HasEncryptionKeys(); }
     bool lock() override { return m_wallet->Lock(); }
-    util::Expected<void, WalletError> unlock(const SecureString& wallet_passphrase) override { return m_wallet->Unlock(wallet_passphrase); }
+    util::Expected<void, WalletError> unlock(const SecureString& wallet_passphrase, std::vector<bilingual_str>& warnings) override { return m_wallet->Unlock(wallet_passphrase, &warnings); }
     bool isLocked() override { return m_wallet->IsLocked(); }
     util::Expected<void, WalletError> changeWalletPassphrase(const SecureString& old_wallet_passphrase,
                                                              const SecureString& new_wallet_passphrase) override

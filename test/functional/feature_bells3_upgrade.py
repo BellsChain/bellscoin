@@ -19,6 +19,7 @@ reading the blocks again, and must be able to go on from there.
 """
 
 import os
+import re
 import shutil
 
 from test_framework.blocktools import COINBASE_MATURITY
@@ -215,10 +216,22 @@ class Bells3UpgradeTest(BitcoinTestFramework):
         assert_equal(sorted(new.getindexinfo()), sorted(INDEX_NAMES))
 
         self.log.info("The descriptor wallet of 3.x")
-        new.loadwallet("desc")
+        loaded = new.loadwallet("desc")
         desc_new = new.get_wallet_rpc("desc")
         assert_equal(self.wallet_state(desc_new, addresses["desc"]), wallets_before["desc"])
-        assert_equal(self.descriptors(desc_new), descriptors_before)
+        # It keeps its descriptors and gets the post-quantum ones of a new wallet. Before that,
+        # the file was copied: 3.x does not open a wallet with these descriptors.
+        descriptors_now = self.descriptors(desc_new)
+        assert_equal([d for d in descriptors_now if not d[0].startswith("qsh(")], descriptors_before)
+        assert_equal(sorted((d[1], d[2], d[3]) for d in descriptors_now if d[0].startswith("qsh(")), [(True, False, 0)] * 2 + [(True, True, 0)] * 2)
+        assert_equal(len(loaded["warnings"]), 1)
+        notice = re.fullmatch(r'Post-quantum keys were added to the wallet "desc"\. Make a new backup of it: earlier backups do not contain these keys\. '
+                              r'Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "(.*)"\.', loaded["warnings"][0])
+        assert notice, loaded["warnings"]
+        desc_copy = notice.group(1)
+        assert_equal(os.path.dirname(desc_copy), str(new.wallets_path))
+        assert re.fullmatch(r"desc_\d+\.pre-quantum\.bak", os.path.basename(desc_copy)), desc_copy
+        assert_equal(desc_new.getaddressinfo(desc_new.getnewaddress("", "quantum"))["ismine"], True)
         if "legacy" in wallets:
             self.log.info("The wallet of the old kind: refused as it is, usable after migration")
             assert_raises_rpc_error(-18, "please use the wallet migration tool (migratewallet RPC", new.loadwallet, "legacy")
@@ -231,6 +244,11 @@ class Bells3UpgradeTest(BitcoinTestFramework):
             for address, info in wallets_before["legacy"]["addresses"].items():
                 for field in ("ismine", "solvable", "scriptPubKey", "pubkey"):
                     assert_equal(migrated["addresses"][address][field], info[field])
+            # Migration gives it the post-quantum descriptors as well; its copy is the one of the migration.
+            assert_equal(len([d for d in legacy_new.listdescriptors()["descriptors"] if d["desc"].startswith("qsh(") and d["active"]]), 4)
+            assert_equal(len(legacy_new.getwalletinfo()["quantum"]), 4)
+            assert_equal(legacy_new.getaddressinfo(legacy_new.getnewaddress("", "quantum-hybrid"))["ismine"], True)
+            assert_equal([f for f in os.listdir(new.wallets_path) if f.startswith("legacy") and f.endswith(".pre-quantum.bak")], [])
 
         self.log.info("Going on from there: blocks, a merge-mined block, payments from the wallets")
         self.generatetoaddress(new, 1, mining_address, sync_fun=self.no_op)
@@ -256,6 +274,15 @@ class Bells3UpgradeTest(BitcoinTestFramework):
             self.wait_until(lambda: new.getblockcount() == chain_after["height"])
             assert_equal(self.chain_state(new, txids), chain_after)
         self.stop_node(1)
+
+        self.log.info("3.x opens the copy of the wallet from before the post-quantum keys, and not the wallet")
+        self.start_node(0)
+        old.restorewallet("desc_copy", desc_copy)
+        assert_equal(self.descriptors(old.get_wallet_rpc("desc_copy")), descriptors_before)
+        os.makedirs(old.wallets_path / "desc_now")
+        shutil.copyfile(new.wallets_path / "desc" / "wallet.dat", old.wallets_path / "desc_now" / "wallet.dat")
+        assert_raises_rpc_error(-4, "Unrecognized descriptor found", old.loadwallet, "desc_now")
+        self.stop_node(0)
 
         if not plain:
             # A directory first started by 3.1 or later: obfuscated block

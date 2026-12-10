@@ -330,12 +330,29 @@ in hex, which is what a wallet without private keys can watch.
 A new wallet has its own post-quantum descriptors from the start: when it is
 created, it makes one seed of post-quantum keys and, from it, the descriptors
 of the address types `quantum` and `quantum-hybrid` for receiving and for
-change, so that its first backup holds them. A wallet that was created
-without them (by an earlier version, blank, or by import) makes them with
-`createwalletdescriptor "quantum"` and `createwalletdescriptor "quantum-hybrid"`.
-The first call creates the seed in the wallet; backups made before it do not
-contain the seed. A wallet that has these descriptors cannot be opened by
-version 3. The descriptors are
+change, so that its first backup holds them.
+
+A wallet from before that (made by version 3, or migrated from an older
+format) gets the same when it is loaded, or, if it is encrypted, when it is
+unlocked for the first time. Before the keys are added, the wallet file is
+copied into the wallet directory as `<name>_<time>.pre-quantum.bak`: version 3
+cannot open a wallet that has these descriptors, and it opens the copy
+(`restorewallet`). The node reports this once: in the `warnings` of
+`loadwallet`, `restorewallet` and `walletpassphrase`, as a warning at startup,
+and in a message of the GUI. **Make a new backup of the wallet then: earlier
+backups do not contain the new seed**, and a backup from before, restored,
+gets another one. Without the copy no keys are added. `migratewallet` gives
+the migrated wallet its post-quantum keys as part of the migration, whose own
+backup is the copy. With `-walletquantumkeys=0` the node neither makes these
+keys in new wallets nor adds them to others.
+
+Not added to: a blank wallet, a wallet without private keys, a wallet of an
+external signer, a wallet that has a seed of post-quantum keys or a
+descriptor of these address types in use already, and a wallet that does not
+have exactly one HD key in use for its usual address types. Such a wallet
+makes them with `createwalletdescriptor "quantum"` and
+`createwalletdescriptor "quantum-hybrid"`. The first call creates the seed in
+the wallet; backups made before it do not contain the seed. The descriptors are
 
 - `qsh(pk(pqhd(SEEDID)/10002h/COINh/SCHEMEh/0h/CHANGEh/*h))` for `quantum`,
 - `qsh(and(XPUB/10003h/COINh/0h/CHANGE/*,pqhd(SEEDID)/10003h/COINh/SCHEMEh/0h/CHANGEh/*h))`

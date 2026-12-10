@@ -10,6 +10,8 @@
 #include <qt/walletmodel.h>
 
 #include <support/allocators/secure.h>
+#include <util/string.h>
+#include <util/translation.h>
 #include <wallet/types.h>
 
 #include <QKeyEvent>
@@ -170,9 +172,14 @@ void AskPassphraseDialog::accept()
     } break;
     case Unlock:
         try {
-            if (auto unlocked{model->wallet().unlock(oldpass)}; !unlocked) {
+            std::vector<bilingual_str> warnings;
+            if (auto unlocked{model->wallet().unlock(oldpass, warnings)}; !unlocked) {
                 QMessageBox::critical(this, tr("Wallet unlock failed"), QString::fromStdString(unlocked.error().message.translated));
             } else {
+                // Bells: post-quantum keys were added to a wallet from before them
+                if (!warnings.empty()) {
+                    QMessageBox::warning(this, tr("Wallet unlocked"), QString::fromStdString(util::Join(warnings, Untranslated("\n\n")).translated));
+                }
                 if (m_passphrase_out) {
                     m_passphrase_out->assign(oldpass);
                 }

@@ -25,7 +25,16 @@ RPCMethod walletpassphrase()
                     {"passphrase", RPCArg::Type::STR, RPCArg::Optional::NO, "The wallet passphrase"},
                     {"timeout", RPCArg::Type::NUM, RPCArg::Optional::NO, "The time to keep the decryption key in seconds; capped at 100000000 (~3 years)."},
                 },
-                RPCResult{RPCResult::Type::NONE, "", ""},
+                {
+                    RPCResult{"usually", RPCResult::Type::NONE, "", ""},
+                    RPCResult{"if unlocking changed the wallet (post-quantum keys were added to a wallet without them, or could not be added)", RPCResult::Type::OBJ, "", "",
+                        {
+                            {RPCResult::Type::ARR, "warnings", "What was done, where the copy of the wallet file from before is, and that a new backup is needed",
+                            {
+                                {RPCResult::Type::STR, "", ""},
+                            }},
+                        }},
+                },
                 RPCExamples{
             "\nUnlock the wallet for 60 seconds\n"
             + HelpExampleCli("walletpassphrase", "\"my pass phrase\" 60") +
@@ -42,6 +51,8 @@ RPCMethod walletpassphrase()
 
     int64_t nSleepTime;
     int64_t relock_time{0};
+    // Bells: what the user must be told when unlocking changed the wallet
+    std::vector<bilingual_str> warnings;
     // Set when the wallet was locked before this call and the call failed after unlocking it
     std::exception_ptr failed_after_unlock;
     // Prevent concurrent calls to walletpassphrase with the same wallet.
@@ -76,7 +87,7 @@ RPCMethod walletpassphrase()
 
         const bool was_locked{pwallet->IsLocked()};
         try {
-            if (auto unlocked{pwallet->Unlock(strWalletPass)}; !unlocked) {
+            if (auto unlocked{pwallet->Unlock(strWalletPass, &warnings)}; !unlocked) {
                 throw JSONRPCError(HandleWalletErrorCode(unlocked.error().code), unlocked.error().message.original);
             }
 
@@ -119,7 +130,10 @@ RPCMethod walletpassphrase()
         }
     }, std::chrono::seconds(nSleepTime));
 
-    return UniValue::VNULL;
+    if (warnings.empty()) return UniValue::VNULL;
+    UniValue result{UniValue::VOBJ};
+    PushWarnings(warnings, result);
+    return result;
 },
     };
 }

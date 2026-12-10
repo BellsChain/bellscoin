@@ -13,11 +13,14 @@
 #include <test/util/setup_common.h>
 #include <tinyformat.h>
 #include <util/strencodings.h>
+#include <util/translation.h>
 #include <wallet/context.h>
 #include <wallet/quantum.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/test/util.h>
 #include <wallet/wallet.h>
+#include <wallet/walletdb.h>
+#include <wallet/walletutil.h>
 
 #include <boost/test/unit_test.hpp>
 
@@ -908,6 +911,213 @@ BOOST_FIXTURE_TEST_CASE(encryption_gives_quantum_keys, QuantumWalletSetup)
     BOOST_CHECK(!wallet->GetQuantumSeed(*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()));
     BOOST_REQUIRE(wallet->Unlock("passphrase"));
     BOOST_CHECK(wallet->GetQuantumSeed(*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()).has_value());
+}
+
+//! Whether AddMissingQuantumKeys does nothing for this wallet and says nothing.
+static bool LeftAlone(CWallet& wallet) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet)
+{
+    const auto before{wallet.GetAllScriptPubKeyMans()};
+    const auto active_before{wallet.GetActiveScriptPubKeyMans()};
+    const auto notice{wallet.AddMissingQuantumKeys()};
+    return !notice && wallet.GetAllScriptPubKeyMans() == before && wallet.GetActiveScriptPubKeyMans() == active_before;
+}
+
+BOOST_FIXTURE_TEST_CASE(existing_wallet_gets_quantum_keys, QuantumWalletSetup)
+{
+    // A wallet from before PQ keys, as 3.x made it, gets what a new wallet has. Once.
+    LOCK(wallet->cs_wallet);
+    BOOST_CHECK(wallet->LacksQuantumKeys());
+    const auto usual{wallet->GetActiveScriptPubKeyMans()};
+    const auto notice{wallet->AddMissingQuantumKeys()};
+    BOOST_REQUIRE(notice);
+    const std::string start{"Post-quantum keys were added to the wallet \"default wallet\". Make a new backup of it: earlier backups do not contain these keys. "
+                            "Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \""};
+    BOOST_REQUIRE(notice->original.starts_with(start));
+    // The copy is in the wallet directory, named after the wallet and the time
+    const fs::path copy{fs::PathFromString(notice->original.substr(start.size(), notice->original.size() - start.size() - 2))};
+    BOOST_CHECK(notice->original.ends_with(".pre-quantum.bak\"."));
+    BOOST_CHECK(copy.parent_path() == GetWalletDir());
+    BOOST_CHECK(fs::PathToString(copy.filename()).starts_with("default_wallet_"));
+    BOOST_CHECK(!wallet->LacksQuantumKeys());
+    CheckNewWallet(*wallet, 1);
+    // The descriptors that it had are in use as before
+    for (auto* spkm : usual) BOOST_CHECK(wallet->GetActiveScriptPubKeyMans().contains(spkm));
+    BOOST_CHECK(LeftAlone(*wallet));
+    BOOST_CHECK(wallet->GetNewDestination(OutputType::QUANTUM, ""));
+    BOOST_CHECK(wallet->GetNewDestination(OutputType::QUANTUM_HYBRID, ""));
+    BOOST_CHECK(wallet->GetNewChangeDestination(OutputType::QUANTUM));
+}
+
+BOOST_FIXTURE_TEST_CASE(existing_wallet_gets_quantum_keys_main, MainNetQuantumWalletSetup)
+{
+    // On the main network: the keys of its coin type, also while the deployment is not active.
+    LOCK(wallet->cs_wallet);
+    BOOST_REQUIRE(wallet->AddMissingQuantumKeys());
+    CheckNewWallet(*wallet, 762);
+    BOOST_CHECK(!wallet->GetNewDestination(OutputType::QUANTUM, ""));
+}
+
+BOOST_FIXTURE_TEST_CASE(existing_wallet_left_alone, QuantumWalletSetup)
+{
+    const auto recreate{[&](uint64_t flags) {
+        TestUnloadWallet(std::move(wallet));
+        wallet = flags ? TestCreateWallet(CreateMockableWalletDatabase(), context, flags) : TestCreateWalletWithoutQuantumKeys(CreateMockableWalletDatabase(), context);
+    }};
+    {
+        // The option is off
+        LOCK(wallet->cs_wallet);
+        wallet->m_quantum_keys = false;
+        BOOST_CHECK(wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+        wallet->m_quantum_keys = true;
+    }
+    {
+        // A wallet that has a seed of PQ keys, with no descriptor of it in use
+        const CKeyingMaterial seed{Seed(0xb0)};
+        LOCK(wallet->cs_wallet);
+        BOOST_REQUIRE(wallet->CreateQuantumScriptPubKeyMans(SeedID(seed), seed, {{OutputType::QUANTUM, false, 9}}, nullptr, CWallet::QuantumActivation::NO));
+        BOOST_CHECK(wallet->GetActiveQuantumTypes().empty());
+        BOOST_CHECK(!wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+    recreate(0);
+    {
+        // A wallet without a seed that has a PQ descriptor in use: one key, written out
+        const DescriptorScriptPubKeyMan* watched{CreateDescriptor(*wallet, "qsh(pk(" + HexStr(PublicKey(Seed(0xb1), 10002, 1, 9, 1, 0)) + "))", /*success=*/true)};
+        BOOST_REQUIRE(watched);
+        LOCK(wallet->cs_wallet);
+        BOOST_CHECK(wallet->LacksQuantumKeys()); // not in use
+        wallet->AddActiveScriptPubKeyMan(watched->GetID(), OutputType::QUANTUM_HYBRID, /*internal=*/true);
+        BOOST_CHECK(!wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+    recreate(0);
+    {
+        // Two HD keys in use: the wallet does not choose between them
+        const CExtKey other{[] { CExtKey key; key.SetSeed(MakeByteSpan(Seed(0xb2))); return key; }()};
+        const DescriptorScriptPubKeyMan* second{CreateDescriptor(*wallet, "wpkh(" + EncodeExtKey(other) + "/84h/1h/0h/0/*)", /*success=*/true)};
+        BOOST_REQUIRE(second);
+        LOCK(wallet->cs_wallet);
+        wallet->AddActiveScriptPubKeyMan(second->GetID(), OutputType::BECH32, /*internal=*/false);
+        BOOST_CHECK_EQUAL(wallet->GetActiveHDPubKeysOfDefaultTypes().size(), 2U);
+        BOOST_CHECK(wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+    for (const uint64_t flags : {WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET, WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_DISABLE_PRIVATE_KEYS}) {
+        recreate(flags);
+        LOCK(wallet->cs_wallet);
+        BOOST_CHECK(!wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+    recreate(0);
+    {
+        // The keys of such a wallet are in a device
+        LOCK(wallet->cs_wallet);
+        wallet->SetWalletFlag(WALLET_FLAG_EXTERNAL_SIGNER);
+        BOOST_CHECK(!wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+    recreate(WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET);
+    {
+        // No HD key at all: a wallet of imported keys that is not blank any more
+        LOCK(wallet->cs_wallet);
+        wallet->UnsetWalletFlag(WALLET_FLAG_BLANK_WALLET);
+        BOOST_CHECK(wallet->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(encrypted_existing_wallet_gets_quantum_keys_when_unlocked, QuantumWalletSetup)
+{
+    // An encrypted wallet from before PQ keys (made here with the option off).
+    wallet->m_quantum_keys = false;
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    wallet->m_quantum_keys = true;
+    {
+        LOCK(wallet->cs_wallet);
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), 4 * OUTPUT_TYPES.size());
+        BOOST_CHECK(wallet->LacksQuantumKeys());
+        // Locked, it cannot get them
+        BOOST_CHECK(wallet->IsLocked());
+        BOOST_CHECK(LeftAlone(*wallet));
+    }
+    std::vector<bilingual_str> warnings;
+    BOOST_CHECK(!wallet->Unlock("another passphrase", &warnings));
+    BOOST_CHECK(warnings.empty());
+    BOOST_CHECK(WITH_LOCK(wallet->cs_wallet, return wallet->LacksQuantumKeys()));
+    // The first unlock gives them, and says so
+    BOOST_REQUIRE(wallet->Unlock("passphrase", &warnings));
+    BOOST_REQUIRE_EQUAL(warnings.size(), 1U);
+    BOOST_CHECK(warnings[0].original.starts_with("Post-quantum keys were added to the wallet \"default wallet\". Make a new backup of it"));
+    uint256 seed_id;
+    {
+        LOCK(wallet->cs_wallet);
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), 4 * OUTPUT_TYPES.size() + 4);
+        BOOST_CHECK_EQUAL(wallet->GetActiveQuantumTypes().size(), 4U);
+        const std::set<uint256> ids{wallet->GetQuantumSeedIDs(/*active_only=*/true)};
+        BOOST_REQUIRE_EQUAL(ids.size(), 1U);
+        seed_id = *ids.begin();
+        BOOST_CHECK(wallet->GetQuantumSeed(seed_id).has_value());
+        // The secp256k1 keys of quantum-hybrid come from the HD key in use, the one made at encryption
+        const std::set<CExtPubKey> xpubs{wallet->GetActiveHDPubKeysOfDefaultTypes()};
+        BOOST_REQUIRE_EQUAL(xpubs.size(), 1U);
+        std::string desc;
+        BOOST_REQUIRE(dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, false))->GetDescriptorString(desc, /*priv=*/true));
+        BOOST_CHECK(desc.starts_with("qsh(and(" + EncodeExtKey(*Assert(wallet->GetExtKey(*xpubs.begin()))) + "/10003h/1h/0h/0/*,"));
+    }
+    // The seed is stored encrypted, and the wallet gives the addresses of the keys it made
+    wallet->Lock();
+    {
+        LOCK(wallet->cs_wallet);
+        BOOST_CHECK(!wallet->GetQuantumSeed(seed_id));
+        BOOST_CHECK(wallet->GetNewDestination(OutputType::QUANTUM, ""));
+        BOOST_CHECK(wallet->GetNewDestination(OutputType::QUANTUM_HYBRID, ""));
+    }
+    // Once
+    warnings.clear();
+    BOOST_REQUIRE(wallet->Unlock("passphrase", &warnings));
+    BOOST_CHECK(warnings.empty());
+    BOOST_CHECK_EQUAL(WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size()), 4 * OUTPUT_TYPES.size() + 4);
+}
+
+BOOST_FIXTURE_TEST_CASE(unlock_without_a_list_for_warnings, QuantumWalletSetup)
+{
+    wallet->m_quantum_keys = false;
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    wallet->m_quantum_keys = true;
+    BOOST_REQUIRE(wallet->Unlock("passphrase"));
+    BOOST_CHECK_EQUAL(WITH_LOCK(wallet->cs_wallet, return wallet->GetActiveQuantumTypes().size()), 4U);
+}
+
+BOOST_FIXTURE_TEST_CASE(wallets_with_the_option_off, NewWalletSetup)
+{
+    // -walletquantumkeys=0: a new wallet is as 3.x made it, and stays so when it is encrypted.
+    m_args.ForceSetArg("-walletquantumkeys", "0");
+    auto other{TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS)};
+    {
+        LOCK(other->cs_wallet);
+        BOOST_CHECK(!other->m_quantum_keys);
+        BOOST_CHECK_EQUAL(other->GetAllScriptPubKeyMans().size(), 2 * OUTPUT_TYPES.size());
+        BOOST_CHECK(other->LacksQuantumKeys());
+        BOOST_CHECK(LeftAlone(*other));
+    }
+    BOOST_REQUIRE(other->EncryptWallet("passphrase"));
+    BOOST_REQUIRE(other->Unlock("passphrase"));
+    {
+        LOCK(other->cs_wallet);
+        BOOST_CHECK_EQUAL(other->GetAllScriptPubKeyMans().size(), 4 * OUTPUT_TYPES.size());
+        BOOST_CHECK(other->LacksQuantumKeys());
+    }
+    TestUnloadWallet(std::move(other));
+    // A wallet that has PQ keys gets new ones at encryption all the same: the old seed was stored unencrypted.
+    wallet->m_quantum_keys = false;
+    const uint256 old_id{WITH_LOCK(wallet->cs_wallet, return uint256{*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()})};
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    LOCK(wallet->cs_wallet);
+    BOOST_CHECK_EQUAL(wallet->GetActiveQuantumTypes().size(), 4U);
+    const std::set<uint256> active{wallet->GetQuantumSeedIDs(/*active_only=*/true)};
+    BOOST_REQUIRE_EQUAL(active.size(), 1U);
+    BOOST_CHECK(*active.begin() != old_id);
 }
 
 // What the GUI asks for: a new receiving address of a scheme, with its label.

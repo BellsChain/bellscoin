@@ -544,6 +544,143 @@ BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
     }
 }
 
+BOOST_FIXTURE_TEST_CASE(add_missing_quantum_keys_failure, EncryptionFailureSetup)
+{
+    // Bells: a wallet from before PQ keys gets them in one database transaction, after its file
+    // was copied. When the copy or the transaction fails, the wallet is as it was, in memory and
+    // in its file, no copy is left behind, and the next attempt works.
+    RecreateWalletWithoutQuantumKeys();
+    const auto all_before{AllDescriptors(*wallet)};
+    const size_t records_before{CountAllRecords(*fail_db)};
+    LOCK(wallet->cs_wallet);
+    BOOST_REQUIRE(wallet->LacksQuantumKeys());
+    const auto active_before{wallet->GetActiveScriptPubKeyMans()};
+
+    enum class Failure { Backup, SeedWrite, KeysWrite, DescriptorWrite, ActiveWrite, LastSeedWrite, LastActiveWrite, Commit };
+    for (const auto failure : {Failure::Backup, Failure::SeedWrite, Failure::KeysWrite, Failure::DescriptorWrite, Failure::ActiveWrite, Failure::LastSeedWrite, Failure::LastActiveWrite, Failure::Commit}) {
+        std::string expected;
+        switch (failure) {
+        case Failure::Backup:
+            fail_db->FailNextBackup();
+            expected = "Post-quantum keys were not added to the wallet \"default wallet\", because a copy of the wallet file could not be made at \"";
+            break;
+        case Failure::SeedWrite:
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTORQSEED);
+            expected = "(UpdateWithSigningProvider: writing descriptor PQ seed failed). The wallet is unchanged.";
+            break;
+        case Failure::KeysWrite:
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTORQCACHE);
+            expected = "(TopUpWithDB: writing cache items failed). The wallet is unchanged.";
+            break;
+        case Failure::DescriptorWrite: // The write after the one of the key pool, which is not checked
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTOR, /*match_skip_count=*/1);
+            expected = "(writing descriptor failed). The wallet is unchanged.";
+            break;
+        case Failure::ActiveWrite:
+            fail_db->FailNextWrite(DBKeys::ACTIVEEXTERNALSPK);
+            expected = "writing active ScriptPubKeyMan id failed). The wallet is unchanged.";
+            break;
+        case Failure::LastSeedWrite: // After three of the four descriptors were made and taken into use
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTORQSEED, /*match_skip_count=*/3);
+            expected = "(UpdateWithSigningProvider: writing descriptor PQ seed failed). The wallet is unchanged.";
+            break;
+        case Failure::LastActiveWrite:
+            fail_db->FailNextWrite(DBKeys::ACTIVEINTERNALSPK, /*match_skip_count=*/1);
+            expected = "writing active ScriptPubKeyMan id failed). The wallet is unchanged.";
+            break;
+        case Failure::Commit: // After all of them were
+            fail_db->FailNextCommit();
+            expected = "(the database transaction failed). The wallet is unchanged.";
+            break;
+        }
+        const auto notice{wallet->AddMissingQuantumKeys()};
+        BOOST_REQUIRE(notice);
+        BOOST_CHECK_MESSAGE(notice->original.find(expected) != std::string::npos, notice->original);
+        BOOST_CHECK(notice->original.find("were added") == std::string::npos);
+        BOOST_CHECK(!fail_db->HasPendingFailure());
+        BOOST_CHECK(AllDescriptors(*wallet) == all_before);
+        BOOST_CHECK_EQUAL(CountAllRecords(*fail_db), records_before);
+        BOOST_CHECK(wallet->GetActiveScriptPubKeyMans() == active_before);
+        BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/false).empty());
+        BOOST_CHECK(wallet->LacksQuantumKeys());
+        BOOST_CHECK(PreQuantumCopies().empty());
+    }
+
+    // The next attempt adds them, and leaves the copy.
+    const auto notice{wallet->AddMissingQuantumKeys()};
+    BOOST_REQUIRE(notice);
+    BOOST_CHECK(notice->original.starts_with("Post-quantum keys were added to the wallet"));
+    const std::vector<fs::path> copies{PreQuantumCopies()};
+    BOOST_REQUIRE_EQUAL(copies.size(), 1U);
+    BOOST_CHECK(notice->original.find("\"" + fs::PathToString(copies[0]) + "\"") != std::string::npos);
+    BOOST_CHECK_GT(fs::file_size(copies[0]), 0U);
+    BOOST_CHECK_EQUAL(AllDescriptors(*wallet).size(), all_before.size() + 4);
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTOR), all_before.size() + 4);
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQSEED), 4U);
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 0U);
+    BOOST_CHECK_EQUAL(wallet->GetActiveScriptPubKeyMans().size(), active_before.size() + 4);
+    // A copy that is in the way is not written over: the keys are not added.
+    const size_t records_after{CountAllRecords(*fail_db)};
+    BOOST_CHECK(!wallet->AddMissingQuantumKeys());
+    BOOST_CHECK_EQUAL(CountAllRecords(*fail_db), records_after);
+    BOOST_CHECK_EQUAL(PreQuantumCopies().size(), 1U);
+}
+
+BOOST_FIXTURE_TEST_CASE(add_missing_quantum_keys_copy_in_the_way, EncryptionFailureSetup)
+{
+    // Bells: the copy never replaces a file. The clock of this test stands still, so the second
+    // wallet of the same name would get the name of the first one's copy.
+    RecreateWalletWithoutQuantumKeys();
+    BOOST_REQUIRE(WITH_LOCK(wallet->cs_wallet, return wallet->AddMissingQuantumKeys()));
+    const std::vector<fs::path> copies{PreQuantumCopies()};
+    BOOST_REQUIRE_EQUAL(copies.size(), 1U);
+    const auto size{fs::file_size(copies[0])};
+    const auto written{fs::last_write_time(copies[0])};
+    RecreateWalletWithoutQuantumKeys();
+    LOCK(wallet->cs_wallet);
+    const size_t records_before{CountAllRecords(*fail_db)};
+    const auto notice{wallet->AddMissingQuantumKeys()};
+    BOOST_REQUIRE(notice);
+    BOOST_CHECK(notice->original.starts_with("Post-quantum keys were not added to the wallet"));
+    BOOST_CHECK(wallet->LacksQuantumKeys());
+    BOOST_CHECK_EQUAL(CountAllRecords(*fail_db), records_before);
+    BOOST_CHECK(PreQuantumCopies() == copies);
+    BOOST_CHECK_EQUAL(fs::file_size(copies[0]), size);
+    BOOST_CHECK(fs::last_write_time(copies[0]) == written);
+}
+
+BOOST_FIXTURE_TEST_CASE(add_missing_quantum_keys_encrypted, EncryptionFailureSetup)
+{
+    // Bells: in an encrypted wallet the new seed is stored encrypted, and the copy is made at the unlock.
+    RecreateWalletWithoutQuantumKeys();
+    wallet->m_quantum_keys = false;
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    wallet->m_quantum_keys = true;
+    BOOST_CHECK(PreQuantumCopies().empty());
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 0U);
+    std::vector<bilingual_str> warnings;
+    BOOST_REQUIRE(wallet->Unlock("passphrase", &warnings));
+    BOOST_CHECK_EQUAL(warnings.size(), 1U);
+    BOOST_CHECK_EQUAL(PreQuantumCopies().size(), 1U);
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 4U);
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQSEED), 0U);
+    // A failure at the unlock: the wallet is unlocked all the same, and is told
+    for (const fs::path& copy : PreQuantumCopies()) fs::remove(copy); // the clock of this test stands still: the name is the same
+    RecreateWalletWithoutQuantumKeys();
+    wallet->m_quantum_keys = false;
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    wallet->m_quantum_keys = true;
+    fail_db->FailNextCommit();
+    warnings.clear();
+    BOOST_REQUIRE(wallet->Unlock("passphrase", &warnings));
+    BOOST_REQUIRE_EQUAL(warnings.size(), 1U);
+    BOOST_CHECK(warnings[0].original.starts_with("Post-quantum keys could not be added to the wallet"));
+    BOOST_CHECK(!wallet->IsLocked());
+    BOOST_CHECK(!fail_db->HasPendingFailure());
+    BOOST_CHECK(WITH_LOCK(wallet->cs_wallet, return wallet->LacksQuantumKeys()));
+    BOOST_CHECK(PreQuantumCopies().empty());
+}
+
 BOOST_FIXTURE_TEST_CASE(quantum_descriptor_write_failure, EncryptionFailureSetup)
 {
     // Bells: the PQ descriptors that the wallet makes are saved in one database transaction.

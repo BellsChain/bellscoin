@@ -7,6 +7,7 @@
 
 #include <addresstype.h>
 #include <streams.h>
+#include <util/fs.h>
 #include <wallet/db.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/sqlite.h>
@@ -15,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 class ArgsManager;
 class CChain;
@@ -41,6 +43,8 @@ std::shared_ptr<CWallet> TestCreateWallet(WalletContext& context);
 std::shared_ptr<CWallet> TestCreateWallet(std::unique_ptr<WalletDatabase> database, WalletContext& context, uint64_t create_flags);
 //! Bells: a wallet as 3.x made it, and 4.0 before it gave every new wallet its PQ keys: the usual descriptors only.
 std::shared_ptr<CWallet> TestCreateWalletWithoutQuantumKeys(std::unique_ptr<WalletDatabase> database, WalletContext& context);
+//! Bells: the copies of wallet files in the wallet directory that were made before post-quantum keys were added
+std::vector<fs::path> PreQuantumCopies();
 std::shared_ptr<CWallet> TestLoadWallet(WalletContext& context);
 std::shared_ptr<CWallet> TestLoadWallet(std::unique_ptr<WalletDatabase> database, WalletContext& context);
 void TestUnloadWallet(std::shared_ptr<CWallet>&& wallet);
@@ -84,8 +88,18 @@ public:
     }
     void FailNextErase(std::string record_type) { m_fail_erase = {std::move(record_type)}; }
     void FailNextCommit(size_t skip_count = 0) { m_fail_commit = skip_count; }
+    //! Bells: unlike the database it derives from, this one writes its copies; the next one fails.
+    void FailNextBackup() { m_fail_backup = true; }
+    bool Backup(const std::string& dest) const override
+    {
+        if (m_fail_backup) {
+            m_fail_backup = false;
+            return false;
+        }
+        return SQLiteDatabase::Backup(dest);
+    }
     //! Whether a failure that was asked for has not happened yet
-    bool HasPendingFailure() const { return m_fail_write || m_fail_erase || m_fail_commit; }
+    bool HasPendingFailure() const { return m_fail_write || m_fail_erase || m_fail_commit || m_fail_backup; }
 
     std::optional<SerializeData> GetRecordValue(const std::string& record_type)
     {
@@ -104,6 +118,8 @@ public:
     std::unique_ptr<DatabaseBatch> MakeBatch() override { return std::make_unique<Batch>(*this); }
 
 private:
+    mutable bool m_fail_backup{false};
+
     struct Failure {
         std::string record_type;
         size_t match_skip_count{0};

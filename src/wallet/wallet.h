@@ -131,6 +131,8 @@ inline constexpr unsigned int DEFAULT_TX_CONFIRM_TARGET = 6;
 //! -walletrbf default
 inline constexpr bool DEFAULT_WALLET_RBF = true;
 inline constexpr bool DEFAULT_WALLETBROADCAST = true;
+//! Bells: -walletquantumkeys default
+inline constexpr bool DEFAULT_WALLET_QUANTUM_KEYS{true};
 inline constexpr bool DEFAULT_DISABLE_WALLET = false;
 inline constexpr bool DEFAULT_WALLETCROSSCHAIN = false;
 //! -maxtxfee default
@@ -613,7 +615,11 @@ public:
     // Used to prevent deleting the passphrase from memory when it is still in use.
     RecursiveMutex m_relock_mutex;
 
-    util::Expected<void, WalletError> Unlock(const SecureString& strWalletPassphrase);
+    /**
+     * Bells: a wallet without post-quantum keys gets them when it is unlocked (see
+     * AddMissingQuantumKeys); what the user must know about that is added to warnings.
+     */
+    util::Expected<void, WalletError> Unlock(const SecureString& strWalletPassphrase, std::vector<bilingual_str>* warnings = nullptr);
     util::Expected<void, WalletError> ChangeWalletPassphrase(const SecureString& strOldWalletPassphrase, const SecureString& strNewWalletPassphrase);
     bool EncryptWallet(const SecureString& strWalletPassphrase);
 
@@ -776,6 +782,9 @@ public:
 
     /** Number of pre-generated keys/scripts by each spkm (part of the look-ahead process, used to detect payments) */
     int64_t m_keypool_size{DEFAULT_KEYPOOL_SIZE};
+
+    /** Bells: -walletquantumkeys: a new wallet gets post-quantum keys, and a wallet without them gets them when it is loaded or unlocked. */
+    bool m_quantum_keys{DEFAULT_WALLET_QUANTUM_KEYS};
 
     /** Notify external script when a wallet transaction comes in or is updated (handled by -walletnotify) */
     std::string m_notify_tx_changed_script;
@@ -1175,6 +1184,27 @@ public:
      * descriptors. Throws std::runtime_error.
      */
     void SetupQuantumDescriptorScriptPubKeyMans(WalletBatch& batch, const CExtKey& master_key, const std::vector<QuantumDescriptorKind>& quantum_schemes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: whether this is a wallet that makes its own keys and has nothing of the post-quantum
+     * address types: no seed of PQ keys and no descriptor in use for them. Such a wallet was made
+     * before PQ keys were part of every new wallet (by version 3, or by migration of an older one).
+     */
+    bool LacksQuantumKeys() const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: gives a wallet that lacks post-quantum keys (LacksQuantumKeys) what a new wallet has:
+     * one seed and the descriptors of both PQ address types for receiving and for change. Before
+     * that the wallet file is copied into the wallet directory, as migration does: version 3 does
+     * not open the file once it holds these descriptors, and it opens the copy.
+     *
+     * Does nothing when the wallet is locked (it is called again when the wallet is unlocked),
+     * when -walletquantumkeys is off, or when the wallet has not exactly one HD key in use for its
+     * usual address types (the secp256k1 keys of quantum-hybrid come from that key).
+     *
+     * Returns what the user must be told: that keys were added, where the copy is and that a new
+     * backup is needed; or why the keys could not be added. Nothing when nothing was to do.
+     * On failure the wallet is as it was, in memory and in its file.
+     */
+    std::optional<bilingual_str> AddMissingQuantumKeys() EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     /**
      * Bells: the functions of the same names without the argument, with the schemes for the new
      * PQ descriptors. Used when a wallet is encrypted: it gets new keys of every kind, since the
