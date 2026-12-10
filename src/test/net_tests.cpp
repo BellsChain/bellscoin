@@ -1982,11 +1982,12 @@ BOOST_AUTO_TEST_CASE(v2transport_pq_refused)
         // The ciphertext is taken, and the two sides have different keys from here on. The
         // length of our next packet decrypts to some number at the transport, which waits for
         // that many bytes if the number is allowed. No message ever arrives, and the connection
-        // fails when the bytes are there: at the latest after the largest packet there can be.
+        // fails when the bytes are there: at the latest after the largest packet there can be
+        // (MAX_PROTOCOL_MESSAGE_LENGTH, which is 8 MB in Bells).
         ret = tester.Interact();
         BOOST_REQUIRE(ret && ret->empty());
         bool failed{false};
-        for (int i = 0; i < 50 && !failed; ++i) {
+        for (size_t sent = 0; sent < MAX_PROTOCOL_MESSAGE_LENGTH + 200'000 && !failed; sent += 100'000) {
             tester.SendMessage("tx", m_rng.randbytes<uint8_t>(100'000));
             ret = tester.Interact();
             if (!ret) {
@@ -2009,7 +2010,7 @@ BOOST_AUTO_TEST_CASE(v2transport_pq_refused)
         tester.SendGarbageTerm();
         tester.SendVersion(PQ_VERSION);
         bool failed{false};
-        for (int i = 0; i < 50 && !failed; ++i) {
+        for (size_t sent = 0; sent < MAX_PROTOCOL_MESSAGE_LENGTH + 200'000 && !failed; sent += 100'000) {
             tester.SendMessage("tx", m_rng.randbytes<uint8_t>(100'000));
             const auto ret_old_keys{tester.Interact()};
             if (!ret_old_keys) {
