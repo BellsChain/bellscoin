@@ -376,7 +376,12 @@ transaction. A wallet without a change descriptor of these types refuses such
 a transaction until one of the two is chosen.
 The wallet gives no address of these types before the deployment
 `quantum_bells` is active on the block chain: until then anyone could spend
-the coins sent to such an address. When a wallet is encrypted, its post-quantum address types get
+the coins sent to such an address. For the same reason its sending commands
+and the send dialog pay to no such address before that, as a recipient or as
+a change address that is named; `createrawtransaction` does not check.
+A locked wallet cannot make keys of these types. It gives the addresses that
+it made while it was unlocked (`-keypool`), and then none until it is
+unlocked. When a wallet is encrypted, its post-quantum address types get
 a new seed and new descriptors, as the other address types get a new HD key.
 A blank wallet keeps the keys it has.
 
