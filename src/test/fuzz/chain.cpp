@@ -58,7 +58,10 @@ FUZZ_TARGET(chain)
         WITH_LOCK(::cs_main, (void)disk_block_index->RaiseValidity(block_status));
     }
 
-    CBlockIndex block_index{block_header};
+    // Bells: the index is made from a full header; one without an auxpow serves here
+    CBlockHeader full_header;
+    static_cast<CPureBlockHeader&>(full_header) = block_header;
+    CBlockIndex block_index{full_header};
     block_index.phashBlock = &zero;
     (void)block_index.GetBlockHash();
     (void)block_index.ToString();
