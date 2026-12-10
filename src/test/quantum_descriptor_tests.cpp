@@ -263,7 +263,7 @@ BOOST_AUTO_TEST_CASE(strings)
     BOOST_CHECK(from_pub->IsSingleType());
     BOOST_CHECK(from_pub->HasScripts());
     BOOST_CHECK(!from_pub->CanSelfExpand());
-    BOOST_CHECK(!from_pub->GetOutputType());
+    BOOST_CHECK(from_pub->GetOutputType() == OutputType::QUANTUM);
     BOOST_CHECK(from_pub->Warnings().empty());
     BOOST_CHECK_EQUAL(from_pub->GetKeyCount(), 1U);
     BOOST_CHECK_EQUAL(from_pub->GetMaxKeyExpr(), 0U);
@@ -385,6 +385,72 @@ BOOST_AUTO_TEST_CASE(strings)
 }
 
 // Scripts, secret keys and signatures of the three script forms.
+BOOST_AUTO_TEST_CASE(output_types)
+{
+    // The names, and the numbers that the wallet database stores.
+    BOOST_CHECK(ParseOutputType("quantum") == OutputType::QUANTUM);
+    BOOST_CHECK(ParseOutputType("quantum-hybrid") == OutputType::QUANTUM_HYBRID);
+    BOOST_CHECK(!ParseOutputType("quantum_hybrid"));
+    BOOST_CHECK(!ParseOutputType("Quantum"));
+    BOOST_CHECK_EQUAL(FormatOutputType(OutputType::QUANTUM), "quantum");
+    BOOST_CHECK_EQUAL(FormatOutputType(OutputType::QUANTUM_HYBRID), "quantum-hybrid");
+    BOOST_CHECK_EQUAL(FormatAllOutputTypes(), "\"legacy\", \"p2sh-segwit\", \"bech32\", \"bech32m\", \"quantum\", \"quantum-hybrid\"");
+    BOOST_CHECK_EQUAL(FormatDefaultOutputTypes(), "\"legacy\", \"p2sh-segwit\", \"bech32\", \"bech32m\"");
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::LEGACY), 0);
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::P2SH_SEGWIT), 1);
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::BECH32), 2);
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::BECH32M), 3);
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::UNKNOWN), 4);
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::QUANTUM), 5);
+    BOOST_CHECK_EQUAL(static_cast<int>(OutputType::QUANTUM_HYBRID), 6);
+    BOOST_CHECK(IsQuantumOutputType(OutputType::QUANTUM) && IsQuantumOutputType(OutputType::QUANTUM_HYBRID));
+    for (const OutputType type : OUTPUT_TYPES) BOOST_CHECK(!IsQuantumOutputType(type));
+    BOOST_CHECK(!IsQuantumOutputType(OutputType::UNKNOWN));
+    BOOST_CHECK_EQUAL(ALL_OUTPUT_TYPES.size(), OUTPUT_TYPES.size() + QUANTUM_OUTPUT_TYPES.size());
+
+    const std::string pq1{PQHD("10002h/1h/9h/0h/0h/*h")};
+    const std::string pq2{PQHD("10002h/1h/7h/0h/0h/*h")};
+    const std::string hy{PQHD("10003h/1h/9h/0h/0h/*h")};
+    const std::string hex{HexStr(DeriveKey(Path(10002, 1, 9, 0, 0, 3)).GetPubKey().Bytes())};
+    const std::string ec1{XPUB + "/0/*"};
+    const std::string ec2{XPUB + "/1/*"};
+    const std::optional<OutputType> quantum{OutputType::QUANTUM}, hybrid{OutputType::QUANTUM_HYBRID}, none{};
+    const std::vector<std::pair<std::string, std::optional<OutputType>>> cases{
+        // Every key a PQ key
+        {"qsh(pk(" + pq1 + "))", quantum},
+        {"qsh(pk(" + hex + "))", quantum},
+        {"qsh(and(" + pq1 + "," + pq2 + "))", quantum},
+        {"qsh(multi(1," + pq1 + "," + pq2 + "))", quantum},
+        {"qsh(multi(2," + pq1 + "," + hex + "))", quantum},
+        // secp256k1 keys among them, and no spending without a PQ signature
+        {"qsh(and(" + ec1 + "," + hy + "))", hybrid},
+        {"qsh(and(" + hy + "," + ec1 + "))", hybrid},
+        {"qsh(and(" + ec1 + "," + ec2 + "," + hy + "))", hybrid},
+        {"qsh(multi(2," + ec1 + "," + hy + "))", hybrid},
+        {"qsh(multi(2," + ec1 + "," + hy + "," + pq2 + "))", hybrid},
+        {"qsh(multi(3," + ec1 + "," + ec2 + "," + hy + "))", hybrid},
+        // secp256k1 signatures alone are enough
+        {"qsh(multi(1," + ec1 + "," + hy + "))", none},
+        {"qsh(multi(2," + ec1 + "," + ec2 + "," + hy + "))", none},
+        {"qsh(multi(2," + ec1 + "," + ec2 + "," + hy + "," + pq2 + "))", none},
+        {"qsh(pk(" + ec1 + "))", none},
+        {"qsh(and(" + ec1 + "," + ec2 + "))", none},
+        {"qsh(multi(2," + ec1 + "," + ec2 + "))", none},
+    };
+    for (const auto& [text, expected] : cases) {
+        FlatSigningProvider keys;
+        const auto desc{ParseOne(text, keys)};
+        BOOST_CHECK_MESSAGE(desc->GetOutputType() == expected, text.substr(0, 40));
+        BOOST_CHECK(desc->IsSingleType());
+    }
+
+    // A PQ address does not tell its keys: an address descriptor reports the plain type.
+    const CTxDestination dest{WitnessV2ScriptHash{CScript() << DeriveKey(Path(10002, 1, 9, 0, 0, 3)).GetPubKey().Bytes() << OP_CHECKSIG}};
+    BOOST_CHECK(OutputTypeFromDestination(dest) == OutputType::QUANTUM);
+    FlatSigningProvider keys;
+    BOOST_CHECK(ParseOne("addr(" + EncodeDestination(dest) + ")", keys)->GetOutputType() == OutputType::QUANTUM);
+}
+
 BOOST_AUTO_TEST_CASE(expand_and_sign)
 {
     // One key of every scheme, with the keys of two positions.

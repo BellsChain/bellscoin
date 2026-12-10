@@ -146,6 +146,9 @@ static RPCMethod createmultisig()
                 throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, tfm::format("Unknown address type '%s'", address_type));
             } else if (output_type.value() == OutputType::BECH32M) {
                 throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "createmultisig cannot create bech32m multisig addresses");
+            } else if (IsQuantumOutputType(output_type.value())) {
+                // Bells: PQ keys do not fit this command; a multisig PQ script is described with qsh(multi(...)).
+                throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, tfm::format("createmultisig cannot create %s multisig addresses", address_type));
             }
 
             FlatSigningProvider keystore;

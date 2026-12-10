@@ -2995,6 +2995,8 @@ struct QuantumKeyExpr
     virtual bool ToPrivateString(const SigningProvider& arg, std::string& out) const = 0;
     virtual bool ToNormalizedString(const SigningProvider& arg, std::string& out, const DescriptorCache* cache) const = 0;
     virtual void GetPubKeys(std::set<CPubKey>& pubkeys, std::set<CExtPubKey>& ext_pubs) const {}
+    /** Whether this is a PQ key. */
+    virtual bool IsQuantum() const { return true; }
     /** Size of the key in the script. */
     virtual size_t KeySize() const = 0;
     /** Largest signature of this key, with the hash type byte. */
@@ -3027,6 +3029,7 @@ public:
         if (const auto pub{m_provider->GetRootPubKey()}) pubkeys.insert(*pub);
         if (const auto ext_pub{m_provider->GetRootExtPubKey()}) ext_pubs.insert(*ext_pub);
     }
+    bool IsQuantum() const override { return false; }
     size_t KeySize() const override { return CPubKey::COMPRESSED_SIZE; }
     size_t MaxSigSize(bool use_max_sig) const override { return use_max_sig ? 72 : 71; }
 };
@@ -3330,8 +3333,16 @@ public:
         for (const auto& key : m_keys) key->GetPrivKey(pos, provider, out);
     }
 
-    // The wallet has no address type for PQ addresses yet.
-    std::optional<OutputType> GetOutputType() const override { return std::nullopt; }
+    std::optional<OutputType> GetOutputType() const override
+    {
+        // Every key a PQ key: the address type "quantum". With secp256k1 keys among them, and
+        // no way to spend without a PQ signature: "quantum-hybrid". A script that secp256k1
+        // signatures alone can satisfy is of neither type.
+        const size_t ec_keys{static_cast<size_t>(std::ranges::count_if(m_keys, [](const auto& key) { return !key->IsQuantum(); }))};
+        if (ec_keys == 0) return OutputType::QUANTUM;
+        if (m_required > ec_keys) return OutputType::QUANTUM_HYBRID;
+        return std::nullopt;
+    }
 
     std::optional<int64_t> ScriptSize() const override { return 1 + 1 + 32; }
 

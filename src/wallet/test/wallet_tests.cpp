@@ -1027,6 +1027,28 @@ BOOST_FIXTURE_TEST_CASE(BasicOutputTypesTest, ListCoinsTest)
         expected_coins_sizes[out_type] = 2U;
         TestCoinsResult(*this, out_type, 1 * COIN, expected_coins_sizes);
     }
+
+    // Bells: a coin of the PQ output type is in the group of the PQ address types.
+    // Its change goes to the usual type of the wallet.
+    {
+        LOCK(wallet->cs_wallet);
+        FlatSigningProvider provider;
+        std::string error;
+        auto descs = Parse("qsh(pk(pqhdseed(" + QUANTUM_SEED_HEX + ")/10002h/1h/9h/0h/0h/*h))", provider, error, /*require_checksum=*/false);
+        BOOST_REQUIRE_EQUAL(descs.size(), 1U);
+        WalletDescriptor w_desc(std::move(descs.at(0)), 0, 0, 3, 0);
+        auto spkm{wallet->AddWalletDescriptor(w_desc, provider, "", false)};
+        BOOST_REQUIRE(spkm);
+        BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false));
+        wallet->AddActiveScriptPubKeyMan(spkm->get().GetID(), OutputType::QUANTUM, /*internal=*/false);
+        BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false) == &spkm->get());
+        BOOST_CHECK(wallet->GetActiveScriptPubKeyMans().contains(&spkm->get()));
+        BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, /*internal=*/false));
+    }
+    expected_coins_sizes[OutputType::QUANTUM] = 1U;
+    expected_coins_sizes[OutputType::QUANTUM_HYBRID] = 0U;
+    expected_coins_sizes[OutputType::BECH32M] = 3U;
+    TestCoinsResult(*this, OutputType::QUANTUM, 1 * COIN, expected_coins_sizes);
 }
 
 BOOST_FIXTURE_TEST_CASE(wallet_disableprivkeys, TestChain100Setup)

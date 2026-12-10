@@ -248,6 +248,9 @@ static OutputType GetOutputType(TxoutType type, bool is_from_p2sh)
     switch (type) {
         case TxoutType::WITNESS_V1_TAPROOT:
             return OutputType::BECH32M;
+        case TxoutType::WITNESS_V2_SCRIPTHASH:
+            // Bells: the coins of both PQ address types are one group
+            return OutputType::QUANTUM;
         case TxoutType::WITNESS_V0_KEYHASH:
         case TxoutType::WITNESS_V0_SCRIPTHASH:
             if (is_from_p2sh) return OutputType::P2SH_SEGWIT;

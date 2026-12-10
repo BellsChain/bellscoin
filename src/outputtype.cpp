@@ -19,6 +19,8 @@ static const std::string OUTPUT_TYPE_STRING_P2SH_SEGWIT = "p2sh-segwit";
 static const std::string OUTPUT_TYPE_STRING_BECH32 = "bech32";
 static const std::string OUTPUT_TYPE_STRING_BECH32M = "bech32m";
 static const std::string OUTPUT_TYPE_STRING_UNKNOWN = "unknown";
+static const std::string OUTPUT_TYPE_STRING_QUANTUM = "quantum";
+static const std::string OUTPUT_TYPE_STRING_QUANTUM_HYBRID = "quantum-hybrid";
 
 std::optional<OutputType> ParseOutputType(std::string_view type)
 {
@@ -30,6 +32,10 @@ std::optional<OutputType> ParseOutputType(std::string_view type)
         return OutputType::BECH32;
     } else if (type == OUTPUT_TYPE_STRING_BECH32M) {
         return OutputType::BECH32M;
+    } else if (type == OUTPUT_TYPE_STRING_QUANTUM) {
+        return OutputType::QUANTUM;
+    } else if (type == OUTPUT_TYPE_STRING_QUANTUM_HYBRID) {
+        return OutputType::QUANTUM_HYBRID;
     }
     return std::nullopt;
 }
@@ -42,11 +48,18 @@ const std::string& FormatOutputType(OutputType type)
     case OutputType::BECH32: return OUTPUT_TYPE_STRING_BECH32;
     case OutputType::BECH32M: return OUTPUT_TYPE_STRING_BECH32M;
     case OutputType::UNKNOWN: return OUTPUT_TYPE_STRING_UNKNOWN;
+    case OutputType::QUANTUM: return OUTPUT_TYPE_STRING_QUANTUM;
+    case OutputType::QUANTUM_HYBRID: return OUTPUT_TYPE_STRING_QUANTUM_HYBRID;
     } // no default case, so the compiler can warn about missing cases
     assert(false);
 }
 
 std::string FormatAllOutputTypes()
+{
+    return util::Join(ALL_OUTPUT_TYPES, ", ", [](const auto& i) { return "\"" + FormatOutputType(i) + "\""; });
+}
+
+std::string FormatDefaultOutputTypes()
 {
     return util::Join(OUTPUT_TYPES, ", ", [](const auto& i) { return "\"" + FormatOutputType(i) + "\""; });
 }
@@ -72,7 +85,9 @@ CTxDestination AddAndGetDestinationForScript(FlatSigningProvider& keystore, cons
         }
     }
     case OutputType::BECH32M:
-    case OutputType::UNKNOWN: {} // This function should not be used for BECH32M or UNKNOWN, so let it assert
+    case OutputType::QUANTUM:
+    case OutputType::QUANTUM_HYBRID:
+    case OutputType::UNKNOWN: {} // This function should not be used for BECH32M, the PQ types or UNKNOWN, so let it assert
     } // no default case, so the compiler can warn about missing cases
     assert(false);
 }
@@ -86,12 +101,13 @@ std::optional<OutputType> OutputTypeFromDestination(const CTxDestination& dest) 
         std::holds_alternative<WitnessV0ScriptHash>(dest)) {
         return OutputType::BECH32;
     }
-    // Bells: a PQ address counts as bech32m here, as it did while it was an unknown
-    // witness program, until the wallet has address types for it.
     if (std::holds_alternative<WitnessV1Taproot>(dest) ||
-        std::holds_alternative<WitnessV2ScriptHash>(dest) ||
         std::holds_alternative<WitnessUnknown>(dest)) {
         return OutputType::BECH32M;
+    }
+    // Bells: a PQ address does not tell which keys its script has.
+    if (std::holds_alternative<WitnessV2ScriptHash>(dest)) {
+        return OutputType::QUANTUM;
     }
     return std::nullopt;
 }

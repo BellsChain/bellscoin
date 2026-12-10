@@ -72,10 +72,7 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
 
         The wallet counts the size of the signatures before it makes them. An ML-DSA signature
         has one length, so the fee is that of the real size. A Falcon or an ECDSA signature can
-        be shorter than its limit: max_extra_vbytes is how much the wallet may have counted too much.
-
-        Until qsh() has an address type of its own, the wallet takes its inputs for inputs without
-        a witness when it counts the length byte of the empty scriptSig: 2 vbytes too many for each."""
+        be shorter than its limit: max_extra_vbytes is how much the wallet may have counted too much."""
         other_coins = [{"txid": c["txid"], "vout": c["vout"]} for c in wallet.listunspent() if not c["desc"].startswith("qsh(")]
         if other_coins:
             wallet.lockunspent(False, other_coins)
@@ -85,7 +82,6 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         tx = wallet.gettransaction(txid=txid, verbose=True)
         fee = int(-tx["fee"] * COIN)
         assert_greater_than(fee + 1, entry["vsize"] * fee_rate)
-        max_extra_vbytes += 2 * len(tx["decoded"]["vin"])
         assert_greater_than(entry["vsize"] * fee_rate + max_extra_vbytes * fee_rate + 1, fee)
         self.generate(self.nodes[0], 1)
         assert_equal(wallet.gettransaction(txid)["confirmations"], 1)
@@ -282,6 +278,78 @@ class WalletQuantumDescriptorsTest(BitcoinTestFramework):
         node.createwallet(wallet_name="half")
         half = node.get_wallet_rpc("half")
         self.import_fails(half, descsum_create(f"qsh(and({XPRV}/0/*,pqhd({seed_id})/10003h/1h/7h/0h/0h/*h))"), -4, "Cannot expand descriptor. Probably because of hardened derivations without private keys provided", range_end=2)
+
+        self.log.info("Active descriptors: the address types quantum and quantum-hybrid")
+        node.createwallet(wallet_name="active")
+        active = node.get_wallet_rpc("active")
+        assert_raises_rpc_error(-12, "Error: No quantum addresses available.", active.getnewaddress, "", "quantum")
+        assert_raises_rpc_error(-12, "Error: No quantum-hybrid addresses available.", active.getnewaddress, "", "quantum-hybrid")
+        assert_raises_rpc_error(-12, "Error: No quantum addresses available.", active.getrawchangeaddress, "quantum")
+        assert_raises_rpc_error(-5, "Unknown address type 'quantum_hybrid'", active.getnewaddress, "", "quantum_hybrid")
+        receive = descsum_create(f"qsh(pk(pqhdseed({SEED})/10002h/1h/9h/1h/0h/*h))")
+        change = descsum_create(f"qsh(pk(pqhdseed({SEED})/10002h/1h/9h/1h/1h/*h))")
+        hybrid_receive = descsum_create(f"qsh(and({XPRV}/5/*,pqhdseed({SEED})/10003h/1h/9h/1h/0h/*h))")
+        result = active.importdescriptors([
+            {"desc": receive, "timestamp": "now", "active": True, "range": [0, 3]},
+            {"desc": change, "timestamp": "now", "active": True, "internal": True, "range": [0, 3]},
+            {"desc": hybrid_receive, "timestamp": "now", "active": True, "range": [0, 3]},
+        ])
+        assert_equal([(r["success"], r.get("warnings", [])) for r in result], [(True, [])] * 3)
+        by_desc = {d["desc"]: d for d in self.quantum_descriptors(active, private=True)}
+        assert_equal((by_desc[receive]["active"], by_desc[receive]["internal"]), (True, False))
+        assert_equal((by_desc[change]["active"], by_desc[change]["internal"]), (True, True))
+        assert_equal((by_desc[hybrid_receive]["active"], by_desc[hybrid_receive]["internal"]), (True, False))
+        # The addresses come in the order of the descriptor.
+        assert_equal([active.getnewaddress("", "quantum") for _ in range(2)], node.deriveaddresses(receive, [0, 1]))
+        assert_equal(active.getrawchangeaddress("quantum"), node.deriveaddresses(change, [0, 0])[0])
+        assert_equal(active.getnewaddress("", "quantum-hybrid"), node.deriveaddresses(hybrid_receive, [0, 0])[0])
+        assert_raises_rpc_error(-12, "Error: No quantum-hybrid addresses available.", active.getrawchangeaddress, "quantum-hybrid")
+        info = active.getaddressinfo(node.deriveaddresses(change, [0, 0])[0])
+        assert_equal((info["ismine"], info["ischange"]), (True, True))
+        # The usual address type of the wallet is as before.
+        assert_equal(active.getaddressinfo(active.getnewaddress())["witness_version"], 0)
+        # A payment with the change type asked for: the change is at the next address of the change descriptor.
+        self.fund(node.deriveaddresses(receive, [0, 1])[1], 3 * UNIT)
+        txid = active.send(outputs=[{outside_address: Decimal("0.1")}], fee_rate=25, change_type="quantum")["txid"]
+        decoded = active.gettransaction(txid=txid, verbose=True)["decoded"]
+        change_outputs = [out for out in decoded["vout"] if out["scriptPubKey"]["address"] != outside_address]
+        assert_equal([out["scriptPubKey"]["address"] for out in change_outputs], [node.deriveaddresses(change, [1, 1])[0]])
+        assert_equal(change_outputs[0]["scriptPubKey"]["type"], "witness_v2_scripthash")
+        entry = node.getmempoolentry(txid)
+        assert_equal(entry["fees"]["base"] * COIN, entry["vsize"] * 25)
+        self.generate(node, 1)
+        assert_equal(len(self.quantum_coins(active)), 1)
+        # After a restart the descriptors are still the active ones.
+        self.restart_node(0)
+        for name in ("w", "half", "active"):
+            node.loadwallet(name)
+        self.funder.rescan_utxos()
+        w, half, active = (node.get_wallet_rpc(name) for name in ("w", "half", "active"))
+        assert_equal(active.getnewaddress("", "quantum"), node.deriveaddresses(receive, [2, 2])[0])
+        assert_equal(active.getrawchangeaddress("quantum"), node.deriveaddresses(change, [2, 2])[0])
+        # The key pool of an active PQ descriptor is filled like the others.
+        before = {d["desc"]: d for d in self.quantum_descriptors(active, private=True)}[receive]
+        active.keypoolrefill(9)
+        after = {d["desc"]: d for d in self.quantum_descriptors(active, private=True)}[receive]
+        assert_equal(after["range"], [0, before["next_index"] + 9 - 1])
+        assert_greater_than(after["range"][1], before["range"][1])
+        # A wallet with nothing but an active PQ descriptor gives addresses.
+        node.createwallet(wallet_name="onlypq", blank=True)
+        onlypq = node.get_wallet_rpc("onlypq")
+        only = descsum_create(f"qsh(pk(pqhdseed({SEED})/10002h/1h/9h/3h/0h/*h))")
+        assert_raises_rpc_error(-4, "Error: This wallet has no available keys", onlypq.getnewaddress, "", "quantum")
+        result = onlypq.importdescriptors([{"desc": only, "timestamp": "now", "active": True, "range": [0, 2]}])
+        assert_equal(result[0]["success"], True)
+        assert_equal(onlypq.getnewaddress("", "quantum"), node.deriveaddresses(only, [0, 0])[0])
+        assert_raises_rpc_error(-12, "Error: No bech32 addresses available.", onlypq.getnewaddress)
+        # A script that secp256k1 signatures alone can satisfy has no address type.
+        no_type = descsum_create(f"qsh(multi(1,{XPRV}/6/*,pqhdseed({SEED})/10003h/1h/9h/2h/0h/*h))")
+        result = active.importdescriptors([{"desc": no_type, "timestamp": "now", "active": True, "range": [0, 1]}])
+        assert_equal((result[0]["success"], result[0]["warnings"]), (True, ["Unknown output type, cannot set descriptor to active."]))
+        # Commands that make keys from the HD key of the wallet or from secp256k1 keys do not take the PQ types.
+        for name in ("quantum", "quantum-hybrid"):
+            assert_raises_rpc_error(-5, f"Descriptors of the address type '{name}' cannot be created with this command", active.createwalletdescriptor, name)
+            assert_raises_rpc_error(-5, f"createmultisig cannot create {name} multisig addresses", node.createmultisig, 1, ["0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"], name)
 
         self.log.info("A wallet without private keys watches a PQ address, and takes no seed")
         node.createwallet(wallet_name="watch", disable_private_keys=True)

@@ -59,6 +59,9 @@ WalletDescriptor GenerateWalletDescriptor(const CExtPubKey& master_key, const Ou
         desc_prefix = "tr(" + xpub + "/86h";
         break;
     }
+    case OutputType::QUANTUM:
+    case OutputType::QUANTUM_HYBRID:
+        // Bells: the keys of the PQ address types do not come from an extended key
     case OutputType::UNKNOWN: {
         // We should never have a DescriptorScriptPubKeyMan for an UNKNOWN OutputType,
         // so if we get to this point something is wrong

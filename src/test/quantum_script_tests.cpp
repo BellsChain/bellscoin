@@ -941,7 +941,7 @@ BOOST_AUTO_TEST_CASE(relay_rules)
     const CTxDestination decoded{DecodeDestination(address)};
     BOOST_CHECK(std::holds_alternative<WitnessV2ScriptHash>(decoded));
     BOOST_CHECK(decoded == dest);
-    BOOST_CHECK(OutputTypeFromDestination(dest) == OutputType::BECH32M);
+    BOOST_CHECK(OutputTypeFromDestination(dest) == OutputType::QUANTUM);
     // Other sizes and versions stay witness programs without a meaning.
     for (const WitnessUnknown& other : {WitnessUnknown{2, Bytes(20, 0x01)}, WitnessUnknown{2, Bytes(33, 0x01)}, WitnessUnknown{3, program}, WitnessUnknown{16, program}}) {
         const CTxDestination other_decoded{DecodeDestination(EncodeDestination(other))};
