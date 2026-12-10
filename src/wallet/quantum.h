@@ -9,6 +9,7 @@
 #include <pq/pq_scheme.h>
 #include <pubkey.h>
 #include <uint256.h>
+#include <util/translation.h>
 #include <wallet/walletutil.h>
 
 #include <cstdint>
@@ -20,6 +21,9 @@ namespace wallet {
 
 /** The PQ scheme of the descriptors that a wallet creates when no scheme is asked for. */
 inline constexpr uint8_t DEFAULT_QUANTUM_SCHEME{pq::kSchemePrefixMLDSA44};
+
+//! The reason why no address of a post-quantum address type is given before the deployment quantum_bells is active.
+bilingual_str QuantumNotActiveError();
 
 /** The name of a PQ scheme as the wallet writes it: "falcon-512", "ml-dsa-44", ... */
 std::string QuantumSchemeName(uint8_t scheme_prefix);

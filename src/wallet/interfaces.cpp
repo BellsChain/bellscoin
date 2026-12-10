@@ -153,10 +153,16 @@ public:
     void abortRescan() override { m_wallet->AbortRescan(); }
     bool backupWallet(const std::string& filename) override { return m_wallet->BackupWallet(filename); }
     std::string getWalletName() override { return m_wallet->GetName(); }
-    util::Result<CTxDestination> getNewDestination(const OutputType type, const std::string& label) override
+    util::Result<CTxDestination> getNewDestination(const OutputType type, const std::string& label, std::optional<uint8_t> scheme) override
     {
         LOCK(m_wallet->cs_wallet);
+        if (scheme) return m_wallet->GetNewDestination(type, label, *scheme);
         return m_wallet->GetNewDestination(type, label);
+    }
+    std::optional<uint8_t> getQuantumScheme(const OutputType type) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        return m_wallet->GetActiveQuantumScheme(type, /*internal=*/false);
     }
     bool getPubKey(const CScript& script, const CKeyID& address, CPubKey& pub_key) override
     {

@@ -6,9 +6,14 @@
 #include <qt/test/util.h>
 
 #include <wallet/coincontrol.h>
+#include <addresstype.h>
 #include <interfaces/chain.h>
 #include <interfaces/node.h>
 #include <key_io.h>
+#include <outputtype.h>
+#include <pq/pq_scheme.h>
+#include <pq/pqhd_kdf.h>
+#include <qt/addresstablemodel.h>
 #include <qt/bitcoinamountfield.h>
 #include <qt/bitcoinunits.h>
 #include <qt/clientmodel.h>
@@ -27,6 +32,8 @@
 #include <script/solver.h>
 #include <test/util/setup_common.h>
 #include <validation.h>
+#include <wallet/crypter.h>
+#include <wallet/scriptpubkeyman.h>
 #include <wallet/test/util.h>
 #include <wallet/wallet.h>
 
@@ -38,6 +45,9 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QComboBox>
+#include <QLabel>
+#include <QLineEdit>
 #include <QObject>
 #include <QPushButton>
 #include <QTimer>
@@ -46,6 +56,10 @@
 #include <QListView>
 #include <QDialogButtonBox>
 
+using wallet::CAddressBookData;
+using wallet::CKeyingMaterial;
+using wallet::DescriptorScriptPubKeyMan;
+using wallet::ScriptPubKeyMan;
 using wallet::AddWallet;
 using wallet::CWallet;
 using wallet::CreateMockableWalletDatabase;
@@ -434,6 +448,169 @@ void TestGUIWatchOnly(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(psbt);
 }
 
+//! The address the dialog of a new payment request shows; the dialog is closed.
+QString TakeRequestedAddress()
+{
+    QString address;
+    for (QWidget* widget : QApplication::topLevelWidgets()) {
+        if (!widget->inherits("ReceiveRequestDialog") || widget->isHidden()) continue;
+        address = widget->findChild<QLabel*>("address_content")->text();
+        widget->close();
+    }
+    qApp->processEvents();
+    return address;
+}
+
+//! Bells: the post-quantum address types and the list of signature schemes in the receive dialog.
+void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
+{
+    const std::shared_ptr<CWallet> wallet = SetupDescriptorsWallet(node, test);
+    std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+    MiniGUI mini_gui(node, platformStyle.get());
+    mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+    WalletModel& walletModel = *mini_gui.walletModel;
+    const int quantum{static_cast<int>(OutputType::QUANTUM)};
+    const int hybrid{static_cast<int>(OutputType::QUANTUM_HYBRID)};
+
+    // A wallet without post-quantum descriptors: the types are not offered, and there is no list of schemes.
+    {
+        ReceiveCoinsDialog dialog(platformStyle.get());
+        dialog.setModel(&walletModel);
+        QComboBox* types = dialog.findChild<QComboBox*>("addressType");
+        QCOMPARE(types->count(), 4);
+        QCOMPARE(types->findData(quantum), -1);
+        QCOMPARE(types->findData(hybrid), -1);
+        QVERIFY(dialog.findChild<QComboBox*>("schemeCombo")->isHidden());
+        QVERIFY(!walletModel.wallet().getQuantumScheme(OutputType::QUANTUM));
+    }
+
+    // Descriptors of both types, ML-DSA-44 for the one and ML-DSA-65 for the other.
+    std::vector<unsigned char> seed_bytes(32);
+    for (size_t i = 0; i < seed_bytes.size(); ++i) seed_bytes[i] = static_cast<unsigned char>(0x60 + i);
+    const CKeyingMaterial seed(seed_bytes.begin(), seed_bytes.end());
+    uint256 quantum_id, quantum_change_id;
+    {
+        LOCK(wallet->cs_wallet);
+        wallet->m_keypool_size = 3;
+        const auto hd_key{wallet->GetExtKey(*wallet->GetActiveHDPubKeysOfDefaultTypes().begin())};
+        QVERIFY(hd_key.has_value());
+        const auto made{wallet->CreateQuantumScriptPubKeyMans(
+            pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32}), seed,
+            {{OutputType::QUANTUM, false, pq::kSchemePrefixMLDSA44}, {OutputType::QUANTUM, true, pq::kSchemePrefixMLDSA44},
+             {OutputType::QUANTUM_HYBRID, false, pq::kSchemePrefixMLDSA65}, {OutputType::QUANTUM_HYBRID, true, pq::kSchemePrefixMLDSA65}},
+            &*hd_key, CWallet::QuantumActivation::IF_NONE)};
+        QVERIFY(made.has_value());
+        QCOMPARE(made->size(), size_t{4});
+        quantum_id = made->at(0).get().GetID();
+        quantum_change_id = made->at(1).get().GetID();
+    }
+    QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM_HYBRID) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA65});
+
+    ReceiveCoinsDialog dialog(platformStyle.get());
+    dialog.setModel(&walletModel);
+    QComboBox* types = dialog.findChild<QComboBox*>("addressType");
+    QComboBox* schemes = dialog.findChild<QComboBox*>("schemeCombo");
+    QPushButton* request = dialog.findChild<QPushButton*>("receiveButton");
+    QCOMPARE(types->count(), 6);
+    QCOMPARE(types->itemText(types->findData(quantum)), QString("Post-quantum"));
+    QCOMPARE(types->itemText(types->findData(hybrid)), QString("Post-quantum hybrid"));
+    // The usual type of the wallet is selected, and the list of schemes is hidden for it.
+    QCOMPARE(types->currentData().toInt(), static_cast<int>(walletModel.wallet().getDefaultAddressType()));
+    QVERIFY(schemes->isHidden());
+    QCOMPARE(schemes->count(), 0);
+
+    // The scriptPubKey manager that an address of the wallet belongs to, and its scheme.
+    const auto owner{[&](const QString& address) {
+        LOCK(wallet->cs_wallet);
+        const CTxDestination dest{DecodeDestination(address.toStdString())};
+        Assert(std::holds_alternative<WitnessV2ScriptHash>(dest));
+        const std::set<ScriptPubKeyMan*> managers{wallet->GetScriptPubKeyMans(GetScriptForDestination(dest))};
+        Assert(managers.size() == 1);
+        auto* manager{dynamic_cast<DescriptorScriptPubKeyMan*>(*managers.begin())};
+        return std::pair{manager->GetID(), *Assert(manager->GetQuantumScheme())};
+    }};
+    const auto label_of{[&](const QString& address) {
+        LOCK(wallet->cs_wallet);
+        const CAddressBookData* entry{wallet->FindAddressBookEntry(DecodeDestination(address.toStdString()))};
+        return entry ? QString::fromStdString(entry->GetLabel()) : QString("no entry");
+    }};
+
+    // The post-quantum type: the list of schemes appears, with the scheme of the wallet first.
+    types->setCurrentIndex(types->findData(quantum));
+    QVERIFY(!schemes->isHidden());
+    QCOMPARE(schemes->count(), 6);
+    QCOMPARE(schemes->currentIndex(), 0);
+    QCOMPARE(schemes->itemText(0), QString("Wallet default (ML-DSA-44)"));
+    QVERIFY(!schemes->itemData(0).isValid());
+    const QStringList names{"Falcon-512", "Falcon-1024", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"};
+    for (int i = 0; i < 5; ++i) {
+        QCOMPARE(schemes->itemText(i + 1), names[i]);
+        QCOMPARE(schemes->itemData(i + 1).toInt(), 7 + i);
+    }
+
+    // An address with the scheme of the wallet.
+    dialog.findChild<QLineEdit*>("reqLabel")->setText("QUANTUM_1");
+    request->click();
+    const QString usual{TakeRequestedAddress()};
+    QVERIFY(usual.startsWith("bcrt1z"));
+    QVERIFY(owner(usual) == (std::pair{quantum_id, uint8_t{pq::kSchemePrefixMLDSA44}}));
+    QCOMPARE(label_of(usual), QString("QUANTUM_1"));
+
+    // An address with another scheme: from a descriptor of its own, and the wallet goes on with its scheme.
+    schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixFalcon512)));
+    dialog.findChild<QLineEdit*>("reqLabel")->setText("QUANTUM_2");
+    request->click();
+    const QString falcon{TakeRequestedAddress()};
+    QVERIFY(falcon.startsWith("bcrt1z"));
+    QVERIFY(falcon != usual);
+    const auto falcon_owner{owner(falcon)};
+    QCOMPARE(falcon_owner.second, uint8_t{pq::kSchemePrefixFalcon512});
+    QVERIFY(falcon_owner.first != quantum_id && falcon_owner.first != quantum_change_id);
+    QCOMPARE(label_of(falcon), QString("QUANTUM_2"));
+    QVERIFY(walletModel.wallet().getQuantumScheme(OutputType::QUANTUM) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    // After a request the list is back at the scheme of the wallet, and the type stays.
+    QCOMPARE(schemes->currentIndex(), 0);
+    QCOMPARE(types->currentData().toInt(), quantum);
+    request->click();
+    const QString next{TakeRequestedAddress()};
+    QVERIFY(next != usual);
+    QVERIFY(owner(next) == (std::pair{quantum_id, uint8_t{pq::kSchemePrefixMLDSA44}}));
+    // The scheme of the wallet picked by its name is the same as leaving the choice to the wallet.
+    schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixMLDSA44)));
+    request->click();
+    QVERIFY(owner(TakeRequestedAddress()) == (std::pair{quantum_id, uint8_t{pq::kSchemePrefixMLDSA44}}));
+
+    // The hybrid type has its own scheme.
+    types->setCurrentIndex(types->findData(hybrid));
+    QVERIFY(!schemes->isHidden());
+    QCOMPARE(schemes->count(), 6);
+    QCOMPARE(schemes->itemText(0), QString("Wallet default (ML-DSA-65)"));
+    request->click();
+    const QString hybrid_address{TakeRequestedAddress()};
+    QVERIFY(hybrid_address.startsWith("bcrt1z"));
+    QCOMPARE(owner(hybrid_address).second, uint8_t{pq::kSchemePrefixMLDSA65});
+    schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixMLDSA87)));
+    request->click();
+    QCOMPARE(owner(TakeRequestedAddress()).second, uint8_t{pq::kSchemePrefixMLDSA87});
+
+    // Back to a usual type: the list is hidden and empty, and the address is of that type.
+    types->setCurrentIndex(types->findData(static_cast<int>(OutputType::BECH32)));
+    QVERIFY(schemes->isHidden());
+    QCOMPARE(schemes->count(), 0);
+    request->click();
+    QVERIFY(TakeRequestedAddress().startsWith("bcrt1q"));
+
+    // What the wallet says when it gives no address reaches the dialog.
+    AddressTableModel* addresses = walletModel.getAddressTableModel();
+    QVERIFY(addresses->addRow(AddressTableModel::Receive, "", "", OutputType::BECH32, pq::kSchemePrefixMLDSA44).isEmpty());
+    QCOMPARE(addresses->getEditStatus(), AddressTableModel::KEY_GENERATION_FAILURE);
+    QCOMPARE(addresses->getLastError(), QString("A signature scheme is chosen for the post-quantum address types only"));
+    QVERIFY(!addresses->addRow(AddressTableModel::Receive, "", "", OutputType::QUANTUM, pq::kSchemePrefixMLDSA65).isEmpty());
+    QCOMPARE(addresses->getEditStatus(), AddressTableModel::OK);
+    QVERIFY(addresses->getLastError().isEmpty());
+}
+
 void TestGUI(interfaces::Node& node)
 {
     // Set up wallet and chain with 105 blocks (5 mature blocks for spending).
@@ -452,6 +629,9 @@ void TestGUI(interfaces::Node& node)
     // Legacy watch-only wallet test
     // Verify PSBT creation.
     TestGUIWatchOnly(node, test);
+
+    // Bells: post-quantum address types in the receive dialog
+    TestQuantumReceive(node, test);
 }
 
 } // namespace

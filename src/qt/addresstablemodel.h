@@ -5,6 +5,7 @@
 #ifndef BITCOIN_QT_ADDRESSTABLEMODEL_H
 #define BITCOIN_QT_ADDRESSTABLEMODEL_H
 
+#include <cstdint>
 #include <optional>
 
 #include <QAbstractTableModel>
@@ -70,7 +71,9 @@ public:
     /* Add an address to the model.
        Returns the added address on success, and an empty string otherwise.
      */
-    QString addRow(const QString& type, const QString& label, const QString& address, OutputType address_type);
+    /* Bells: scheme is the prefix of the PQ signature scheme for a new receiving address of a post-quantum address type.
+     */
+    QString addRow(const QString& type, const QString& label, const QString& address, OutputType address_type, std::optional<uint8_t> scheme = std::nullopt);
 
     /** Look up label for address in address book, if not found return empty string. */
     QString labelForAddress(const QString &address) const;
@@ -84,6 +87,8 @@ public:
     int lookupAddress(const QString &address) const;
 
     EditStatus getEditStatus() const { return editStatus; }
+    /** Bells: what the wallet said when the last addRow could not make a receiving address; empty otherwise. */
+    QString getLastError() const { return m_last_error; }
 
     OutputType GetDefaultAddressType() const;
 
@@ -94,6 +99,7 @@ private:
     AddressTablePriv *priv = nullptr;
     QStringList columns;
     EditStatus editStatus = OK;
+    QString m_last_error;
 
     /** Look up address book data given an address string. */
     bool getAddressData(const QString &address, std::string* name, wallet::AddressPurpose* purpose) const;

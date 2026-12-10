@@ -2685,6 +2685,26 @@ util::Result<CTxDestination> CWallet::GetNewDestination(const OutputType type, c
     return op_dest;
 }
 
+util::Result<CTxDestination> CWallet::GetNewDestination(const OutputType type, const std::string& label, uint8_t scheme_prefix)
+{
+    LOCK(cs_wallet);
+    if (!IsQuantumOutputType(type)) {
+        return util::Error{_("A signature scheme is chosen for the post-quantum address types only")};
+    }
+    if (!pq::SchemeFromPrefix(scheme_prefix)) return util::Error{_("The signature scheme is not known")};
+    // No address is given before the output type is in force: do not make a descriptor for nothing.
+    if (!IsQuantumActive()) return util::Error{QuantumNotActiveError()};
+    const auto spk_man{GetQuantumScriptPubKeyMan(type, /*internal=*/false, scheme_prefix, /*create=*/true)};
+    if (!spk_man) return util::Error{util::ErrorString(spk_man)};
+
+    auto op_dest = (*spk_man)->GetNewDestination(type);
+    if (op_dest) {
+        SetAddressBook(*op_dest, label, AddressPurpose::RECEIVE);
+    }
+
+    return op_dest;
+}
+
 util::Result<CTxDestination> CWallet::GetNewChangeDestination(const OutputType type)
 {
     LOCK(cs_wallet);

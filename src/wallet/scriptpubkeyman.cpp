@@ -2,6 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <wallet/quantum.h>
 #include <wallet/scriptpubkeyman.h>
 
 #include <coins.h>
@@ -961,7 +962,7 @@ util::Result<CTxDestination> DescriptorScriptPubKeyMan::GetNewDestination(const 
         // Bells: an address of the post-quantum output type is not given before that type is in
         // force. Until then anyone can spend what is sent to it.
         if (IsQuantumOutputType(type) && !m_storage.IsQuantumActive()) {
-            return util::Error{_("Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them")};
+            return util::Error{QuantumNotActiveError()};
         }
 
         TopUp();

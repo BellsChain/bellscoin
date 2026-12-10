@@ -674,5 +674,81 @@ BOOST_FIXTURE_TEST_CASE(wallet_with_external_signer, QuantumWalletSetup)
     BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
 }
 
+// What the GUI asks for: a new receiving address of a scheme, with its label.
+BOOST_FIXTURE_TEST_CASE(new_address_of_a_scheme, QuantumWalletSetup)
+{
+    const CKeyingMaterial seed{Seed(0xe0)};
+    const auto address{[&](uint32_t scheme, uint32_t index) { return CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, scheme, /*change=*/0, index)}}; }};
+    const auto error{[](const util::Result<CTxDestination>& result) { return result ? std::string{"no error"} : util::ErrorString(result).original; }};
+    LOCK(wallet->cs_wallet);
+
+    // No descriptor of the address type in use: no address, and none is made.
+    const std::set<uint256> ids_before{wallet->GetScriptPubKeyManIDs()};
+    BOOST_CHECK_EQUAL(error(wallet->GetNewDestination(OutputType::QUANTUM, "label", 9)), "Error: No quantum addresses available.");
+    BOOST_CHECK(wallet->GetScriptPubKeyManIDs() == ids_before);
+
+    BOOST_REQUIRE(wallet->CreateQuantumScriptPubKeyMans(SeedID(seed), seed, {{OutputType::QUANTUM, false, 9}, {OutputType::QUANTUM, true, 9}}, nullptr, CWallet::QuantumActivation::IF_NONE));
+    const std::set<uint256> ids_made{wallet->GetScriptPubKeyManIDs()};
+
+    // The scheme that the address type uses: the next address of its descriptor, as without a scheme.
+    const auto first{wallet->GetNewDestination(OutputType::QUANTUM, "first", 9)};
+    BOOST_REQUIRE(first);
+    BOOST_CHECK(*first == address(9, 0));
+    const auto usual{wallet->GetNewDestination(OutputType::QUANTUM, "usual")};
+    BOOST_REQUIRE(usual);
+    BOOST_CHECK(*usual == address(9, 1));
+    BOOST_CHECK(wallet->GetScriptPubKeyManIDs() == ids_made);
+
+    // Another scheme: its own descriptor, made once, and not the one in use afterwards.
+    const auto falcon{wallet->GetNewDestination(OutputType::QUANTUM, "falcon", 7)};
+    BOOST_REQUIRE(falcon);
+    BOOST_CHECK(*falcon == address(7, 0));
+    BOOST_CHECK_EQUAL(wallet->GetScriptPubKeyManIDs().size(), ids_made.size() + 1);
+    const auto falcon_again{wallet->GetNewDestination(OutputType::QUANTUM, "", 7)};
+    BOOST_REQUIRE(falcon_again);
+    BOOST_CHECK(*falcon_again == address(7, 1));
+    BOOST_CHECK_EQUAL(wallet->GetScriptPubKeyManIDs().size(), ids_made.size() + 1);
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, /*internal=*/false) == std::optional<uint8_t>{9});
+    const auto after{wallet->GetNewDestination(OutputType::QUANTUM, "")};
+    BOOST_REQUIRE(after);
+    BOOST_CHECK(*after == address(9, 2));
+
+    // The addresses are receiving addresses with their labels.
+    for (const auto& [dest, label] : {std::pair{*first, "first"}, std::pair{*falcon, "falcon"}, std::pair{*falcon_again, ""}}) {
+        const CAddressBookData* entry{wallet->FindAddressBookEntry(dest)};
+        BOOST_REQUIRE(entry);
+        BOOST_CHECK_EQUAL(entry->GetLabel(), label);
+        BOOST_CHECK(entry->purpose == AddressPurpose::RECEIVE);
+        BOOST_CHECK(wallet->IsMine(dest));
+    }
+
+    // What is refused: a scheme for another address type, a scheme that is not known, an address type without a descriptor in use.
+    const std::set<uint256> ids_now{wallet->GetScriptPubKeyManIDs()};
+    for (const OutputType type : OUTPUT_TYPES) {
+        BOOST_CHECK_EQUAL(error(wallet->GetNewDestination(type, "", 9)), "A signature scheme is chosen for the post-quantum address types only");
+    }
+    for (const uint8_t scheme : {0, 6, 12, 255}) {
+        BOOST_CHECK_EQUAL(error(wallet->GetNewDestination(OutputType::QUANTUM, "", scheme)), "The signature scheme is not known");
+    }
+    BOOST_CHECK_EQUAL(error(wallet->GetNewDestination(OutputType::QUANTUM_HYBRID, "", 9)), "Error: No quantum-hybrid addresses available.");
+    BOOST_CHECK(wallet->GetScriptPubKeyManIDs() == ids_now);
+}
+
+BOOST_FIXTURE_TEST_CASE(new_address_of_a_scheme_before_activation, MainNetQuantumWalletSetup)
+{
+    const std::string refusal{"Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them"};
+    const CKeyingMaterial seed{Seed(0xe8)};
+    LOCK(wallet->cs_wallet);
+    BOOST_REQUIRE(wallet->CreateQuantumScriptPubKeyMans(SeedID(seed), seed, {{OutputType::QUANTUM, false, 9}, {OutputType::QUANTUM, true, 9}}, nullptr, CWallet::QuantumActivation::IF_NONE));
+    const std::set<uint256> ids{wallet->GetScriptPubKeyManIDs()};
+    for (const uint8_t scheme : {7, 9}) {
+        const auto refused{wallet->GetNewDestination(OutputType::QUANTUM, "", scheme)};
+        BOOST_REQUIRE(!refused);
+        BOOST_CHECK_EQUAL(util::ErrorString(refused).original, refusal);
+    }
+    // No descriptor of the other scheme was made for an address that is not given.
+    BOOST_CHECK(wallet->GetScriptPubKeyManIDs() == ids);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 } // namespace wallet

@@ -68,6 +68,8 @@ private Q_SLOTS:
     void on_recentRequestsView_doubleClicked(const QModelIndex &index);
     void recentRequestsView_selectionChanged(const QItemSelection &selected, const QItemSelection &deselected);
     void updateDisplayUnit();
+    /** Bells: show the list of signature schemes for a post-quantum address type, and hide it for the others. */
+    void updateSchemeList();
     void showMenu(const QPoint &point);
     void copyURI();
     void copyAddress();

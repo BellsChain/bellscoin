@@ -811,6 +811,10 @@ public:
     void MarkDestinationsDirty(const std::set<CTxDestination>& destinations) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     util::Result<CTxDestination> GetNewDestination(OutputType type, const std::string& label);
+    //! Bells: a new address of a post-quantum address type with the given scheme. If the address type
+    //! uses another scheme, the address comes from the descriptor of the given scheme, which is made
+    //! from the seed of the active one if the wallet does not have it yet (GetQuantumScriptPubKeyMan).
+    util::Result<CTxDestination> GetNewDestination(OutputType type, const std::string& label, uint8_t scheme_prefix);
     util::Result<CTxDestination> GetNewChangeDestination(OutputType type);
 
     bool IsMine(const CTxDestination& dest) const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);

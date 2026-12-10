@@ -40,6 +40,11 @@ std::string Normalized(std::string_view text)
 }
 } // namespace
 
+bilingual_str QuantumNotActiveError()
+{
+    return _("Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them");
+}
+
 std::string QuantumSchemeName(uint8_t scheme_prefix)
 {
     const pq::SchemeInfo* info{pq::SchemeFromPrefix(scheme_prefix)};

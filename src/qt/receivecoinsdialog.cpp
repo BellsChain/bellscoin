@@ -4,6 +4,9 @@
 
 #include <wallet/wallet.h>
 
+#include <outputtype.h>
+#include <pq/pq_scheme.h>
+
 #include <qt/receivecoinsdialog.h>
 #include <qt/forms/ui_receivecoinsdialog.h>
 
@@ -16,6 +19,7 @@
 #include <qt/walletmodel.h>
 
 #include <QAction>
+#include <QComboBox>
 #include <QCursor>
 #include <QMessageBox>
 #include <QScrollBar>
@@ -99,12 +103,23 @@ void ReceiveCoinsDialog::setModel(WalletModel *_model)
         if (model->wallet().taprootEnabled()) {
             add_address_type(OutputType::BECH32M, tr("Bech32m (Taproot)"), tr("Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited."));
         }
+        // Bells: the post-quantum address types, if the wallet has a descriptor in use for them.
+        if (model->wallet().getQuantumScheme(OutputType::QUANTUM)) {
+            add_address_type(OutputType::QUANTUM, tr("Post-quantum"), tr("Generates an address whose coins are spent with a post-quantum signature."));
+        }
+        if (model->wallet().getQuantumScheme(OutputType::QUANTUM_HYBRID)) {
+            add_address_type(OutputType::QUANTUM_HYBRID, tr("Post-quantum hybrid"), tr("Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together."));
+        }
+        connect(ui->addressType, qOverload<int>(&QComboBox::currentIndexChanged), this, &ReceiveCoinsDialog::updateSchemeList);
+        updateSchemeList();
 
         // Set the button to be enabled or disabled based on whether the wallet can give out new addresses.
         ui->receiveButton->setEnabled(model->wallet().canGetAddresses());
 
         // Enable/disable the receive button if the wallet is now able/unable to give out new addresses.
-        connect(model, &WalletModel::canGetAddressesChanged, [this] {
+        // Bells: with the dialog as the context, so that the connection ends with the dialog. Without
+        // it the signal reached a dialog that was destroyed before its wallet model.
+        connect(model, &WalletModel::canGetAddressesChanged, this, [this] {
             ui->receiveButton->setEnabled(model->wallet().canGetAddresses());
         });
     }
@@ -122,7 +137,25 @@ void ReceiveCoinsDialog::clear()
     ui->reqAmount->clear();
     ui->reqLabel->setText("");
     ui->reqMessage->setText("");
+    if (ui->schemeCombo->count() > 0) ui->schemeCombo->setCurrentIndex(0);
     updateDisplayUnit();
+}
+
+void ReceiveCoinsDialog::updateSchemeList()
+{
+    const OutputType address_type = (OutputType)ui->addressType->currentData().toInt();
+    const bool quantum{model && ui->addressType->count() > 0 && IsQuantumOutputType(address_type)};
+    ui->schemeCombo->clear();
+    ui->schemeCombo->setVisible(quantum);
+    if (!quantum) return;
+
+    // The first entry leaves the choice to the wallet; its data is not valid, the others carry the prefix of their scheme.
+    const std::optional<uint8_t> in_use{model->wallet().getQuantumScheme(address_type)};
+    const pq::SchemeInfo* const info{in_use ? pq::SchemeFromPrefix(*in_use) : nullptr};
+    ui->schemeCombo->addItem(info ? tr("Wallet default (%1)").arg(QString::fromLatin1(info->name)) : tr("Wallet default"), QVariant());
+    for (const pq::SchemeInfo* scheme : pq::kKnownSchemes) {
+        ui->schemeCombo->addItem(QString::fromLatin1(scheme->name), static_cast<int>(scheme->prefix));
+    }
 }
 
 void ReceiveCoinsDialog::reject()
@@ -152,7 +185,12 @@ void ReceiveCoinsDialog::on_receiveButton_clicked()
     QString label = ui->reqLabel->text();
     /* Generate new receiving address */
     const OutputType address_type = (OutputType)ui->addressType->currentData().toInt();
-    address = model->getAddressTableModel()->addRow(AddressTableModel::Receive, label, "", address_type);
+    // Bells: the scheme chosen for a post-quantum address type, if it is not left to the wallet.
+    std::optional<uint8_t> scheme;
+    if (IsQuantumOutputType(address_type) && ui->schemeCombo->currentData().isValid()) {
+        scheme = static_cast<uint8_t>(ui->schemeCombo->currentData().toInt());
+    }
+    address = model->getAddressTableModel()->addRow(AddressTableModel::Receive, label, "", address_type, scheme);
 
     switch(model->getAddressTableModel()->getEditStatus())
     {
@@ -175,11 +213,14 @@ void ReceiveCoinsDialog::on_receiveButton_clicked()
             tr("Could not unlock wallet."),
             QMessageBox::Ok, QMessageBox::Ok);
         break;
-    case AddressTableModel::EditStatus::KEY_GENERATION_FAILURE:
+    case AddressTableModel::EditStatus::KEY_GENERATION_FAILURE: {
+        // Bells: with what the wallet said, which names the reason for the post-quantum address types.
+        const QString reason{model->getAddressTableModel()->getLastError()};
         QMessageBox::critical(this, windowTitle(),
-            tr("Could not generate new %1 address").arg(QString::fromStdString(FormatOutputType(address_type))),
+            tr("Could not generate new %1 address").arg(QString::fromStdString(FormatOutputType(address_type))) + (reason.isEmpty() ? QString() : QStringLiteral("\n\n") + reason),
             QMessageBox::Ok, QMessageBox::Ok);
         break;
+    }
     // These aren't valid return values for our action
     case AddressTableModel::EditStatus::INVALID_ADDRESS:
     case AddressTableModel::EditStatus::DUPLICATE_ADDRESS:

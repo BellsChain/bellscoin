@@ -94,7 +94,12 @@ public:
     virtual std::string getWalletName() = 0;
 
     // Get a new address.
-    virtual util::Result<CTxDestination> getNewDestination(OutputType type, const std::string& label) = 0;
+    //! Bells: with a scheme (prefix of a PQ signature scheme) for a post-quantum address type, the address is of that scheme.
+    virtual util::Result<CTxDestination> getNewDestination(OutputType type, const std::string& label, std::optional<uint8_t> scheme = std::nullopt) = 0;
+
+    //! Bells: the scheme of the descriptor that gives the receiving addresses of a post-quantum
+    //! address type; nothing if the wallet has no such descriptor in use.
+    virtual std::optional<uint8_t> getQuantumScheme(OutputType type) = 0;
 
     //! Get public key.
     virtual bool getPubKey(const CScript& script, const CKeyID& address, CPubKey& pub_key) = 0;

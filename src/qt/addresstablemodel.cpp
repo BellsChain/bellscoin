@@ -8,6 +8,8 @@
 #include <qt/walletmodel.h>
 
 #include <key_io.h>
+#include <util/result.h>
+#include <util/translation.h>
 #include <wallet/types.h>
 #include <wallet/wallet.h>
 
@@ -339,12 +341,13 @@ void AddressTableModel::updateEntry(const QString &address,
     priv->updateEntry(address, label, isMine, purpose, status);
 }
 
-QString AddressTableModel::addRow(const QString &type, const QString &label, const QString &address, const OutputType address_type)
+QString AddressTableModel::addRow(const QString &type, const QString &label, const QString &address, const OutputType address_type, std::optional<uint8_t> scheme)
 {
     std::string strLabel = label.toStdString();
     std::string strAddress = address.toStdString();
 
     editStatus = OK;
+    m_last_error.clear();
 
     if(type == Send)
     {
@@ -369,7 +372,7 @@ QString AddressTableModel::addRow(const QString &type, const QString &label, con
     else if(type == Receive)
     {
         // Generate a new address to associate with given label
-        if (auto dest{walletModel->wallet().getNewDestination(address_type, strLabel)}) {
+        if (auto dest{walletModel->wallet().getNewDestination(address_type, strLabel, scheme)}) {
             strAddress = EncodeDestination(*dest);
         } else {
             WalletModel::UnlockContext ctx(walletModel->requestUnlock());
@@ -378,10 +381,11 @@ QString AddressTableModel::addRow(const QString &type, const QString &label, con
                 editStatus = WALLET_UNLOCK_FAILURE;
                 return QString();
             }
-            if (auto dest_retry{walletModel->wallet().getNewDestination(address_type, strLabel)}) {
+            if (auto dest_retry{walletModel->wallet().getNewDestination(address_type, strLabel, scheme)}) {
                 strAddress = EncodeDestination(*dest_retry);
             } else {
                 editStatus = KEY_GENERATION_FAILURE;
+                m_last_error = QString::fromStdString(util::ErrorString(dest_retry).translated);
                 return QString();
             }
         }
