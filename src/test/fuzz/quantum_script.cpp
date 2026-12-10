@@ -214,6 +214,21 @@ constexpr std::array<opcodetype, 34> COMMON_OPCODES{
     OP_IF, OP_NOTIF, OP_ELSE, OP_ENDIF, OP_VERIFY, OP_DUP, OP_2DUP, OP_DROP, OP_SWAP, OP_TUCK, OP_ROT, OP_SIZE,
     OP_EQUAL, OP_EQUALVERIFY, OP_SHA256, OP_HASH256, OP_TOALTSTACK, OP_FROMALTSTACK, OP_NOT, OP_ADD, OP_0, OP_1};
 
+/** The opcodes at both sides of each border between the reserved opcodes and the others. One value
+ *  of 256 gives the fuzzer nothing to find it by, so they are offered by name. */
+constexpr std::array<uint8_t, 37> BORDER_OPCODES{
+    79, 80, 81, 97, 98, 99, 125, 126, 127, 129, 130, 131, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143,
+    148, 149, 153, 154, 185, 186, 187, 203, 204, 205, 239, 240, 241, 254, 255};
+
+/** A number that depends on every byte of the input. For choices that the fuzzer has nothing to
+ *  steer by, and that would all fall on the first value when the input has run out. */
+uint64_t NumberOf(FuzzBufferType buffer)
+{
+    uint64_t number{0xcbf29ce484222325};
+    for (const uint8_t byte : buffer) number = (number ^ byte) * 0x100000001b3;
+    return number;
+}
+
 void FlipBit(FuzzedDataProvider& provider, Bytes& data)
 {
     if (data.empty()) return;
@@ -238,6 +253,7 @@ FUZZ_TARGET(quantum_script, .init = initialize_quantum_script)
             provider,
             [&] { script << static_cast<opcodetype>(provider.ConsumeIntegral<uint8_t>()); },
             [&] { script << provider.PickValueInArray(COMMON_OPCODES); },
+            [&] { script << static_cast<opcodetype>(provider.PickValueInArray(BORDER_OPCODES)); },
             [&] { script << PickValue(provider, g_keys).pubkey; },
             [&] {
                 Bytes key{PickValue(provider, g_keys).pubkey};
@@ -347,7 +363,7 @@ FUZZ_TARGET(quantum_script, .init = initialize_quantum_script)
 // The script forms that the signing code of the node knows, with any of the keys, signed for any
 // transaction with a part of the keys: the code says that it is done exactly when it holds enough
 // keys, the spend is then valid for blocks and for relay, and it is no longer valid with one bit
-// of a signature changed. A spend that is not done is not valid.
+// of a signature changed (three places are tried). A spend that is not done is not valid.
 FUZZ_TARGET(quantum_script_sign, .init = initialize_quantum_script)
 {
     SeedRandomStateForTest(SeedRand::ZEROS);
@@ -398,9 +414,18 @@ FUZZ_TARGET(quantum_script_sign, .init = initialize_quantum_script)
     assert(spend.Verify(CONSENSUS_FLAGS) == SCRIPT_ERR_OK);
     assert(spend.Verify(STANDARD_SCRIPT_VERIFY_FLAGS) == SCRIPT_ERR_OK);
 
-    // One bit of one signature
-    Bytes& sig{stack[provider.ConsumeIntegralInRange<size_t>(multisig ? 1 : 0, stack.size() - 2)]};
-    assert(!sig.empty());
-    FlipBit(provider, sig);
-    assert(spend.Verify(CONSENSUS_FLAGS) != SCRIPT_ERR_OK);
+    // One bit of one signature, three times. The places come from the whole input, so that they
+    // spread over all bits of all signatures.
+    const std::vector<Bytes> signed_stack{stack};
+    const size_t first_sig{multisig ? 1U : 0U};
+    uint64_t number{NumberOf(buffer)};
+    for (int round = 0; round < 3; ++round) {
+        stack = signed_stack;
+        Bytes& sig{stack[first_sig + (number >> 33) % required]};
+        assert(!sig.empty());
+        number = number * 6364136223846793005 + 1442695040888963407;
+        const size_t bit{static_cast<size_t>((number >> 20) % (sig.size() * 8))};
+        sig[bit / 8] ^= static_cast<unsigned char>(1 << (bit % 8));
+        assert(spend.Verify(CONSENSUS_FLAGS) != SCRIPT_ERR_OK);
+    }
 }
