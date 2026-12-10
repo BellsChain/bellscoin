@@ -154,7 +154,12 @@ class ReorgsRestoreTest(BitcoinTestFramework):
         self.connect_nodes(0, 2)
 
         # Send a tx to be unconfirmed later
+        # Bells: with the small coins of this chain the wallet may pay it with the coin that the
+        # conflicting transactions spend below, so that coin is kept out of the selection.
+        coin_for_conflict = {"txid": txid_conflict_from, "vout": next(tx_out["vout"] for tx_out in self.nodes[0].gettransaction(txid_conflict_from)["details"] if tx_out["amount"] == Decimal("10"))}
+        self.nodes[0].lockunspent(False, [coin_for_conflict])
         txid = self.nodes[0].sendtoaddress(self.nodes[0].getnewaddress(), Decimal("10"))
+        self.nodes[0].lockunspent(True, [coin_for_conflict])
         tx = self.nodes[0].gettransaction(txid)
         self.generate(self.nodes[0], 4, sync_fun=self.no_op)
         self.sync_blocks([self.nodes[0], self.nodes[2]])
