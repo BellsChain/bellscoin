@@ -388,6 +388,7 @@ static const CRPCConvertParam vRPCConvertParams[] =
     { "verifymessage", 2, "message", ParamFormat::STRING },
     { "getnewaddress", 0, "label", ParamFormat::STRING },
     { "getnewaddress", 1, "address_type", ParamFormat::STRING },
+    { "getnewaddress", 2, "scheme", ParamFormat::STRING },
     { "backupwallet", 0, "destination", ParamFormat::STRING },
     { "echoipc", 0, "arg", ParamFormat::STRING },
     { "encryptwallet", 0, "passphrase", ParamFormat::STRING },

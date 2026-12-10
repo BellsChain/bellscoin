@@ -315,6 +315,7 @@ BASE_SCRIPTS = [
     'wallet_importdescriptors.py',
     'wallet_quantum_descriptors.py',
     'wallet_quantum_create.py',
+    'wallet_quantum_schemes.py',
     'wallet_crosschain.py',
     'mining_basic.py',
     'p2p_mutated_blocks.py',

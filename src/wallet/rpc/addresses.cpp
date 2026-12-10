@@ -28,6 +28,7 @@ RPCMethod getnewaddress()
                 {
                     {"label", RPCArg::Type::STR, RPCArg::Default{""}, "The label name for the address to be linked to. It can also be set to the empty string \"\" to represent the default label. The label does not need to exist, it will be created if there is no label by the given name."},
                     {"address_type", RPCArg::Type::STR, RPCArg::DefaultHint{"set by -addresstype"}, "The address type to use. Options are " + FormatAllOutputTypes() + "."},
+                    {"scheme", RPCArg::Type::STR, RPCArg::DefaultHint{"the scheme of the address type in this wallet, see setquantumscheme"}, "For the address types \"quantum\" and \"quantum-hybrid\": the signature scheme of the address. " + HELP_QUANTUM_SCHEME},
                 },
                 RPCResult{
                     RPCResult::Type::STR, "address", "The new bells address"
@@ -59,6 +60,20 @@ RPCMethod getnewaddress()
         output_type = parsed.value();
     }
 
+    // Bells: a PQ address in a scheme that is asked for
+    if (!request.params[2].isNull()) {
+        if (!IsQuantumOutputType(output_type)) {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "'scheme' is used for the address types quantum and quantum-hybrid only");
+        }
+        DescriptorScriptPubKeyMan& spkm{EnsureQuantumScriptPubKeyMan(*pwallet, output_type, /*internal=*/false, ParseQuantumSchemeParam(request.params[2]))};
+        auto scheme_dest{spkm.GetNewDestination(output_type)};
+        if (!scheme_dest) {
+            throw JSONRPCError(RPC_WALLET_KEYPOOL_RAN_OUT, util::ErrorString(scheme_dest).original);
+        }
+        pwallet->SetAddressBook(*scheme_dest, label, AddressPurpose::RECEIVE);
+        return EncodeDestination(*scheme_dest);
+    }
+
     auto op_dest = pwallet->GetNewDestination(output_type, label);
     if (!op_dest) {
         throw JSONRPCError(RPC_WALLET_KEYPOOL_RAN_OUT, util::ErrorString(op_dest).original);
@@ -77,6 +92,7 @@ RPCMethod getrawchangeaddress()
                 "This is for use with raw transactions, NOT normal use.\n",
                 {
                     {"address_type", RPCArg::Type::STR, RPCArg::DefaultHint{"set by -changetype"}, "The address type to use. Options are " + FormatAllOutputTypes() + "."},
+                    {"scheme", RPCArg::Type::STR, RPCArg::DefaultHint{"the scheme of the address type in this wallet, see setquantumscheme"}, "For the address types \"quantum\" and \"quantum-hybrid\": the signature scheme of the address. " + HELP_QUANTUM_SCHEME},
                 },
                 RPCResult{
                     RPCResult::Type::STR, "address", "The address"
@@ -103,6 +119,19 @@ RPCMethod getrawchangeaddress()
             throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, strprintf("Unknown address type '%s'", request.params[0].get_str()));
         }
         output_type = parsed.value();
+    }
+
+    // Bells: a PQ address in a scheme that is asked for
+    if (!request.params[1].isNull()) {
+        if (!IsQuantumOutputType(output_type)) {
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "'scheme' is used for the address types quantum and quantum-hybrid only");
+        }
+        DescriptorScriptPubKeyMan& spkm{EnsureQuantumScriptPubKeyMan(*pwallet, output_type, /*internal=*/true, ParseQuantumSchemeParam(request.params[1]))};
+        auto scheme_dest{spkm.GetNewDestination(output_type)};
+        if (!scheme_dest) {
+            throw JSONRPCError(RPC_WALLET_KEYPOOL_RAN_OUT, util::ErrorString(scheme_dest).original);
+        }
+        return EncodeDestination(*scheme_dest);
     }
 
     auto op_dest = pwallet->GetNewChangeDestination(output_type);

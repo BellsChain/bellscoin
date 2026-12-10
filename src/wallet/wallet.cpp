@@ -4744,6 +4744,51 @@ std::vector<CWallet::QuantumDescriptorKind> CWallet::GetActiveQuantumTypes() con
     return kinds;
 }
 
+util::Result<DescriptorScriptPubKeyMan*> CWallet::GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create)
+{
+    AssertLockHeld(cs_wallet);
+    Assert(IsQuantumOutputType(type));
+    auto* active{dynamic_cast<DescriptorScriptPubKeyMan*>(GetScriptPubKeyMan(type, internal))};
+    if (!active) {
+        return util::Error{strprintf(_("Error: No %s addresses available."), FormatOutputType(type))};
+    }
+    const std::optional<uint8_t> active_scheme{active->GetQuantumScheme()};
+    if (active_scheme == scheme_prefix) return active;
+
+    // Another scheme: the same descriptor with the other scheme number. The active one tells the
+    // seed and the HD key, and must be of the form that the wallet makes.
+    const bool hybrid{type == OutputType::QUANTUM_HYBRID};
+    const std::set<uint256> seed_ids{active->GetQuantumSeedIDs()};
+    std::set<CPubKey> pubkeys;
+    std::set<CExtPubKey> xpubs;
+    WITH_LOCK(active->cs_desc_man, active->GetWalletDescriptor().descriptor->GetPubKeys(pubkeys, xpubs));
+    const bool own_form{active_scheme && seed_ids.size() == 1 && xpubs.size() == (hybrid ? 1U : 0U) &&
+                        GetDescriptorScriptPubKeyMan(GenerateQuantumWalletDescriptor(*seed_ids.begin(), *active_scheme, type, internal, hybrid ? &*xpubs.begin() : nullptr)) == active};
+    if (!own_form) {
+        return util::Error{Untranslated(strprintf("The active %s descriptor of the address type %s is not one that the wallet made, so a descriptor of another scheme cannot be derived from it",
+                                                  internal ? "change" : "receive", FormatOutputType(type)))};
+    }
+    const uint256 seed_id{*seed_ids.begin()};
+    if (DescriptorScriptPubKeyMan* existing{GetDescriptorScriptPubKeyMan(GenerateQuantumWalletDescriptor(seed_id, scheme_prefix, type, internal, hybrid ? &*xpubs.begin() : nullptr))}) {
+        return existing;
+    }
+    if (!create) return nullptr;
+
+    const std::optional<CKeyingMaterial> seed{GetQuantumSeed(seed_id)};
+    if (!seed) {
+        return util::Error{Untranslated("The wallet is locked: the keys of a new PQ descriptor cannot be derived")};
+    }
+    std::optional<CExtKey> hd_key;
+    if (hybrid) {
+        hd_key = GetExtKey(*xpubs.begin());
+        if (!hd_key) return util::Error{Untranslated("The private key of the HD key of the active descriptor is not known")};
+    }
+    const auto created{CreateQuantumScriptPubKeyMans(seed_id, *seed, {{type, internal, scheme_prefix}}, hd_key ? &*hd_key : nullptr, QuantumActivation::NO)};
+    if (!created) return util::Error{util::ErrorString(created)};
+    CHECK_NONFATAL(created->size() == 1);
+    return &created->front().get();
+}
+
 void CWallet::RenewQuantumDescriptors(const std::vector<QuantumDescriptorKind>& kinds)
 {
     AssertLockHeld(cs_wallet);

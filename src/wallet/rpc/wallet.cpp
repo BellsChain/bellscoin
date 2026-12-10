@@ -74,6 +74,16 @@ static RPCMethod getwalletinfo()
                         {
                             {RPCResult::Type::STR, "flag", "The name of the flag"},
                         }},
+                        {RPCResult::Type::ARR, "quantum", "The post-quantum address types that the wallet gives addresses of",
+                        {
+                            {RPCResult::Type::OBJ, "", "",
+                            {
+                                {RPCResult::Type::STR, "address_type", "The address type"},
+                                {RPCResult::Type::BOOL, "internal", "Whether these are change addresses"},
+                                {RPCResult::Type::STR, "scheme", /*optional=*/true, "The signature scheme of the addresses, if the descriptor has keys of one scheme"},
+                                {RPCResult::Type::STR_HEX, "seedid", /*optional=*/true, "The id of the seed of the keys, if the wallet has one seed for them"},
+                            }},
+                        }},
                         RESULT_LAST_PROCESSED_BLOCK,
                     }},
                 },
@@ -138,6 +148,22 @@ static RPCMethod getwalletinfo()
         }
     }
     obj.pushKV("flags", flags);
+
+    // Bells: the PQ address types in use
+    UniValue quantum{UniValue::VARR};
+    for (const OutputType type : QUANTUM_OUTPUT_TYPES) {
+        for (const bool internal : {false, true}) {
+            const auto* spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(pwallet->GetScriptPubKeyMan(type, internal))};
+            if (!spkm) continue;
+            UniValue entry{UniValue::VOBJ};
+            entry.pushKV("address_type", FormatOutputType(type));
+            entry.pushKV("internal", internal);
+            if (const auto scheme{spkm->GetQuantumScheme()}) entry.pushKV("scheme", QuantumSchemeName(*scheme));
+            if (const std::set<uint256> seed_ids{spkm->GetQuantumSeedIDs()}; seed_ids.size() == 1) entry.pushKV("seedid", seed_ids.begin()->ToString());
+            quantum.push_back(std::move(entry));
+        }
+    }
+    obj.pushKV("quantum", std::move(quantum));
 
     AppendLastProcessedBlock(obj, *pwallet);
     return obj;
@@ -754,12 +780,7 @@ static UniValue CreateQuantumWalletDescriptors(CWallet& wallet, OutputType type,
 
     // The scheme: as asked for, or the one this address type already uses, or the default.
     std::optional<uint8_t> scheme;
-    if (!options["scheme"].isNull()) {
-        scheme = ParseQuantumScheme(options["scheme"].get_str());
-        if (!scheme) {
-            throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("Unknown PQ scheme '%s'. Options are %s", options["scheme"].get_str(), FormatAllQuantumSchemes()));
-        }
-    }
+    if (!options["scheme"].isNull()) scheme = ParseQuantumSchemeParam(options["scheme"]);
     for (const bool internal : {false, true}) {
         if (!scheme) scheme = wallet.GetActiveQuantumScheme(type, internal);
     }
@@ -843,6 +864,93 @@ static UniValue CreateQuantumWalletDescriptors(CWallet& wallet, OutputType type,
     out.pushKV("seedid", seed_id.ToString());
     out.pushKV("seed_created", seed_created);
     return out;
+}
+
+static RPCMethod setquantumscheme()
+{
+    return RPCMethod{"setquantumscheme",
+        "Sets the signature scheme of the addresses that the wallet gives for a post-quantum address type.\n"
+        "The descriptors of the scheme, for receiving and for change, become the active descriptors of the address type. "
+        "They come from the same seed as the descriptors in use until now; those are kept, and addresses given before stay valid. "
+        "The address type must have a descriptor already, see createwalletdescriptor."
+        + HELP_REQUIRING_PASSPHRASE,
+        {
+            {"scheme", RPCArg::Type::STR, RPCArg::Optional::NO, "The signature scheme. " + HELP_QUANTUM_SCHEME},
+            {"address_type", RPCArg::Type::STR, RPCArg::DefaultHint{"every post-quantum address type that the wallet gives addresses of"}, "The address type, \"quantum\" or \"quantum-hybrid\""},
+        },
+        RPCResult{
+            RPCResult::Type::ARR, "", "The descriptors that give the addresses now",
+            {
+                {RPCResult::Type::OBJ, "", "",
+                {
+                    {RPCResult::Type::STR, "address_type", "The address type"},
+                    {RPCResult::Type::BOOL, "internal", "Whether the descriptor gives change addresses"},
+                    {RPCResult::Type::STR, "scheme", "The signature scheme"},
+                    {RPCResult::Type::STR, "desc", "The descriptor, without private data"},
+                    {RPCResult::Type::BOOL, "changed", "Whether another descriptor gave these addresses before the call"},
+                }},
+            },
+        },
+        RPCExamples{
+            HelpExampleCli("setquantumscheme", "falcon-512")
+            + HelpExampleRpc("setquantumscheme", "\"falcon-512\", \"quantum\"")
+        },
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
+        {
+            std::shared_ptr<CWallet> const pwallet = GetWalletForJSONRPCRequest(request);
+            if (!pwallet) return UniValue::VNULL;
+
+            const uint8_t scheme{ParseQuantumSchemeParam(request.params[0])};
+            std::vector<OutputType> types;
+            if (request.params[1].isNull()) {
+                types.assign(QUANTUM_OUTPUT_TYPES.begin(), QUANTUM_OUTPUT_TYPES.end());
+            } else {
+                const std::optional<OutputType> type{ParseOutputType(request.params[1].get_str())};
+                if (!type) {
+                    throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, strprintf("Unknown address type '%s'", request.params[1].get_str()));
+                }
+                if (!IsQuantumOutputType(*type)) {
+                    throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("'%s' is not a post-quantum address type", request.params[1].get_str()));
+                }
+                types.push_back(*type);
+            }
+
+            LOCK(pwallet->cs_wallet);
+            std::vector<std::pair<OutputType, bool>> sides;
+            for (const OutputType type : types) {
+                for (const bool internal : {false, true}) {
+                    if (pwallet->GetScriptPubKeyMan(type, internal)) sides.emplace_back(type, internal);
+                }
+            }
+            if (sides.empty()) {
+                throw JSONRPCError(RPC_WALLET_ERROR, request.params[1].isNull() ? "The wallet has no active descriptor of a post-quantum address type. Create one with createwalletdescriptor"
+                                                                               : strprintf("The wallet has no active descriptor of the address type %s. Create one with createwalletdescriptor", FormatOutputType(types.front())));
+            }
+
+            // All descriptors first, so that nothing is switched when one of them cannot be had.
+            std::vector<DescriptorScriptPubKeyMan*> spkms;
+            for (const auto& [type, internal] : sides) {
+                spkms.push_back(&EnsureQuantumScriptPubKeyMan(*pwallet, type, internal, scheme));
+            }
+            UniValue result{UniValue::VARR};
+            for (size_t i{0}; i < sides.size(); ++i) {
+                const auto& [type, internal]{sides[i]};
+                const bool changed{pwallet->GetScriptPubKeyMan(type, internal) != spkms[i]};
+                if (changed) pwallet->AddActiveScriptPubKeyMan(spkms[i]->GetID(), type, internal);
+                std::string desc_str;
+                const bool ok{spkms[i]->GetDescriptorString(desc_str, /*priv=*/false)};
+                CHECK_NONFATAL(ok);
+                UniValue entry{UniValue::VOBJ};
+                entry.pushKV("address_type", FormatOutputType(type));
+                entry.pushKV("internal", internal);
+                entry.pushKV("scheme", QuantumSchemeName(scheme));
+                entry.pushKV("desc", desc_str);
+                entry.pushKV("changed", changed);
+                result.push_back(std::move(entry));
+            }
+            return result;
+        },
+    };
 }
 
 static RPCMethod createwalletdescriptor()
@@ -1272,6 +1380,7 @@ std::span<const CRPCCommand> GetWalletRPCCommands()
         {"wallet", &psbtbumpfee},
         {"wallet", &createwallet},
         {"wallet", &createwalletdescriptor},
+        {"wallet", &setquantumscheme},
         {"wallet", &derivehdkey},
         {"wallet", &restorewallet},
         {"wallet", &encryptwallet},

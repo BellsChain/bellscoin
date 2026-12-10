@@ -1148,6 +1148,14 @@ public:
      */
     util::Result<std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>>> CreateQuantumScriptPubKeyMans(const uint256& seed_id, const CKeyingMaterial& seed, const std::vector<QuantumDescriptorKind>& kinds, const CExtKey* master_key, QuantumActivation activation) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     /**
+     * Bells: the descriptor that gives the addresses of a PQ address type in a given scheme. That
+     * is the active descriptor if it is of the scheme. Else it is the descriptor of the scheme
+     * from the seed (and, for quantum-hybrid, the HD key) of the active one, which must be a
+     * descriptor that the wallet made. If the wallet does not have it: with create it is made,
+     * which needs an unlocked wallet, and is not made active; without create the result is null.
+     */
+    util::Result<DescriptorScriptPubKeyMan*> GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
      * Bells: give the listed PQ address types descriptors of a new seed, and make these active.
      * Used when a wallet that is not blank is encrypted: the seed it had was stored unencrypted
      * until then. The descriptors of the old seed stay in the wallet. quantum-hybrid needs the wallet to have

@@ -342,7 +342,10 @@ of the signature scheme: 7 Falcon-512, 8 Falcon-1024, 9 ML-DSA-44, 10 ML-DSA-65,
 `"ml-dsa-44"`). CHANGE is 0 for receiving and 1 for change. The first
 descriptor of an address type is the one that gives its addresses
 (`getnewaddress "" quantum`); descriptors of other schemes can be added from
-the same seed. When a wallet is encrypted, its post-quantum address types get
+the same seed. `getnewaddress "" quantum falcon-512` gives one address of
+another scheme, and `setquantumscheme falcon-512` makes that scheme the one of
+the address type; both create the descriptor of the scheme if the wallet does
+not have it. `getwalletinfo` lists the schemes in use under `quantum`. When a wallet is encrypted, its post-quantum address types get
 a new seed and new descriptors, as the other address types get a new HD key.
 A blank wallet keeps the keys it has.
 

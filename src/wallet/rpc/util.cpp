@@ -9,6 +9,7 @@
 #include <util/any.h>
 #include <util/translation.h>
 #include <wallet/context.h>
+#include <wallet/quantum.h>
 #include <wallet/wallet.h>
 
 #include <optional>
@@ -80,6 +81,35 @@ std::shared_ptr<CWallet> GetWalletForJSONRPCRequest(const JSONRPCRequest& reques
     }
     throw JSONRPCError(RPC_WALLET_NOT_SPECIFIED,
         "Multiple wallets are loaded. Please select which wallet to use by requesting the RPC through the /wallet/<walletname> URI path.");
+}
+
+const std::string HELP_QUANTUM_SCHEME{"Options are " + FormatAllQuantumSchemes() + ". A scheme that the address type does not use yet gets its own descriptor, "
+                                      "from the same seed: the wallet must be unlocked for that, and it takes time for the Falcon schemes, "
+                                      "because the keys of the key pool are derived at once."};
+
+uint8_t ParseQuantumSchemeParam(const UniValue& value)
+{
+    const std::optional<uint8_t> scheme{ParseQuantumScheme(value.get_str())};
+    if (!scheme) {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, strprintf("Unknown PQ scheme '%s'. Options are %s", value.get_str(), FormatAllQuantumSchemes()));
+    }
+    return *scheme;
+}
+
+DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputType type, bool internal, uint8_t scheme_prefix)
+{
+    AssertLockHeld(wallet.cs_wallet);
+    if (!wallet.GetScriptPubKeyMan(type, internal)) {
+        throw JSONRPCError(RPC_WALLET_KEYPOOL_RAN_OUT, strprintf("Error: No %s addresses available.", FormatOutputType(type)));
+    }
+    const auto found{wallet.GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/false)};
+    if (!found) throw JSONRPCError(RPC_WALLET_ERROR, util::ErrorString(found).original);
+    if (*found) return **found;
+    // It must be made, with keys from the seed.
+    EnsureWalletIsUnlocked(wallet);
+    const auto made{wallet.GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/true)};
+    if (!made) throw JSONRPCError(RPC_WALLET_ERROR, util::ErrorString(made).original);
+    return *CHECK_NONFATAL(*made);
 }
 
 void EnsureWalletIsUnlocked(const CWallet& wallet)

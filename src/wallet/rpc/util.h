@@ -46,6 +46,13 @@ std::optional<std::string> GetWalletNameFromJSONRPCRequest(const JSONRPCRequest&
 std::string EnsureUniqueWalletName(const JSONRPCRequest& request, std::optional<std::string_view> wallet_name);
 
 void EnsureWalletIsUnlocked(const CWallet&);
+//! Bells: the prefix byte of the PQ scheme that an RPC argument names. Throws for an unknown one.
+uint8_t ParseQuantumSchemeParam(const UniValue& value);
+//! Bells: the descriptor that gives the addresses of a PQ address type in a scheme, made if the wallet
+//! does not have it yet (see CWallet::GetQuantumScriptPubKeyMan). Throws the RPC error otherwise.
+DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputType type, bool internal, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet);
+//! Bells: the sentence of the help texts about what a scheme argument costs.
+extern const std::string HELP_QUANTUM_SCHEME;
 WalletContext& EnsureWalletContext(const std::any& context);
 
 bool GetAvoidReuseFlag(const CWallet& wallet, const UniValue& param);

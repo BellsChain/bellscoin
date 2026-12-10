@@ -167,9 +167,9 @@ class HelpRpcTest(BitcoinTestFramework):
                     raise AssertionError(f"HelpExampleRpc for '{call}' is not valid JSON: {payload!r}\n{e}")
 
     def wallet_help(self):
-        assert 'getnewaddress ( "label" "address_type" )' in self.nodes[0].help('getnewaddress')
+        assert 'getnewaddress ( "label" "address_type" "scheme" )' in self.nodes[0].help('getnewaddress')
         self.restart_node(0, extra_args=['-nowallet=1'])
-        assert 'getnewaddress ( "label" "address_type" )' in self.nodes[0].help('getnewaddress')
+        assert 'getnewaddress ( "label" "address_type" "scheme" )' in self.nodes[0].help('getnewaddress')
 
 if __name__ == '__main__':
     HelpRpcTest(__file__).main()
