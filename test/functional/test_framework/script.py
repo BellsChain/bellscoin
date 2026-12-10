@@ -1006,6 +1006,15 @@ def QuantumSignatureHash(script_code, txTo, input_index, hash_type, spent_utxos)
     msg += hash_type.to_bytes(4, "little")
     return sha512(msg)
 
+QUANTUM_MESSAGE_TAG = b"Bells/QuantumMessage/v1"
+
+def QuantumMessageHash(message):
+    """What OP_CHECKSIGFROMSTACK checks a signature of in a PQ script. A key of a
+    PQ scheme signs these 64 bytes, an ECDSA or a Schnorr key their SHA256
+    (QuantumECMessage). The signature has no hash type byte."""
+    tag_hash = hashlib.sha512(QUANTUM_MESSAGE_TAG).digest()
+    return hashlib.sha512(tag_hash + tag_hash + message).digest()
+
 def QuantumECMessage(sighash):
     """What an ECDSA or a Schnorr key signs in a PQ script."""
     assert_equal(len(sighash), 64)

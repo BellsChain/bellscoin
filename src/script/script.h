@@ -553,6 +553,13 @@ public:
     unsigned int GetSigOpCount(bool fAccurate, bool count_csfs = false) const;
 
     /**
+     * Bells: the signature operations of the script of a PQ output: those of
+     * GetSigOpCount(true), and every OP_CHECKSIGFROMSTACK. OP_CHECKSIGFROMSTACKVERIFY
+     * does nothing in such a script and is not counted.
+     */
+    unsigned int GetQuantumSigOpCount() const;
+
+    /**
      * Accurately count sigOps, including sigOps in
      * pay-to-script-hash transactions:
      */

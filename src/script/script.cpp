@@ -185,6 +185,19 @@ unsigned int CScript::GetSigOpCount(bool fAccurate, bool count_csfs) const
     return n;
 }
 
+unsigned int CScript::GetQuantumSigOpCount() const
+{
+    unsigned int n{GetSigOpCount(/*fAccurate=*/true)};
+    const_iterator pc = begin();
+    while (pc < end()) {
+        opcodetype opcode;
+        // As GetSigOpCount does, stop where the script cannot be read.
+        if (!GetOp(pc, opcode)) break;
+        if (opcode == OP_CHECKSIGFROMSTACK) n++;
+    }
+    return n;
+}
+
 unsigned int CScript::GetSigOpCount(const CScript& scriptSig, bool count_csfs) const
 {
     if (!IsPayToScriptHash())

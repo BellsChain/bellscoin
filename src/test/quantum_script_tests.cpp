@@ -232,10 +232,26 @@ CScript ScriptOfSize(size_t size)
 
 bool IsReserved(int opcode)
 {
-    // OP_CAT (126) and OP_SHA512 (240) are opcodes of a PQ script.
+    // OP_CAT (126), OP_CHECKSIGFROMSTACK (204) and OP_SHA512 (240) are opcodes of a PQ script.
     return opcode == 80 || opcode == 98 || (opcode >= 127 && opcode <= 129) || (opcode >= 131 && opcode <= 134) ||
            (opcode >= 137 && opcode <= 138) || (opcode >= 141 && opcode <= 142) || (opcode >= 149 && opcode <= 153) ||
-           opcode == 186 || (opcode >= 187 && opcode <= 239) || (opcode >= 241 && opcode <= 254);
+           opcode == 186 || (opcode >= 187 && opcode <= 203) || (opcode >= 205 && opcode <= 239) || (opcode >= 241 && opcode <= 254);
+}
+
+/** A signature of a message for OP_CHECKSIGFROMSTACK in a PQ script: no hash type byte. */
+Bytes SignMessage(const TestKey& key, const Bytes& message)
+{
+    const uint512 hash{QuantumMessageHash(message)};
+    Bytes sig;
+    if (key.info) {
+        BOOST_REQUIRE(pq::Sign(*key.info, std::span<const unsigned char>{hash.begin(), hash.size()}, key.pq_secret, sig));
+    } else if (key.schnorr) {
+        sig.resize(64);
+        BOOST_REQUIRE(key.ec_key.SignSchnorr(QuantumECMessage(hash), sig, /*merkle_root=*/nullptr, uint256::ONE));
+    } else {
+        BOOST_REQUIRE(key.ec_key.Sign(QuantumECMessage(hash), sig));
+    }
+    return sig;
 }
 
 } // namespace
@@ -615,7 +631,7 @@ BOOST_AUTO_TEST_CASE(reserved_opcodes)
             }
         }
     }
-    BOOST_CHECK_EQUAL(reserved, 86);
+    BOOST_CHECK_EQUAL(reserved, 85);
 
     // The first of the two decides: a reserved opcode, or a script that cannot be read.
     const Bytes reserved_first{OP_RESERVED, OP_PUSHDATA1, 0x05};
@@ -633,8 +649,8 @@ BOOST_AUTO_TEST_CASE(reserved_opcodes)
         CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OK);
     }
 
-    // OP_INTERNALKEY and OP_CHECKSIGFROMSTACK are among them, also with the flags that enable them in tapscript.
-    for (const opcodetype opcode : {OP_INTERNALKEY, OP_CHECKSIGFROMSTACK}) {
+    // OP_INTERNALKEY and OP_CHECKSIGADD are among them, also with the flags that enable the opcodes of tapscript.
+    for (const opcodetype opcode : {OP_INTERNALKEY, OP_CHECKSIGADD}) {
         const Case c{CScript() << opcode << OP_0};
         CHECK_RESULT(c.Run({}, CONSENSUS_FLAGS | SCRIPT_VERIFY_INTERNALKEY | SCRIPT_VERIFY_CHECKSIGFROMSTACK | SCRIPT_VERIFY_OP_CAT), SCRIPT_ERR_OK);
     }
@@ -781,6 +797,237 @@ BOOST_AUTO_TEST_CASE(op_sha512)
     // A witness v0 script: an opcode without a meaning, as before; no error where it does not run
     CHECK_RESULT(Case(CScript() << abc << OP_SHA512 << of_abc << OP_EQUAL, OP_0).Run({}), SCRIPT_ERR_BAD_OPCODE);
     CHECK_RESULT(Case(unused, OP_0).Run({}), SCRIPT_ERR_OK);
+}
+
+BOOST_AUTO_TEST_CASE(op_checksigfromstack)
+{
+    BOOST_CHECK_EQUAL(static_cast<int>(OP_CHECKSIGFROMSTACK), 204);
+    const script_verify_flags relay{STANDARD_SCRIPT_VERIFY_FLAGS};
+    const Bytes message{'A', ' ', 'w', 'i', 'n', 's'};
+    const Bytes other{'B', ' ', 'w', 'i', 'n', 's'};
+
+    // What is signed: SHA-512 of the tag hash twice and the message. Fixed values, so that a
+    // change of the tag or of the construction cannot pass with the signing helper of the test.
+    {
+        const std::string tag{"Bells/QuantumMessage/v1"};
+        Bytes tag_hash(64);
+        CSHA512().Write(UCharCast(tag.data()), tag.size()).Finalize(tag_hash.data());
+        uint512 expected;
+        CSHA512().Write(tag_hash.data(), 64).Write(tag_hash.data(), 64).Write(message.data(), message.size()).Finalize(expected.begin());
+        BOOST_CHECK(QuantumMessageHash(message) == expected);
+        uint512 of_nothing;
+        CSHA512().Write(tag_hash.data(), 64).Write(tag_hash.data(), 64).Finalize(of_nothing.begin());
+        BOOST_CHECK(QuantumMessageHash({}) == of_nothing);
+        BOOST_CHECK(QuantumMessageHash(message) != QuantumMessageHash(other));
+    }
+
+    // <signature> <message> <key> OP_CHECKSIGFROMSTACK, for each of the seven kinds of key
+    for (const TestKey& key : keys) {
+        BOOST_TEST_CONTEXT(key.name) {
+            const Case c{CScript() << key.pubkey << OP_CHECKSIGFROMSTACK};
+            const Bytes sig{SignMessage(key, message)};
+            CHECK_RESULT(c.Run({sig, message}), SCRIPT_ERR_OK);
+            CHECK_RESULT(c.Run({sig, message}, relay), SCRIPT_ERR_OK);
+            // The three items are taken and one is left
+            const Case depth{CScript() << key.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY << OP_DEPTH << OP_1 << OP_EQUALVERIFY << Bytes{0x07} << OP_EQUAL};
+            CHECK_RESULT(depth.Run({Bytes{0x07}, sig, message}), SCRIPT_ERR_OK);
+
+            // Another message, another key, a changed signature: the script fails
+            CHECK_RESULT(c.Run({sig, other}), SCRIPT_ERR_SIG_NULLFAIL);
+            CHECK_RESULT(c.Run({sig, Bytes{}}), SCRIPT_ERR_SIG_NULLFAIL);
+            Bytes longer{message};
+            longer.push_back(0x00);
+            CHECK_RESULT(c.Run({sig, longer}), SCRIPT_ERR_SIG_NULLFAIL);
+            Bytes changed{sig};
+            changed[changed.size() / 2] ^= 0x01;
+            CHECK_RESULT(c.Run({changed, message}), SCRIPT_ERR_SIG_NULLFAIL);
+            Bytes shorter{sig};
+            shorter.pop_back();
+            CHECK_RESULT(c.Run({shorter, message}), SCRIPT_ERR_SIG_NULLFAIL);
+            // No hash type byte: with one the signature is not valid
+            CHECK_RESULT(c.Run({WithHashType(sig), message}), SCRIPT_ERR_SIG_NULLFAIL);
+            // The empty signature leaves false and the script goes on
+            CHECK_RESULT(c.Run({Bytes{}, message}), SCRIPT_ERR_EVAL_FALSE);
+            CHECK_RESULT(Case{CScript() << key.pubkey << OP_CHECKSIGFROMSTACK << OP_NOT}.Run({Bytes{}, message}), SCRIPT_ERR_OK);
+            CHECK_RESULT(Case{CScript() << key.pubkey << OP_CHECKSIGFROMSTACK << OP_NOT}.Run({sig, message}), SCRIPT_ERR_EVAL_FALSE);
+
+            // The empty message and one of the largest size
+            CHECK_RESULT(c.Run({SignMessage(key, {}), Bytes{}}), SCRIPT_ERR_OK);
+            const Bytes large(8192, 0x6d);
+            CHECK_RESULT(c.Run({SignMessage(key, large), large}), SCRIPT_ERR_OK);
+
+            // A signature of a message is no signature of a transaction, and the other way round,
+            // also when the message is the signature hash of that transaction.
+            const Case checksig{CScript() << key.pubkey << OP_CHECKSIG};
+            const uint512 sighash{checksig.SigHash(SIGHASH_ALL, checksig.script)};
+            const Bytes sighash_bytes(sighash.begin(), sighash.end());
+            const Bytes tx_sig{checksig.Sign(key)};
+            CHECK_RESULT(checksig.Run({tx_sig}), SCRIPT_ERR_OK);
+            CHECK_RESULT(checksig.Run({WithHashType(SignMessage(key, sighash_bytes))}), SCRIPT_ERR_SIG_NULLFAIL);
+            const Bytes tx_sig_body(tx_sig.begin(), tx_sig.end() - 1);
+            CHECK_RESULT(c.Run({tx_sig_body, sighash_bytes}), SCRIPT_ERR_SIG_NULLFAIL);
+            CHECK_RESULT(c.Run({tx_sig, sighash_bytes}), SCRIPT_ERR_SIG_NULLFAIL);
+            // An ECDSA or a Schnorr key signs the SHA256 of the 64 bytes; that hash as the message is another message
+            const uint256 ec_message{QuantumECMessage(sighash)};
+            CHECK_RESULT(c.Run({tx_sig_body, Bytes(ec_message.begin(), ec_message.end())}), SCRIPT_ERR_SIG_NULLFAIL);
+
+            // The signature does not depend on the transaction or on the script around it
+            Case elsewhere{CScript() << OP_NOP << key.pubkey << OP_CHECKSIGFROMSTACK};
+            elsewhere.tx.nLockTime = 7;
+            elsewhere.tx.vout[0].nValue = 1;
+            CHECK_RESULT(elsewhere.Run({sig, message}), SCRIPT_ERR_OK);
+        }
+    }
+    // A signature of one key is none of another key of the same kind
+    {
+        const TestKey second{MakeECKey(0x33, /*schnorr=*/true)};
+        CHECK_RESULT(Case{CScript() << second.pubkey << OP_CHECKSIGFROMSTACK}.Run({SignMessage(Schnorr(), message), message}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(Case{CScript() << second.pubkey << OP_CHECKSIGFROMSTACK}.Run({SignMessage(second, message), message}), SCRIPT_ERR_OK);
+    }
+
+    // The rules of an ECDSA signature: strict DER and the lower S only
+    {
+        const Case c{CScript() << ECDSA().pubkey << OP_CHECKSIGFROMSTACK};
+        const Bytes sig{SignMessage(ECDSA(), message)};
+        CHECK_RESULT(c.Run({NegateS(sig), message}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(c.Run({PadR(sig), message}), SCRIPT_ERR_SIG_NULLFAIL);
+        // A Schnorr signature has 64 bytes
+        const Case s{CScript() << Schnorr().pubkey << OP_CHECKSIGFROMSTACK};
+        Bytes sig65{SignMessage(Schnorr(), message)};
+        sig65.push_back(0x00);
+        CHECK_RESULT(s.Run({sig65, message}), SCRIPT_ERR_SIG_NULLFAIL);
+        // A Schnorr signature of the message itself, as OP_CHECKSIGFROMSTACK checks it in tapscript, is none here
+        const uint256 raw{uint256::ONE};
+        Bytes raw_sig(64);
+        BOOST_REQUIRE(Schnorr().ec_key.SignSchnorr(raw, raw_sig, /*merkle_root=*/nullptr, uint256::ONE));
+        BOOST_REQUIRE(XOnlyPubKey{Schnorr().pubkey}.VerifySchnorr(raw, raw_sig));
+        CHECK_RESULT(s.Run({raw_sig, Bytes(raw.begin(), raw.end())}), SCRIPT_ERR_SIG_NULLFAIL);
+    }
+
+    // Keys: the rules of OP_CHECKSIG. A key that is not allowed fails the script, also with no signature.
+    const Bytes any_sig{0x01};
+    for (const Bytes& bad : {Bytes{}, Bytes(33, 0x04), Bytes(65, 0x04), Bytes(899, 0x07), Bytes(897, 0x07), Bytes(64, 0x09)}) {
+        const Case c{CScript() << bad << OP_CHECKSIGFROMSTACK};
+        CHECK_RESULT(c.Run({any_sig, message}), SCRIPT_ERR_QUANTUM_PUBKEY);
+        CHECK_RESULT(c.Run({Bytes{}, message}), SCRIPT_ERR_QUANTUM_PUBKEY);
+    }
+    // A key of an allowed form that is no key of its scheme: no signature is valid for it
+    {
+        const Case c{CScript() << Bytes(898, 0x07) << OP_CHECKSIGFROMSTACK};
+        CHECK_RESULT(c.Run({any_sig, message}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(c.Run({Bytes{}, message}), SCRIPT_ERR_EVAL_FALSE);
+    }
+    // A key form without a meaning: any signature that is not empty passes, and it is not relayed
+    for (const Bytes& unknown : {Bytes(2, 0x05), Bytes(34, 0x02), Bytes(100, 0x0c)}) {
+        const Case c{CScript() << unknown << OP_CHECKSIGFROMSTACK};
+        CHECK_RESULT(c.Run({any_sig, message}), SCRIPT_ERR_OK);
+        CHECK_RESULT(c.Run({Bytes{}, message}), SCRIPT_ERR_EVAL_FALSE);
+        CHECK_RESULT(c.Run({any_sig, message}, relay), SCRIPT_ERR_DISCOURAGE_UPGRADABLE_PUBKEYTYPE);
+        CHECK_RESULT(c.Run({Bytes{}, message}, relay), SCRIPT_ERR_DISCOURAGE_UPGRADABLE_PUBKEYTYPE);
+    }
+
+    // Three items are needed
+    const Bytes sig{SignMessage(Falcon512(), message)};
+    const Case c{CScript() << Falcon512().pubkey << OP_CHECKSIGFROMSTACK};
+    CHECK_RESULT(c.Run({message}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+    CHECK_RESULT(c.Run({}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+    CHECK_RESULT(Case{CScript() << OP_TOALTSTACK << Falcon512().pubkey << OP_CHECKSIGFROMSTACK}.Run({message, sig}), SCRIPT_ERR_INVALID_STACK_OPERATION);
+    // The order of the three: the message under the key, the signature under the message
+    CHECK_RESULT(c.Run({message, sig}), SCRIPT_ERR_SIG_NULLFAIL);
+
+    // The flags of the opcode in tapscript change nothing, and the opcode needs none of them
+    for (const script_verify_flags extra : {script_verify_flags{SCRIPT_VERIFY_CHECKSIGFROMSTACK}, script_verify_flags{SCRIPT_VERIFY_DISCOURAGE_OP_SUCCESS}}) {
+        CHECK_RESULT(c.Run({sig, message}, CONSENSUS_FLAGS | extra), SCRIPT_ERR_OK);
+        CHECK_RESULT(c.Run({sig, other}, CONSENSUS_FLAGS | extra), SCRIPT_ERR_SIG_NULLFAIL);
+    }
+
+    // One of the at most 201 opcodes of a script
+    {
+        CScript script;
+        for (int i = 0; i < 200; ++i) script << OP_NOP;
+        script << Falcon512().pubkey;
+        CHECK_RESULT(Case{CScript{script} << OP_CHECKSIGFROMSTACK}.Run({sig, message}), SCRIPT_ERR_OK);
+        CHECK_RESULT(Case{CScript{script} << OP_NOP << OP_CHECKSIGFROMSTACK}.Run({sig, message}), SCRIPT_ERR_OP_COUNT);
+    }
+
+    // OP_CHECKSIGFROMSTACKVERIFY still does nothing: a wrong signature under it is not looked at
+    const CScript with_nop5{CScript() << Falcon512().pubkey << OP_CHECKSIGFROMSTACKVERIFY << OP_CHECKSIGFROMSTACK};
+    CHECK_RESULT(Case{with_nop5}.Run({sig, message}), SCRIPT_ERR_OK);
+    CHECK_RESULT(Case{CScript() << Falcon512().pubkey << OP_CHECKSIGFROMSTACKVERIFY << OP_2DROP << OP_DROP << OP_1}.Run({sig, other}), SCRIPT_ERR_OK);
+
+    // In a witness v0 script the opcode has no meaning, as before
+    CHECK_RESULT(Case(CScript() << Schnorr().pubkey << OP_CHECKSIGFROMSTACK, OP_0).Run({SignMessage(Schnorr(), message), message}), SCRIPT_ERR_BAD_OPCODE);
+    CHECK_RESULT(Case(CScript() << Schnorr().pubkey << OP_CHECKSIGFROMSTACK, OP_0).Run({SignMessage(Schnorr(), message), message}, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK), SCRIPT_ERR_BAD_OPCODE);
+}
+
+/** Two uses of OP_CHECKSIGFROMSTACK, with keys of PQ schemes. The third one, a signed transaction
+ *  template, needs a chain: channel_update_with_signed_template. */
+BOOST_AUTO_TEST_CASE(op_checksigfromstack_uses)
+{
+    const script_verify_flags relay{STANDARD_SCRIPT_VERIFY_FLAGS};
+    const TestKey& owner{keys[4]};    // ML-DSA-87
+    const TestKey& delegate{Falcon512()};
+    const TestKey& stranger{MLDSA44()};
+
+    // Delegation: the owner signs a key, and that key signs the transaction.
+    // Witness: <delegate's signature of the transaction> <owner's signature of the delegate key> <delegate key>
+    {
+        const Case c{CScript() << OP_TUCK << owner.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY << OP_CHECKSIG};
+        const Bytes grant{SignMessage(owner, delegate.pubkey)};
+        for (const script_verify_flags flags : {CONSENSUS_FLAGS, relay}) {
+            CHECK_RESULT(c.Run({c.Sign(delegate), grant, delegate.pubkey}, flags), SCRIPT_ERR_OK);
+        }
+        // A key that the owner did not sign, with its own valid signature of the transaction
+        CHECK_RESULT(c.Run({c.Sign(stranger), grant, stranger.pubkey}), SCRIPT_ERR_SIG_NULLFAIL);
+        // The grant of the stranger to itself
+        CHECK_RESULT(c.Run({c.Sign(stranger), SignMessage(stranger, stranger.pubkey), stranger.pubkey}), SCRIPT_ERR_SIG_NULLFAIL);
+        // The right key without its signature of the transaction, and with a signature of another transaction
+        CHECK_RESULT(c.Run({Bytes{}, grant, delegate.pubkey}), SCRIPT_ERR_EVAL_FALSE);
+        Case moved{c.script};
+        moved.tx.vout[0].nValue -= 1;
+        CHECK_RESULT(c.Run({moved.Sign(delegate), grant, delegate.pubkey}), SCRIPT_ERR_SIG_NULLFAIL);
+        // No grant
+        CHECK_RESULT(c.Run({c.Sign(delegate), Bytes{}, delegate.pubkey}), SCRIPT_ERR_VERIFY);
+        // The owner's signature of the transaction is no grant
+        CHECK_RESULT(c.Run({c.Sign(delegate), c.Sign(owner), delegate.pubkey}), SCRIPT_ERR_SIG_NULLFAIL);
+        // The grant holds for every coin of this script: it is not bound to a transaction
+        Case second{c.script};
+        second.tx.vin[0].prevout.n = 9;
+        CHECK_RESULT(second.Run({second.Sign(delegate), grant, delegate.pubkey}), SCRIPT_ERR_OK);
+    }
+
+    // A payment that an oracle decides: Alice with "A wins" signed by the oracle, Bob with "B wins".
+    // Witness: <winner's signature of the transaction> <oracle's signature> <1 for Alice, empty for Bob>
+    {
+        const TestKey& oracle{keys[3]}; // ML-DSA-65
+        const TestKey& alice{Falcon512()};
+        const TestKey& bob{keys[1]}; // Falcon-1024
+        const Bytes a_wins{'A', ' ', 'w', 'i', 'n', 's'};
+        const Bytes b_wins{'B', ' ', 'w', 'i', 'n', 's'};
+        const Case c{CScript() << OP_IF
+                               << a_wins << oracle.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY << alice.pubkey << OP_CHECKSIG
+                               << OP_ELSE
+                               << b_wins << oracle.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY << bob.pubkey << OP_CHECKSIG
+                               << OP_ENDIF};
+        const Bytes said_a{SignMessage(oracle, a_wins)};
+        const Bytes said_b{SignMessage(oracle, b_wins)};
+        for (const script_verify_flags flags : {CONSENSUS_FLAGS, relay}) {
+            CHECK_RESULT(c.Run({c.Sign(alice), said_a, Bytes{0x01}}, flags), SCRIPT_ERR_OK);
+            CHECK_RESULT(c.Run({c.Sign(bob), said_b, Bytes{}}, flags), SCRIPT_ERR_OK);
+        }
+        // Each with the other's statement, in either branch
+        CHECK_RESULT(c.Run({c.Sign(alice), said_b, Bytes{0x01}}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(c.Run({c.Sign(bob), said_a, Bytes{}}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(c.Run({c.Sign(alice), said_b, Bytes{}}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(c.Run({c.Sign(bob), said_a, Bytes{0x01}}), SCRIPT_ERR_SIG_NULLFAIL);
+        // A statement that the winner signs for itself, and no statement
+        CHECK_RESULT(c.Run({c.Sign(alice), SignMessage(alice, a_wins), Bytes{0x01}}), SCRIPT_ERR_SIG_NULLFAIL);
+        CHECK_RESULT(c.Run({c.Sign(alice), Bytes{}, Bytes{0x01}}), SCRIPT_ERR_VERIFY);
+        // The statement without the winner's signature: the oracle alone moves nothing
+        CHECK_RESULT(c.Run({Bytes{}, said_a, Bytes{0x01}}), SCRIPT_ERR_EVAL_FALSE);
+        // Both statements exist: the script pays whoever spends first. The oracle has to say one thing only.
+        CHECK_RESULT(c.Run({c.Sign(bob), said_b, Bytes{}}), SCRIPT_ERR_OK);
+    }
 }
 
 BOOST_AUTO_TEST_CASE(output_form)
@@ -1029,6 +1276,36 @@ BOOST_AUTO_TEST_CASE(sigop_count)
     BOOST_CHECK_EQUAL(count(verify, CONSENSUS_FLAGS), 16U);
     BOOST_CHECK_EQUAL(count(multi, CONSENSUS_FLAGS), 24U);
     BOOST_CHECK_EQUAL(count(multi_unknown, CONSENSUS_FLAGS), 160U);
+    // OP_CHECKSIGFROMSTACK is a signature operation of a PQ script, and costs the same
+    const CScript from_stack{CScript() << a.pubkey << OP_CHECKSIGFROMSTACK};
+    const CScript delegation{CScript() << OP_TUCK << a.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY << OP_CHECKSIG};
+    BOOST_CHECK_EQUAL(count(from_stack, CONSENSUS_FLAGS), 8U);
+    BOOST_CHECK_EQUAL(count(delegation, CONSENSUS_FLAGS), 16U);
+    BOOST_CHECK_EQUAL(count(CScript() << OP_0 << OP_IF << OP_CHECKSIGFROMSTACK << OP_ENDIF << OP_CHECKSIGFROMSTACK << OP_CHECKSIGFROMSTACK, CONSENSUS_FLAGS), 24U);
+    BOOST_CHECK_EQUAL(from_stack.GetQuantumSigOpCount(), 1U);
+    BOOST_CHECK_EQUAL(delegation.GetQuantumSigOpCount(), 2U);
+    BOOST_CHECK_EQUAL(multi.GetQuantumSigOpCount(), 3U);
+    // The byte of the opcode inside a push is data
+    BOOST_CHECK_EQUAL(count(CScript() << Bytes(3, OP_CHECKSIGFROMSTACK) << OP_DROP << OP_1, CONSENSUS_FLAGS), 0U);
+    // Counted up to where the script cannot be read, as the other operations are
+    {
+        CScript unreadable{CScript() << OP_CHECKSIGFROMSTACK << OP_CHECKSIG};
+        unreadable.push_back(OP_PUSHDATA1);
+        unreadable.push_back(0x05);
+        unreadable.push_back(OP_CHECKSIGFROMSTACK);
+        BOOST_CHECK_EQUAL(unreadable.GetQuantumSigOpCount(), 2U);
+    }
+    // Nothing before the activation, in another witness version, or for the flag of the opcode in tapscript
+    BOOST_CHECK_EQUAL(count(from_stack, before), 0U);
+    BOOST_CHECK_EQUAL(count(from_stack, before | SCRIPT_VERIFY_CHECKSIGFROMSTACK), 0U);
+    BOOST_CHECK_EQUAL(count(from_stack, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK, OP_0), 0U);
+    BOOST_CHECK_EQUAL(count(from_stack, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK), 8U);
+    // OP_CHECKSIGFROMSTACKVERIFY does nothing in a PQ script and is not counted, whatever the flag; in a witness v0 script it is
+    const CScript nop5{CScript() << OP_CHECKSIGFROMSTACKVERIFY << OP_1};
+    BOOST_CHECK_EQUAL(count(nop5, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK), 0U);
+    BOOST_CHECK_EQUAL(count(nop5, CONSENSUS_FLAGS | SCRIPT_VERIFY_CHECKSIGFROMSTACK, OP_0), 1U);
+    BOOST_CHECK_EQUAL(nop5.GetQuantumSigOpCount(), 0U);
+
     // Also one that does not run, and none for a script without any
     BOOST_CHECK_EQUAL(count(CScript() << OP_0 << OP_IF << OP_CHECKSIG << OP_ENDIF << OP_1, CONSENSUS_FLAGS), 8U);
     BOOST_CHECK_EQUAL(count(CScript() << OP_1, CONSENSUS_FLAGS), 0U);
@@ -1355,6 +1632,118 @@ BOOST_FIXTURE_TEST_CASE(vault_with_template_check, TestChain100Setup)
     // 4. The cold key takes a vault coin directly, anywhere
     accepted(spend(vault_script, vault_coin, vault(2), cold, /*first_branch=*/false, NO_DELAY, {elsewhere}));
     BOOST_CHECK_EQUAL(m_node.mempool->size(), 0U);
+}
+
+BOOST_FIXTURE_TEST_CASE(channel_update_with_signed_template, TestChain100Setup)
+{
+    // The third use of OP_CHECKSIGFROMSTACK: two parties sign the hash of a transaction template,
+    // and the template check binds the spend to it.
+    //   witness: <A's signature of H> <B's signature of H> <H>
+    // The signatures name no coin, so a signed state can be put on the first coin of the script or
+    // on the coin that an older state made. A whole channel needs more than this script (an order
+    // of the states, a delay before the money leaves); this is the part that the opcode gives.
+    const CScript coinbase_script{CScript() << ToByteVector(coinbaseKey.GetPubKey()) << OP_CHECKSIG};
+    const TestKey a{MakePQKey(pq::kFalcon512Info)};
+    const TestKey b{MakePQKey(pq::kMLDSA44Info)};
+    const TestKey stranger{MakePQKey(pq::kMLDSA65Info)};
+    constexpr uint32_t SEQUENCE{0xfffffffd};
+    const CAmount fee{100'000};
+    const CAmount value{(m_coinbase_txns[0]->vout[0].nValue - fee) / 3};
+
+    const CScript script{CScript() << OP_TUCK << b.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY
+                                   << OP_TUCK << a.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY
+                                   << OP_CHECKTEMPLATEVERIFY};
+    const CTxOut coin{value, OutputScript(script, OP_2)};
+    // The template (BIP 119), computed here: version 2, lock time 0, one input with SEQUENCE, these outputs.
+    const auto template_of = [&](const std::vector<CTxOut>& outputs) {
+        HashWriter sequences, outs, all;
+        sequences << SEQUENCE;
+        for (const CTxOut& out : outputs) outs << out;
+        all << uint32_t{2} << uint32_t{0} << uint32_t{1} << sequences.GetSHA256() << uint32_t(outputs.size()) << outs.GetSHA256() << uint32_t{0};
+        const uint256 hash{all.GetSHA256()};
+        return Bytes(hash.begin(), hash.end());
+    };
+    // State 1 keeps the money in the script. State 2 pays the two parties.
+    const std::vector<CTxOut> state1{CTxOut{value - fee, OutputScript(script, OP_2)}};
+    const std::vector<CTxOut> state2{CTxOut{(value - 2 * fee) / 4, CScript() << OP_0 << Bytes(20, 0x0a)}, CTxOut{(value - 2 * fee) / 2, CScript() << OP_0 << Bytes(20, 0x0b)}};
+    const std::vector<CTxOut> theft{CTxOut{value - 2 * fee, CScript() << OP_0 << Bytes(20, 0x0c)}};
+    const Bytes h1{template_of(state1)}, h2{template_of(state2)}, h_theft{template_of(theft)};
+    // What the two parties exchange: signatures of the two states, and of nothing else.
+    const Bytes a1{SignMessage(a, h1)}, b1{SignMessage(b, h1)}, a2{SignMessage(a, h2)}, b2{SignMessage(b, h2)};
+
+    const auto tip = [&] { return WITH_LOCK(cs_main, return m_node.chainman->ActiveChain().Tip()->GetBlockHash()); };
+    const auto unspent = [&](const COutPoint& outpoint) { return WITH_LOCK(cs_main, return m_node.chainman->ActiveChainstate().CoinsTip().HaveCoin(outpoint)); };
+    const auto mempool = [&](const CMutableTransaction& tx) -> std::string {
+        LOCK(cs_main);
+        const MempoolAcceptResult result{m_node.chainman->ProcessTransaction(MakeTransactionRef(tx))};
+        return result.m_result_type == MempoolAcceptResult::ResultType::VALID ? "" : result.m_state.GetRejectReason();
+    };
+    const auto block_with = [&](const CMutableTransaction& tx) {
+        const uint256 before{tip()};
+        const CBlock block{CreateAndProcessBlock({tx}, coinbase_script)};
+        BOOST_CHECK(tip() == before || tip() == block.GetHash());
+        return tip() == block.GetHash();
+    };
+    const auto refused = [&](const CMutableTransaction& tx, const std::string& error) {
+        BOOST_CHECK_EQUAL(mempool(tx), "mempool-script-verify-flag-failed (" + error + ")");
+        BOOST_CHECK(!block_with(tx));
+        BOOST_CHECK(unspent(tx.vin[0].prevout));
+    };
+    const auto accepted = [&](const CMutableTransaction& tx) {
+        BOOST_CHECK_EQUAL(mempool(tx), "");
+        BOOST_CHECK(block_with(tx));
+        BOOST_CHECK(!unspent(tx.vin[0].prevout));
+        BOOST_CHECK(unspent(COutPoint{tx.GetHash(), 0}));
+    };
+    const auto spend = [&](const COutPoint& outpoint, const std::vector<CTxOut>& outputs, const Bytes& sig_a, const Bytes& sig_b, const Bytes& hash) {
+        CMutableTransaction tx;
+        tx.version = 2;
+        tx.nLockTime = 0;
+        tx.vin.resize(1);
+        tx.vin[0].prevout = outpoint;
+        tx.vin[0].nSequence = SEQUENCE;
+        tx.vout = outputs;
+        tx.vin[0].scriptWitness.stack = {sig_a, sig_b, hash, Bytes(script.begin(), script.end())};
+        return tx;
+    };
+    const std::string signature_error{"Signature must be zero for failed CHECK(MULTI)SIG operation"};
+    const std::string template_error{"Script failed an OP_CHECKTEMPLATEVERIFY operation"};
+    const std::string verify_error{"Script failed an OP_VERIFY operation"};
+
+    // Three coins of the script
+    const CMutableTransaction funding{CreateValidMempoolTransaction({m_coinbase_txns[0]}, {COutPoint{m_coinbase_txns[0]->GetHash(), 0}}, /*input_height=*/1, {coinbaseKey}, {coin, coin, coin})};
+    BOOST_REQUIRE(block_with(funding));
+    const COutPoint first{funding.GetHash(), 0}, second{funding.GetHash(), 1}, third{funding.GetHash(), 2};
+
+    // What does not move the coin
+    // A transaction that nobody signed, with its own template and the signatures of state 2
+    refused(spend(first, theft, a2, b2, h_theft), signature_error);
+    // ... or with the template of state 2, which the transaction is not
+    refused(spend(first, theft, a2, b2, h2), template_error);
+    // One of the two alone: the other signature from a third key, from the same party again, or missing
+    refused(spend(first, state2, a2, SignMessage(stranger, h2), h2), signature_error);
+    refused(spend(first, state2, a2, a2, h2), signature_error);
+    refused(spend(first, state2, SignMessage(b, h2), b2, h2), signature_error);
+    refused(spend(first, state2, a2, Bytes{}, h2), verify_error);
+    refused(spend(first, state2, Bytes{}, b2, h2), verify_error);
+    // One party makes its own template and signs it alone
+    refused(spend(first, theft, SignMessage(a, h_theft), b2, h_theft), signature_error);
+    // The signatures of the two in the other order, and the signatures of another state
+    refused(spend(first, state2, b2, a2, h2), signature_error);
+    refused(spend(first, state2, a1, b1, h2), signature_error);
+
+    // State 1 on the first coin, and then state 2 on the coin that state 1 made
+    const CMutableTransaction update{spend(first, state1, a1, b1, h1)};
+    accepted(update);
+    const COutPoint after_update{update.GetHash(), 0};
+    refused(spend(after_update, theft, a2, b2, h_theft), signature_error);
+    accepted(spend(after_update, state2, a2, b2, h2));
+
+    // The same two signatures put state 2 on a coin of the script directly
+    accepted(spend(second, state2, a2, b2, h2));
+    // ... and state 1 on any other. The signed states belong to the script and not to one coin:
+    // two channels must not have the same pair of keys.
+    accepted(spend(third, state1, a1, b1, h1));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

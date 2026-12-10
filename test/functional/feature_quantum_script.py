@@ -72,10 +72,14 @@ from test_framework.script import (
     OP_INTERNALKEY,
     OP_NOP,
     OP_NOP5,
+    OP_NOT,
     OP_SHA512,
     OP_SIZE,
     OP_TRUE,
+    OP_TUCK,
+    OP_VERIFY,
     QuantumECMessage,
+    QuantumMessageHash,
     QuantumSignatureHash,
     SIGHASH_ALL,
     SegwitV0SignatureHash,
@@ -239,6 +243,14 @@ class QuantumScriptTest(BitcoinTestFramework):
     def schnorr(self, sighash, hash_type=SIGHASH_ALL):
         return sign_schnorr(self.schnorr_secret, QuantumECMessage(sighash)) + bytes([hash_type])
 
+    # Signatures of a message for OP_CHECKSIGFROMSTACK. They have no hash type byte.
+
+    def ecdsa_message(self, message, key=None):
+        return (key or self.ecdsa_key).sign_ecdsa(QuantumECMessage(QuantumMessageHash(message)), low_s=True)
+
+    def schnorr_message(self, message):
+        return sign_schnorr(self.schnorr_secret, QuantumECMessage(QuantumMessageHash(message)))
+
     def build_coins(self):
         self.ecdsa_key = ECKey()
         self.ecdsa_key.set((1).to_bytes(32, "big"), True)
@@ -274,6 +286,9 @@ class QuantumScriptTest(BitcoinTestFramework):
         tail = CScript([schnorr_pub, OP_CHECKSIG])
         true_either_way = [OP_IF, OP_TRUE, OP_ELSE, OP_TRUE, OP_ENDIF]
 
+        def changed(signature):
+            return signature[:10] + bytes([signature[10] ^ 1]) + signature[11:]
+
         # Valid and standard
         valid("ecdsa", single_ecdsa, lambda h: [ecdsa(h())])
         valid("schnorr", single_schnorr, lambda h: [schnorr(h())])
@@ -299,7 +314,7 @@ class QuantumScriptTest(BitcoinTestFramework):
         valid("key_form_without_meaning", [b"\x0c" + bytes(1312), OP_CHECKSIG], lambda h: [b"\x01"], KEY_REASON)
         valid("key_form_without_meaning_large", [bytes(8192), OP_CHECKSIG], lambda h: [bytes(4000)], KEY_REASON)
         valid("reserved_opcode_checksigadd", [OP_CHECKSIGADD], None, SUCCESS_REASON)
-        valid("reserved_opcode_checksigfromstack", [OP_CHECKSIGFROMSTACK, OP_0], None, SUCCESS_REASON)
+        valid("reserved_opcode_internalkey", [OP_INTERNALKEY, OP_0], None, SUCCESS_REASON)
         valid("reserved_opcode_not_executed", [OP_TRUE, OP_IF, OP_TRUE, OP_ELSE, OP_INTERNALKEY, OP_ENDIF], None, SUCCESS_REASON)
 
         # OP_CAT and OP_SHA512 are opcodes of a PQ script
@@ -311,7 +326,48 @@ class QuantumScriptTest(BitcoinTestFramework):
         invalid("cat_too_long", [OP_CAT, OP_DROP, OP_TRUE], lambda h: [bytes(4096), bytes(4097)], PUSH_ERROR)
         invalid("cat_one_item", [OP_CAT, OP_TRUE], lambda h: [bytes(1)], STACK_OPERATION_ERROR)
         invalid("sha512_no_item", [OP_SHA512, OP_TRUE], None, STACK_OPERATION_ERROR)
+
+        # OP_CHECKSIGFROMSTACK is an opcode of a PQ script: <signature> <message> <key>
+        ecdsa_message, schnorr_message = self.ecdsa_message, self.schnorr_message
+        message = b"A wins"
+        from_stack_ecdsa = [ecdsa_pub, OP_CHECKSIGFROMSTACK]
+        from_stack_schnorr = [schnorr_pub, OP_CHECKSIGFROMSTACK]
+        valid("from_stack_ecdsa", from_stack_ecdsa, lambda h: [ecdsa_message(message), message])
+        valid("from_stack_schnorr", from_stack_schnorr, lambda h: [schnorr_message(message), message])
+        valid("from_stack_empty_message", from_stack_ecdsa, lambda h: [ecdsa_message(b""), b""])
+        valid("from_stack_message_of_5000_bytes", from_stack_schnorr, lambda h: [schnorr_message(bytes(5000)), bytes(5000)])
+        valid("from_stack_no_signature", from_stack_ecdsa + [OP_NOT], lambda h: [b"", message])
+        valid("from_stack_key_form_without_meaning", [b"\x0c" + bytes(1312), OP_CHECKSIGFROMSTACK], lambda h: [b"\x01", message], KEY_REASON)
+        # Delegation: the first key signs the second key, the second key signs the transaction
+        delegation = [OP_TUCK, ecdsa_pub, OP_CHECKSIGFROMSTACK, OP_VERIFY, OP_CHECKSIG]
+        valid("from_stack_delegation", delegation, lambda h: [schnorr(h()), ecdsa_message(schnorr_pub), schnorr_pub])
+        valid("from_stack_delegation_to_another_key", delegation, lambda h: [ecdsa(h(), key=second_key), ecdsa_message(second_pub), second_pub])
+        # A payment that a third key decides with a signed statement
+        decided = [OP_IF, b"A wins", second_pub, OP_CHECKSIGFROMSTACK, OP_VERIFY, ecdsa_pub, OP_CHECKSIG,
+                   OP_ELSE, b"B wins", second_pub, OP_CHECKSIGFROMSTACK, OP_VERIFY, schnorr_pub, OP_CHECKSIG, OP_ENDIF]
+        valid("from_stack_decided_a", decided, lambda h: [ecdsa(h()), ecdsa_message(b"A wins", key=second_key), b"\x01"])
+        valid("from_stack_decided_b", decided, lambda h: [schnorr(h()), ecdsa_message(b"B wins", key=second_key), b""])
+
+        invalid("from_stack_other_message", from_stack_ecdsa, lambda h: [ecdsa_message(message), b"B wins"], SIG_ERROR)
+        invalid("from_stack_changed", from_stack_schnorr, lambda h: [changed(schnorr_message(message)), message], SIG_ERROR)
+        invalid("from_stack_other_key", from_stack_ecdsa, lambda h: [ecdsa_message(message, key=second_key), message], SIG_ERROR)
+        invalid("from_stack_high_s", from_stack_ecdsa, lambda h: [negate_s(ecdsa_message(message)), message], SIG_ERROR)
+        invalid("from_stack_with_hash_type", from_stack_schnorr, lambda h: [schnorr_message(message) + b"\x01", message], SIG_ERROR)
+        # A signature of the transaction, with the signature hash as the message
+        invalid("from_stack_transaction_signature", from_stack_ecdsa, lambda h: [ecdsa(h())[:-1], h()], SIG_ERROR)
+        invalid("from_stack_transaction_signature_schnorr", from_stack_schnorr, lambda h: [schnorr(h())[:-1], QuantumECMessage(h())], SIG_ERROR)
+        # A signature of the message itself, as the opcode checks it in tapscript
+        invalid("from_stack_tapscript_signature", from_stack_schnorr, lambda h: [sign_schnorr(self.schnorr_secret, sha256(message)), sha256(message)], SIG_ERROR)
+        # A signature of a message where the transaction has to be signed
+        invalid("message_signature_for_checksig", single_ecdsa, lambda h: [ecdsa_message(h()) + b"\x01"], SIG_ERROR)
+        invalid("from_stack_two_items", from_stack_ecdsa, lambda h: [message], STACK_OPERATION_ERROR)
+        invalid("from_stack_key_uncompressed", [uncompressed_pub, OP_CHECKSIGFROMSTACK, OP_DROP, OP_TRUE], lambda h: [b"", message], KEY_ERROR)
+        invalid("from_stack_delegation_key_not_signed", delegation, lambda h: [ecdsa(h(), key=second_key), ecdsa_message(schnorr_pub), second_pub], SIG_ERROR)
+        invalid("from_stack_decided_other_statement", decided, lambda h: [ecdsa(h()), ecdsa_message(b"B wins", key=second_key), b"\x01"], SIG_ERROR)
+        invalid("from_stack_decided_by_the_winner", decided, lambda h: [ecdsa(h()), ecdsa_message(b"A wins"), b"\x01"], SIG_ERROR)
         valid("nop5", [OP_NOP5, OP_TRUE], None, NOP_REASON)
+        # OP_NOP5 is OP_CHECKSIGFROMSTACKVERIFY elsewhere; here it does not look at its three items
+        valid("nop5_over_a_wrong_signature", [ecdsa_pub, OP_NOP5, OP_2DROP, OP_DROP, OP_TRUE], lambda h: [b"\x01", message], NOP_REASON)
         valid("script_65536_bytes", script_of_size(65536), None, "skip")
         valid("opcodes_201", [OP_NOP] * 201 + [OP_TRUE], None)
 
@@ -326,8 +382,6 @@ class QuantumScriptTest(BitcoinTestFramework):
         valid("checksequenceverify", [0, OP_CHECKSEQUENCEVERIFY, OP_DROP] + single_ecdsa, lambda h: [ecdsa(h())])
 
         # Not valid under the new rules
-        def changed(signature):
-            return signature[:10] + bytes([signature[10] ^ 1]) + signature[11:]
         invalid("ecdsa_changed", single_ecdsa, lambda h: [changed(ecdsa(h()))], SIG_ERROR)
         invalid("schnorr_changed", single_schnorr, lambda h: [changed(schnorr(h()))], SIG_ERROR)
         invalid("ecdsa_high_s", single_ecdsa, lambda h: [negate_s(ecdsa(h())[:-1]) + b"\x01"], SIG_ERROR)
@@ -370,23 +424,32 @@ class QuantumScriptTest(BitcoinTestFramework):
             self.add_coin(name, single_ecdsa, lambda h: [ecdsa(h())])
 
         # Signature operations: 199 * 20 in each script of the first kind
-        def sigops(count):
-            assert count <= 199 * 20
-            many, few = divmod(count, 20)
-            ops = [OP_CHECKMULTISIG] * many + [OP_CHECKSIG] * few
+        def sigops(count, from_stack=False):
+            if from_stack:
+                # One for each OP_CHECKSIGFROMSTACK
+                ops = [OP_CHECKSIGFROMSTACK] * count
+            else:
+                assert count <= 199 * 20
+                many, few = divmod(count, 20)
+                ops = [OP_CHECKMULTISIG] * many + [OP_CHECKSIG] * few
             assert len(ops) <= 199
             return [OP_0, OP_IF] + ops + [OP_ENDIF, OP_TRUE]
         assert_equal(MAX_BLOCK_SIGOPS_COST % QUANTUM_SIGOP_COST, 0)
         most = MAX_BLOCK_SIGOPS_COST // QUANTUM_SIGOP_COST
-        for group, total in (("sigops_at_limit", most), ("sigops_over_limit", most + 1)):
+        for group, total, from_stack in (("sigops_at_limit", most, False), ("sigops_over_limit", most + 1, False),
+                                         ("from_stack_sigops_at_limit", most, True), ("from_stack_sigops_over_limit", most + 1, True),
+                                         ("sigops_one_below_limit", most - 1, False)):
             names = []
             left = total
             while left:
-                count = min(left, 199 * 20)
+                count = min(left, 199 if from_stack else 199 * 20)
                 names.append(f"{group}_{len(names)}")
-                self.add_coin(names[-1], sigops(count), None, value=FEE + 1000)
+                self.add_coin(names[-1], sigops(count, from_stack), None, value=FEE + 1000)
                 left -= count
             setattr(self, group, names)
+        # The two kinds add up: with the 9,999 of sigops_one_below_limit, 1 or 2 of the second kind
+        self.add_coin("sigops_one_from_stack", sigops(1, True), None, value=FEE + 1000)
+        self.add_coin("sigops_two_from_stack", sigops(2, True), None, value=FEE + 1000)
         # The most of one relayed transaction, and one more
         self.add_coin("sigops_relayed", sigops(MAX_STANDARD_TX_SIGOPS_COST // QUANTUM_SIGOP_COST), None)
         self.add_coin("sigops_not_relayed", sigops(MAX_STANDARD_TX_SIGOPS_COST // QUANTUM_SIGOP_COST + 1), None)
@@ -512,9 +575,19 @@ class QuantumScriptTest(BitcoinTestFramework):
         self.refused_by_active([over_limit], "bad-blk-sigops")
         self.submit_to_all([at_limit])
 
+        self.log.info("OP_CHECKSIGFROMSTACK counts the same 8, alone and together with the other operations")
+        from_stack_at_limit = self.spend(self.from_stack_sigops_at_limit)
+        from_stack_over_limit = self.spend(self.from_stack_sigops_over_limit)
+        self.refused_by_active([from_stack_over_limit], "bad-blk-sigops")
+        self.submit_to_all([from_stack_at_limit])
+        mixed_over_limit = self.spend(self.sigops_one_below_limit + ["sigops_two_from_stack"])
+        self.refused_by_active([mixed_over_limit], "bad-blk-sigops")
+        mixed_at_limit = self.spend(self.sigops_one_below_limit + ["sigops_one_from_stack"])
+        self.submit_to_all([mixed_at_limit])
+
         self.log.info("Without the new rules every one of these blocks is valid")
         before = active.getbestblockhash()
-        for txs in (invalid_spends, [over_limit]):
+        for txs in (invalid_spends, [over_limit], [from_stack_over_limit]):
             block = self.block(txs)
             for node in self.nodes:
                 if node is active:

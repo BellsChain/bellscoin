@@ -454,10 +454,11 @@ static bool EvalChecksigFromStack(const valtype& sig, const valtype& msg, const 
  * success variable indicates whether the signature check itself succeeded.
  */
 /** The opcodes that the PQ output type reserves for upgrades: those of tapscript without the
- *  two that a PQ script has (OP_CAT, OP_SHA512), and OP_CHECKSIGADD, which has no meaning there yet. */
+ *  three that a PQ script has (OP_CAT, OP_SHA512, OP_CHECKSIGFROMSTACK), and OP_CHECKSIGADD,
+ *  which has no meaning there yet. */
 static bool IsQuantumOpSuccess(opcodetype opcode)
 {
-    if (opcode == OP_CAT || opcode == OP_SHA512) return false;
+    if (opcode == OP_CAT || opcode == OP_SHA512 || opcode == OP_CHECKSIGFROMSTACK) return false;
     return IsOpSuccess(opcode) || opcode == OP_CHECKSIGADD;
 }
 
@@ -509,6 +510,66 @@ static bool EvalChecksigQuantum(const valtype& sig, const valtype& pubkey, CScri
     // Subset of script starting at the most recent codeseparator
     const CScript scriptCode(pbegincodehash, pend);
     success = IsQuantumSignatureOfKey(sig, pubkey, form, scriptCode, checker);
+
+    // A signature that is present must be valid. Only the empty item stands for "no signature".
+    if (!success && !sig.empty()) return set_error(serror, SCRIPT_ERR_SIG_NULLFAIL);
+    return true;
+}
+
+uint512 QuantumMessageHash(std::span<const unsigned char> msg)
+{
+    static const uint512 TAG_HASH = [] {
+        static constexpr std::string_view TAG{"Bells/QuantumMessage/v1"};
+        uint512 out;
+        CSHA512().Write(UCharCast(TAG.data()), TAG.size()).Finalize(out.begin());
+        return out;
+    }();
+    uint512 hash;
+    CSHA512().Write(TAG_HASH.begin(), TAG_HASH.size()).Write(TAG_HASH.begin(), TAG_HASH.size()).Write(msg.data(), msg.size()).Finalize(hash.begin());
+    return hash;
+}
+
+/** Whether sig, which has no hash type byte, is a signature of the message hash by a key of a
+ *  PQ script. The rules for each key form are those of a transaction signature. */
+static bool VerifyQuantumMessageSignature(const valtype& sig, const valtype& pubkey, QuantumKeyForm form, const uint512& hash)
+{
+    switch (form) {
+    case QuantumKeyForm::PQ:
+        return pq::VerifyPrefixed(std::span<const unsigned char>{hash.begin(), hash.size()}, sig, pubkey);
+    case QuantumKeyForm::ECDSA: {
+        // One encoding only: strict DER and the lower of the two S values. The check of the
+        // encoding is the one for a signature with a hash type byte.
+        valtype with_hash_type{sig};
+        with_hash_type.push_back(SIGHASH_ALL);
+        if (!IsValidSignatureEncoding(with_hash_type)) return false;
+        if (!CPubKey::CheckLowS(sig)) return false;
+        const CPubKey key{pubkey};
+        if (!key.IsValid()) return false;
+        return key.Verify(QuantumECMessage(hash), sig);
+    }
+    case QuantumKeyForm::SCHNORR:
+        if (sig.size() != 64) return false;
+        return XOnlyPubKey{pubkey}.VerifySchnorr(QuantumECMessage(hash), sig);
+    case QuantumKeyForm::RESERVED:
+    case QuantumKeyForm::INVALID:
+        break;
+    }
+    return false;
+}
+
+/** OP_CHECKSIGFROMSTACK in a PQ script.
+ *
+ * A return value of false means the script fails entirely. When true is returned, the
+ * success variable indicates whether the signature check itself succeeded.
+ */
+static bool EvalChecksigFromStackQuantum(const valtype& sig, const valtype& msg, const valtype& pubkey, script_verify_flags flags, ScriptError* serror, bool& success)
+{
+    // The key first, as in OP_CHECKSIG: a key that is not allowed fails the script also with no signature.
+    QuantumKeyForm form;
+    if (!CheckQuantumPubKey(pubkey, flags, serror, form)) return false;
+
+    // An empty signature never is one. A key form without a meaning has no signature rules yet.
+    success = !sig.empty() && (form == QuantumKeyForm::RESERVED || VerifyQuantumMessageSignature(sig, pubkey, form, QuantumMessageHash(msg)));
 
     // A signature that is present must be valid. Only the empty item stands for "no signature".
     if (!success && !sig.empty()) return set_error(serror, SCRIPT_ERR_SIG_NULLFAIL);
@@ -1465,10 +1526,19 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                 case OP_CHECKSIGFROMSTACKVERIFY:
                 {
                     if (quantum) {
-                        // OP_CHECKSIGFROMSTACK is reserved in the PQ output type and not met here.
-                        if (opcode == OP_CHECKSIGFROMSTACK) return set_error(serror, SCRIPT_ERR_BAD_OPCODE);
-                        // OP_CHECKSIGFROMSTACKVERIFY is OP_NOP5 there.
-                        if (flags & SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_NOPS) return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_NOPS);
+                        if (opcode == OP_CHECKSIGFROMSTACKVERIFY) {
+                            // OP_NOP5 in the PQ output type
+                            if (flags & SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_NOPS) return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_NOPS);
+                            break;
+                        }
+                        // (sig message pubkey -- bool), with the keys of OP_CHECKSIG in a PQ script
+                        if (stack.size() < 3) return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
+                        bool fSuccess = true;
+                        if (!EvalChecksigFromStackQuantum(stacktop(-3), stacktop(-2), stacktop(-1), flags, serror, fSuccess)) return false;
+                        popstack(stack);
+                        popstack(stack);
+                        popstack(stack);
+                        stack.push_back(fSuccess ? vchTrue : vchFalse);
                         break;
                     }
                     if (opcode == OP_CHECKSIGFROMSTACKVERIFY) {
@@ -2759,11 +2829,12 @@ size_t static WitnessSigOps(int witversion, const std::vector<unsigned char>& wi
         }
     }
 
-    // Bells: the script of the PQ output type is counted as a witness v0 script is, and each of
-    // its signature operations costs QUANTUM_SIGOP_COST. The type does not exist inside P2SH.
+    // Bells: the script of the PQ output type is counted as a witness v0 script is, with its
+    // OP_CHECKSIGFROMSTACK as one more signature operation, and each of them costs
+    // QUANTUM_SIGOP_COST. The type does not exist inside P2SH.
     if (witversion == 2 && witprogram.size() == WITNESS_V2_SCRIPTHASH_SIZE && !is_p2sh && (flags & SCRIPT_VERIFY_QUANTUM) && witness.stack.size() > 0) {
         CScript subscript(witness.stack.back().begin(), witness.stack.back().end());
-        return size_t{QUANTUM_SIGOP_COST} * subscript.GetSigOpCount(true);
+        return size_t{QUANTUM_SIGOP_COST} * subscript.GetQuantumSigOpCount();
     }
 
     // Future flags may be implemented here.

@@ -338,6 +338,11 @@ QuantumKeyForm ClassifyQuantumPubKey(std::span<const unsigned char> pubkey);
 /** The 32-byte message that an ECDSA or a Schnorr key signs in a PQ script: the SHA256 of the signature hash. */
 uint256 QuantumECMessage(const uint512& sighash);
 
+/** What OP_CHECKSIGFROMSTACK checks a signature of in a PQ script: the hash of the message
+ *  with a tag of its own, so that no such signature is a signature of a transaction. A key of
+ *  a PQ scheme signs these 64 bytes, an ECDSA or a Schnorr key their SHA256 (QuantumECMessage). */
+uint512 QuantumMessageHash(std::span<const unsigned char> msg);
+
 /** Signature hash of the PQ output type.
  *
  * It is 512 bits long and covers the amounts and scripts of all spent outputs.
