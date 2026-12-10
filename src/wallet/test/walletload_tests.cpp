@@ -2,8 +2,13 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or https://www.opensource.org/licenses/mit-license.php.
 
+#include <key_io.h>
+#include <script/descriptor.h>
+#include <wallet/crypter.h>
+#include <wallet/scriptpubkeyman.h>
 #include <wallet/test/util.h>
 #include <wallet/wallet.h>
+#include <wallet/walletdb.h>
 #include <test/util/common.h>
 #include <test/util/logging.h>
 #include <test/util/setup_common.h>
@@ -82,6 +87,135 @@ BOOST_FIXTURE_TEST_CASE(wallet_load_descriptors, TestingSetup)
         const std::shared_ptr<CWallet> wallet(new CWallet(m_node.chain.get(), "", std::move(database)));
         BOOST_CHECK_EQUAL(wallet->PopulateWalletFromDB(_error, _warnings), DBErrors::LOAD_OK);
     }
+}
+
+// Bells: the records of the seed of PQ keys are checked when the wallet is loaded.
+BOOST_FIXTURE_TEST_CASE(wallet_load_quantum_seeds, TestingSetup)
+{
+    const std::string seed_hex{"606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"};
+    const CKey ec_key{GenerateRandomKey()};
+
+    struct Parsed {
+        std::shared_ptr<Descriptor> desc;
+        uint256 id;
+        uint256 seed_id;
+        CKeyingMaterial seed;
+        std::string with_secrets;
+    };
+    const auto parse{[](const std::string& text, const uint256& id) {
+        FlatSigningProvider keys;
+        std::string error;
+        auto descs{Parse(text, keys, error, /*require_checksum=*/false)};
+        BOOST_REQUIRE_EQUAL(descs.size(), 1U);
+        BOOST_REQUIRE_EQUAL(keys.quantum_seeds.size(), 1U);
+        Parsed out;
+        out.desc = std::move(descs.at(0));
+        out.id = id; // The wallet takes the id of the record
+        out.seed_id = keys.quantum_seeds.begin()->first;
+        out.seed = keys.quantum_seeds.begin()->second;
+        BOOST_REQUIRE(out.desc->ToPrivateString(keys, out.with_secrets));
+        return out;
+    }};
+    const Parsed pq{parse("qsh(pk(pqhdseed(" + seed_hex + ")/10002h/1h/9h/0h/0h/*h))", uint256::ONE)};
+    const Parsed hybrid{parse("qsh(and(" + EncodeSecret(ec_key) + ",pqhdseed(" + seed_hex + ")/10003h/1h/7h/0h/0h/*h))", uint256{2})};
+    BOOST_CHECK(pq.seed_id == hybrid.seed_id);
+
+    enum class Record { SEED, OTHER_SEED, SHORT_SEED, CRYPTED_SEED, EC_KEY };
+    struct Loaded {
+        DBErrors result;
+        bool have_private{false};
+        bool have_crypted{false};
+        std::string with_secrets;
+    };
+    const auto load{[&](const Parsed& parsed, const std::vector<Record>& records) {
+        std::unique_ptr<WalletDatabase> database{CreateMockableWalletDatabase()};
+        {
+            WalletBatch batch(*database);
+            // An empty range: the wallet has no public keys to load for it.
+            WalletDescriptor wallet_descriptor(parsed.desc, 0, 0, 0, 0);
+            BOOST_CHECK(batch.WriteDescriptor(parsed.id, wallet_descriptor));
+            for (const Record record : records) {
+                switch (record) {
+                case Record::SEED:
+                    BOOST_CHECK(batch.WriteDescriptorQuantumSeed(parsed.id, parsed.seed_id, parsed.seed));
+                    break;
+                case Record::OTHER_SEED:
+                    BOOST_CHECK(batch.WriteDescriptorQuantumSeed(parsed.id, parsed.seed_id, CKeyingMaterial(32, 0x11)));
+                    break;
+                case Record::SHORT_SEED:
+                    BOOST_CHECK(batch.WriteDescriptorQuantumSeed(parsed.id, parsed.seed_id, CKeyingMaterial(parsed.seed.begin(), parsed.seed.begin() + 31)));
+                    break;
+                case Record::CRYPTED_SEED:
+                    BOOST_CHECK(batch.WriteCryptedDescriptorQuantumSeed(parsed.id, parsed.seed_id, std::vector<unsigned char>(48, 0x22)));
+                    break;
+                case Record::EC_KEY:
+                    BOOST_CHECK(batch.WriteDescriptorKey(parsed.id, ec_key.GetPubKey(), ec_key.GetPrivKey()));
+                    break;
+                }
+            }
+        }
+        bilingual_str error;
+        std::vector<bilingual_str> warnings;
+        const std::shared_ptr<CWallet> wallet(new CWallet(m_node.chain.get(), "", std::move(database)));
+        Loaded loaded;
+        loaded.result = wallet->PopulateWalletFromDB(error, warnings);
+        if (loaded.result == DBErrors::LOAD_OK) {
+            LOCK(wallet->cs_wallet);
+            const auto* spkm{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(parsed.id))};
+            BOOST_REQUIRE(spkm);
+            loaded.have_private = spkm->HavePrivateKeys();
+            loaded.have_crypted = spkm->HaveCryptedKeys();
+            if (!spkm->GetDescriptorString(loaded.with_secrets, /*priv=*/true)) loaded.with_secrets.clear();
+        }
+        return loaded;
+    }};
+
+    // No seed: the descriptor loads, and has no secret.
+    Loaded loaded{load(pq, {})};
+    BOOST_CHECK(loaded.result == DBErrors::LOAD_OK);
+    BOOST_CHECK(!loaded.have_private);
+    BOOST_CHECK(loaded.with_secrets.empty());
+
+    // The seed in the clear.
+    loaded = load(pq, {Record::SEED});
+    BOOST_CHECK(loaded.result == DBErrors::LOAD_OK);
+    BOOST_CHECK(loaded.have_private);
+    BOOST_CHECK(!loaded.have_crypted);
+    BOOST_CHECK_EQUAL(loaded.with_secrets, pq.with_secrets);
+    BOOST_CHECK(loaded.with_secrets.find("pqhdseed(" + seed_hex + ")") != std::string::npos);
+
+    // A record that is not the seed of its id.
+    BOOST_CHECK(load(pq, {Record::OTHER_SEED}).result == DBErrors::CORRUPT);
+    BOOST_CHECK(load(pq, {Record::SHORT_SEED}).result == DBErrors::CORRUPT);
+
+    // The encrypted seed: loaded, and not given out without the key of the wallet.
+    loaded = load(pq, {Record::CRYPTED_SEED});
+    BOOST_CHECK(loaded.result == DBErrors::LOAD_OK);
+    BOOST_CHECK(loaded.have_private);
+    BOOST_CHECK(loaded.have_crypted);
+    BOOST_CHECK(loaded.with_secrets.empty());
+
+    // A wallet has its secrets either all in the clear or all encrypted.
+    BOOST_CHECK(load(pq, {Record::CRYPTED_SEED, Record::SEED}).result == DBErrors::CORRUPT);
+    loaded = load(hybrid, {Record::EC_KEY, Record::SEED});
+    BOOST_CHECK(loaded.result == DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(loaded.with_secrets, hybrid.with_secrets);
+    BOOST_CHECK(load(hybrid, {Record::EC_KEY, Record::CRYPTED_SEED}).result == DBErrors::CORRUPT);
+    // With one of the two secrets only, the descriptor is given out with that one, as for other descriptors.
+    std::string with_ec_key{hybrid.desc->ToString()};
+    with_ec_key.resize(with_ec_key.find('#') + 1);
+    const std::string ec_pubkey_hex{HexStr(ec_key.GetPubKey())};
+    BOOST_REQUIRE(with_ec_key.starts_with("qsh(and(" + ec_pubkey_hex + ",pqhd("));
+    with_ec_key.replace(with_ec_key.find(ec_pubkey_hex), ec_pubkey_hex.size(), EncodeSecret(ec_key));
+    loaded = load(hybrid, {Record::EC_KEY});
+    BOOST_CHECK(loaded.result == DBErrors::LOAD_OK);
+    BOOST_CHECK(loaded.have_private);
+    BOOST_CHECK(loaded.with_secrets.starts_with(with_ec_key));
+    BOOST_CHECK(loaded.with_secrets.find("pqhdseed") == std::string::npos);
+    loaded = load(hybrid, {Record::SEED});
+    BOOST_CHECK(loaded.result == DBErrors::LOAD_OK);
+    BOOST_CHECK(loaded.have_private);
+    BOOST_CHECK(loaded.with_secrets.starts_with("qsh(and(" + ec_pubkey_hex + ",pqhdseed(" + seed_hex + ")/10003h/1h/7h/0h/0h/*h))#"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

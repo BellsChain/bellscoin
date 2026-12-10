@@ -95,6 +95,7 @@ util::Result<std::string> ExportWatchOnlyWallet(const CWallet& wallet, const fs:
             std::vector<std::unique_ptr<Descriptor>> descs = Parse(desc_info.descriptor, dummy_keys, dummy_err, /*require_checksum=*/true);
             CHECK_NONFATAL(descs.size() == 1); // All of our descriptors should be valid, and not multipath
             CHECK_NONFATAL(dummy_keys.keys.size() == 0); // No private keys should be present in our exported descriptors
+            CHECK_NONFATAL(dummy_keys.quantum_seeds.empty()); // Bells: and no seeds of PQ keys
 
             // Get the range if there is one
             int32_t range_start = 0;

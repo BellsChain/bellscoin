@@ -349,8 +349,26 @@ public:
     }
 
     UniValue operator()(const WitnessV1Taproot& id) const { return UniValue(UniValue::VOBJ); }
-    // The wallet does not hold scripts of the PQ output type yet.
-    UniValue operator()(const WitnessV2ScriptHash& id) const { return UniValue(UniValue::VOBJ); }
+    // Bells: the witness script of a PQ address and, for the script forms of qsh(), its keys.
+    UniValue operator()(const WitnessV2ScriptHash& id) const
+    {
+        UniValue obj(UniValue::VOBJ);
+        CScript subscript;
+        CRIPEMD160 hasher;
+        uint160 hash;
+        hasher.Write(id.begin(), 32).Finalize(hash.begin());
+        if (provider && provider->GetCScript(CScriptID(hash), subscript)) {
+            obj.pushKV("hex", HexStr(subscript));
+            const QuantumScriptTemplate solved{SolveQuantumScript(subscript)};
+            if (solved.type != QuantumScriptType::NONSTANDARD) {
+                obj.pushKV("sigsrequired", solved.required);
+                UniValue pubkeys(UniValue::VARR);
+                for (const auto& key : solved.keys) pubkeys.push_back(HexStr(key));
+                obj.pushKV("pubkeys", std::move(pubkeys));
+            }
+        }
+        return obj;
+    }
     UniValue operator()(const PayToAnchor& id) const { return UniValue(UniValue::VOBJ); }
     UniValue operator()(const WitnessUnknown& id) const { return UniValue(UniValue::VOBJ); }
 };

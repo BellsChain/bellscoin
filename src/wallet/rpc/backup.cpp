@@ -165,10 +165,8 @@ static UniValue ProcessDescriptorImport(CWallet& wallet, const UniValue& data, c
         if (parsed_descs.empty()) {
             throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, error);
         }
-        // Bells: the wallet does not keep the seed and the derived public keys of a PQ descriptor yet.
-        if (parsed_descs.at(0)->ToString().starts_with("qsh(")) {
-            throw JSONRPCError(RPC_WALLET_ERROR, "qsh() descriptors cannot be imported into a wallet yet");
-        }
+        // Bells: the seed of PQ keys is secret data like a private key.
+        const bool have_secret_data{!keys.keys.empty() || !keys.quantum_seeds.empty()};
         std::optional<bool> internal;
         if (data.exists("internal")) {
             if (parsed_descs.size() > 1) {
@@ -231,7 +229,7 @@ static UniValue ProcessDescriptorImport(CWallet& wallet, const UniValue& data, c
         }
 
         // If the wallet disabled private keys, abort if private keys exist
-        if (wallet.IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS) && !keys.keys.empty()) {
+        if (wallet.IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS) && have_secret_data) {
             throw JSONRPCError(RPC_WALLET_ERROR, "Cannot import private keys to a wallet with private keys disabled");
         }
 
@@ -255,7 +253,7 @@ static UniValue ProcessDescriptorImport(CWallet& wallet, const UniValue& data, c
 
             // If private keys are enabled, check some things.
             if (!wallet.IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS)) {
-                if (keys.keys.empty()) {
+                if (!have_secret_data) {
                     throw JSONRPCError(RPC_WALLET_ERROR, "Cannot import descriptor without private keys to a wallet with private keys enabled");
                 }
                 if (!parsed_desc->HavePrivateKeys(keys)) {

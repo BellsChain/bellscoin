@@ -10,6 +10,7 @@
 #include <primitives/transaction.h>
 #include <primitives/transaction_identifier.h>
 #include <script/sign.h>
+#include <support/allocators/secure.h>
 #include <wallet/db.h>
 #include <wallet/walletutil.h>
 
@@ -85,6 +86,9 @@ extern const std::string VERSION;
 extern const std::string WALLETDESCRIPTOR;
 extern const std::string WALLETDESCRIPTORCKEY;
 extern const std::string WALLETDESCRIPTORKEY;
+extern const std::string WALLETDESCRIPTORCQSEED;
+extern const std::string WALLETDESCRIPTORQCACHE;
+extern const std::string WALLETDESCRIPTORQSEED;
 extern const std::string WATCHMETA;
 extern const std::string WATCHS;
 
@@ -259,6 +263,12 @@ public:
     bool WriteDescriptorParentCache(const CExtPubKey& xpub, const uint256& desc_id, uint32_t key_exp_index);
     bool WriteDescriptorLastHardenedCache(const CExtPubKey& xpub, const uint256& desc_id, uint32_t key_exp_index);
     bool WriteDescriptorCacheItems(const uint256& desc_id, const DescriptorCache& cache);
+    //! Bells: the seed of the PQ keys of a descriptor (32 bytes), by its id
+    bool WriteDescriptorQuantumSeed(const uint256& desc_id, const uint256& seed_id, const std::vector<unsigned char, secure_allocator<unsigned char>>& seed);
+    //! Bells: the same seed encrypted with the wallet. Removes the record of the plain seed.
+    bool WriteCryptedDescriptorQuantumSeed(const uint256& desc_id, const uint256& seed_id, const std::vector<unsigned char>& crypted_seed);
+    //! Bells: a PQ public key of a descriptor, derived at an index
+    bool WriteDescriptorQuantumPubKeyCache(const std::vector<unsigned char>& pubkey, const uint256& desc_id, uint32_t key_exp_index, uint32_t der_index);
 
     bool WriteLockedUTXO(const COutPoint& output);
     bool EraseLockedUTXO(const COutPoint& output);

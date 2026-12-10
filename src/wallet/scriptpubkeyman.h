@@ -168,6 +168,10 @@ inline const std::unordered_set<OutputType> LEGACY_OUTPUT_TYPES {
 
 using KeyMap = std::map<CKeyID, CKey>;
 using CryptedKeyMap = std::map<CKeyID, std::pair<CPubKey, std::vector<unsigned char>>>;
+//! Bells: seeds of PQ keys (32 bytes) by their id (pqhd::ComputeSeedID32AsUint256)
+using QuantumSeedMap = std::map<uint256, CKeyingMaterial>;
+//! Bells: the same seeds, encrypted with the wallet
+using CryptedQuantumSeedMap = std::map<uint256, std::vector<unsigned char>>;
 
 // Manages the minimum data needed to load and migrate a legacy wallet.
 class LegacyDataSPKM : public ScriptPubKeyMan, public FillableSigningProvider
@@ -283,6 +287,11 @@ private:
     KeyMap m_map_keys GUARDED_BY(cs_desc_man);
     CryptedKeyMap m_map_crypted_keys GUARDED_BY(cs_desc_man);
 
+    //! Bells: the seeds that the PQ keys of the descriptor are derived from. They are kept as
+    //! the secret keys above are: plain, or encrypted once the wallet is encrypted.
+    QuantumSeedMap m_map_quantum_seeds GUARDED_BY(cs_desc_man);
+    CryptedQuantumSeedMap m_map_crypted_quantum_seeds GUARDED_BY(cs_desc_man);
+
     //! keeps track of whether Unlock has run a thorough check before
     bool m_decryption_thoroughly_checked = false;
 
@@ -307,6 +316,12 @@ private:
     bool AddDescriptorKeyWithDB(WalletBatch& batch, const CKey& key, const CPubKey &pubkey) EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
 
     KeyMap GetKeys() const EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
+
+    bool AddDescriptorQuantumSeedWithDB(WalletBatch& batch, const uint256& seed_id, const CKeyingMaterial& seed) EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
+    //! The seeds, decrypted if the wallet is encrypted and unlocked; none if it is locked
+    QuantumSeedMap GetQuantumSeeds() const EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
+    //! What a descriptor needs to derive keys: the secret keys and the seeds
+    FlatSigningProvider GetMasterProvider() const EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
 
     // Cached FlatSigningProviders to avoid regenerating them each time they are needed.
     mutable std::map<int32_t, FlatSigningProvider> m_map_signing_providers;
@@ -341,6 +356,8 @@ protected:
 
 public:
     static std::unique_ptr<DescriptorScriptPubKeyMan> LoadFromStorage(WalletStorage& storage, const uint256& id, WalletDescriptor& descriptor, int64_t keypool_size, const KeyMap& keys, const CryptedKeyMap& ckeys);
+    //! Bells: set the seeds of PQ keys that were read from the database
+    void LoadQuantumSeeds(const QuantumSeedMap& seeds, const CryptedQuantumSeedMap& crypted_seeds);
     static std::unique_ptr<DescriptorScriptPubKeyMan> CreateFromImport(WalletStorage& storage, WalletDescriptor& descriptor, int64_t keypool_size, const FlatSigningProvider& provider);
     static std::unique_ptr<DescriptorScriptPubKeyMan> CreateFromMigration(WalletStorage& storage, WalletBatch& batch, WalletDescriptor& descriptor, int64_t keypool_size, const FlatSigningProvider& provider);
     static std::unique_ptr<DescriptorScriptPubKeyMan> GenerateNewSingleSig(WalletStorage& storage, WalletBatch& batch, int64_t keypool_size, const CExtKey& master_key, OutputType addr_type, bool internal);

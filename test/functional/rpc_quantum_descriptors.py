@@ -26,8 +26,6 @@ PATH = "10002h/1h/9h/0h/0h"
 class QuantumDescriptorsTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
-        # The last part needs a wallet and is left out without one.
-        self.uses_wallet = None
 
     def run_test(self):
         node = self.nodes[0]
@@ -115,7 +113,6 @@ class QuantumDescriptorsTest(BitcoinTestFramework):
             assert_equal(len(unspent["desc"]), len("qsh(pk(") + 2 * 1313 + len("))") + 9)
             assert_equal(node.deriveaddresses(unspent["desc"]), [addresses[index]])
             assert_equal(node.getdescriptorinfo(unspent["desc"])["isrange"], False)
-        written_out = scan["unspents"][0]["desc"]
         # A range that ends before the coins finds nothing, and the other descriptor finds its coin.
         assert_equal(node.scantxoutset("start", [{"desc": descsum_create(private), "range": 0}])["unspents"], [])
         scan = node.scantxoutset("start", [{"desc": hybrid_private, "range": 3}])
@@ -127,20 +124,6 @@ class QuantumDescriptorsTest(BitcoinTestFramework):
         scan = node.scantxoutset("start", [f"addr({addresses[1]})"])
         assert_equal(len(scan["unspents"]), 1)
         assert_equal(scan["unspents"][0]["desc"], descsum_create(f"addr({addresses[1]})"))
-
-        if self.is_wallet_compiled():
-            self.log.info("A wallet does not take a qsh() descriptor yet")
-            node.createwallet(wallet_name="w", blank=True)
-            w = node.get_wallet_rpc("w")
-            for desc in (descsum_create(private), public, hybrid_private, written_out):
-                request = {"desc": desc, "timestamp": "now"}
-                if "*" in desc:
-                    request["range"] = [0, 3]
-                result = w.importdescriptors([request])
-                assert_equal(result[0]["success"], False)
-                assert_equal(result[0]["error"]["code"], -4)
-                assert_equal(result[0]["error"]["message"], "qsh() descriptors cannot be imported into a wallet yet")
-            assert_equal(w.listdescriptors()["descriptors"], [])
 
 
 if __name__ == '__main__':

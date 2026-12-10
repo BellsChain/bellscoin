@@ -9,6 +9,7 @@
 #include <key_io.h>
 #include <node/types.h>
 #include <outputtype.h>
+#include <pq/pqhd_kdf.h>
 #include <script/descriptor.h>
 #include <script/script.h>
 #include <script/sign.h>
@@ -867,6 +868,16 @@ std::unique_ptr<DescriptorScriptPubKeyMan> DescriptorScriptPubKeyMan::LoadFromSt
     return std::unique_ptr<DescriptorScriptPubKeyMan>(new DescriptorScriptPubKeyMan(storage, id, descriptor, keypool_size, keys, ckeys));
 }
 
+void DescriptorScriptPubKeyMan::LoadQuantumSeeds(const QuantumSeedMap& seeds, const CryptedQuantumSeedMap& crypted_seeds)
+{
+    LOCK(cs_desc_man);
+    if ((!seeds.empty() || !m_map_keys.empty()) && (!crypted_seeds.empty() || !m_map_crypted_keys.empty())) {
+        throw std::runtime_error("Wallet contains both unencrypted and encrypted keys");
+    }
+    m_map_quantum_seeds = seeds;
+    m_map_crypted_quantum_seeds = crypted_seeds;
+}
+
 std::unique_ptr<DescriptorScriptPubKeyMan> DescriptorScriptPubKeyMan::GenerateNewSingleSig(WalletStorage& storage, WalletBatch& batch, int64_t keypool_size, const CExtKey& master_key, OutputType addr_type, bool internal)
 {
     WalletDescriptor desc = GenerateWalletDescriptor(master_key.Neuter(), addr_type, internal);
@@ -977,14 +988,21 @@ bool DescriptorScriptPubKeyMan::IsMine(const CScript& script) const
     return m_map_script_pub_keys.contains(script);
 }
 
+/** Decrypt the seed of PQ keys and check that it is the seed of the id. */
+static bool DecryptQuantumSeed(const CKeyingMaterial& master_key, std::span<const unsigned char> crypted_seed, const uint256& seed_id, CKeyingMaterial& seed)
+{
+    if (!DecryptSecret(master_key, crypted_seed, seed_id, seed)) return false;
+    return seed.size() == 32 && pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32}) == seed_id;
+}
+
 bool DescriptorScriptPubKeyMan::CheckDecryptionKey(const CKeyingMaterial& master_key)
 {
     LOCK(cs_desc_man);
-    if (!m_map_keys.empty()) {
+    if (!m_map_keys.empty() || !m_map_quantum_seeds.empty()) {
         return false;
     }
 
-    bool keyPass = m_map_crypted_keys.empty(); // Always pass when there are no encrypted keys
+    bool keyPass = m_map_crypted_keys.empty() && m_map_crypted_quantum_seeds.empty(); // Always pass when there are no encrypted keys
     bool keyFail = false;
     for (const auto& mi : m_map_crypted_keys) {
         const CPubKey &pubkey = mi.second.first;
@@ -997,6 +1015,19 @@ bool DescriptorScriptPubKeyMan::CheckDecryptionKey(const CKeyingMaterial& master
         keyPass = true;
         if (m_decryption_thoroughly_checked)
             break;
+    }
+    // Bells: the seeds of PQ keys are checked the same way.
+    if (!keyFail) {
+        for (const auto& [seed_id, crypted_seed] : m_map_crypted_quantum_seeds) {
+            CKeyingMaterial seed;
+            if (!DecryptQuantumSeed(master_key, crypted_seed, seed_id, seed)) {
+                keyFail = true;
+                break;
+            }
+            keyPass = true;
+            if (m_decryption_thoroughly_checked)
+                break;
+        }
     }
     if (keyPass && keyFail) {
         LogWarning("The wallet is probably corrupted: Some keys decrypt but not all.");
@@ -1012,8 +1043,20 @@ bool DescriptorScriptPubKeyMan::CheckDecryptionKey(const CKeyingMaterial& master
 bool DescriptorScriptPubKeyMan::Encrypt(const CKeyingMaterial& master_key, WalletBatch* batch)
 {
     LOCK(cs_desc_man);
-    if (!m_map_crypted_keys.empty()) {
+    if (!m_map_crypted_keys.empty() || !m_map_crypted_quantum_seeds.empty()) {
         return false;
+    }
+
+    CryptedQuantumSeedMap crypted_seeds;
+    for (const auto& [seed_id, seed] : m_map_quantum_seeds) {
+        std::vector<unsigned char> crypted_seed;
+        if (!EncryptSecret(master_key, seed, seed_id, crypted_seed)) {
+            return false;
+        }
+        if (!batch->WriteCryptedDescriptorQuantumSeed(GetID(), seed_id, crypted_seed)) {
+            return false;
+        }
+        crypted_seeds[seed_id] = std::move(crypted_seed);
     }
 
     CryptedKeyMap crypted_keys;
@@ -1033,10 +1076,12 @@ bool DescriptorScriptPubKeyMan::Encrypt(const CKeyingMaterial& master_key, Walle
     }
 
     batch->RegisterTxnListener({
-        .on_commit = [this, keys = std::move(crypted_keys)]() mutable {
+        .on_commit = [this, keys = std::move(crypted_keys), seeds = std::move(crypted_seeds)]() mutable {
             LOCK(cs_desc_man);
             m_map_crypted_keys = std::move(keys);
             m_map_keys.clear();
+            m_map_crypted_quantum_seeds = std::move(seeds);
+            m_map_quantum_seeds.clear();
         },
         .on_abort = [] {}});
     return true;
@@ -1077,6 +1122,69 @@ std::map<CKeyID, CKey> DescriptorScriptPubKeyMan::GetKeys() const
         return keys;
     }
     return m_map_keys;
+}
+
+QuantumSeedMap DescriptorScriptPubKeyMan::GetQuantumSeeds() const
+{
+    AssertLockHeld(cs_desc_man);
+    if (m_storage.HasEncryptionKeys() && !m_storage.IsLocked()) {
+        QuantumSeedMap seeds;
+        for (const auto& [seed_id, crypted_seed] : m_map_crypted_quantum_seeds) {
+            CKeyingMaterial seed;
+            const bool decrypted{m_storage.WithEncryptionKey([&](const CKeyingMaterial& encryption_key) {
+                return DecryptQuantumSeed(encryption_key, crypted_seed, seed_id, seed);
+            })};
+            if (decrypted) seeds[seed_id] = std::move(seed);
+        }
+        return seeds;
+    }
+    return m_map_quantum_seeds;
+}
+
+FlatSigningProvider DescriptorScriptPubKeyMan::GetMasterProvider() const
+{
+    AssertLockHeld(cs_desc_man);
+    FlatSigningProvider provider;
+    provider.keys = GetKeys();
+    provider.quantum_seeds = GetQuantumSeeds();
+    return provider;
+}
+
+bool DescriptorScriptPubKeyMan::AddDescriptorQuantumSeedWithDB(WalletBatch& batch, const uint256& seed_id, const CKeyingMaterial& seed)
+{
+    AssertLockHeld(cs_desc_man);
+    assert(!m_storage.IsWalletFlagSet(WALLET_FLAG_DISABLE_PRIVATE_KEYS));
+    if (seed.size() != 32 || pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32}) != seed_id) {
+        return false;
+    }
+
+    if (m_map_quantum_seeds.contains(seed_id) || m_map_crypted_quantum_seeds.contains(seed_id)) {
+        return true;
+    }
+
+    if (m_storage.HasEncryptionKeys()) {
+        if (m_storage.IsLocked()) {
+            return false;
+        }
+
+        std::vector<unsigned char> crypted_seed;
+        if (!m_storage.WithEncryptionKey([&](const CKeyingMaterial& encryption_key) {
+                return EncryptSecret(encryption_key, seed, seed_id, crypted_seed);
+            })) {
+            return false;
+        }
+
+        if (!batch.WriteCryptedDescriptorQuantumSeed(GetID(), seed_id, crypted_seed)) {
+            return false;
+        }
+        m_map_crypted_quantum_seeds[seed_id] = std::move(crypted_seed);
+    } else {
+        if (!batch.WriteDescriptorQuantumSeed(GetID(), seed_id, seed)) {
+            return false;
+        }
+        m_map_quantum_seeds[seed_id] = seed;
+    }
+    return true;
 }
 
 bool DescriptorScriptPubKeyMan::HasPrivKey(const CKeyID& keyid) const
@@ -1137,8 +1245,7 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
         new_range_end = 1;
     }
 
-    FlatSigningProvider provider;
-    provider.keys = GetKeys();
+    FlatSigningProvider provider{GetMasterProvider()};
 
     uint256 id = GetID();
     for (int32_t i = m_max_cached_index + 1; i < new_range_end; ++i) {
@@ -1264,13 +1371,13 @@ bool DescriptorScriptPubKeyMan::CanGetAddresses(bool internal) const
 bool DescriptorScriptPubKeyMan::HavePrivateKeys() const
 {
     LOCK(cs_desc_man);
-    return m_map_keys.size() > 0 || m_map_crypted_keys.size() > 0;
+    return m_map_keys.size() > 0 || m_map_crypted_keys.size() > 0 || !m_map_quantum_seeds.empty() || !m_map_crypted_quantum_seeds.empty();
 }
 
 bool DescriptorScriptPubKeyMan::HaveCryptedKeys() const
 {
     LOCK(cs_desc_man);
-    return !m_map_crypted_keys.empty();
+    return !m_map_crypted_keys.empty() || !m_map_crypted_quantum_seeds.empty();
 }
 
 unsigned int DescriptorScriptPubKeyMan::GetKeyPoolSize() const
@@ -1338,8 +1445,7 @@ std::unique_ptr<FlatSigningProvider> DescriptorScriptPubKeyMan::GetSigningProvid
     }
 
     if (HavePrivateKeys() && include_private) {
-        FlatSigningProvider master_provider;
-        master_provider.keys = GetKeys();
+        const FlatSigningProvider master_provider{GetMasterProvider()};
         m_wallet_descriptor.descriptor->ExpandPrivate(index, master_provider, *out_keys);
 
         // Always include musig_secnonces as this descriptor may have a participant private key
@@ -1589,8 +1695,7 @@ bool DescriptorScriptPubKeyMan::GetDescriptorString(std::string& out, const bool
 {
     LOCK(cs_desc_man);
 
-    FlatSigningProvider provider;
-    provider.keys = GetKeys();
+    FlatSigningProvider provider{GetMasterProvider()};
 
     if (priv) {
         // For the private version, always return the master key to avoid
@@ -1615,8 +1720,7 @@ void DescriptorScriptPubKeyMan::UpgradeDescriptorCache()
     }
 
     // Expand the descriptor
-    FlatSigningProvider provider;
-    provider.keys = GetKeys();
+    FlatSigningProvider provider{GetMasterProvider()};
     FlatSigningProvider out_keys;
     std::vector<CScript> scripts_temp;
     DescriptorCache temp_cache;
@@ -1658,6 +1762,12 @@ void DescriptorScriptPubKeyMan::UpdateWithSigningProvider(WalletBatch& batch, co
         const CKey& key = entry.second;
         if (!AddDescriptorKeyWithDB(batch, key, key.GetPubKey())) {
             throw std::runtime_error(std::string(__func__) + ": writing descriptor private key failed");
+        }
+    }
+    // Bells: and the seeds of its PQ keys
+    for (const auto& [seed_id, seed] : signing_provider.quantum_seeds) {
+        if (!AddDescriptorQuantumSeedWithDB(batch, seed_id, seed)) {
+            throw std::runtime_error(std::string(__func__) + ": writing descriptor PQ seed failed");
         }
     }
 

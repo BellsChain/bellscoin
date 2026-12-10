@@ -290,6 +290,132 @@ size_t CountRecords(WalletDatabase& database, const std::string& record_type)
 }
 } // namespace
 
+// Bells: a descriptor whose only secret is the seed of its PQ keys.
+static const std::string QUANTUM_SEED_HEX{"404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"};
+
+static DescriptorScriptPubKeyMan& AddQuantumDescriptor(CWallet& wallet)
+{
+    LOCK(wallet.cs_wallet);
+    FlatSigningProvider provider;
+    std::string error;
+    auto descs = Parse("qsh(pk(pqhdseed(" + QUANTUM_SEED_HEX + ")/10002h/1h/9h/0h/0h/*h))", provider, error, /*require_checksum=*/false);
+    assert(descs.size() == 1);
+    assert(provider.keys.empty() && provider.quantum_seeds.size() == 1);
+    WalletDescriptor w_desc(std::move(descs.at(0)), 0, 0, 1, 0);
+    return Assert(wallet.AddWalletDescriptor(w_desc, provider, "", false))->get();
+}
+
+static std::string PrivateString(const DescriptorScriptPubKeyMan& spkm, bool expect_private)
+{
+    std::string out;
+    BOOST_CHECK_EQUAL(spkm.GetDescriptorString(out, /*priv=*/true), expect_private);
+    return out;
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_seed_records, EncryptionFailureSetup)
+{
+    // A wallet without keys of its own: every secret record is the seed's.
+    RecreateWallet(WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET);
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORKEY));
+    DescriptorScriptPubKeyMan& spkm{AddQuantumDescriptor(*wallet)};
+    const std::string with_seed{"qsh(pk(pqhdseed(" + QUANTUM_SEED_HEX + ")/10002h/1h/9h/0h/0h/*h))"};
+
+    // The seed and the derived public keys are in the database, the seed in the clear.
+    BOOST_CHECK( fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORCQSEED));
+    BOOST_CHECK( fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQCACHE));
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORKEY));
+    BOOST_CHECK(spkm.HavePrivateKeys());
+    BOOST_CHECK(!spkm.HaveCryptedKeys());
+    BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+    // The same seed again changes nothing.
+    AddQuantumDescriptor(*wallet);
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQSEED), 1U);
+
+    // Encryption fails as a whole if the encrypted seed cannot be written, or the plain one not erased.
+    fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTORCQSEED);
+    BOOST_CHECK(!wallet->EncryptWallet("passphrase"));
+    fail_db->FailNextErase(DBKeys::WALLETDESCRIPTORQSEED);
+    BOOST_CHECK(!wallet->EncryptWallet("passphrase"));
+    BOOST_CHECK(!wallet->HasEncryptionKeys());
+    BOOST_CHECK(!wallet->HaveCryptedKeys());
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::MASTER_KEY));
+    BOOST_CHECK( fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORCQSEED));
+    BOOST_CHECK(!spkm.HaveCryptedKeys());
+    BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+
+    // Encrypted: the plain record is gone, and the seed is given out to an unlocked wallet only.
+    BOOST_CHECK(wallet->EncryptWallet("passphrase"));
+    BOOST_CHECK(wallet->HasEncryptionKeys());
+    BOOST_CHECK(wallet->HaveCryptedKeys());
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 1U);
+    BOOST_CHECK(spkm.HavePrivateKeys());
+    BOOST_CHECK(spkm.HaveCryptedKeys());
+    BOOST_CHECK(wallet->IsLocked());
+    BOOST_CHECK(PrivateString(spkm, false).find("pqhdseed") == std::string::npos);
+    BOOST_CHECK(!wallet->Unlock("another passphrase"));
+    BOOST_CHECK(wallet->IsLocked());
+    BOOST_CHECK(wallet->Unlock("passphrase"));
+    BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+
+    // The key of the wallet is checked against the seed: a record that decrypts, but not
+    // to the seed of its id, does not pass, and neither does another key.
+    {
+        FlatSigningProvider parsed;
+        std::string error;
+        BOOST_REQUIRE_EQUAL(Parse(with_seed, parsed, error, /*require_checksum=*/false).size(), 1U);
+        const uint256 seed_id{parsed.quantum_seeds.begin()->first};
+        const CKeyingMaterial seed{parsed.quantum_seeds.begin()->second};
+        CKeyingMaterial master_key;
+        BOOST_REQUIRE(wallet->WithEncryptionKey([&](const CKeyingMaterial& key) { master_key = key; return true; }));
+        std::vector<unsigned char> crypted, crypted_other;
+        BOOST_REQUIRE(EncryptSecret(master_key, seed, seed_id, crypted));
+        BOOST_REQUIRE(EncryptSecret(master_key, CKeyingMaterial(32, 0x55), seed_id, crypted_other));
+        BOOST_CHECK(spkm.CheckDecryptionKey(master_key));
+        spkm.LoadQuantumSeeds({}, {{seed_id, crypted_other}});
+        BOOST_CHECK(!spkm.CheckDecryptionKey(master_key));
+        BOOST_CHECK(PrivateString(spkm, false).find("pqhdseed") == std::string::npos);
+        spkm.LoadQuantumSeeds({}, {{seed_id, crypted}});
+        BOOST_CHECK(spkm.CheckDecryptionKey(master_key));
+        BOOST_CHECK(!spkm.CheckDecryptionKey(CKeyingMaterial(32, 0x66)));
+        BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+    }
+
+    // A second descriptor of the seed, added to the unlocked wallet, stores it encrypted at once.
+    {
+        LOCK(wallet->cs_wallet);
+        FlatSigningProvider provider;
+        std::string error;
+        auto descs = Parse("qsh(pk(pqhdseed(" + QUANTUM_SEED_HEX + ")/10002h/1h/9h/0h/1h/*h))", provider, error, /*require_checksum=*/false);
+        BOOST_REQUIRE_EQUAL(descs.size(), 1U);
+        WalletDescriptor w_desc(std::move(descs.at(0)), 0, 0, 1, 0);
+        BOOST_REQUIRE(wallet->AddWalletDescriptor(w_desc, provider, "", true));
+    }
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+    BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 2U);
+    BOOST_CHECK(wallet->Lock());
+    BOOST_CHECK(PrivateString(spkm, false).find("pqhdseed") == std::string::npos);
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_seed_with_wrong_id, EncryptionFailureSetup)
+{
+    // Bells: a seed is stored under its own id only.
+    RecreateWallet(WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET);
+    LOCK(wallet->cs_wallet);
+    FlatSigningProvider provider;
+    std::string error;
+    auto descs = Parse("qsh(pk(pqhdseed(" + QUANTUM_SEED_HEX + ")/10002h/1h/9h/0h/0h/*h))", provider, error, /*require_checksum=*/false);
+    BOOST_REQUIRE_EQUAL(descs.size(), 1U);
+    auto seed{provider.quantum_seeds.extract(provider.quantum_seeds.begin())};
+    seed.key() = uint256::ONE;
+    provider.quantum_seeds.insert(std::move(seed));
+    WalletDescriptor w_desc(std::move(descs.at(0)), 0, 0, 1, 0);
+    BOOST_CHECK_THROW(wallet->AddWalletDescriptor(w_desc, provider, "", false), std::runtime_error);
+    BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+}
+
 BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_keys_failure, EncryptionFailureSetup)
 {
     // Encrypting a wallet first saves its keys encrypted, and then makes a new set of keys in a

@@ -313,6 +313,7 @@ BASE_SCRIPTS = [
     'p2p_addr_selfannouncement.py',
     'mempool_expiry.py',
     'wallet_importdescriptors.py',
+    'wallet_quantum_descriptors.py',
     'wallet_crosschain.py',
     'mining_basic.py',
     'p2p_mutated_blocks.py',

@@ -10,6 +10,7 @@
 #include <common/system.h>
 #include <key_io.h>
 #include <primitives/transaction_identifier.h>
+#include <pq/pqhd_kdf.h>
 #include <protocol.h>
 #include <script/script.h>
 #include <serialize.h>
@@ -59,6 +60,9 @@ const std::string WALLETDESCRIPTORCACHE{"walletdescriptorcache"};
 const std::string WALLETDESCRIPTORLHCACHE{"walletdescriptorlhcache"};
 const std::string WALLETDESCRIPTORCKEY{"walletdescriptorckey"};
 const std::string WALLETDESCRIPTORKEY{"walletdescriptorkey"};
+const std::string WALLETDESCRIPTORCQSEED{"walletdescriptorcqseed"};
+const std::string WALLETDESCRIPTORQCACHE{"walletdescriptorqcache"};
+const std::string WALLETDESCRIPTORQSEED{"walletdescriptorqseed"};
 const std::string WATCHMETA{"watchmeta"};
 const std::string WATCHS{"watchs"};
 const std::unordered_set<std::string> LEGACY_TYPES{CRYPTED_KEY, CSCRIPT, DEFAULTKEY, HDCHAIN, KEYMETA, KEY, OLD_KEY, POOL, WATCHMETA, WATCHS};
@@ -248,6 +252,32 @@ bool WalletBatch::WriteCryptedDescriptorKey(const uint256& desc_id, const CPubKe
     return true;
 }
 
+bool WalletBatch::WriteDescriptorQuantumSeed(const uint256& desc_id, const uint256& seed_id, const std::vector<unsigned char, secure_allocator<unsigned char>>& seed)
+{
+    return WriteIC(std::make_pair(DBKeys::WALLETDESCRIPTORQSEED, std::make_pair(desc_id, seed_id)), seed, false);
+}
+
+bool WalletBatch::WriteCryptedDescriptorQuantumSeed(const uint256& desc_id, const uint256& seed_id, const std::vector<unsigned char>& crypted_seed)
+{
+    const auto seed_key{std::make_pair(desc_id, seed_id)};
+    const auto plaintext_key{std::make_pair(DBKeys::WALLETDESCRIPTORQSEED, seed_key)};
+    const auto encrypted_key{std::make_pair(DBKeys::WALLETDESCRIPTORCQSEED, seed_key)};
+
+    // Keep the write and erase atomic even when the caller has not started a transaction
+    const bool own_txn{!HasActiveTxn()};
+    if (own_txn && !TxnBegin()) return false;
+    if (!WriteIC(encrypted_key, crypted_seed, /*fOverwrite=*/false) || !EraseIC(plaintext_key) || (own_txn && !TxnCommit())) {
+        if (own_txn) TxnAbort();
+        return false;
+    }
+    return true;
+}
+
+bool WalletBatch::WriteDescriptorQuantumPubKeyCache(const std::vector<unsigned char>& pubkey, const uint256& desc_id, uint32_t key_exp_index, uint32_t der_index)
+{
+    return WriteIC(std::make_pair(std::make_pair(DBKeys::WALLETDESCRIPTORQCACHE, desc_id), std::make_pair(key_exp_index, der_index)), pubkey);
+}
+
 bool WalletBatch::WriteDescriptor(const uint256& desc_id, const WalletDescriptor& descriptor)
 {
     return WriteIC(make_pair(DBKeys::WALLETDESCRIPTOR, desc_id), descriptor);
@@ -291,6 +321,13 @@ bool WalletBatch::WriteDescriptorCacheItems(const uint256& desc_id, const Descri
     for (const auto& lh_xpub_pair : cache.GetCachedLastHardenedExtPubKeys()) {
         if (!WriteDescriptorLastHardenedCache(lh_xpub_pair.second, desc_id, lh_xpub_pair.first)) {
             return false;
+        }
+    }
+    for (const auto& [key_exp_index, pubkeys] : cache.GetCachedDerivedQuantumPubKeys()) {
+        for (const auto& [der_index, pubkey] : pubkeys) {
+            if (!WriteDescriptorQuantumPubKeyCache(pubkey, desc_id, key_exp_index, der_index)) {
+                return false;
+            }
         }
     }
     return true;
@@ -843,6 +880,25 @@ static DBErrors LoadDescriptorWalletRecords(CWallet* pwallet, DatabaseBatch& bat
         });
         result = std::max(result, lh_cache_res.m_result);
 
+        // Bells: get the cached PQ public keys of this descriptor
+        prefix = PrefixStream(DBKeys::WALLETDESCRIPTORQCACHE, id);
+        LoadResult quantum_cache_res = LoadRecords(pwallet, batch, DBKeys::WALLETDESCRIPTORQCACHE, prefix,
+            [&id, &cache] (CWallet* pwallet, DataStream& key, DataStream& value, std::string& err) {
+            uint256 desc_id;
+            uint32_t key_exp_index;
+            uint32_t der_index;
+            key >> desc_id;
+            assert(desc_id == id);
+            key >> key_exp_index;
+            key >> der_index;
+
+            std::vector<unsigned char> pubkey;
+            value >> pubkey;
+            cache.CacheDerivedQuantumPubKey(key_exp_index, der_index, pubkey);
+            return DBErrors::LOAD_OK;
+        });
+        result = std::max(result, quantum_cache_res.m_result);
+
         // Set the cache to the WalletDescriptor
         desc->cache = cache;
 
@@ -912,8 +968,47 @@ static DBErrors LoadDescriptorWalletRecords(CWallet* pwallet, DatabaseBatch& bat
         result = std::max(result, ckey_res.m_result);
         num_ckeys = ckey_res.m_records;
 
+        // Bells: get the seeds of PQ keys, plain and encrypted
+        QuantumSeedMap seeds;
+        prefix = PrefixStream(DBKeys::WALLETDESCRIPTORQSEED, id);
+        LoadResult seed_res = LoadRecords(pwallet, batch, DBKeys::WALLETDESCRIPTORQSEED, prefix,
+            [&id, &seeds] (CWallet* pwallet, DataStream& key, DataStream& value, std::string& err) {
+            uint256 desc_id;
+            uint256 seed_id;
+            key >> desc_id;
+            assert(desc_id == id);
+            key >> seed_id;
+            CKeyingMaterial seed;
+            value >> seed;
+            if (seed.size() != 32 || pqhd::ComputeSeedID32AsUint256(std::span<const unsigned char, 32>{seed.data(), 32}) != seed_id) {
+                err = "Error reading wallet database: descriptor unencrypted PQ seed corrupt";
+                return DBErrors::CORRUPT;
+            }
+            seeds[seed_id] = std::move(seed);
+            return DBErrors::LOAD_OK;
+        });
+        result = std::max(result, seed_res.m_result);
+        num_keys += seed_res.m_records;
+
+        CryptedQuantumSeedMap cseeds;
+        prefix = PrefixStream(DBKeys::WALLETDESCRIPTORCQSEED, id);
+        LoadResult cseed_res = LoadRecords(pwallet, batch, DBKeys::WALLETDESCRIPTORCQSEED, prefix,
+            [&id, &cseeds] (CWallet* pwallet, DataStream& key, DataStream& value, std::string& err) {
+            uint256 desc_id;
+            uint256 seed_id;
+            key >> desc_id;
+            assert(desc_id == id);
+            key >> seed_id;
+            std::vector<unsigned char> crypted_seed;
+            value >> crypted_seed;
+            cseeds[seed_id] = std::move(crypted_seed);
+            return DBErrors::LOAD_OK;
+        });
+        result = std::max(result, cseed_res.m_result);
+        num_ckeys += cseed_res.m_records;
+
         try {
-            pwallet->LoadDescriptorScriptPubKeyMan(id, *desc, keys, ckeys);
+            pwallet->LoadDescriptorScriptPubKeyMan(id, *desc, keys, ckeys, seeds, cseeds);
         } catch (std::runtime_error& e) {
             strErr = e.what();
             return DBErrors::CORRUPT;

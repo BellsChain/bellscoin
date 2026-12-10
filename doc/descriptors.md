@@ -320,6 +320,13 @@ Examples:
   describes addresses that need a signature of an elliptic-curve key and a
   signature of an ML-DSA-44 key.
 
+In a wallet: `importdescriptors` takes a `qsh(...)` descriptor in the form
+with `pqhdseed(SEED)`. The wallet keeps the seed with the descriptor, encrypted
+when the wallet is encrypted, and the public keys that it derived.
+`listdescriptors true` gives the descriptor back with the seed. Without the
+seed, a wallet takes only descriptors whose post-quantum keys are written out
+in hex, which is what a wallet without private keys can watch.
+
 ### Compatibility with old wallets
 
 In order to easily represent the sets of scripts currently supported by
