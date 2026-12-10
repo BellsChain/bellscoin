@@ -496,6 +496,9 @@ public:
     /** Interface to assert chain access */
     bool HaveChain() const { return m_chain ? true : false; }
 
+    //! Bells: see WalletStorage. A wallet without a chain cannot tell, and takes it as not in force.
+    bool IsQuantumActive() const override { return m_chain && m_chain->isQuantumActive(); }
+
     /** Map from txid to CWalletTx for all transactions this wallet is
      * interested in, including received and sent transactions. */
     std::unordered_map<Txid, CWalletTx, SaltedTxidHasher> mapWallet GUARDED_BY(cs_wallet);

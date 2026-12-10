@@ -962,7 +962,8 @@ static RPCMethod createwalletdescriptor()
         "If the wallet has no such seed, one is created: earlier backups of the wallet do not contain it, "
         "so make a new backup. The first descriptor of such an address type becomes the one that gives its "
         "addresses; a descriptor of another scheme can be added next to it. The wallet does not search the "
-        "block chain for earlier payments to the new keys: use rescanblockchain for that."
+        "block chain for earlier payments to the new keys: use rescanblockchain for that. "
+        "Addresses of these types are given only when the deployment quantum_bells is active on the block chain."
         + HELP_REQUIRING_PASSPHRASE,
         {
             {"type", RPCArg::Type::STR, RPCArg::Optional::NO, "The address type the descriptor will produce. Options are " + FormatAllOutputTypes() + "."},

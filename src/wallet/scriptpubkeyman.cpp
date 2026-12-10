@@ -958,6 +958,11 @@ util::Result<CTxDestination> DescriptorScriptPubKeyMan::GetNewDestination(const 
         if (type != *desc_addr_type) {
             throw std::runtime_error(std::string(__func__) + ": Types are inconsistent. Stored type does not match type of newly generated address");
         }
+        // Bells: an address of the post-quantum output type is not given before that type is in
+        // force. Until then anyone can spend what is sent to it.
+        if (IsQuantumOutputType(type) && !m_storage.IsQuantumActive()) {
+            return util::Error{_("Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them")};
+        }
 
         TopUp();
 

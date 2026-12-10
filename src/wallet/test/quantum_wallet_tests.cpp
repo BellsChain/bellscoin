@@ -69,11 +69,12 @@ CScript KeyScript(const CKeyingMaterial& seed, uint32_t purpose, uint32_t coin, 
     return CScript() << PublicKey(seed, purpose, coin, scheme, change, index) << OP_CHECKSIG;
 }
 
+//! A wallet on regtest, where the PQ output type is in force from the first block, or on another chain.
 struct QuantumWalletSetup : TestingSetup {
     WalletContext context;
     std::shared_ptr<CWallet> wallet;
 
-    QuantumWalletSetup()
+    explicit QuantumWalletSetup(ChainType chain = ChainType::REGTEST) : TestingSetup{chain}
     {
         context.args = &m_args;
         m_args.ForceSetArg("-keypool", "3");
@@ -82,6 +83,11 @@ struct QuantumWalletSetup : TestingSetup {
     }
 
     ~QuantumWalletSetup() { TestUnloadWallet(std::move(wallet)); }
+};
+
+//! A wallet on the main network, where the deployment quantum_bells has no schedule yet.
+struct MainNetQuantumWalletSetup : QuantumWalletSetup {
+    MainNetQuantumWalletSetup() : QuantumWalletSetup{ChainType::MAIN} {}
 };
 } // namespace
 
@@ -183,7 +189,7 @@ BOOST_FIXTURE_TEST_CASE(setup_and_query, QuantumWalletSetup)
     BOOST_CHECK(spkm.GetDescriptorString(desc_str, /*priv=*/false));
     BOOST_CHECK_EQUAL(desc_str, GenerateQuantumWalletDescriptor(seed_id, 9, OutputType::QUANTUM, false, nullptr).descriptor->ToString());
     BOOST_CHECK(spkm.GetDescriptorString(desc_str, /*priv=*/true));
-    BOOST_CHECK(desc_str.starts_with("qsh(pk(pqhdseed(" + HexStr(seed) + ")/10002h/762h/9h/0h/0h/*h))#"));
+    BOOST_CHECK(desc_str.starts_with("qsh(pk(pqhdseed(" + HexStr(seed) + ")/10002h/1h/9h/0h/0h/*h))#"));
     BOOST_CHECK(spkm.GetQuantumScheme() == 9);
     BOOST_CHECK(spkm.GetQuantumSeedIDs() == std::set<uint256>{seed_id});
     BOOST_CHECK(spkm.GetQuantumSeed(seed_id) == seed);
@@ -212,7 +218,7 @@ BOOST_FIXTURE_TEST_CASE(setup_and_query, QuantumWalletSetup)
     for (uint32_t index{0}; index < 2; ++index) {
         const auto dest{wallet->GetNewDestination(OutputType::QUANTUM, "")};
         BOOST_REQUIRE(dest);
-        BOOST_CHECK(*dest == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 762, 9, /*change=*/0, index)}});
+        BOOST_CHECK(*dest == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 9, /*change=*/0, index)}});
     }
 
     // The change descriptor of another scheme, and the hybrid type with the HD key of the wallet.
@@ -224,7 +230,7 @@ BOOST_FIXTURE_TEST_CASE(setup_and_query, QuantumWalletSetup)
     BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, true) == 7);
     const auto change_dest{wallet->GetNewChangeDestination(OutputType::QUANTUM)};
     BOOST_REQUIRE(change_dest);
-    BOOST_CHECK(*change_dest == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 762, 7, /*change=*/1, 0)}});
+    BOOST_CHECK(*change_dest == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 7, /*change=*/1, 0)}});
 
     const auto hd_keys{wallet->GetHDPubKeys(CWallet::HDKeyFilter::Active)};
     BOOST_REQUIRE_EQUAL(hd_keys.size(), 1U);
@@ -236,16 +242,16 @@ BOOST_FIXTURE_TEST_CASE(setup_and_query, QuantumWalletSetup)
     BOOST_CHECK(hybrid->get().GetDescriptorString(desc_str, /*priv=*/false));
     // The public form names the secp256k1 key from its last hardened step, with its origin, as for the other descriptors of the wallet.
     CExtKey account{*hd_key};
-    for (const uint32_t step : {10003U, 762U, 0U}) {
+    for (const uint32_t step : {10003U, 1U, 0U}) {
         CExtKey child;
         BOOST_REQUIRE(account.Derive(child, step | 0x80000000U));
         account = child;
     }
     const std::string fingerprint{HexStr(std::span{hd_key->key.GetPubKey().GetID().begin(), 4})};
     BOOST_CHECK_EQUAL(desc_str.substr(0, desc_str.find('#')),
-                      "qsh(and([" + fingerprint + "/10003h/762h/0h]" + EncodeExtPubKey(account.Neuter()) + "/0/*,pqhd(" + seed_id.ToString() + ")/10003h/762h/10h/0h/0h/*h))");
+                      "qsh(and([" + fingerprint + "/10003h/1h/0h]" + EncodeExtPubKey(account.Neuter()) + "/0/*,pqhd(" + seed_id.ToString() + ")/10003h/1h/10h/0h/0h/*h))");
     BOOST_CHECK(hybrid->get().GetDescriptorString(desc_str, /*priv=*/true));
-    BOOST_CHECK(desc_str.starts_with("qsh(and(" + EncodeExtKey(*hd_key) + "/10003h/762h/0h/0/*,pqhdseed(" + HexStr(seed) + ")/10003h/762h/10h/0h/0h/*h))#"));
+    BOOST_CHECK(desc_str.starts_with("qsh(and(" + EncodeExtKey(*hd_key) + "/10003h/1h/0h/0/*,pqhdseed(" + HexStr(seed) + ")/10003h/1h/10h/0h/0h/*h))#"));
     wallet->AddActiveScriptPubKeyMan(hybrid->get().GetID(), OutputType::QUANTUM_HYBRID, /*internal=*/false);
     BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM_HYBRID, false) == 10);
     // The wallet still has one HD key.
@@ -330,8 +336,8 @@ BOOST_FIXTURE_TEST_CASE(descriptor_of_another_scheme, QuantumWalletSetup)
     BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, false) == receive);
     BOOST_CHECK(falcon->GetQuantumScheme() == 7);
     BOOST_CHECK(falcon->GetQuantumSeedIDs() == std::set<uint256>{seed_id});
-    BOOST_CHECK(*Assert(falcon->GetNewDestination(OutputType::QUANTUM)) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 762, 7, /*change=*/0, 0)}});
-    BOOST_CHECK(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, "")) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 762, 9, /*change=*/0, 0)}});
+    BOOST_CHECK(*Assert(falcon->GetNewDestination(OutputType::QUANTUM)) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 7, /*change=*/0, 0)}});
+    BOOST_CHECK(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, "")) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 9, /*change=*/0, 0)}});
     for (const bool create : {false, true}) {
         BOOST_CHECK(*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, create)) == falcon);
     }
@@ -340,14 +346,14 @@ BOOST_FIXTURE_TEST_CASE(descriptor_of_another_scheme, QuantumWalletSetup)
     BOOST_CHECK(*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, true, 7, /*create=*/false)) == nullptr);
     DescriptorScriptPubKeyMan* const falcon_change{*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, true, 7, /*create=*/true))};
     BOOST_CHECK(falcon_change != falcon);
-    BOOST_CHECK(*Assert(falcon_change->GetNewDestination(OutputType::QUANTUM)) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 762, 7, /*change=*/1, 0)}});
+    BOOST_CHECK(*Assert(falcon_change->GetNewDestination(OutputType::QUANTUM)) == CTxDestination{WitnessV2ScriptHash{KeyScript(seed, 10002, 1, 7, /*change=*/1, 0)}});
     // quantum-hybrid: the same HD key, the other scheme.
     DescriptorScriptPubKeyMan* const hybrid_other{*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM_HYBRID, false, 11, /*create=*/true))};
     std::string active_str, other_str;
     BOOST_CHECK(hybrid->GetDescriptorString(active_str, /*priv=*/false));
     BOOST_CHECK(hybrid_other->GetDescriptorString(other_str, /*priv=*/false));
     BOOST_CHECK_EQUAL(active_str.substr(0, active_str.find(",pqhd(")), other_str.substr(0, other_str.find(",pqhd(")));
-    BOOST_CHECK(other_str.find(",pqhd(" + seed_id.ToString() + ")/10003h/762h/11h/0h/0h/*h))#") != std::string::npos);
+    BOOST_CHECK(other_str.find(",pqhd(" + seed_id.ToString() + ")/10003h/1h/11h/0h/0h/*h))#") != std::string::npos);
     BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, false) == hybrid);
     BOOST_CHECK_EQUAL(wallet->GetHDPubKeys(CWallet::HDKeyFilter::All).size(), 1U);
 
@@ -408,17 +414,17 @@ BOOST_FIXTURE_TEST_CASE(descriptor_of_another_scheme_needs_a_wallet_made_one, Qu
     };
     const std::vector<Case> cases{
         // Another account
-        {"qsh(pk(pqhdseed(" + seed + ")/10002h/762h/9h/5h/0h/*h))", OutputType::QUANTUM, false, 9},
+        {"qsh(pk(pqhdseed(" + seed + ")/10002h/1h/9h/5h/0h/*h))", OutputType::QUANTUM, false, 9},
         // The change path, in use for receiving
-        {"qsh(pk(pqhdseed(" + seed + ")/10002h/762h/8h/0h/1h/*h))", OutputType::QUANTUM, false, 8},
+        {"qsh(pk(pqhdseed(" + seed + ")/10002h/1h/8h/0h/1h/*h))", OutputType::QUANTUM, false, 8},
         // The path of the hybrid type
-        {"qsh(pk(pqhdseed(" + seed + ")/10003h/762h/9h/0h/1h/*h))", OutputType::QUANTUM, true, 9},
+        {"qsh(pk(pqhdseed(" + seed + ")/10003h/1h/9h/0h/1h/*h))", OutputType::QUANTUM, true, 9},
         // Two keys
-        {"qsh(multi(1,pqhdseed(" + seed + ")/10002h/762h/9h/0h/0h/*h,pqhdseed(" + seed + ")/10002h/762h/9h/1h/0h/*h))", OutputType::QUANTUM, false, 9},
+        {"qsh(multi(1,pqhdseed(" + seed + ")/10002h/1h/9h/0h/0h/*h,pqhdseed(" + seed + ")/10002h/1h/9h/1h/0h/*h))", OutputType::QUANTUM, false, 9},
         // A key that is written out
-        {"qsh(pk(" + HexStr(PublicKey(Seed(0xc1), 10002, 762, 7, 0, 0)) + "))", OutputType::QUANTUM, true, 7},
+        {"qsh(pk(" + HexStr(PublicKey(Seed(0xc1), 10002, 1, 7, 0, 0)) + "))", OutputType::QUANTUM, true, 7},
         // quantum-hybrid with a secp256k1 key on another path
-        {"qsh(and(" + xpub + "/0/*,pqhdseed(" + seed + ")/10003h/762h/9h/0h/0h/*h))", OutputType::QUANTUM_HYBRID, false, 9},
+        {"qsh(and(" + xpub + "/0/*,pqhdseed(" + seed + ")/10003h/1h/9h/0h/0h/*h))", OutputType::QUANTUM_HYBRID, false, 9},
     };
     for (const Case& test : cases) {
         DescriptorScriptPubKeyMan* const spkm{CreateDescriptor(*wallet, test.desc, /*success=*/true)};
@@ -439,11 +445,61 @@ BOOST_FIXTURE_TEST_CASE(descriptor_of_another_scheme_needs_a_wallet_made_one, Qu
     }
 }
 
+BOOST_FIXTURE_TEST_CASE(no_address_before_activation, MainNetQuantumWalletSetup)
+{
+    const std::string refusal{"Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them"};
+    const CKeyingMaterial seed{Seed(0xd0)};
+    LOCK(wallet->cs_wallet);
+    BOOST_CHECK(!wallet->IsQuantumActive());
+    // The descriptors can be made, and they are in use.
+    const auto hd_key{wallet->GetExtKey(*wallet->GetActiveHDPubKeysOfDefaultTypes().begin())};
+    BOOST_REQUIRE(hd_key);
+    const auto made{wallet->CreateQuantumScriptPubKeyMans(SeedID(seed), seed, {{OutputType::QUANTUM, false, 9}, {OutputType::QUANTUM, true, 9}, {OutputType::QUANTUM_HYBRID, false, 9}, {OutputType::QUANTUM_HYBRID, true, 9}}, &*hd_key, CWallet::QuantumActivation::IF_NONE)};
+    BOOST_REQUIRE(made);
+    BOOST_REQUIRE_EQUAL(made->size(), 4U);
+    BOOST_CHECK(wallet->CanGetAddresses());
+    // No address of either type, for receiving or for change, also not from a descriptor directly.
+    for (const OutputType type : QUANTUM_OUTPUT_TYPES) {
+        const auto receive{wallet->GetNewDestination(type, "")};
+        BOOST_REQUIRE(!receive);
+        BOOST_CHECK_EQUAL(util::ErrorString(receive).original, refusal);
+        const auto change{wallet->GetNewChangeDestination(type)};
+        BOOST_REQUIRE(!change);
+        BOOST_CHECK_EQUAL(util::ErrorString(change).original, refusal);
+    }
+    DescriptorScriptPubKeyMan* const falcon{*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true))};
+    const auto direct{falcon->GetNewDestination(OutputType::QUANTUM)};
+    BOOST_REQUIRE(!direct);
+    BOOST_CHECK_EQUAL(util::ErrorString(direct).original, refusal);
+    // No key was used up by the attempts.
+    for (const auto& spkm : *made) BOOST_CHECK_EQUAL(WITH_LOCK(spkm.get().cs_desc_man, return spkm.get().GetWalletDescriptor().GetNext()), 0);
+    BOOST_CHECK_EQUAL(WITH_LOCK(falcon->cs_desc_man, return falcon->GetWalletDescriptor().GetNext()), 0);
+    // The other address types are as before.
+    for (const OutputType type : OUTPUT_TYPES) {
+        BOOST_CHECK(wallet->GetNewDestination(type, ""));
+        BOOST_CHECK(wallet->GetNewChangeDestination(type));
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(address_after_activation, QuantumWalletSetup)
+{
+    // Regtest: in force from the first block.
+    const CKeyingMaterial seed{Seed(0xd8)};
+    LOCK(wallet->cs_wallet);
+    BOOST_CHECK(wallet->IsQuantumActive());
+    BOOST_REQUIRE(wallet->CreateQuantumScriptPubKeyMans(SeedID(seed), seed, {{OutputType::QUANTUM, false, 9}, {OutputType::QUANTUM, true, 9}}, nullptr, CWallet::QuantumActivation::IF_NONE));
+    BOOST_CHECK(wallet->GetNewDestination(OutputType::QUANTUM, ""));
+    BOOST_CHECK(wallet->GetNewChangeDestination(OutputType::QUANTUM));
+    // A wallet that is not connected to a chain cannot know.
+    CWallet offline{/*chain=*/nullptr, "", CreateMockableWalletDatabase()};
+    BOOST_CHECK(!offline.IsQuantumActive());
+}
+
 BOOST_FIXTURE_TEST_CASE(scheme_of_a_descriptor, QuantumWalletSetup)
 {
     const std::string seed{HexStr(Seed(0x40))};
     const std::string xpub{EncodeExtPubKey(MasterKey().Neuter())};
-    const auto key{[&](int scheme) { return strprintf("pqhdseed(%s)/10002h/762h/%dh/0h/0h/*h", seed, scheme); }};
+    const auto key{[&](int scheme) { return strprintf("pqhdseed(%s)/10002h/1h/%dh/0h/0h/*h", seed, scheme); }};
     const std::vector<std::pair<std::string, std::optional<uint8_t>>> cases{
         {"qsh(pk(" + key(8) + "))", 8},
         {"qsh(multi(1," + key(11) + "," + key(11) + "))", 11},
@@ -529,8 +585,8 @@ BOOST_FIXTURE_TEST_CASE(encryption_renews_the_seed, QuantumWalletSetup)
     BOOST_CHECK(SeedID(*new_seed) == new_id);
     BOOST_CHECK(*new_seed != seed);
     BOOST_CHECK(wallet->GetQuantumSeed(seed_id) == seed);
-    BOOST_CHECK(*dest == CTxDestination{WitnessV2ScriptHash{KeyScript(*new_seed, 10002, 762, 9, /*change=*/0, 0)}});
-    BOOST_CHECK(*change_dest == CTxDestination{WitnessV2ScriptHash{KeyScript(*new_seed, 10002, 762, 7, /*change=*/1, 0)}});
+    BOOST_CHECK(*dest == CTxDestination{WitnessV2ScriptHash{KeyScript(*new_seed, 10002, 1, 9, /*change=*/0, 0)}});
+    BOOST_CHECK(*change_dest == CTxDestination{WitnessV2ScriptHash{KeyScript(*new_seed, 10002, 1, 7, /*change=*/1, 0)}});
     // quantum-hybrid has the new HD key of the wallet, so the wallet still has one active HD key.
     const std::set<CExtPubKey> xpubs{wallet->GetActiveHDPubKeysOfDefaultTypes()};
     BOOST_REQUIRE_EQUAL(xpubs.size(), 1U);
@@ -541,7 +597,7 @@ BOOST_FIXTURE_TEST_CASE(encryption_renews_the_seed, QuantumWalletSetup)
     BOOST_REQUIRE(hybrid);
     std::string desc_str;
     BOOST_CHECK(hybrid->GetDescriptorString(desc_str, /*priv=*/true));
-    BOOST_CHECK(desc_str.starts_with("qsh(and(" + EncodeExtKey(*Assert(wallet->GetExtKey(*xpubs.begin()))) + "/10003h/762h/0h/0/*,pqhdseed(" + HexStr(*new_seed) + ")/10003h/762h/10h/0h/0h/*h))#"));
+    BOOST_CHECK(desc_str.starts_with("qsh(and(" + EncodeExtKey(*Assert(wallet->GetExtKey(*xpubs.begin()))) + "/10003h/1h/0h/0/*,pqhdseed(" + HexStr(*new_seed) + ")/10003h/1h/10h/0h/0h/*h))#"));
     BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, /*internal=*/true));
 }
 
@@ -549,10 +605,10 @@ BOOST_FIXTURE_TEST_CASE(encryption_without_quantum_seed, QuantumWalletSetup)
 {
     const std::string seed{HexStr(Seed(0x90))};
     // An active PQ descriptor that is not of one scheme stays as it is, and the wallet gets no other.
-    const DescriptorScriptPubKeyMan* two_schemes{CreateDescriptor(*wallet, strprintf("qsh(multi(1,pqhdseed(%s)/10002h/762h/9h/0h/0h/*h,pqhdseed(%s)/10002h/762h/7h/0h/0h/*h))", seed, seed), /*success=*/true)};
+    const DescriptorScriptPubKeyMan* two_schemes{CreateDescriptor(*wallet, strprintf("qsh(multi(1,pqhdseed(%s)/10002h/1h/9h/0h/0h/*h,pqhdseed(%s)/10002h/1h/7h/0h/0h/*h))", seed, seed), /*success=*/true)};
     BOOST_REQUIRE(two_schemes);
     // The same for one that the wallet has no seed of: a key that is written out.
-    const DescriptorScriptPubKeyMan* watched{CreateDescriptor(*wallet, "qsh(pk(" + HexStr(PublicKey(Seed(0x91), 10002, 762, 9, 1, 0)) + "))", /*success=*/true)};
+    const DescriptorScriptPubKeyMan* watched{CreateDescriptor(*wallet, "qsh(pk(" + HexStr(PublicKey(Seed(0x91), 10002, 1, 9, 1, 0)) + "))", /*success=*/true)};
     BOOST_REQUIRE(watched);
     BOOST_CHECK(watched->GetQuantumScheme() == 9);
     {

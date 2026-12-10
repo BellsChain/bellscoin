@@ -286,6 +286,10 @@ public:
     //! Check if in IBD.
     virtual bool isInitialBlockDownload() = 0;
 
+    //! Bells: whether the rules of the deployment quantum_bells are in force for the block
+    //! after the tip. Before that, anyone can spend an output of the post-quantum output type.
+    virtual bool isQuantumActive() = 0;
+
     //! Check if shutdown requested.
     virtual bool shutdownRequested() = 0;
 

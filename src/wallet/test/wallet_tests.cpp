@@ -91,7 +91,7 @@ struct EncryptionFailureSetup : TestingSetup {
     std::shared_ptr<CWallet> wallet;
     FakeNodeClock clock; // Frozen time makes EncryptMasterKey use the default KDF iteration count
 
-    EncryptionFailureSetup()
+    explicit EncryptionFailureSetup(ChainType chain = ChainType::MAIN) : TestingSetup{chain}
     {
         context.args = &m_args;
         m_args.ForceSetArg("-keypool", "1"); // Failure injection does not depend on keypool depth
@@ -108,6 +108,11 @@ struct EncryptionFailureSetup : TestingSetup {
     }
 
     ~EncryptionFailureSetup() { TestUnloadWallet(std::move(wallet)); }
+};
+
+//! Bells: the same on regtest, where the wallet gives PQ addresses
+struct QuantumEncryptionFailureSetup : EncryptionFailureSetup {
+    QuantumEncryptionFailureSetup() : EncryptionFailureSetup{ChainType::REGTEST} {}
 };
 } // namespace
 
@@ -629,7 +634,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_descriptor_write_failure, EncryptionFailureSetup
     BOOST_CHECK(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, true) == &made->at(1).get());
 }
 
-BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_quantum_keys_failure, EncryptionFailureSetup)
+BOOST_FIXTURE_TEST_CASE(encrypt_wallet_new_quantum_keys_failure, QuantumEncryptionFailureSetup)
 {
     // Bells: after the new keys of the usual address types, the PQ address types get descriptors
     // of a new seed, in a database transaction of their own. When it fails, the wallet goes on

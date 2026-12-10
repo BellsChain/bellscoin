@@ -345,7 +345,10 @@ descriptor of an address type is the one that gives its addresses
 the same seed. `getnewaddress "" quantum falcon-512` gives one address of
 another scheme, and `setquantumscheme falcon-512` makes that scheme the one of
 the address type; both create the descriptor of the scheme if the wallet does
-not have it. `getwalletinfo` lists the schemes in use under `quantum`. When a wallet is encrypted, its post-quantum address types get
+not have it. `getwalletinfo` lists the schemes in use under `quantum`.
+The wallet gives no address of these types before the deployment
+`quantum_bells` is active on the block chain: until then anyone could spend
+the coins sent to such an address. When a wallet is encrypted, its post-quantum address types get
 a new seed and new descriptors, as the other address types get a new HD key.
 A blank wallet keeps the keys it has.
 
