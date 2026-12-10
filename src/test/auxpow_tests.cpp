@@ -788,7 +788,7 @@ BOOST_FIXTURE_TEST_CASE(headers_with_checked_auxpow, RegTestingSetup)
         BOOST_CHECK(state.IsValid());
         BOOST_REQUIRE(accepted != nullptr);
         BOOST_CHECK(accepted == lookup(valid.GetHash()));
-        BOOST_CHECK(accepted->IsValid(BLOCK_VALID_TREE));
+        BOOST_CHECK(WITH_LOCK(cs_main, return accepted->IsValid(BLOCK_VALID_TREE)));
     }
 
     // That function leaves out nothing else. A header that comes with its
