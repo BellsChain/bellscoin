@@ -8,6 +8,7 @@
 #include <node/types.h>
 #include <policy/policy.h>
 #include <primitives/transaction.h>
+#include <script/interpreter.h>
 #include <script/signingprovider.h>
 #include <util/check.h>
 #include <util/result.h>
@@ -287,6 +288,50 @@ COutPoint PSBTInput::GetOutPoint() const
     return COutPoint(prev_txid, prev_out);
 }
 
+namespace bells_psbt {
+std::vector<unsigned char> MakeProprietaryKey(uint8_t map_type, std::span<const unsigned char> identifier, uint64_t subtype, std::span<const unsigned char> keydata)
+{
+    std::vector<unsigned char> key;
+    VectorWriter writer{key, /*nPosIn=*/0};
+    writer << CompactSizeWriter(map_type);
+    writer << std::vector<unsigned char>(identifier.begin(), identifier.end());
+    writer << CompactSizeWriter(subtype);
+    if (!keydata.empty()) writer << keydata;
+    return key;
+}
+
+PSBTProprietary MakeQuantumSig(std::span<const unsigned char> pubkey, std::span<const unsigned char> sig)
+{
+    PSBTProprietary entry;
+    entry.identifier.assign(PROPRIETARY_IDENTIFIER.begin(), PROPRIETARY_IDENTIFIER.end());
+    entry.subtype = SUBTYPE_QUANTUM_SIG;
+    entry.key = MakeProprietaryKey(PSBT_IN_PROPRIETARY, entry.identifier, entry.subtype, pubkey);
+    entry.value.assign(sig.begin(), sig.end());
+    return entry;
+}
+
+std::optional<std::pair<std::vector<unsigned char>, std::vector<unsigned char>>> DecodeQuantumSig(const PSBTProprietary& entry)
+{
+    if (entry.subtype != SUBTYPE_QUANTUM_SIG) return std::nullopt;
+    if (!std::ranges::equal(entry.identifier, PROPRIETARY_IDENTIFIER)) return std::nullopt;
+    if (entry.value.empty()) return std::nullopt;
+    // The key data is what follows the type, the identifier and the subtype in the key of the record.
+    const std::vector<unsigned char> fixed{MakeProprietaryKey(PSBT_IN_PROPRIETARY, entry.identifier, entry.subtype, {})};
+    if (entry.key.size() <= fixed.size() || !std::equal(fixed.begin(), fixed.end(), entry.key.begin())) return std::nullopt;
+    std::vector<unsigned char> pubkey(entry.key.begin() + fixed.size(), entry.key.end());
+    switch (ClassifyQuantumPubKey(pubkey)) {
+    case QuantumKeyForm::PQ:
+    case QuantumKeyForm::ECDSA:
+    case QuantumKeyForm::SCHNORR:
+        return std::pair{std::move(pubkey), entry.value};
+    case QuantumKeyForm::RESERVED:
+    case QuantumKeyForm::INVALID:
+        break;
+    }
+    return std::nullopt;
+}
+} // namespace bells_psbt
+
 void PSBTInput::FillSignatureData(SignatureData& sigdata) const
 {
     if (!final_script_sig.empty()) {
@@ -349,6 +394,10 @@ void PSBTInput::FillSignatureData(SignatureData& sigdata) const
     for (const auto& [agg_key_lh, psigs] : m_musig2_partial_sigs) {
         sigdata.musig2_partial_sigs[agg_key_lh].insert(psigs.begin(), psigs.end());
     }
+    // Bells: the signatures for the keys of a PQ script
+    for (const auto& entry : m_proprietary) {
+        if (auto sig{bells_psbt::DecodeQuantumSig(entry)}) sigdata.quantum_signatures.emplace(std::move(sig->first), std::move(sig->second));
+    }
 }
 
 void PSBTInput::FromSignatureData(const SignatureData& sigdata)
@@ -358,6 +407,8 @@ void PSBTInput::FromSignatureData(const SignatureData& sigdata)
         hd_keypaths.clear();
         redeem_script.clear();
         witness_script.clear();
+        // Bells: the signatures for the keys of a PQ script are in the final witness now
+        std::erase_if(m_proprietary, [](const PSBTProprietary& entry) { return bells_psbt::DecodeQuantumSig(entry).has_value(); });
 
         if (!sigdata.scriptSig.empty()) {
             final_script_sig = sigdata.scriptSig;
@@ -369,6 +420,10 @@ void PSBTInput::FromSignatureData(const SignatureData& sigdata)
     }
 
     partial_sigs.insert(sigdata.signatures.begin(), sigdata.signatures.end());
+    // Bells: the signatures for the keys of a PQ script. One that is there already stays.
+    for (const auto& [pubkey, sig] : sigdata.quantum_signatures) {
+        m_proprietary.insert(bells_psbt::MakeQuantumSig(pubkey, sig));
+    }
     if (redeem_script.empty() && !sigdata.redeem_script.empty()) {
         redeem_script = sigdata.redeem_script;
     }
@@ -719,6 +774,10 @@ util::Expected<void, PSBTError> SignPSBTInput(const SigningProvider& provider, P
         for (const auto& [_, sig] : input.partial_sigs) {
             if (sig.second.back() != sighash) return util::Unexpected{PSBTError::SIGHASH_MISMATCH};
         }
+    }
+    // Bells: a signature of a PQ script always ends with its hash type byte, and the default stands for ALL.
+    for (const auto& [_, sig] : sigdata.quantum_signatures) {
+        if (sig.back() != (sighash == SIGHASH_DEFAULT ? SIGHASH_ALL : sighash)) return util::Unexpected{PSBTError::SIGHASH_MISMATCH};
     }
 
     sigdata.witness = false;

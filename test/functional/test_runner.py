@@ -318,6 +318,7 @@ BASE_SCRIPTS = [
     'wallet_quantum_schemes.py',
     'wallet_quantum_activation.py',
     'wallet_quantum_change.py',
+    'rpc_psbt_quantum.py',
     'wallet_crosschain.py',
     'mining_basic.py',
     'p2p_mutated_blocks.py',

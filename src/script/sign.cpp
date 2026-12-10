@@ -354,6 +354,8 @@ static bool CreateQuantumSig(const BaseSignatureCreator& creator, SignatureData&
         sigdata.quantum_signatures.emplace(pubkey, sig_out);
         return true;
     }
+    // Reported like the missing signature of any other key: by the HASH160 of the key as it stands in the script.
+    sigdata.missing_sigs.emplace_back(Hash160(pubkey));
     return false;
 }
 

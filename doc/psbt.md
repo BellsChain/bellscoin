@@ -97,3 +97,18 @@ hardware implementations will typically implement multiple roles simultaneously.
 #### Multisig with multiple Bitcoin Core instances
 
 For a quick start see [Basic M-of-N multisig example using descriptor wallets and PSBTs](./descriptors.md#basic-multisig-example).
+
+#### Post-quantum scripts with several signers
+
+An input that spends a post-quantum output (`qsh(...)` descriptors) can be
+signed by several signers, one after the other or side by side, as any
+multisig: `walletprocesspsbt` or `descriptorprocesspsbt` for each signer,
+`combinepsbt` for copies signed separately, `finalizepsbt` at the end.
+
+Each signer adds the signature of its key as a proprietary input record
+(type `0xFC`): identifier `bells`, subtype `1`, key data the key as it stands
+in the script (a post-quantum key with its scheme prefix, a 33-byte ECDSA key
+or a 32-byte Schnorr key), value the signature with its hash type byte.
+`decodepsbt` shows these records as `quantum_signatures`. The finalizer builds
+the witness from them and removes them. All signers of an input use the same
+hash type.

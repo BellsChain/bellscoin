@@ -21,6 +21,8 @@
 #include <util/expected.h>
 
 #include <optional>
+#include <span>
+#include <string_view>
 #include <bitset>
 
 namespace node {
@@ -111,6 +113,28 @@ struct PSBTProprietary
         return key == b.key;
     }
 };
+
+//! Bells: the PSBT records of this chain. They are proprietary records (type 0xFC of BIP 174).
+namespace bells_psbt {
+/** The identifier of the records (ASCII). */
+inline constexpr std::string_view PROPRIETARY_IDENTIFIER{"bells"};
+
+/** Input record: a signature for one key of a PQ script (output type witness_v2_scripthash).
+ *  Key data: the key as it stands in the script, which is a PQ key with its prefix, a 33-byte
+ *  ECDSA key or a 32-byte Schnorr key. Value: the signature with its hash type byte.
+ *  A signer adds the record of each of its keys; the finalizer builds the witness from them. */
+inline constexpr uint64_t SUBTYPE_QUANTUM_SIG{0x01};
+
+/** The key of a proprietary record: the type of the map, the identifier, the subtype and the key data. */
+std::vector<unsigned char> MakeProprietaryKey(uint8_t map_type, std::span<const unsigned char> identifier, uint64_t subtype, std::span<const unsigned char> keydata);
+
+/** The input record for the signature of one key of a PQ script. */
+PSBTProprietary MakeQuantumSig(std::span<const unsigned char> pubkey, std::span<const unsigned char> sig);
+
+/** The key and the signature of an input record of the subtype SUBTYPE_QUANTUM_SIG.
+ *  Nothing for another record, and for one whose key data is not a key of a PQ script or whose value is empty. */
+std::optional<std::pair<std::vector<unsigned char>, std::vector<unsigned char>>> DecodeQuantumSig(const PSBTProprietary& entry);
+} // namespace bells_psbt
 
 // Takes a stream and multiple arguments and serializes them as if first serialized into a vector and then into the stream
 // The resulting output into the stream has the total serialized length of all of the objects followed by all objects concatenated with each other.

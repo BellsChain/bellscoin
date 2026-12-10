@@ -850,6 +850,10 @@ const RPCResult& DecodePSBTInputs()
                 {
                     {RPCResult::Type::STR, "pubkey", "The public key and signature that corresponds to it."},
                 }},
+                {RPCResult::Type::OBJ_DYN, "quantum_signatures", /*optional=*/true, "The signatures for the keys of a post-quantum script (proprietary records of the identifier \"bells\", subtype 1)",
+                {
+                    {RPCResult::Type::STR, "pubkey", "The key as it stands in the script, and the signature for it with its hash type byte."},
+                }},
                 {RPCResult::Type::STR, "sighash", /*optional=*/true, "The sighash type to be used"},
                 {RPCResult::Type::OBJ, "redeem_script", /*optional=*/true, "",
                 {
@@ -1463,19 +1467,23 @@ static RPCMethod decodepsbt()
             in.pushKV("musig2_partial_sigs", musig_partial_sigs);
         }
 
-        // Proprietary
-        if (!input.m_proprietary.empty()) {
-            UniValue proprietary(UniValue::VARR);
-            for (const auto& entry : input.m_proprietary) {
-                UniValue this_prop(UniValue::VOBJ);
-                this_prop.pushKV("identifier", HexStr(entry.identifier));
-                this_prop.pushKV("subtype", entry.subtype);
-                this_prop.pushKV("key", HexStr(entry.key));
-                this_prop.pushKV("value", HexStr(entry.value));
-                proprietary.push_back(std::move(this_prop));
+        // Proprietary. Bells: the signatures for the keys of a PQ script are shown on their own.
+        UniValue quantum_sigs(UniValue::VOBJ);
+        UniValue proprietary(UniValue::VARR);
+        for (const auto& entry : input.m_proprietary) {
+            if (const auto sig{bells_psbt::DecodeQuantumSig(entry)}) {
+                quantum_sigs.pushKV(HexStr(sig->first), HexStr(sig->second));
+                continue;
             }
-            in.pushKV("proprietary", std::move(proprietary));
+            UniValue this_prop(UniValue::VOBJ);
+            this_prop.pushKV("identifier", HexStr(entry.identifier));
+            this_prop.pushKV("subtype", entry.subtype);
+            this_prop.pushKV("key", HexStr(entry.key));
+            this_prop.pushKV("value", HexStr(entry.value));
+            proprietary.push_back(std::move(this_prop));
         }
+        if (!quantum_sigs.empty()) in.pushKV("quantum_signatures", std::move(quantum_sigs));
+        if (!proprietary.empty()) in.pushKV("proprietary", std::move(proprietary));
 
         // Unknown data
         if (input.unknown.size() > 0) {
