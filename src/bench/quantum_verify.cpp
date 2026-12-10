@@ -39,8 +39,10 @@ const pq::SchemeInfo* SchemeOf(KeyKind kind)
 }
 
 /** The spend of one PQ output (witness version 2) with the script "<key> OP_CHECKSIG":
- *  what one signature operation of a PQ script costs, with the signature hash. */
-void VerifyQuantumScript(benchmark::Bench& bench, KeyKind kind)
+ *  what one signature operation of a PQ script costs, with the signature hash.
+ *  With checks > 1 the script checks the one signature that many times
+ *  ("<key> OP_2DUP OP_CHECKSIGVERIFY ... OP_CHECKSIG"): the most time for the fewest bytes. */
+void VerifyQuantumScript(benchmark::Bench& bench, KeyKind kind, int checks = 1)
 {
     ECC_Context ecc_context{};
     using Bytes = std::vector<unsigned char>;
@@ -73,7 +75,9 @@ void VerifyQuantumScript(benchmark::Bench& bench, KeyKind kind)
     }
 
     // The output and a transaction with two outputs that spends it
-    const CScript script{CScript() << pubkey << OP_CHECKSIG};
+    CScript script{CScript() << pubkey};
+    for (int i = 1; i < checks; ++i) script << OP_2DUP << OP_CHECKSIGVERIFY;
+    script << OP_CHECKSIG;
     uint256 program;
     CSHA256().Write(script.data(), script.size()).Finalize(program.begin());
     const CTxOut spent{CAmount{12'345'678}, CScript() << OP_2 << ToByteVector(program)};
@@ -129,6 +133,48 @@ void VerifyQuantumScriptMLDSA65(benchmark::Bench& bench) { VerifyQuantumScript(b
 void VerifyQuantumScriptMLDSA87(benchmark::Bench& bench) { VerifyQuantumScript(bench, KeyKind::MLDSA_87); }
 void VerifyQuantumScriptECDSA(benchmark::Bench& bench) { VerifyQuantumScript(bench, KeyKind::ECDSA); }
 void VerifyQuantumScriptSchnorr(benchmark::Bench& bench) { VerifyQuantumScript(bench, KeyKind::SCHNORR); }
+// 100 checks are what the limit of 201 opcodes leaves room for.
+void VerifyQuantumScript100ChecksMLDSA87(benchmark::Bench& bench) { VerifyQuantumScript(bench, KeyKind::MLDSA_87, 100); }
+void VerifyQuantumScript100ChecksECDSA(benchmark::Bench& bench) { VerifyQuantumScript(bench, KeyKind::ECDSA, 100); }
+
+/** One input that hashes items of the largest size as often as the limit of 201 opcodes allows:
+ *  84 times 8,192 bytes. No signature operation is counted for it. */
+void QuantumScriptHashing(benchmark::Bench& bench, opcodetype hash_opcode)
+{
+    using Bytes = std::vector<unsigned char>;
+    CScript script;
+    script << OP_DUP << OP_DUP;
+    for (int i = 0; i < 28; ++i) {
+        script << OP_3DUP;
+        for (int j = 0; j < 3; ++j) script << hash_opcode << OP_DROP;
+    }
+    script << OP_2DROP;
+    uint256 program;
+    CSHA256().Write(script.data(), script.size()).Finalize(program.begin());
+    const CTxOut spent{CAmount{12'345'678}, CScript() << OP_2 << ToByteVector(program)};
+    CMutableTransaction tx;
+    tx.version = 2;
+    tx.vin.resize(1);
+    tx.vin[0].prevout = COutPoint{Txid::FromUint256(uint256{0x55}), 3};
+    tx.vout.resize(1);
+    tx.vout[0] = CTxOut{CAmount{7'000'000}, CScript() << OP_2 << Bytes(32, 0x77)};
+    tx.vin[0].scriptWitness.stack = {Bytes(MAX_QUANTUM_SCRIPT_ELEMENT_SIZE, 0x42), Bytes(script.begin(), script.end())};
+    PrecomputedTransactionData txdata;
+    txdata.Init(tx, std::vector<CTxOut>{spent});
+
+    const script_verify_flags flags{SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS | SCRIPT_VERIFY_TAPROOT | SCRIPT_VERIFY_QUANTUM};
+    bench.unit("script").run([&] {
+        ScriptError err;
+        const bool success{VerifyScript(tx.vin[0].scriptSig, spent.scriptPubKey, &tx.vin[0].scriptWitness, flags,
+                                        MutableTransactionSignatureChecker(&tx, 0, spent.nValue, txdata, MissingDataBehavior::ASSERT_FAIL), &err)};
+        assert(err == SCRIPT_ERR_OK);
+        assert(success);
+    });
+}
+
+void QuantumScriptHashingSHA256(benchmark::Bench& bench) { QuantumScriptHashing(bench, OP_SHA256); }
+void QuantumScriptHashingRIPEMD160(benchmark::Bench& bench) { QuantumScriptHashing(bench, OP_RIPEMD160); }
+void QuantumScriptHashingSHA1(benchmark::Bench& bench) { QuantumScriptHashing(bench, OP_SHA1); }
 
 } // namespace
 
@@ -139,3 +185,8 @@ BENCHMARK(VerifyQuantumScriptMLDSA65);
 BENCHMARK(VerifyQuantumScriptMLDSA87);
 BENCHMARK(VerifyQuantumScriptECDSA);
 BENCHMARK(VerifyQuantumScriptSchnorr);
+BENCHMARK(VerifyQuantumScript100ChecksMLDSA87);
+BENCHMARK(VerifyQuantumScript100ChecksECDSA);
+BENCHMARK(QuantumScriptHashingSHA256);
+BENCHMARK(QuantumScriptHashingRIPEMD160);
+BENCHMARK(QuantumScriptHashingSHA1);
