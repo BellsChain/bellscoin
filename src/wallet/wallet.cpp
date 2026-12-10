@@ -3791,6 +3791,69 @@ bool CWallet::QuantumDescriptorMissing(OutputType type, uint8_t scheme_prefix)
     return spk_man && !*spk_man;
 }
 
+std::optional<uint8_t> CWallet::GetQuantumSchemeOf(const CTxDestination& dest) const
+{
+    AssertLockHeld(cs_wallet);
+    if (!std::holds_alternative<WitnessV2ScriptHash>(dest)) return std::nullopt;
+    for (ScriptPubKeyMan* spkm : GetScriptPubKeyMans(GetScriptForDestination(dest))) {
+        const auto* desc_spkm{dynamic_cast<const DescriptorScriptPubKeyMan*>(spkm)};
+        if (!desc_spkm) continue;
+        if (const std::optional<uint8_t> scheme{desc_spkm->GetQuantumScheme()}) return scheme;
+    }
+    return std::nullopt;
+}
+
+bool CWallet::QuantumSchemeNeedsKeys(OutputType type, uint8_t scheme_prefix)
+{
+    AssertLockHeld(cs_wallet);
+    if (!IsQuantumOutputType(type) || !pq::SchemeFromPrefix(scheme_prefix)) return false;
+    for (const bool internal : {false, true}) {
+        if (!GetScriptPubKeyMan(type, internal)) continue;
+        const auto spk_man{GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/false)};
+        if (spk_man && !*spk_man) return true;
+    }
+    return false;
+}
+
+util::Result<bool> CWallet::SetActiveQuantumScheme(OutputType type, uint8_t scheme_prefix)
+{
+    AssertLockHeld(cs_wallet);
+    if (!IsQuantumOutputType(type)) {
+        return util::Error{_("A signature scheme is chosen for the post-quantum address types only")};
+    }
+    if (!pq::SchemeFromPrefix(scheme_prefix)) return util::Error{_("The signature scheme is not known")};
+    std::vector<bool> sides;
+    for (const bool internal : {false, true}) {
+        if (GetScriptPubKeyMan(type, internal)) sides.push_back(internal);
+    }
+    if (sides.empty()) {
+        return util::Error{strprintf(_("Error: No %s addresses available."), FormatOutputType(type))};
+    }
+    // One report of progress for all the keys that have to be made (the reports of the single
+    // descriptors do not start inside it).
+    uint64_t missing{0};
+    for (const bool internal : sides) {
+        const auto spk_man{GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/false)};
+        if (spk_man && !*spk_man) ++missing;
+    }
+    KeyProgressScope progress{*this, missing * static_cast<uint64_t>(std::max<int64_t>(m_keypool_size, 1)),
+                              strprintf("[%s] %s", DisplayName(), _("Generating post-quantum keys…")), KeyProgress::WALLET};
+    // All descriptors first, so that nothing is switched when one of them cannot be had.
+    std::vector<DescriptorScriptPubKeyMan*> spk_mans;
+    for (const bool internal : sides) {
+        const auto spk_man{GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/true)};
+        if (!spk_man) return util::Error{util::ErrorString(spk_man)};
+        spk_mans.push_back(Assert(*spk_man));
+    }
+    bool changed{false};
+    for (size_t i{0}; i < sides.size(); ++i) {
+        if (GetScriptPubKeyMan(type, sides[i]) == spk_mans[i]) continue;
+        AddActiveScriptPubKeyMan(spk_mans[i]->GetID(), type, sides[i]);
+        changed = true;
+    }
+    return changed;
+}
+
 std::string CWallet::CreationProgressTitle() const
 {
     return strprintf("[%s] %s", DisplayName(), _("Creating wallet…"));

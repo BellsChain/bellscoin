@@ -12,6 +12,7 @@
 #include <addresstype.h>
 #include <interfaces/chain.h>
 #include <interfaces/node.h>
+#include <node/interface_ui.h>
 #include <key_io.h>
 #include <outputtype.h>
 #include <pq/pq_scheme.h>
@@ -22,6 +23,7 @@
 #include <qt/bitcoinunits.h>
 #include <qt/clientmodel.h>
 #include <qt/createwalletdialog.h>
+#include <qt/optionsdialog.h>
 #include <qt/optionsmodel.h>
 #include <qt/overviewpage.h>
 #include <qt/platformstyle.h>
@@ -54,11 +56,13 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QObject>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QStringList>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QTextEdit>
@@ -465,12 +469,18 @@ void TestGUIWatchOnly(interfaces::Node& node, TestChain100Setup& test)
 }
 
 //! The address the dialog of a new payment request shows; the dialog is closed.
-QString TakeRequestedAddress()
+//! scheme: the signature scheme that the dialog shows with it, "not shown" if it shows none.
+QString TakeRequestedAddress(QString* scheme = nullptr)
 {
     QString address;
     for (QWidget* widget : QApplication::topLevelWidgets()) {
         if (!widget->inherits("ReceiveRequestDialog") || widget->isHidden()) continue;
         address = widget->findChild<QLabel*>("address_content")->text();
+        if (scheme) {
+            const QLabel* tag{widget->findChild<QLabel*>("scheme_tag")};
+            const QLabel* content{widget->findChild<QLabel*>("scheme_content")};
+            *scheme = tag->isHidden() != content->isHidden() ? QString("half shown") : content->isHidden() ? QString("not shown") : tag->text() + " " + content->text();
+        }
         widget->close();
     }
     qApp->processEvents();
@@ -497,6 +507,14 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
         QCOMPARE(types->findData(hybrid), -1);
         QVERIFY(dialog.findChild<QComboBox*>("schemeCombo")->isHidden());
         QVERIFY(!old_gui.walletModel->wallet().getQuantumScheme(OutputType::QUANTUM));
+        // The options dialog has no schemes to set for it
+        OptionsDialog options(nullptr, /*enableWallet=*/true);
+        options.setClientModel(old_gui.clientModel.get());
+        options.setModel(&old_gui.optionsModel);
+        options.setWalletModel(old_gui.walletModel.get());
+        QVERIFY(!options.findChild<QGroupBox*>("groupBoxQuantumSchemes")->isEnabled());
+        QCOMPARE(options.findChild<QComboBox*>("quantumScheme")->count(), 0);
+        QCOMPARE(options.findChild<QComboBox*>("quantumHybridScheme")->count(), 0);
     }
 
     // A wallet as it is created: it has the descriptors of both types, of ML-DSA-44.
@@ -573,7 +591,9 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     // An address with the scheme of the wallet.
     dialog.findChild<QLineEdit*>("reqLabel")->setText("QUANTUM_1");
     request->click();
-    const QString usual{TakeRequestedAddress()};
+    QString shown_scheme;
+    const QString usual{TakeRequestedAddress(&shown_scheme)};
+    QCOMPARE(shown_scheme, QString("Signature scheme: ML-DSA-44"));
     QVERIFY(usual.startsWith("bcrt1z"));
     QVERIFY(owner(usual) == (std::pair{quantum_id, uint8_t{pq::kSchemePrefixMLDSA44}}));
     QCOMPARE(label_of(usual), QString("QUANTUM_1"));
@@ -634,7 +654,8 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QTRY_VERIFY(progress_windows().isEmpty());
     QObject::disconnect(shown_connection);
     QVERIFY(!walletModel.wallet().quantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
-    const QString falcon{TakeRequestedAddress()};
+    const QString falcon{TakeRequestedAddress(&shown_scheme)};
+    QCOMPARE(shown_scheme, QString("Signature scheme: Falcon-512"));
     QVERIFY(falcon.startsWith("bcrt1z"));
     QVERIFY(falcon != usual);
     const auto falcon_owner{owner(falcon)};
@@ -685,7 +706,8 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QCOMPARE(schemes->count(), 6);
     QCOMPARE(schemes->itemText(0), QString("Wallet default (ML-DSA-65)"));
     request->click();
-    const QString hybrid_address{TakeRequestedAddress()};
+    const QString hybrid_address{TakeRequestedAddress(&shown_scheme)};
+    QCOMPARE(shown_scheme, QString("Signature scheme: ML-DSA-65"));
     QVERIFY(hybrid_address.startsWith("bcrt1z"));
     QCOMPARE(owner(hybrid_address).second, uint8_t{pq::kSchemePrefixMLDSA65});
     schemes->setCurrentIndex(schemes->findData(static_cast<int>(pq::kSchemePrefixMLDSA87)));
@@ -702,7 +724,8 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(schemes->isHidden());
     QCOMPARE(schemes->count(), 0);
     request->click();
-    QVERIFY(TakeRequestedAddress().startsWith("bcrt1q"));
+    QVERIFY(TakeRequestedAddress(&shown_scheme).startsWith("bcrt1q"));
+    QCOMPARE(shown_scheme, QString("not shown"));
 
     // What the wallet says when it gives no address reaches the dialog.
     AddressTableModel* addresses = walletModel.getAddressTableModel();
@@ -751,6 +774,146 @@ void TestQuantumReceive(interfaces::Node& node, TestChain100Setup& test)
     view.showProgress(rescan_title, 100);
     qApp->processEvents();
     QVERIFY(progress_windows().isEmpty());
+}
+
+//! Bells: the signature schemes of the wallet in the options dialog.
+void TestQuantumOptions(interfaces::Node& node, TestChain100Setup& test)
+{
+    const std::shared_ptr<CWallet> wallet = SetupDescriptorsWallet(node, test);
+    WITH_LOCK(wallet->cs_wallet, wallet->m_keypool_size = 3);
+    std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+    MiniGUI mini_gui(node, platformStyle.get());
+    mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+    WalletModel& walletModel = *mini_gui.walletModel;
+    const auto schemes{[&](OutputType type) {
+        LOCK(wallet->cs_wallet);
+        return std::pair{wallet->GetActiveQuantumScheme(type, /*internal=*/false), wallet->GetActiveQuantumScheme(type, /*internal=*/true)};
+    }};
+    const auto both{[](uint8_t prefix) { return std::pair{std::optional<uint8_t>{prefix}, std::optional<uint8_t>{prefix}}; }};
+    const auto descriptors{[&] { return WITH_LOCK(wallet->cs_wallet, return wallet->GetAllScriptPubKeyMans().size()); }};
+    QVERIFY(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixMLDSA44));
+    QVERIFY(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixMLDSA44));
+    const size_t first_count{descriptors()};
+
+    // What the wallet reports while keys are made, and on which thread; what the model says at the end
+    std::vector<std::pair<int, bool>> progress;
+    Mutex progress_mutex;
+    const QThread* const gui_thread{QThread::currentThread()};
+    const btcsignals::scoped_connection progress_connection{wallet->ShowProgress.connect([&](const std::string& title, int percent) {
+        LOCK(progress_mutex);
+        if (title == "[default wallet] Generating post-quantum keys…") progress.emplace_back(percent, QThread::currentThread() == gui_thread);
+    })};
+    QStringList results;
+    QStringList messages;
+    QObject::connect(&walletModel, &WalletModel::quantumSchemesSet, [&](const QString& error) { results.push_back(error); });
+    QObject::connect(&walletModel, &WalletModel::message, [&](const QString& title, const QString& text, unsigned int style) {
+        messages.push_back(QString("%1|%2|%3").arg(title, text).arg(style == CClientUIInterface::MSG_ERROR ? "error" : "other"));
+    });
+    // The list of the receive dialog names the scheme of the wallet
+    ReceiveCoinsDialog receive(platformStyle.get());
+    receive.setModel(&walletModel);
+    QComboBox* receive_types = receive.findChild<QComboBox*>("addressType");
+    receive_types->setCurrentIndex(receive_types->findData(static_cast<int>(OutputType::QUANTUM)));
+    QCOMPARE(receive.findChild<QComboBox*>("schemeCombo")->itemText(0), QString("Wallet default (ML-DSA-44)"));
+
+    //! The dialog as the main window opens it. Chooses the schemes (0: leave), clicks OK; says whether the dialog was closed by that.
+    const QString no_box{"no box"};
+    QString box;
+    const auto set_in_options{[&](uint8_t quantum, uint8_t hybrid, bool& closed, bool with_wallet = true) {
+        OptionsDialog options(nullptr, /*enableWallet=*/true);
+        options.setClientModel(mini_gui.clientModel.get());
+        options.setModel(&mini_gui.optionsModel);
+        QGroupBox* group = options.findChild<QGroupBox*>("groupBoxQuantumSchemes");
+        QComboBox* quantum_list = options.findChild<QComboBox*>("quantumScheme");
+        QComboBox* hybrid_list = options.findChild<QComboBox*>("quantumHybridScheme");
+        // Without a wallet there is nothing to set
+        QVERIFY(!group->isEnabled());
+        QCOMPARE(quantum_list->count(), 0);
+        if (with_wallet) {
+            options.setWalletModel(&walletModel);
+            QVERIFY(group->isEnabled());
+            // The five schemes, and the one of the wallet is shown
+            for (QComboBox* list : {quantum_list, hybrid_list}) {
+                QVERIFY(list->isEnabled());
+                QCOMPARE(list->count(), 5);
+                for (int i = 0; i < 5; ++i) QCOMPARE(list->itemData(i).toInt(), 7 + i);
+            }
+            QCOMPARE(quantum_list->itemText(0), QString("Falcon-512"));
+            QCOMPARE(quantum_list->currentData().toInt(), int{*schemes(OutputType::QUANTUM).first});
+            QCOMPARE(hybrid_list->currentData().toInt(), int{*schemes(OutputType::QUANTUM_HYBRID).first});
+            if (quantum) quantum_list->setCurrentIndex(quantum_list->findData(int{quantum}));
+            if (hybrid) hybrid_list->setCurrentIndex(hybrid_list->findData(int{hybrid}));
+        }
+        options.show();
+        box = no_box;
+        ConfirmMessage(&box, 0ms);
+        options.findChild<QPushButton*>("okButton")->click();
+        closed = options.isHidden();
+    }};
+    bool closed{false};
+
+    // OK with nothing changed, and without a wallet: nothing starts
+    set_in_options(0, 0, closed);
+    QVERIFY(closed);
+    set_in_options(pq::kSchemePrefixMLDSA44, pq::kSchemePrefixMLDSA44, closed);
+    QVERIFY(closed);
+    set_in_options(0, 0, closed, /*with_wallet=*/false);
+    QVERIFY(closed);
+    QVERIFY(!walletModel.makingQuantumKeys());
+    qApp->processEvents();
+    QVERIFY(results.isEmpty());
+    QCOMPARE(box, no_box);
+
+    // Another scheme for one address type: the dialog closes, the keys of both sides are made on
+    // another thread with one report, then the scheme is set.
+    set_in_options(pq::kSchemePrefixFalcon512, 0, closed);
+    QVERIFY(closed);
+    QVERIFY(walletModel.makingQuantumKeys());
+    QTRY_COMPARE(results.size(), 1);
+    QCOMPARE(results[0], QString());
+    QVERIFY(!walletModel.makingQuantumKeys());
+    QVERIFY(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixFalcon512));
+    QVERIFY(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixMLDSA44));
+    QCOMPARE(descriptors(), first_count + 2);
+    {
+        LOCK(progress_mutex);
+        QVERIFY((progress == std::vector<std::pair<int, bool>>{{0, false}, {16, false}, {33, false}, {50, false}, {66, false}, {83, false}, {99, false}, {100, false}}));
+        progress.clear();
+    }
+    QCOMPARE(box, no_box);
+    QVERIFY(messages.isEmpty());
+    // The receive dialog follows
+    QCOMPARE(receive.findChild<QComboBox*>("schemeCombo")->itemText(0), QString("Wallet default (Falcon-512)"));
+
+    // Both address types at once; the scheme from before has its descriptors, so only the hybrid keys are made
+    set_in_options(pq::kSchemePrefixMLDSA44, pq::kSchemePrefixMLDSA87, closed);
+    QVERIFY(closed);
+    QTRY_COMPARE(results.size(), 2);
+    QCOMPARE(results[1], QString());
+    QVERIFY(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixMLDSA44));
+    QVERIFY(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixMLDSA87));
+    QCOMPARE(descriptors(), first_count + 4);
+    QCOMPARE(WITH_LOCK(progress_mutex, return progress.size()), size_t{8});
+    QCOMPARE(receive.findChild<QComboBox*>("schemeCombo")->itemText(0), QString("Wallet default (ML-DSA-44)"));
+
+    // While the wallet makes keys for something else, the dialog says so and stays open
+    QVERIFY(walletModel.makeQuantumKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+    set_in_options(pq::kSchemePrefixFalcon512, 0, closed);
+    QVERIFY(!closed);
+    QCOMPARE(box, QString("The wallet is making keys. Try again when it is done."));
+    QTRY_VERIFY(!walletModel.makingQuantumKeys());
+    QVERIFY(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixMLDSA44));
+    QCOMPARE(results.size(), 2);
+
+    // What the wallet refuses is told by the model, since the dialog is closed by then
+    QVERIFY(walletModel.setQuantumSchemes({{OutputType::QUANTUM_HYBRID, pq::kSchemePrefixFalcon512}, {OutputType::BECH32, pq::kSchemePrefixFalcon512}, {OutputType::QUANTUM, pq::kSchemePrefixFalcon512}}));
+    QVERIFY(!walletModel.setQuantumSchemes({{OutputType::QUANTUM, pq::kSchemePrefixFalcon512}})); // one at a time
+    QTRY_COMPARE(results.size(), 3);
+    QCOMPARE(results[2], QString("A signature scheme is chosen for the post-quantum address types only"));
+    QCOMPARE(messages, QStringList{"Signature scheme|A signature scheme is chosen for the post-quantum address types only|error"});
+    // Set up to the one that was refused, and not after it
+    QVERIFY(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixFalcon512));
+    QVERIFY(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixMLDSA44));
 }
 
 //! Bells: a wallet whose keys are being made is closed: the keys are finished first, and a wallet that was unlocked for them is locked again.
@@ -948,6 +1111,62 @@ void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(TakeRequestedAddress().startsWith("bcrt1z"));
     QCOMPARE(asked, 1);
     QObject::disconnect(answer);
+
+    // The options dialog and the locked wallet: the keys of a scheme cannot be made without the
+    // passphrase. Not given: the dialog says so, stays open, and nothing is set.
+    const auto scheme_of{[&](bool internal) { return WITH_LOCK(wallet->cs_wallet, return wallet->GetActiveQuantumScheme(OutputType::QUANTUM, internal)); }};
+    QStringList results;
+    QObject::connect(&walletModel, &WalletModel::quantumSchemesSet, [&](const QString& error) { results.push_back(error); });
+    const auto set_in_options{[&](uint8_t scheme, bool& closed) {
+        OptionsDialog options(nullptr, /*enableWallet=*/true);
+        options.setClientModel(mini_gui.clientModel.get());
+        options.setModel(&mini_gui.optionsModel);
+        options.setWalletModel(&walletModel);
+        QComboBox* list = options.findChild<QComboBox*>("quantumScheme");
+        list->setCurrentIndex(list->findData(int{scheme}));
+        options.show();
+        message = no_box;
+        ConfirmMessage(&message, 0ms);
+        options.findChild<QPushButton*>("okButton")->click();
+        closed = options.isHidden();
+    }};
+    bool closed{true};
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+    // Falcon-512 has its receiving descriptor from above, and none for change
+    for (const uint8_t scheme : {pq::kSchemePrefixFalcon512, pq::kSchemePrefixMLDSA87}) {
+        set_in_options(scheme, closed);
+        QVERIFY(!closed);
+        QCOMPARE(message, QString("Could not unlock wallet."));
+        QVERIFY(!walletModel.makingQuantumKeys());
+        QVERIFY(scheme_of(false) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+        QVERIFY(scheme_of(true) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    }
+    QVERIFY(results.isEmpty());
+    // Given: the keys are made, the scheme is set, and the wallet is locked again
+    asked = 0;
+    const QMetaObject::Connection second_answer{QObject::connect(&walletModel, &WalletModel::requireUnlock, [&] {
+        ++asked;
+        QVERIFY(wallet->Unlock("passphrase"));
+    })};
+    set_in_options(pq::kSchemePrefixFalcon512, closed);
+    QVERIFY(closed);
+    QCOMPARE(message, no_box);
+    QCOMPARE(asked, 1);
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Unlocked);
+    QTRY_COMPARE(results.size(), 1);
+    QCOMPARE(results[0], QString());
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+    QVERIFY(scheme_of(false) == std::optional<uint8_t>{pq::kSchemePrefixFalcon512});
+    QVERIFY(scheme_of(true) == std::optional<uint8_t>{pq::kSchemePrefixFalcon512});
+    // Back to a scheme that has its descriptors: no passphrase is asked for
+    set_in_options(pq::kSchemePrefixMLDSA44, closed);
+    QVERIFY(closed);
+    QCOMPARE(asked, 1);
+    QTRY_COMPARE(results.size(), 2);
+    QCOMPARE(results[1], QString());
+    QVERIFY(scheme_of(false) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+    QObject::disconnect(second_answer);
 }
 
 void TestGUI(interfaces::Node& node)
@@ -974,6 +1193,9 @@ void TestGUI(interfaces::Node& node)
 
     // Bells: post-quantum keys for an encrypted wallet from before them
     TestQuantumUnlock(node, test);
+
+    // Bells: the signature schemes of the wallet in the options dialog
+    TestQuantumOptions(node, test);
 
     // Bells: keys of another scheme are being made when the wallet is closed
     TestQuantumKeysAtClose(node, test);

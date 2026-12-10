@@ -11,6 +11,9 @@
 #include <qt/qrimagewidget.h>
 #include <qt/walletmodel.h>
 
+#include <key_io.h>
+#include <pq/pq_scheme.h>
+
 #include <QDialog>
 #include <QString>
 
@@ -59,6 +62,18 @@ void ReceiveRequestDialog::setInfo(const SendCoinsRecipient &_info)
 
     ui->uri_content->setText("<a href=\"" + uri + "\">" + GUIUtil::HtmlEscape(uri) + "</a>");
     ui->address_content->setText(info.address);
+
+    // Bells: the signature scheme of a post-quantum address of this wallet
+    const pq::SchemeInfo* scheme{nullptr};
+    if (const auto prefix{model->wallet().getAddressQuantumScheme(DecodeDestination(info.address.toStdString()))}) {
+        scheme = pq::SchemeFromPrefix(*prefix);
+    }
+    if (scheme) {
+        ui->scheme_content->setText(QString::fromLatin1(scheme->name));
+    } else {
+        ui->scheme_tag->hide();
+        ui->scheme_content->hide();
+    }
 
     if (!info.amount) {
         ui->amount_tag->hide();

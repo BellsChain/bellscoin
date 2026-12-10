@@ -15,7 +15,9 @@
 #include <support/allocators/secure.h>
 
 #include <cstdint>
+#include <functional>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include <QObject>
@@ -141,6 +143,14 @@ public:
      * being made already; otherwise quantumKeysMade follows.
      */
     bool makeQuantumKeys(OutputType type, uint8_t scheme);
+    /**
+     * Bells: sets the signature scheme of post-quantum address types of the wallet, as the RPC
+     * setquantumscheme does, on the same thread as makeQuantumKeys: the keys of a scheme that the
+     * wallet has not used yet are made first. The passphrase of a locked wallet is asked for
+     * only then. Returns false when the wallet stayed locked, or keys are being made already;
+     * otherwise quantumSchemesSet follows.
+     */
+    bool setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes);
     bool makingQuantumKeys() const { return !m_key_thread.isNull(); }
 
     bool bumpFee(Txid hash, Txid& new_hash);
@@ -184,6 +194,8 @@ private:
     //! The thread uses m_wallet: the destructor waits for it.
     QPointer<QThread> m_key_thread;
     std::unique_ptr<UnlockContext> m_key_unlock;
+    //! Runs work on that thread, and done on this one after it. unlock: ask for the passphrase of a locked wallet first.
+    bool startKeyThread(bool unlock, std::function<void()> work, std::function<void()> done);
 
     bool fForceCheckBalanceChanged{false};
 
@@ -211,6 +223,9 @@ Q_SIGNALS:
     // Bells: the thread of makeQuantumKeys is done. Whether it made the keys shows when an
     // address of the scheme is asked for.
     void quantumKeysMade();
+    // Bells: the thread of setQuantumSchemes is done. error is empty when the schemes are set;
+    // otherwise it is what the wallet said, and it was sent as a message too.
+    void quantumSchemesSet(const QString& error);
 
     // Signal that balance in wallet changed
     void balanceChanged(const interfaces::WalletBalances& balances);

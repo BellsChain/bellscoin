@@ -1324,6 +1324,143 @@ BOOST_FIXTURE_TEST_CASE(creation_key_steps, NewWalletSetup)
     BOOST_CHECK_EQUAL(WITH_LOCK(wallet->cs_wallet, return wallet->CreationKeySteps()), 12U);
 }
 
+BOOST_FIXTURE_TEST_CASE(set_active_quantum_scheme, NewWalletSetup)
+{
+    // What the options dialog of the GUI does: the scheme of one address type, both sides, as setquantumscheme.
+    ProgressLog log{wallet.get()};
+    LOCK(wallet->cs_wallet);
+    const auto active{[&](OutputType type) EXCLUSIVE_LOCKS_REQUIRED(wallet->cs_wallet) {
+        return std::pair{wallet->GetScriptPubKeyMan(type, /*internal=*/false), wallet->GetScriptPubKeyMan(type, /*internal=*/true)};
+    }};
+    const auto schemes{[&](OutputType type) EXCLUSIVE_LOCKS_REQUIRED(wallet->cs_wallet) {
+        return std::pair{wallet->GetActiveQuantumScheme(type, /*internal=*/false), wallet->GetActiveQuantumScheme(type, /*internal=*/true)};
+    }};
+    const auto both{[](uint8_t prefix) { return std::pair{std::optional<uint8_t>{prefix}, std::optional<uint8_t>{prefix}}; }};
+    const auto first{active(OutputType::QUANTUM)};
+    const auto hybrid_first{active(OutputType::QUANTUM_HYBRID)};
+    const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+    const CTxDestination old_address{*Assert(wallet->GetNewDestination(OutputType::QUANTUM, ""))};
+
+    // The scheme in use: nothing to do
+    BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+    const auto same{wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44)};
+    BOOST_REQUIRE(same);
+    BOOST_CHECK(!*same);
+    BOOST_CHECK(active(OutputType::QUANTUM) == first);
+    BOOST_CHECK(log.wallet_reports.empty());
+
+    // Another scheme: two descriptors are made, with one report of progress for both, and they give the addresses
+    BOOST_CHECK(wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+    const auto changed{wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixFalcon512)};
+    BOOST_REQUIRE(changed);
+    BOOST_CHECK(*changed);
+    BOOST_CHECK(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixFalcon512));
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count + 2);
+    BOOST_CHECK((ProgressLog::Percents(log.wallet_reports) == std::vector<int>{0, 16, 33, 50, 66, 83, 99, 100}));
+    BOOST_CHECK(ProgressLog::IsOneRun(log.wallet_reports, "[default wallet] Generating post-quantum keys…", 8));
+    BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+    // The other address type is as it was
+    BOOST_CHECK(active(OutputType::QUANTUM_HYBRID) == hybrid_first);
+    BOOST_CHECK(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixMLDSA44));
+    // New addresses are of the new scheme; an address from before is still the wallet's, with its scheme
+    const CTxDestination new_address{*Assert(wallet->GetNewDestination(OutputType::QUANTUM, ""))};
+    BOOST_CHECK(wallet->GetQuantumSchemeOf(new_address) == std::optional<uint8_t>{pq::kSchemePrefixFalcon512});
+    BOOST_CHECK(wallet->GetQuantumSchemeOf(old_address) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    BOOST_CHECK(wallet->IsMine(old_address));
+    // The scheme of an address: of post-quantum addresses of this wallet only
+    BOOST_CHECK(wallet->GetQuantumSchemeOf(*Assert(wallet->GetNewDestination(OutputType::QUANTUM_HYBRID, ""))) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA44});
+    BOOST_CHECK(!wallet->GetQuantumSchemeOf(*Assert(wallet->GetNewDestination(OutputType::BECH32, ""))));
+    BOOST_CHECK(!wallet->GetQuantumSchemeOf(*Assert(wallet->GetNewDestination(OutputType::BECH32M, ""))));
+    BOOST_CHECK(!wallet->GetQuantumSchemeOf(WitnessV2ScriptHash{uint256::ONE}));
+    BOOST_CHECK(!wallet->GetQuantumSchemeOf(CNoDestination{}));
+
+    // Back: the descriptors from before give the addresses again, nothing is made
+    log.wallet_reports.clear();
+    BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+    const auto back{wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44)};
+    BOOST_REQUIRE(back);
+    BOOST_CHECK(*back);
+    BOOST_CHECK(active(OutputType::QUANTUM) == first);
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count + 2);
+    BOOST_CHECK(log.wallet_reports.empty());
+
+    // A scheme that has one of its two descriptors: the progress counts the keys of the other one only
+    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false, pq::kSchemePrefixFalcon1024, /*create=*/true));
+    log.wallet_reports.clear();
+    BOOST_CHECK(wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+    BOOST_REQUIRE(wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixFalcon1024));
+    BOOST_CHECK(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixFalcon1024));
+    BOOST_CHECK((ProgressLog::Percents(log.wallet_reports) == std::vector<int>{0, 33, 66, 99, 100}));
+    BOOST_REQUIRE(wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+    log.wallet_reports.clear();
+
+    // The hybrid type has its own scheme
+    BOOST_REQUIRE(wallet->SetActiveQuantumScheme(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA87));
+    BOOST_CHECK(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixMLDSA87));
+    BOOST_CHECK(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixMLDSA44));
+
+    // Only the sides that give addresses are set: here the wallet gives no change addresses of the type
+    wallet->DeactivateScriptPubKeyMan(first.second->GetID(), OutputType::QUANTUM, /*internal=*/true);
+    log.wallet_reports.clear();
+    BOOST_CHECK(wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixMLDSA65));
+    BOOST_REQUIRE(wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA65));
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, false) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA65});
+    BOOST_CHECK(!wallet->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/true));
+    BOOST_CHECK((ProgressLog::Percents(log.wallet_reports) == std::vector<int>{0, 33, 66, 99, 100}));
+
+    // Refused, and nothing is asked of a wallet for what it would refuse
+    const size_t count_now{wallet->GetAllScriptPubKeyMans().size()};
+    for (const auto& [type, prefix, text] : {std::tuple{OutputType::BECH32, uint8_t{pq::kSchemePrefixFalcon512}, "A signature scheme is chosen for the post-quantum address types only"},
+                                             std::tuple{OutputType::QUANTUM, uint8_t{12}, "The signature scheme is not known"},
+                                             std::tuple{OutputType::QUANTUM, uint8_t{6}, "The signature scheme is not known"}}) {
+        const auto refused{wallet->SetActiveQuantumScheme(type, prefix)};
+        BOOST_CHECK(!refused);
+        BOOST_CHECK_EQUAL(util::ErrorString(refused).original, text);
+        BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(type, prefix));
+    }
+    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count_now);
+    // A wallet that gives no addresses of the type
+    wallet->DeactivateScriptPubKeyMan(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, false)->GetID(), OutputType::QUANTUM, /*internal=*/false);
+    const auto none{wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixFalcon512)};
+    BOOST_CHECK(!none);
+    BOOST_CHECK_EQUAL(util::ErrorString(none).original, "Error: No quantum addresses available.");
+    BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+}
+
+BOOST_FIXTURE_TEST_CASE(set_active_quantum_scheme_locked, NewWalletSetup)
+{
+    // A locked wallet cannot make keys. When one of the two descriptors cannot be had, nothing is switched.
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    BOOST_REQUIRE(wallet->Unlock("passphrase"));
+    {
+        LOCK(wallet->cs_wallet);
+        // The receiving descriptor of Falcon-512 exists, the one for change does not
+        BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false, pq::kSchemePrefixFalcon512, /*create=*/true));
+        // Both of ML-DSA-65 exist
+        BOOST_REQUIRE(wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA65));
+        BOOST_REQUIRE(wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+    }
+    BOOST_REQUIRE(wallet->Lock());
+    LOCK(wallet->cs_wallet);
+    const auto first{std::pair{wallet->GetScriptPubKeyMan(OutputType::QUANTUM, false), wallet->GetScriptPubKeyMan(OutputType::QUANTUM, true)}};
+    const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+    for (const uint8_t prefix : {pq::kSchemePrefixFalcon512, pq::kSchemePrefixMLDSA87}) {
+        BOOST_CHECK(wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, prefix));
+        const auto failed{wallet->SetActiveQuantumScheme(OutputType::QUANTUM, prefix)};
+        BOOST_CHECK(!failed);
+        BOOST_CHECK_EQUAL(util::ErrorString(failed).original, "The wallet is locked: the keys of a new PQ descriptor cannot be derived");
+        BOOST_CHECK((std::pair{wallet->GetScriptPubKeyMan(OutputType::QUANTUM, false), wallet->GetScriptPubKeyMan(OutputType::QUANTUM, true)} == first));
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+    }
+    // A scheme that has its descriptors needs no passphrase
+    BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixMLDSA65));
+    const auto set{wallet->SetActiveQuantumScheme(OutputType::QUANTUM, pq::kSchemePrefixMLDSA65)};
+    BOOST_REQUIRE(set);
+    BOOST_CHECK(*set);
+    BOOST_CHECK(wallet->GetActiveQuantumScheme(OutputType::QUANTUM, true) == std::optional<uint8_t>{pq::kSchemePrefixMLDSA65});
+}
+
 BOOST_FIXTURE_TEST_CASE(progress_steps, NewWalletSetup)
 {
     const auto run{[&](CWallet::KeyProgress route) {

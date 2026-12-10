@@ -296,6 +296,49 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="groupBoxQuantumSchemes">
+         <property name="title">
+          <string>Signature schemes of post-quantum addresses (current wallet)</string>
+         </property>
+         <layout class="QFormLayout" name="formLayoutQuantumSchemes">
+          <item row="0" column="0">
+           <widget class="QLabel" name="quantumSchemeLabel">
+            <property name="text">
+             <string>Post-&amp;quantum addresses</string>
+            </property>
+            <property name="buddy">
+             <cstring>quantumScheme</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="quantumScheme">
+            <property name="toolTip">
+             <string>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="quantumHybridSchemeLabel">
+            <property name="text">
+             <string>Post-quantum &amp;hybrid addresses</string>
+            </property>
+            <property name="buddy">
+             <cstring>quantumHybridScheme</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QComboBox" name="quantumHybridScheme">
+            <property name="toolTip">
+             <string>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_Wallet">
          <property name="orientation">
           <enum>Qt::Vertical</enum>

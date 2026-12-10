@@ -1152,6 +1152,10 @@ void BitcoinGUI::openOptionsDialogWithTab(OptionsDialog::Tab tab)
     dlg->setCurrentTab(tab);
     dlg->setClientModel(clientModel);
     dlg->setModel(clientModel->getOptionsModel());
+#ifdef ENABLE_WALLET
+    // Bells: the dialog shows and sets the post-quantum signature schemes of the wallet in view
+    if (walletFrame) dlg->setWalletModel(walletFrame->currentWalletModel());
+#endif // ENABLE_WALLET
     GUIUtil::ShowModalDialogAsynchronously(dlg);
 }
 

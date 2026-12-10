@@ -66,28 +66,59 @@ WalletModel::~WalletModel()
     unsubscribeFromCoreSignals();
 }
 
-bool WalletModel::makeQuantumKeys(OutputType type, uint8_t scheme)
+bool WalletModel::startKeyThread(bool unlock, std::function<void()> work, std::function<void()> done)
 {
     if (m_key_thread) return false;
-    m_key_unlock.reset(new UnlockContext(requestUnlock()));
-    if (!m_key_unlock->isValid()) {
-        m_key_unlock.reset();
-        return false;
+    if (unlock) {
+        m_key_unlock.reset(new UnlockContext(requestUnlock()));
+        if (!m_key_unlock->isValid()) {
+            m_key_unlock.reset();
+            return false;
+        }
     }
-    interfaces::Wallet* const wallet{m_wallet.get()};
-    m_key_thread = QThread::create([wallet, type, scheme] {
-        // A failure shows when an address of the scheme is asked for
-        (void)wallet->createQuantumDescriptor(type, scheme);
-    });
-    connect(m_key_thread, &QThread::finished, this, [this] {
+    m_key_thread = QThread::create(std::move(work));
+    connect(m_key_thread, &QThread::finished, this, [this, done = std::move(done)] {
         QThread* const thread{m_key_thread};
         m_key_thread.clear();
         thread->deleteLater();
-        Q_EMIT quantumKeysMade();
+        done();
         m_key_unlock.reset();
     });
     m_key_thread->start();
     return true;
+}
+
+bool WalletModel::makeQuantumKeys(OutputType type, uint8_t scheme)
+{
+    interfaces::Wallet* const wallet{m_wallet.get()};
+    return startKeyThread(/*unlock=*/true, [wallet, type, scheme] {
+        // A failure shows when an address of the scheme is asked for
+        (void)wallet->createQuantumDescriptor(type, scheme);
+    }, [this] { Q_EMIT quantumKeysMade(); });
+}
+
+bool WalletModel::setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes)
+{
+    if (m_key_thread) return false;
+    // The passphrase is asked for only when keys have to be made
+    bool needs_keys{false};
+    for (const auto& [type, scheme] : schemes) {
+        if (m_wallet->quantumSchemeNeedsKeys(type, scheme)) needs_keys = true;
+    }
+    interfaces::Wallet* const wallet{m_wallet.get()};
+    const auto error{std::make_shared<QString>()};
+    return startKeyThread(needs_keys, [wallet, schemes, error] {
+        for (const auto& [type, scheme] : schemes) {
+            if (const auto result{wallet->setQuantumScheme(type, scheme)}; !result) {
+                *error = QString::fromStdString(util::ErrorString(result).translated);
+                return;
+            }
+        }
+    }, [this, error] {
+        // The dialog that asked is closed by now
+        if (!error->isEmpty()) Q_EMIT message(tr("Signature scheme"), *error, CClientUIInterface::MSG_ERROR);
+        Q_EMIT quantumSchemesSet(*error);
+    });
 }
 
 void WalletModel::startPollBalance()

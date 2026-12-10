@@ -941,6 +941,19 @@ public:
      * keys away from its own thread.
      */
     bool QuantumDescriptorMissing(OutputType type, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: the signature scheme of the post-quantum descriptor of this wallet that gives the address, if there is one.
+    std::optional<uint8_t> GetQuantumSchemeOf(const CTxDestination& dest) const EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    //! Bells: whether SetActiveQuantumScheme would have to make keys: a side of the address type
+    //! that is in use has no descriptor of the scheme yet. False when it would refuse.
+    bool QuantumSchemeNeedsKeys(OutputType type, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: makes the descriptors of a signature scheme the ones that give the addresses of a
+     * post-quantum address type, for receiving and for change, as the RPC setquantumscheme does
+     * for one address type. Descriptors that the wallet does not have yet are made from the seed
+     * of the ones in use (GetQuantumScriptPubKeyMan); both are had before anything is switched.
+     * The descriptors in use until now are kept. Returns whether anything changed.
+     */
+    util::Result<bool> SetActiveQuantumScheme(OutputType type, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     //! The title of the progress of a wallet that is being created
     std::string CreationProgressTitle() const;
     //! The number of keys that the wallet makes when it is created: none for one that makes no keys of its own

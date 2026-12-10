@@ -6,8 +6,10 @@
 #define BITCOIN_QT_OPTIONSDIALOG_H
 
 #include <QDialog>
+#include <QPointer>
 #include <QValidator>
 
+class WalletModel;
 class ClientModel;
 class OptionsModel;
 class QValidatedLineEdit;
@@ -50,6 +52,8 @@ public:
     void setModel(OptionsModel *model);
     void setMapper();
     void setCurrentTab(OptionsDialog::Tab tab);
+    //! Bells: the wallet whose post-quantum signature schemes the dialog shows and sets; none: nullptr
+    void setWalletModel(WalletModel* wallet_model);
 
 private Q_SLOTS:
     /* set OK button state (enabled / disabled) */
@@ -74,6 +78,12 @@ Q_SIGNALS:
 
 private:
     Ui::OptionsDialog *ui;
+    //! Bells: see setWalletModel
+    QPointer<WalletModel> m_wallet_model;
+    //! Fills the lists of schemes from the wallet; off without a wallet that has such addresses
+    void updateQuantumSchemeControls();
+    //! Sets the schemes that were changed. False: not started, and the dialog stays open
+    bool applyQuantumSchemes();
     ClientModel* m_client_model{nullptr};
     OptionsModel* model{nullptr};
     QDataWidgetMapper* mapper{nullptr};

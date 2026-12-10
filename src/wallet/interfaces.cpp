@@ -164,6 +164,21 @@ public:
         LOCK(m_wallet->cs_wallet);
         return m_wallet->GetActiveQuantumScheme(type, /*internal=*/false);
     }
+    std::optional<uint8_t> getAddressQuantumScheme(const CTxDestination& dest) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        return m_wallet->GetQuantumSchemeOf(dest);
+    }
+    bool quantumSchemeNeedsKeys(OutputType type, uint8_t scheme) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        return m_wallet->QuantumSchemeNeedsKeys(type, scheme);
+    }
+    util::Result<bool> setQuantumScheme(OutputType type, uint8_t scheme) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        return m_wallet->SetActiveQuantumScheme(type, scheme);
+    }
     bool quantumDescriptorMissing(OutputType type, uint8_t scheme) override
     {
         LOCK(m_wallet->cs_wallet);

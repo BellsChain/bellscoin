@@ -80,6 +80,8 @@ void ReceiveCoinsDialog::setModel(WalletModel *_model)
     {
         _model->getRecentRequestsTableModel()->sort(RecentRequestsTableModel::Date, Qt::DescendingOrder);
         connect(_model->getOptionsModel(), &OptionsModel::displayUnitChanged, this, &ReceiveCoinsDialog::updateDisplayUnit);
+        // Bells: the list of schemes names the scheme of the wallet, which the options dialog can change
+        connect(_model, &WalletModel::quantumSchemesSet, this, &ReceiveCoinsDialog::updateSchemeList);
         updateDisplayUnit();
 
         QTableView* tableView = ui->recentRequestsView;

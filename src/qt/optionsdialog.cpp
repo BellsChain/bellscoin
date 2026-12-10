@@ -12,21 +12,32 @@
 #include <qt/guiconstants.h>
 #include <qt/guiutil.h>
 #include <qt/optionsmodel.h>
+#ifdef ENABLE_WALLET
+#include <qt/walletmodel.h>
+#endif // ENABLE_WALLET
 
 #include <common/system.h>
 #include <interfaces/node.h>
 #include <netbase.h>
 #include <node/caches.h>
 #include <node/chainstatemanager_args.h>
+#include <outputtype.h>
+#include <pq/pq_scheme.h>
 #include <util/strencodings.h>
 
 #include <chrono>
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <vector>
 
 #include <QApplication>
+#include <QComboBox>
 #include <QDataWidgetMapper>
 #include <QDir>
 #include <QFontDialog>
 #include <QIntValidator>
+#include <QLabel>
 #include <QLocale>
 #include <QMessageBox>
 #include <QSystemTrayIcon>
@@ -91,6 +102,8 @@ OptionsDialog::OptionsDialog(QWidget* parent, bool enableWallet)
       ui(new Ui::OptionsDialog)
 {
     ui->setupUi(this);
+    // Bells: no wallet yet, so no signature schemes to set (see setWalletModel)
+    updateQuantumSchemeControls();
 
     ui->verticalLayout->setStretchFactor(ui->tabWidget, 1);
 
@@ -265,6 +278,73 @@ void OptionsDialog::setModel(OptionsModel *_model)
     connect(ui->thirdPartyTxUrls, &QLineEdit::textChanged, [this]{ showRestartWarning(); });
 }
 
+void OptionsDialog::setWalletModel(WalletModel* wallet_model)
+{
+    m_wallet_model = wallet_model;
+    updateQuantumSchemeControls();
+}
+
+#ifdef ENABLE_WALLET
+namespace {
+//! Bells: the two post-quantum address types with their widgets
+struct QuantumSchemeRow {
+    OutputType type;
+    QComboBox* list;
+    QLabel* label;
+};
+} // namespace
+#endif // ENABLE_WALLET
+
+void OptionsDialog::updateQuantumSchemeControls()
+{
+#ifdef ENABLE_WALLET
+    bool any{false};
+    for (const QuantumSchemeRow& row : {QuantumSchemeRow{OutputType::QUANTUM, ui->quantumScheme, ui->quantumSchemeLabel},
+                                        QuantumSchemeRow{OutputType::QUANTUM_HYBRID, ui->quantumHybridScheme, ui->quantumHybridSchemeLabel}}) {
+        row.list->clear();
+        // The scheme of the addresses that the wallet gives now; none: the wallet gives no such addresses
+        const std::optional<uint8_t> in_use{m_wallet_model ? m_wallet_model->wallet().getQuantumScheme(row.type) : std::nullopt};
+        row.list->setEnabled(in_use.has_value());
+        row.label->setEnabled(in_use.has_value());
+        if (!in_use) continue;
+        any = true;
+        for (const pq::SchemeInfo* scheme : pq::kKnownSchemes) {
+            row.list->addItem(QString::fromLatin1(scheme->name), static_cast<int>(scheme->prefix));
+        }
+        row.list->setCurrentIndex(row.list->findData(static_cast<int>(*in_use)));
+    }
+    ui->groupBoxQuantumSchemes->setEnabled(any);
+#else
+    ui->groupBoxQuantumSchemes->setVisible(false);
+#endif // ENABLE_WALLET
+}
+
+bool OptionsDialog::applyQuantumSchemes()
+{
+#ifdef ENABLE_WALLET
+    if (!m_wallet_model) return true;
+    std::vector<std::pair<OutputType, uint8_t>> changes;
+    for (const QuantumSchemeRow& row : {QuantumSchemeRow{OutputType::QUANTUM, ui->quantumScheme, ui->quantumSchemeLabel},
+                                        QuantumSchemeRow{OutputType::QUANTUM_HYBRID, ui->quantumHybridScheme, ui->quantumHybridSchemeLabel}}) {
+        if (!row.list->isEnabled() || !row.list->currentData().isValid()) continue;
+        const uint8_t chosen{static_cast<uint8_t>(row.list->currentData().toInt())};
+        if (m_wallet_model->wallet().getQuantumScheme(row.type) != std::optional<uint8_t>{chosen}) changes.emplace_back(row.type, chosen);
+    }
+    if (changes.empty()) return true;
+    if (m_wallet_model->makingQuantumKeys()) {
+        QMessageBox::critical(this, tr("Signature scheme"), tr("The wallet is making keys. Try again when it is done."));
+        return false;
+    }
+    // The wallet model goes on when this dialog is closed; it shows the progress of keys it has
+    // to make, and says so if it fails.
+    if (!m_wallet_model->setQuantumSchemes(changes)) {
+        QMessageBox::critical(this, tr("Signature scheme"), tr("Could not unlock wallet."));
+        return false;
+    }
+#endif // ENABLE_WALLET
+    return true;
+}
+
 void OptionsDialog::setCurrentTab(OptionsDialog::Tab tab)
 {
     QWidget *tab_widget = nullptr;
@@ -378,6 +458,9 @@ void OptionsDialog::on_openBitcoinConfButton_clicked()
 
 void OptionsDialog::on_okButton_clicked()
 {
+    // Bells: the signature schemes of the wallet first; when they cannot be set, the dialog stays open
+    if (!applyQuantumSchemes()) return;
+
     model->setData(model->index(OptionsModel::FontForMoney, 0), ui->moneyFont->itemData(ui->moneyFont->currentIndex()));
 
     mapper->submit();
