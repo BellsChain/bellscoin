@@ -14,6 +14,7 @@
 #include <netbase.h>
 #include <netmessagemaker.h>
 #include <node/protocol_version.h>
+#include <pq/pq_api.h>
 #include <serialize.h>
 #include <span.h>
 #include <streams.h>
@@ -1076,9 +1077,9 @@ class V2TransportTester
 
 public:
     /** Construct a tester object. test_initiator: whether the tested transport is initiator. */
-    explicit V2TransportTester(FastRandomContext& rng, bool test_initiator)
+    explicit V2TransportTester(FastRandomContext& rng, bool test_initiator, bool pq = false)
         : m_rng{rng},
-          m_transport{0, test_initiator},
+          m_transport{0, test_initiator, pq},
           m_cipher{GenerateRandomTestKey(m_rng), MakeByteSpan(m_rng.rand256())},
           m_test_initiator(test_initiator) {}
 
@@ -1372,6 +1373,17 @@ public:
     {
         m_to_send[m_rng.randrange(m_to_send.size())] ^= (uint8_t{1} << m_rng.randrange(8));
     }
+
+    // Bells: for the tests of the hybrid upgrade.
+    /** Expect the version packet and return its contents (only after ReceiveGarbage). */
+    std::vector<uint8_t> ReceiveVersionContents() { return ReceivePacket(/*aad=*/MakeByteSpan(m_recv_garbage)); }
+    /** The garbage that the transport sent (only after ReceiveGarbage). */
+    const std::vector<uint8_t>& ReceivedGarbage() const { return m_recv_garbage; }
+    /** How many bytes from the transport have not been processed. */
+    size_t UnprocessedBytes() const { return m_received.size(); }
+    /** How many messages wait for the transport to take them. */
+    size_t MessagesWaiting() const { return m_msg_to_send.size(); }
+    Transport::Info Info() const { return m_transport.GetInfo(); }
 };
 
 } // namespace
@@ -1632,6 +1644,439 @@ BOOST_AUTO_TEST_CASE(v2transport_test)
         auto ret = tester.Interact();
         BOOST_CHECK(!ret);
     }
+}
+
+namespace {
+
+using KemBytes = std::vector<uint8_t>;
+const KemBytes PQ_VERSION{'p', 'q', 'k', 'e', 'm', 0x01};
+
+/** The other side of a transport under test, with the steps of the hybrid upgrade done by hand. */
+struct PQPeer {
+    V2TransportTester tester;
+    pq::MLKEM512Keypair kem_key; //!< When the tester is the initiator
+    KemBytes pubkey, ciphertext, secret;
+
+    PQPeer(FastRandomContext& rng, bool test_initiator, bool pq = true) : tester{rng, test_initiator, pq} {}
+
+    /** The keys of the upgrade, in both directions of the tester's cipher. */
+    void Upgrade()
+    {
+        tester.GetCipher().PrepareUpgrade(MakeByteSpan(secret), MakeByteSpan(pubkey), MakeByteSpan(ciphertext));
+        tester.GetCipher().UpgradeSend();
+        tester.GetCipher().UpgradeRecv();
+    }
+
+    /** The tester is the initiator: key, garbage that starts with an ML-KEM key, terminator, version packet. */
+    void Initiate(FastRandomContext& rng, size_t more_garbage = 100)
+    {
+        BOOST_REQUIRE(kem_key.Generate());
+        pubkey.assign(kem_key.PublicKey().begin(), kem_key.PublicKey().end());
+        KemBytes garbage{pubkey};
+        const auto more{rng.randbytes<uint8_t>(more_garbage)};
+        garbage.insert(garbage.end(), more.begin(), more.end());
+        tester.SendKey();
+        tester.SendGarbage(garbage);
+    }
+
+    /** The tester is the initiator: take the ciphertext of the transport and compute the secret. */
+    void TakeCiphertext()
+    {
+        ciphertext = tester.ReceivePacket();
+        BOOST_REQUIRE_EQUAL(ciphertext.size(), pq::MLKEM512_CIPHERTEXT_BYTES);
+        secret.resize(pq::MLKEM512_SHARED_SECRET_BYTES);
+        BOOST_REQUIRE(pq::MLKEM512Decaps(ciphertext, kem_key.SecretKey(), secret));
+    }
+
+    /** The tester is the responder: make a ciphertext for the key in the garbage of the transport. */
+    void MakeCiphertext()
+    {
+        BOOST_REQUIRE(tester.ReceivedGarbage().size() >= pq::MLKEM512_PUBLICKEY_BYTES);
+        pubkey.assign(tester.ReceivedGarbage().begin(), tester.ReceivedGarbage().begin() + pq::MLKEM512_PUBLICKEY_BYTES);
+        ciphertext.resize(pq::MLKEM512_CIPHERTEXT_BYTES);
+        secret.resize(pq::MLKEM512_SHARED_SECRET_BYTES);
+        BOOST_REQUIRE(pq::MLKEM512Encaps(pubkey, ciphertext, secret));
+    }
+
+    /** Messages in both directions, more than one key of the cipher lasts (224 packets). */
+    void Messages(FastRandomContext& rng, int count = 3)
+    {
+        for (int i = 0; i < count; ++i) {
+            const auto to_transport{rng.randbytes<uint8_t>(rng.randrange(300))};
+            const auto from_transport{rng.randbytes<uint8_t>(rng.randrange(300))};
+            tester.SendMessage("tx", to_transport);
+            tester.AddMessage("block", from_transport);
+            const auto ret{tester.Interact()};
+            BOOST_REQUIRE(ret);
+            BOOST_REQUIRE_EQUAL(ret->size(), 1U);
+            BOOST_REQUIRE((*ret)[0]);
+            BOOST_CHECK_EQUAL((*ret)[0]->m_type, "tx");
+            BOOST_CHECK(std::ranges::equal((*ret)[0]->m_recv, MakeByteSpan(to_transport)));
+            tester.ReceiveMessage(uint8_t(2), from_transport); // block short id
+            BOOST_CHECK_EQUAL(tester.UnprocessedBytes(), 0U);
+        }
+    }
+};
+
+} // namespace
+
+BOOST_AUTO_TEST_CASE(v2transport_pq_responder)
+{
+    // The transport is the responder; the tester offers the hybrid upgrade.
+    for (const size_t more_garbage : {size_t{0}, size_t{1}, size_t{15}, size_t{16}, size_t{17}, size_t{1000}, V2Transport::MAX_GARBAGE_LEN - pq::MLKEM512_PUBLICKEY_BYTES}) {
+        PQPeer peer{m_rng, /*test_initiator=*/false};
+        auto& tester{peer.tester};
+        peer.Initiate(m_rng, more_garbage);
+        tester.AddMessage("block", {}); // must wait until the keys are settled
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveKey();
+        // The ciphertext is there before our terminator and version packet have been sent.
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents() == PQ_VERSION);
+        peer.TakeCiphertext();
+        BOOST_CHECK_EQUAL(tester.UnprocessedBytes(), 0U);
+        BOOST_CHECK(tester.Info().transport_type == TransportProtocolType::DETECTING);
+        const uint256 session_before{MakeUCharSpan(tester.GetCipher().GetSessionID())};
+
+        tester.SendGarbageTerm();
+        // The byte of ML-KEM-512 alone, or among the bytes of parameter sets that do not exist yet
+        tester.SendVersion(more_garbage == 1 ? KemBytes{'p', 'q', 'k', 'e', 'm', 0x02, 0x01, 0x03} : PQ_VERSION);
+        peer.Upgrade();
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        // The message that waited comes with the new keys.
+        BOOST_CHECK_EQUAL(tester.MessagesWaiting(), 0U);
+        tester.ReceiveMessage(uint8_t(2), {});
+        const auto info{tester.Info()};
+        BOOST_CHECK(info.transport_type == TransportProtocolType::V2);
+        BOOST_CHECK(info.pq_key_exchange);
+        tester.CompareSessionIDs();
+        BOOST_CHECK(*info.session_id != session_before);
+        peer.Messages(m_rng, more_garbage == 0 ? 500 : 3);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(v2transport_pq_initiator)
+{
+    // The transport is the initiator and offers the hybrid upgrade; the tester accepts it.
+    for (int decoys = 0; decoys < 3; ++decoys) {
+        PQPeer peer{m_rng, /*test_initiator=*/true};
+        auto& tester{peer.tester};
+        tester.AddMessage("block", {}); // must wait until the keys are settled
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.SendKey();
+        tester.SendGarbage();
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        for (int i = 0; i < decoys; ++i) tester.SendVersion(m_rng.randbytes<uint8_t>(m_rng.randrange(1000)), /*vers_ignore=*/true);
+        tester.SendVersion(decoys == 1 ? KemBytes{'p', 'q', 'k', 'e', 'm', 0x07, 0x01} : PQ_VERSION);
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents() == PQ_VERSION);
+        // Nothing more is sent, and nothing is reported, before the ciphertext is here.
+        BOOST_CHECK_EQUAL(tester.UnprocessedBytes(), 0U);
+        BOOST_CHECK_EQUAL(tester.MessagesWaiting(), 1U);
+        BOOST_CHECK(tester.Info().transport_type == TransportProtocolType::DETECTING);
+        const uint256 session_before{MakeUCharSpan(tester.GetCipher().GetSessionID())};
+
+        peer.MakeCiphertext();
+        for (int i = 0; i < decoys; ++i) tester.SendPacket(m_rng.randbytes<uint8_t>(i == 0 ? pq::MLKEM512_CIPHERTEXT_BYTES : m_rng.randrange(1000)), {}, /*ignore=*/true);
+        tester.SendPacket(peer.ciphertext);
+        peer.Upgrade();
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        BOOST_CHECK_EQUAL(tester.MessagesWaiting(), 0U);
+        tester.ReceiveMessage(uint8_t(2), {});
+        const auto info{tester.Info()};
+        BOOST_CHECK(info.transport_type == TransportProtocolType::V2);
+        BOOST_CHECK(info.pq_key_exchange);
+        tester.CompareSessionIDs();
+        BOOST_CHECK(*info.session_id != session_before);
+        peer.Messages(m_rng, decoys == 0 ? 500 : 3);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(v2transport_pq_not_taken)
+{
+    // Every case here ends in an ordinary v2 connection with the keys of the elliptic-curve exchange.
+    const auto plain{[&](PQPeer& peer) {
+        const auto info{peer.tester.Info()};
+        BOOST_CHECK(info.transport_type == TransportProtocolType::V2);
+        BOOST_CHECK(!info.pq_key_exchange);
+        peer.tester.CompareSessionIDs();
+        peer.Messages(m_rng);
+    }};
+
+    // A responder with the upgrade, an initiator that knows nothing of it. The garbage has any
+    // length, also that of an ML-KEM key and more.
+    for (const size_t garbage_len : {size_t{0}, size_t{799}, size_t{800}, size_t{801}, size_t{V2Transport::MAX_GARBAGE_LEN}}) {
+        PQPeer peer{m_rng, /*test_initiator=*/false};
+        auto& tester{peer.tester};
+        tester.SendKey();
+        tester.SendGarbage(garbage_len);
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion();
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents() == PQ_VERSION);
+        BOOST_CHECK_EQUAL(tester.UnprocessedBytes(), 0U); // no ciphertext
+        plain(peer);
+    }
+
+    // An initiator with the upgrade, a responder that knows nothing of it. The garbage of the
+    // transport starts with a key that can be used.
+    for (const KemBytes& version : {KemBytes{}, KemBytes{'p', 'q', 'k', 'e', 'm'}, KemBytes{'p', 'q', 'k', 'e', 'm', 0x02}, KemBytes{'x', 'q', 'k', 'e', 'm', 0x01}, KemBytes{0x01}, KemBytes{'p', 'q', 'k', 'e', 0x01, 0x01}}) {
+        PQPeer peer{m_rng, /*test_initiator=*/true};
+        auto& tester{peer.tester};
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.SendKey();
+        tester.SendGarbage();
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion(version);
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents() == PQ_VERSION);
+        BOOST_CHECK(tester.ReceivedGarbage().size() <= V2Transport::MAX_GARBAGE_LEN);
+        peer.MakeCiphertext();
+        plain(peer);
+    }
+
+    // Both sides know it, the transport has it switched off: as responder and as initiator.
+    {
+        PQPeer peer{m_rng, /*test_initiator=*/false, /*pq=*/false};
+        auto& tester{peer.tester};
+        peer.Initiate(m_rng);
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion(PQ_VERSION);
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents().empty());
+        BOOST_CHECK_EQUAL(tester.UnprocessedBytes(), 0U);
+        plain(peer);
+    }
+    {
+        PQPeer peer{m_rng, /*test_initiator=*/true, /*pq=*/false};
+        auto& tester{peer.tester};
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.SendKey();
+        tester.SendGarbage();
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion(PQ_VERSION);
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents().empty());
+        plain(peer);
+    }
+
+    // Garbage that starts with an ML-KEM key from an initiator that does not announce the
+    // upgrade: the responder has sent a ciphertext, which such a peer drops, and nothing changes.
+    {
+        PQPeer peer{m_rng, /*test_initiator=*/false};
+        auto& tester{peer.tester};
+        peer.Initiate(m_rng);
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion();
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents() == PQ_VERSION);
+        BOOST_CHECK_EQUAL(tester.ReceivePacket().size(), pq::MLKEM512_CIPHERTEXT_BYTES);
+        BOOST_CHECK_EQUAL(tester.UnprocessedBytes(), 0U);
+        plain(peer);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(v2transport_pq_refused)
+{
+    // The upgrade announced by an initiator whose garbage has no ML-KEM key: too short, or other bytes.
+    for (const int kind : {0, 1, 2}) {
+        PQPeer peer{m_rng, /*test_initiator=*/false};
+        auto& tester{peer.tester};
+        tester.SendKey();
+        if (kind == 0) {
+            tester.SendGarbage(pq::MLKEM512_PUBLICKEY_BYTES - 1);
+        } else if (kind == 1) {
+            tester.SendGarbage(pq::MLKEM512_PUBLICKEY_BYTES + 50);
+        } else {
+            // A key with one coefficient out of range
+            BOOST_REQUIRE(peer.kem_key.Generate());
+            KemBytes garbage{peer.kem_key.PublicKey().begin(), peer.kem_key.PublicKey().end()};
+            garbage[0] = 0xff;
+            garbage[1] |= 0x0f;
+            tester.SendGarbage(garbage);
+        }
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion(PQ_VERSION);
+        ret = tester.Interact();
+        BOOST_CHECK(!ret);
+    }
+
+    // A responder that announces the upgrade and then sends something else than a ciphertext:
+    // a packet of another length, a ciphertext for another key, a ciphertext with a changed bit.
+    for (const int kind : {0, 1, 2, 3, 4}) {
+        PQPeer peer{m_rng, /*test_initiator=*/true};
+        auto& tester{peer.tester};
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.SendKey();
+        tester.SendGarbage();
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion(PQ_VERSION);
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveGarbage();
+        BOOST_CHECK(tester.ReceiveVersionContents() == PQ_VERSION);
+        peer.MakeCiphertext();
+        if (kind == 0) {
+            tester.SendPacket(std::span{peer.ciphertext}.first(pq::MLKEM512_CIPHERTEXT_BYTES - 1));
+            BOOST_CHECK(!tester.Interact());
+            continue;
+        } else if (kind == 1) {
+            KemBytes longer{peer.ciphertext};
+            longer.push_back(0);
+            tester.SendPacket(longer);
+            BOOST_CHECK(!tester.Interact());
+            continue;
+        } else if (kind == 2) {
+            tester.SendMessage("version", {});
+            BOOST_CHECK(!tester.Interact());
+            continue;
+        } else if (kind == 3) {
+            // For the key of someone else: the transport computes another secret than we have.
+            pq::MLKEM512Keypair other;
+            BOOST_REQUIRE(other.Generate());
+            KemBytes other_secret(pq::MLKEM512_SHARED_SECRET_BYTES);
+            BOOST_REQUIRE(pq::MLKEM512Encaps(other.PublicKey(), peer.ciphertext, other_secret));
+            peer.secret = other_secret;
+            tester.SendPacket(peer.ciphertext);
+        } else {
+            KemBytes changed{peer.ciphertext};
+            changed[m_rng.randrange(changed.size())] ^= uint8_t(1 << m_rng.randrange(8));
+            tester.SendPacket(changed);
+        }
+        peer.Upgrade();
+        // The ciphertext is taken, and the two sides have different keys from here on. The
+        // length of our next packet decrypts to some number at the transport, which waits for
+        // that many bytes if the number is allowed. No message ever arrives, and the connection
+        // fails when the bytes are there: at the latest after the largest packet there can be.
+        ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        bool failed{false};
+        for (int i = 0; i < 50 && !failed; ++i) {
+            tester.SendMessage("tx", m_rng.randbytes<uint8_t>(100'000));
+            ret = tester.Interact();
+            if (!ret) {
+                failed = true;
+            } else {
+                BOOST_CHECK(ret->empty());
+            }
+        }
+        BOOST_CHECK(failed);
+    }
+
+    // An initiator that announces the upgrade, gets the ciphertext and goes on with the old keys.
+    {
+        PQPeer peer{m_rng, /*test_initiator=*/false};
+        auto& tester{peer.tester};
+        peer.Initiate(m_rng);
+        auto ret = tester.Interact();
+        BOOST_REQUIRE(ret && ret->empty());
+        tester.ReceiveKey();
+        tester.SendGarbageTerm();
+        tester.SendVersion(PQ_VERSION);
+        bool failed{false};
+        for (int i = 0; i < 50 && !failed; ++i) {
+            tester.SendMessage("tx", m_rng.randbytes<uint8_t>(100'000));
+            const auto ret_old_keys{tester.Interact()};
+            if (!ret_old_keys) {
+                failed = true;
+            } else {
+                BOOST_CHECK(ret_old_keys->empty());
+            }
+        }
+        BOOST_CHECK(failed);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(bip324_hybrid_upgrade_keys)
+{
+    // The keys of the upgrade depend on each of: the elliptic-curve exchange, the ML-KEM secret,
+    // the ML-KEM public key and the ciphertext. Both sides get the same keys, and they are not
+    // the keys from before.
+    const auto session_id{[&](int change) {
+        std::array<unsigned char, 32> secret_a, secret_b;
+        secret_a.fill(0x11);
+        secret_b.fill(change == 1 ? 0x23 : 0x22);
+        CKey a, b;
+        a.Set(secret_a.begin(), secret_a.end(), true);
+        b.Set(secret_b.begin(), secret_b.end(), true);
+        const std::array<std::byte, 32> ent_a{std::byte{1}}, ent_b{std::byte{2}};
+        BIP324Cipher initiator{a, ent_a}, responder{b, ent_b};
+        initiator.Initialize(responder.GetOurPubKey(), /*initiator=*/true);
+        responder.Initialize(initiator.GetOurPubKey(), /*initiator=*/false);
+        BOOST_CHECK(std::ranges::equal(initiator.GetSessionID(), responder.GetSessionID()));
+        const uint256 before{MakeUCharSpan(initiator.GetSessionID())};
+
+        std::vector<std::byte> kem_secret(32, std::byte{0x33}), kem_pubkey(pq::MLKEM512_PUBLICKEY_BYTES, std::byte{0x44}), kem_ciphertext(pq::MLKEM512_CIPHERTEXT_BYTES, std::byte{0x55});
+        if (change == 2) kem_secret[31] ^= std::byte{1};
+        if (change == 3) kem_pubkey[799] ^= std::byte{1};
+        if (change == 4) kem_ciphertext[0] ^= std::byte{1};
+        for (BIP324Cipher* cipher : {&initiator, &responder}) {
+            BOOST_CHECK(!cipher->IsUpgraded());
+            cipher->PrepareUpgrade(kem_secret, kem_pubkey, kem_ciphertext);
+            // One direction after the other: the session ID changes when both are done.
+            cipher->UpgradeSend();
+            BOOST_CHECK(!cipher->IsUpgraded());
+            BOOST_CHECK(uint256{MakeUCharSpan(cipher->GetSessionID())} == before);
+            cipher->UpgradeRecv();
+            BOOST_CHECK(cipher->IsUpgraded());
+        }
+        BOOST_CHECK(std::ranges::equal(initiator.GetSessionID(), responder.GetSessionID()));
+        const uint256 after{MakeUCharSpan(initiator.GetSessionID())};
+        BOOST_CHECK(after != before);
+
+        // A packet in each direction
+        for (const bool from_initiator : {true, false}) {
+            BIP324Cipher& sender{from_initiator ? initiator : responder};
+            BIP324Cipher& receiver{from_initiator ? responder : initiator};
+            const auto contents{m_rng.randbytes<std::byte>(100)};
+            std::vector<std::byte> packet(contents.size() + BIP324Cipher::EXPANSION), decrypted(contents.size());
+            sender.Encrypt(contents, {}, false, packet);
+            BOOST_CHECK_EQUAL(receiver.DecryptLength(std::span{packet}.first(BIP324Cipher::LENGTH_LEN)), contents.size());
+            bool ignore{true};
+            BOOST_CHECK(receiver.Decrypt(std::span{packet}.subspan(BIP324Cipher::LENGTH_LEN), {}, ignore, decrypted));
+            BOOST_CHECK(!ignore && decrypted == contents);
+        }
+        return after;
+    }};
+
+    const uint256 base{session_id(0)};
+    BOOST_CHECK(session_id(0) == base);
+    for (int change = 1; change <= 4; ++change) BOOST_CHECK(session_id(change) != base);
 }
 
 BOOST_AUTO_TEST_CASE(private_broadcast_version_does_not_update_addrman_services)

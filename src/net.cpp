@@ -25,6 +25,7 @@
 #include <netbase.h>
 #include <node/eviction.h>
 #include <node/interface_ui.h>
+#include <pq/pq_api.h>
 #include <protocol.h>
 #include <random.h>
 #include <scheduler.h>
@@ -547,6 +548,7 @@ CNode* CConnman::ConnectNode(CAddress addrConnect,
                                     .i2p_sam_session = std::move(i2p_transient_session),
                                     .recv_flood_size = nReceiveFloodSize,
                                     .use_v2transport = use_v2transport,
+                                    .use_pq_transport = m_pq_transport,
                                 });
         pnode->AddRef();
 
@@ -651,6 +653,7 @@ void CNode::CopyStats(CNodeStats& stats)
         Transport::Info info = m_transport->GetInfo();
         stats.m_transport_type = info.transport_type;
         if (info.session_id) stats.m_session_id = HexStr(*info.session_id);
+        stats.m_pq_key_exchange = info.pq_key_exchange;
     }
     X(m_permission_flags);
 
@@ -980,11 +983,13 @@ public:
 
 const V2MessageMap V2_MESSAGE_MAP;
 
-std::vector<uint8_t> GenerateRandomGarbage() noexcept
+/** Random garbage. Bells: at most max_len bytes, as the ML-KEM public key of an initiator that
+ *  offers the hybrid upgrade takes the first part of the garbage. */
+std::vector<uint8_t> GenerateRandomGarbage(uint32_t max_len = V2Transport::MAX_GARBAGE_LEN) noexcept
 {
     std::vector<uint8_t> ret;
     FastRandomContext rng;
-    ret.resize(rng.randrange(V2Transport::MAX_GARBAGE_LEN + 1));
+    ret.resize(rng.randrange(max_len + 1));
     rng.fillrand(MakeWritableByteSpan(ret));
     return ret;
 }
@@ -1003,15 +1008,29 @@ void V2Transport::StartSendingHandshake() noexcept
     // We cannot wipe m_send_garbage as it will still be used as AAD later in the handshake.
 }
 
-V2Transport::V2Transport(NodeId nodeid, bool initiating, const CKey& key, std::span<const std::byte> ent32, std::vector<uint8_t> garbage) noexcept
+V2Transport::V2Transport(NodeId nodeid, bool initiating, const CKey& key, std::span<const std::byte> ent32, std::vector<uint8_t> garbage, bool pq) noexcept
     : m_cipher{key, ent32},
       m_initiating{initiating},
       m_nodeid{nodeid},
       m_v1_fallback{nodeid},
       m_recv_state{initiating ? RecvState::KEY : RecvState::KEY_MAYBE_V1},
       m_send_garbage{std::move(garbage)},
-      m_send_state{initiating ? SendState::AWAITING_KEY : SendState::MAYBE_V1}
+      m_send_state{initiating ? SendState::AWAITING_KEY : SendState::MAYBE_V1},
+      m_pq_enabled{pq}
 {
+    if (m_pq_enabled && initiating) {
+        // Bells: the garbage of an initiator that offers the hybrid upgrade starts with its
+        // ML-KEM public key. What follows the key is garbage as before.
+        m_kem_key = std::make_unique<pq::MLKEM512Keypair>();
+        if (m_kem_key->Generate()) {
+            const auto kem_pubkey{m_kem_key->PublicKey()};
+            m_send_garbage.resize(std::min<size_t>(m_send_garbage.size(), MAX_GARBAGE_LEN - kem_pubkey.size()));
+            m_send_garbage.insert(m_send_garbage.begin(), kem_pubkey.begin(), kem_pubkey.end());
+        } else {
+            m_kem_key.reset();
+            m_pq_enabled = false;
+        }
+    }
     Assume(m_send_garbage.size() <= MAX_GARBAGE_LEN);
     // Start sending immediately if we're the initiator of the connection.
     if (initiating) {
@@ -1020,9 +1039,12 @@ V2Transport::V2Transport(NodeId nodeid, bool initiating, const CKey& key, std::s
     }
 }
 
-V2Transport::V2Transport(NodeId nodeid, bool initiating) noexcept
+V2Transport::V2Transport(NodeId nodeid, bool initiating, bool pq) noexcept
     : V2Transport{nodeid, initiating, GenerateRandomKey(),
-                  MakeByteSpan(GetRandHash()), GenerateRandomGarbage()} {}
+                  MakeByteSpan(GetRandHash()),
+                  GenerateRandomGarbage(pq && initiating ? MAX_GARBAGE_LEN - pq::MLKEM512_PUBLICKEY_BYTES : MAX_GARBAGE_LEN), pq} {}
+
+V2Transport::~V2Transport() = default;
 
 void V2Transport::SetReceiveState(RecvState recv_state) noexcept
 {
@@ -1039,6 +1061,9 @@ void V2Transport::SetReceiveState(RecvState recv_state) noexcept
         Assume(recv_state == RecvState::VERSION);
         break;
     case RecvState::VERSION:
+        Assume(recv_state == RecvState::APP || recv_state == RecvState::PQ_CIPHERTEXT);
+        break;
+    case RecvState::PQ_CIPHERTEXT:
         Assume(recv_state == RecvState::APP);
         break;
     case RecvState::APP:
@@ -1153,6 +1178,14 @@ bool V2Transport::ProcessReceivedKeyBytes() noexcept
         EllSwiftPubKey ellswift(MakeByteSpan(m_recv_buffer));
         LOCK(m_send_mutex);
         m_cipher.Initialize(ellswift, m_initiating);
+        // Bells: no message is taken for sending before the version packet of the other side
+        // has said which keys it has to use. Without the hybrid upgrade nothing is held back.
+        if (m_pq_enabled) {
+            m_send_hold = true;
+        } else {
+            m_cipher.DiscardUpgrade();
+        }
+        const std::span<const std::byte> version_contents{m_pq_enabled ? std::span<const std::byte>{VERSION_CONTENTS_PQ} : std::span<const std::byte>{VERSION_CONTENTS}};
 
         // Switch receiver state to GARB_GARBTERM.
         SetReceiveState(RecvState::GARB_GARBTERM);
@@ -1168,12 +1201,12 @@ bool V2Transport::ProcessReceivedKeyBytes() noexcept
                   MakeWritableByteSpan(m_send_buffer).last(BIP324Cipher::GARBAGE_TERMINATOR_LEN).begin());
 
         // Construct version packet in the send buffer, with the sent garbage data as AAD.
-        m_send_buffer.resize(m_send_buffer.size() + BIP324Cipher::EXPANSION + VERSION_CONTENTS.size());
+        m_send_buffer.resize(m_send_buffer.size() + BIP324Cipher::EXPANSION + version_contents.size());
         m_cipher.Encrypt(
-            /*contents=*/VERSION_CONTENTS,
+            /*contents=*/version_contents,
             /*aad=*/MakeByteSpan(m_send_garbage),
             /*ignore=*/false,
-            /*output=*/MakeWritableByteSpan(m_send_buffer).last(BIP324Cipher::EXPANSION + VERSION_CONTENTS.size()));
+            /*output=*/MakeWritableByteSpan(m_send_buffer).last(BIP324Cipher::EXPANSION + version_contents.size()));
         // We no longer need the garbage.
         ClearShrink(m_send_garbage);
     } else {
@@ -1182,9 +1215,120 @@ bool V2Transport::ProcessReceivedKeyBytes() noexcept
     return true;
 }
 
+void V2Transport::MaybeSendPQCiphertext() noexcept
+{
+    AssertLockHeld(m_recv_mutex);
+    AssertLockNotHeld(m_send_mutex);
+    Assume(m_pq_enabled && !m_initiating && !m_pq_ciphertext_sent);
+    Assume(m_recv_buffer.size() == pq::MLKEM512_PUBLICKEY_BYTES);
+
+    // The encapsulation refuses bytes that are not the encoding of a public key. Random garbage
+    // of this length is one with a probability of about 10^-46, so it is how the key is told
+    // from garbage; the version packet of the initiator has to confirm it later.
+    std::array<uint8_t, pq::MLKEM512_CIPHERTEXT_BYTES> ciphertext;
+    std::array<uint8_t, pq::MLKEM512_SHARED_SECRET_BYTES> kem_secret;
+    if (!pq::MLKEM512Encaps(m_recv_buffer, ciphertext, kem_secret)) return;
+
+    LOCK(m_send_mutex);
+    Assume(m_send_state == SendState::READY && m_send_hold);
+    // The ciphertext goes out as a packet with the keys of the elliptic-curve exchange, behind
+    // the version packet. Nothing follows it before the version packet of the initiator is here.
+    const size_t packet_len{BIP324Cipher::EXPANSION + ciphertext.size()};
+    m_send_buffer.resize(m_send_buffer.size() + packet_len);
+    m_cipher.Encrypt(MakeByteSpan(ciphertext), {}, /*ignore=*/false, MakeWritableByteSpan(m_send_buffer).last(packet_len));
+    m_cipher.PrepareUpgrade(MakeByteSpan(kem_secret), MakeByteSpan(m_recv_buffer), MakeByteSpan(ciphertext));
+    memory_cleanse(kem_secret.data(), kem_secret.size());
+    m_pq_ciphertext_sent = true;
+}
+
+bool V2Transport::ProcessVersionContents() noexcept
+{
+    AssertLockHeld(m_recv_mutex);
+    AssertLockNotHeld(m_send_mutex);
+    Assume(m_recv_state == RecvState::VERSION);
+
+    // Without the hybrid upgrade the contents are ignored, as BIP324 asks.
+    if (!m_pq_enabled) {
+        SetReceiveState(RecvState::APP);
+        return true;
+    }
+
+    // The other side takes part if its contents are the tag followed by the byte of ML-KEM-512
+    // among the bytes of the parameter sets it knows.
+    static constexpr size_t TAG_LEN{VERSION_CONTENTS_PQ.size() - 1};
+    const auto contents{MakeByteSpan(m_recv_decode_buffer)};
+    bool peer_pq{false};
+    if (contents.size() > TAG_LEN && std::ranges::equal(contents.first(TAG_LEN), std::span{VERSION_CONTENTS_PQ}.first(TAG_LEN))) {
+        const auto parameter_sets{contents.subspan(TAG_LEN)};
+        peer_pq = std::ranges::find(parameter_sets, VERSION_CONTENTS_PQ.back()) != parameter_sets.end();
+    }
+
+    if (m_initiating) {
+        if (peer_pq) {
+            // The ciphertext for our key is the next packet. Sending stays held until it is here.
+            SetReceiveState(RecvState::PQ_CIPHERTEXT);
+            return true;
+        }
+        m_kem_key.reset();
+    } else if (peer_pq) {
+        if (!m_pq_ciphertext_sent) {
+            LogDebug(BCLog::NET, "V2 transport error: hybrid upgrade announced without an ML-KEM key in the garbage, peer=%d\n", m_nodeid);
+            return false;
+        }
+        // Everything the initiator sends from here on, and everything we send after the
+        // ciphertext, has the keys of the upgrade.
+        LOCK(m_send_mutex);
+        m_cipher.UpgradeRecv();
+        m_cipher.UpgradeSend();
+        m_pq_active = true;
+        m_send_hold = false;
+        SetReceiveState(RecvState::APP);
+        LogDebug(BCLog::NET, "v2 keys upgraded with ML-KEM-512 (responder), peer=%d\n", m_nodeid);
+        return true;
+    }
+
+    // An ordinary v2 connection. If a ciphertext was sent for garbage that looked like a key,
+    // the other side has dropped it as a packet it does not know.
+    LOCK(m_send_mutex);
+    m_cipher.DiscardUpgrade();
+    m_send_hold = false;
+    SetReceiveState(RecvState::APP);
+    return true;
+}
+
+bool V2Transport::ProcessPQCiphertext() noexcept
+{
+    AssertLockHeld(m_recv_mutex);
+    AssertLockNotHeld(m_send_mutex);
+    Assume(m_recv_state == RecvState::PQ_CIPHERTEXT && m_initiating && m_kem_key);
+
+    if (!m_kem_key || m_recv_decode_buffer.size() != pq::MLKEM512_CIPHERTEXT_BYTES) {
+        LogDebug(BCLog::NET, "V2 transport error: no ML-KEM ciphertext after the version packet (%u bytes), peer=%d\n", m_recv_decode_buffer.size(), m_nodeid);
+        return false;
+    }
+    // A ciphertext that was not made for our key gives another secret than the responder has,
+    // and the first packet with the new keys then fails to decrypt.
+    std::array<uint8_t, pq::MLKEM512_SHARED_SECRET_BYTES> kem_secret;
+    if (!pq::MLKEM512Decaps(m_recv_decode_buffer, m_kem_key->SecretKey(), kem_secret)) return false;
+
+    LOCK(m_send_mutex);
+    m_cipher.PrepareUpgrade(MakeByteSpan(kem_secret), MakeByteSpan(m_kem_key->PublicKey()), MakeByteSpan(m_recv_decode_buffer));
+    memory_cleanse(kem_secret.data(), kem_secret.size());
+    m_kem_key.reset();
+    // We have sent nothing behind our version packet, so both directions change here.
+    m_cipher.UpgradeRecv();
+    m_cipher.UpgradeSend();
+    m_pq_active = true;
+    m_send_hold = false;
+    SetReceiveState(RecvState::APP);
+    LogDebug(BCLog::NET, "v2 keys upgraded with ML-KEM-512 (initiator), peer=%d\n", m_nodeid);
+    return true;
+}
+
 bool V2Transport::ProcessReceivedGarbageBytes() noexcept
 {
     AssertLockHeld(m_recv_mutex);
+    AssertLockNotHeld(m_send_mutex);
     Assume(m_recv_state == RecvState::GARB_GARBTERM);
     Assume(m_recv_buffer.size() <= MAX_GARBAGE_LEN + BIP324Cipher::GARBAGE_TERMINATOR_LEN);
     if (m_recv_buffer.size() >= BIP324Cipher::GARBAGE_TERMINATOR_LEN) {
@@ -1206,13 +1350,20 @@ bool V2Transport::ProcessReceivedGarbageBytes() noexcept
         // We have less than GARBAGE_TERMINATOR_LEN (16) bytes, so we certainly need to receive
         // more first.
     }
+    // Bells: a responder looks for an ML-KEM public key when it has as many bytes of garbage as
+    // such a key is long (and they did not end in the terminator).
+    if (m_pq_enabled && !m_initiating && m_recv_state == RecvState::GARB_GARBTERM &&
+        m_recv_buffer.size() == pq::MLKEM512_PUBLICKEY_BYTES) {
+        MaybeSendPQCiphertext();
+    }
     return true;
 }
 
 bool V2Transport::ProcessReceivedPacketBytes() noexcept
 {
     AssertLockHeld(m_recv_mutex);
-    Assume(m_recv_state == RecvState::VERSION || m_recv_state == RecvState::APP);
+    AssertLockNotHeld(m_send_mutex);
+    Assume(m_recv_state == RecvState::VERSION || m_recv_state == RecvState::PQ_CIPHERTEXT || m_recv_state == RecvState::APP);
 
     // The maximum permitted contents length for a packet, consisting of:
     // - 0x00 byte: indicating long message type encoding
@@ -1254,9 +1405,12 @@ bool V2Transport::ProcessReceivedPacketBytes() noexcept
         if (!ignore) {
             switch (m_recv_state) {
             case RecvState::VERSION:
-                // Version message received; transition to application phase. The contents is
-                // ignored, but can be used for future extensions.
-                SetReceiveState(RecvState::APP);
+                // Version message received; transition to application phase. Bells: the
+                // contents say whether the other side takes part in the hybrid upgrade.
+                if (!ProcessVersionContents()) return false;
+                break;
+            case RecvState::PQ_CIPHERTEXT:
+                if (!ProcessPQCiphertext()) return false;
                 break;
             case RecvState::APP:
                 // Application message decrypted correctly. It can be extracted using GetMessage().
@@ -1302,6 +1456,7 @@ size_t V2Transport::GetMaxBytesToProcess() noexcept
         // Process garbage bytes one by one (because terminator may appear anywhere).
         return 1;
     case RecvState::VERSION:
+    case RecvState::PQ_CIPHERTEXT:
     case RecvState::APP:
         // These three states all involve decoding a packet. Process the length descriptor first,
         // so that we know where the current packet ends (and we don't process bytes from the next
@@ -1355,6 +1510,7 @@ bool V2Transport::ReceivedBytes(std::span<const uint8_t>& msg_bytes) noexcept
                 m_recv_buffer.reserve(MAX_GARBAGE_LEN + BIP324Cipher::GARBAGE_TERMINATOR_LEN);
                 break;
             case RecvState::VERSION:
+            case RecvState::PQ_CIPHERTEXT:
             case RecvState::APP: {
                 // During states where a packet is being received, as much as is expected but never
                 // more than MAX_RESERVE_AHEAD bytes in addition to what is received so far.
@@ -1398,6 +1554,7 @@ bool V2Transport::ReceivedBytes(std::span<const uint8_t>& msg_bytes) noexcept
             break;
 
         case RecvState::VERSION:
+        case RecvState::PQ_CIPHERTEXT:
         case RecvState::APP:
             if (!ProcessReceivedPacketBytes()) return false;
             break;
@@ -1495,7 +1652,8 @@ bool V2Transport::SetMessageToSend(CSerializedNetMsg& msg) noexcept
     // We only allow adding a new message to be sent when in the READY state (so the packet cipher
     // is available) and the send buffer is empty. This limits the number of messages in the send
     // buffer to just one, and leaves the responsibility for queueing them up to the caller.
-    if (!(m_send_state == SendState::READY && m_send_buffer.empty())) return false;
+    // Bells: nor while it is not yet known which keys the packet has to use (m_send_hold).
+    if (!(m_send_state == SendState::READY && m_send_buffer.empty()) || m_send_hold) return false;
     // Construct contents (encoding message type + payload).
     std::vector<uint8_t> contents;
     auto short_message_id = V2_MESSAGE_MAP(msg.m_type);
@@ -1531,7 +1689,7 @@ Transport::BytesToSend V2Transport::GetBytesToSend(bool have_next_message) const
         std::span{m_send_buffer}.subspan(m_send_pos),
         // We only have more to send after the current m_send_buffer if there is a (next)
         // message to be sent, and we're capable of sending packets. */
-        have_next_message && m_send_state == SendState::READY,
+        have_next_message && m_send_state == SendState::READY && !m_send_hold,
         m_send_type
     };
 }
@@ -1594,10 +1752,13 @@ Transport::Info V2Transport::GetInfo() const noexcept
 
     // Do not report v2 and session ID until the version packet has been received
     // and verified (confirming that the other side very likely has the same keys as us).
+    // Bells: nor while the ciphertext of a hybrid upgrade is awaited, which changes the session ID.
     if (m_recv_state != RecvState::KEY_MAYBE_V1 && m_recv_state != RecvState::KEY &&
-        m_recv_state != RecvState::GARB_GARBTERM && m_recv_state != RecvState::VERSION) {
+        m_recv_state != RecvState::GARB_GARBTERM && m_recv_state != RecvState::VERSION &&
+        m_recv_state != RecvState::PQ_CIPHERTEXT) {
         info.transport_type = TransportProtocolType::V2;
         info.session_id = uint256(MakeUCharSpan(m_cipher.GetSessionID()));
+        info.pq_key_exchange = m_pq_active;
     } else {
         info.transport_type = TransportProtocolType::DETECTING;
     }
@@ -1876,6 +2037,7 @@ void CConnman::CreateNodeFromAcceptedSocket(std::unique_ptr<Sock>&& sock,
                                  .prefer_evict = discouraged,
                                  .recv_flood_size = nReceiveFloodSize,
                                  .use_v2transport = use_v2transport,
+                                 .use_pq_transport = m_pq_transport,
                              });
     pnode->AddRef();
     m_msgproc->InitializeNode(*pnode, local_services);
@@ -4076,10 +4238,10 @@ ServiceFlags CConnman::GetLocalServices() const
     return m_local_services;
 }
 
-static std::unique_ptr<Transport> MakeTransport(NodeId id, bool use_v2transport, bool inbound) noexcept
+static std::unique_ptr<Transport> MakeTransport(NodeId id, bool use_v2transport, bool use_pq_transport, bool inbound) noexcept
 {
     if (use_v2transport) {
-        return std::make_unique<V2Transport>(id, /*initiating=*/!inbound);
+        return std::make_unique<V2Transport>(id, /*initiating=*/!inbound, /*pq=*/use_pq_transport);
     } else {
         return std::make_unique<V1Transport>(id);
     }
@@ -4096,7 +4258,7 @@ CNode::CNode(NodeId idIn,
              bool inbound_onion,
              uint64_t network_key,
              CNodeOptions&& node_opts)
-    : m_transport{MakeTransport(idIn, node_opts.use_v2transport, conn_type_in == ConnectionType::INBOUND)},
+    : m_transport{MakeTransport(idIn, node_opts.use_v2transport, node_opts.use_pq_transport, conn_type_in == ConnectionType::INBOUND)},
       m_permission_flags{node_opts.permission_flags},
       m_sock{sock},
       m_connected{NodeClock::now()},

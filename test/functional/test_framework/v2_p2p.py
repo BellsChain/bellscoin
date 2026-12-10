@@ -4,15 +4,16 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Class for v2 P2P protocol (see BIP 324)"""
 
+import hashlib
 import random
 
+from .crypto import mlkem
 from .crypto.bip324_cipher import FSChaCha20Poly1305
 from .crypto.chacha20 import FSChaCha20
 from .crypto.ellswift import ellswift_create, ellswift_ecdh_xonly
 from .crypto.hkdf import hkdf_sha256
 from .key import TaggedHash
 from .messages import MAGIC_BYTES
-from .util import assert_equal
 
 
 CHACHA20POLY1305_EXPANSION = 16
@@ -20,6 +21,11 @@ HEADER_LEN = 1
 IGNORE_BIT_POS = 7
 LENGTH_FIELD_LEN = 3
 MAX_GARBAGE_LEN = 4095
+# Bells: the contents of the version packet of a side that takes part in the hybrid upgrade of the
+# keys with ML-KEM-512: a tag, and the byte of that parameter set (see doc/pq-transport.md).
+PQ_VERSION_TAG = b"pqkem"
+PQ_MLKEM512 = 0x01
+PQ_VERSION_CONTENTS = PQ_VERSION_TAG + bytes([PQ_MLKEM512])
 
 SHORTID = {
     1: b"addr",
@@ -80,9 +86,19 @@ class EncryptedP2PState:
 
         encrypt/decrypt v2 P2P messages using v2_enc_packet() and v2_receive_packet().
     """
-    def __init__(self, *, initiating, net):
+    def __init__(self, *, initiating, net, pq=False):
         self.initiating = initiating  # True if initiator
         self.net = net
+        # Bells: the hybrid upgrade of the keys with ML-KEM-512
+        self.pq = pq  # whether this side takes part
+        self.pq_active = False  # whether the keys have been upgraded
+        self.pq_awaiting_ciphertext = False  # (initiator) the next packet that is no decoy is the ciphertext
+        self.pq_to_send = b""  # (responder) the packet with the ciphertext, to be sent before anything else
+        self.kem_public_key = b""
+        self.kem_secret_key = b""
+        self.kem_ciphertext = b""
+        self.peer_garbage = b""  # all garbage of the other side (received_garbage is emptied after one packet)
+        self.version_contents = None  # contents of the version packet of the other side
         self.peer = {}  # object with various BIP324 derived keys and ciphers
         self.privkey_ours = None
         self.ellswift_ours = None
@@ -114,6 +130,15 @@ class EncryptedP2PState:
     def generate_keypair_and_garbage(self, garbage_len=None):
         """Generates ellswift keypair and 4095 bytes garbage at max"""
         self.privkey_ours, self.ellswift_ours = ellswift_create()
+        if self.pq:
+            self.transport_version = PQ_VERSION_CONTENTS
+        if self.pq and self.initiating:
+            # Bells: the garbage of an initiator starts with its ML-KEM public key
+            self.kem_public_key, self.kem_secret_key = mlkem.keygen()
+            if garbage_len is None:
+                garbage_len = random.randrange(MAX_GARBAGE_LEN - len(self.kem_public_key) + 1)
+            self.sent_garbage = self.kem_public_key + random.randbytes(garbage_len)
+            return self.ellswift_ours + self.sent_garbage
         if garbage_len is None:
             garbage_len = random.randrange(MAX_GARBAGE_LEN + 1)
         self.sent_garbage = random.randbytes(garbage_len)
@@ -196,6 +221,7 @@ class EncryptedP2PState:
                     # This includes skipping decoys and authenticating the received garbage.
                     self.found_garbage_terminator = True
                     self.received_garbage = received_garbage[:-16]
+                    self.peer_garbage = self.received_garbage
                     break
                 else:
                     # don't update recvbuf since more bytes need to be received
@@ -220,9 +246,34 @@ class EncryptedP2PState:
             # decoy packets have contents = None. v2 handshake is complete only when version packet
             # (can be empty with contents = b"") with contents != None is received.
             if contents is not None:
-                assert_equal(contents, b"")  # currently TestNode sends an empty version packet
-                self.tried_v2_handshake = True
-                return processed_length, True
+                if self.pq_awaiting_ciphertext:
+                    # Bells: (initiator) the packet behind the version packet of the responder
+                    if len(contents) != mlkem.CIPHERTEXT_BYTES:
+                        return processed_length, False
+                    self.kem_ciphertext = contents
+                    self.pq_upgrade(mlkem.decaps(self.kem_secret_key, contents))
+                    self.tried_v2_handshake = True
+                    return processed_length, True
+                # BIP324: the contents are ignored. Bells: a node with -pqtransport says in them
+                # that it takes part in the hybrid upgrade of the keys; they are kept for tests.
+                self.version_contents = contents
+                peer_pq = contents[:len(PQ_VERSION_TAG)] == PQ_VERSION_TAG and PQ_MLKEM512 in contents[len(PQ_VERSION_TAG):]
+                if self.pq and peer_pq and self.initiating:
+                    self.pq_awaiting_ciphertext = True
+                elif self.pq and peer_pq:
+                    # (responder) the ciphertext for the key at the start of the garbage, sent
+                    # with the keys from before; everything after it has the new keys
+                    self.kem_public_key = self.peer_garbage[:mlkem.PUBLIC_KEY_BYTES]
+                    if not mlkem.is_valid_public_key(self.kem_public_key):
+                        return processed_length, False
+                    self.kem_ciphertext, kem_secret = mlkem.encaps(self.kem_public_key)
+                    self.pq_to_send = self.v2_enc_packet(self.kem_ciphertext)
+                    self.pq_upgrade(kem_secret)
+                    self.tried_v2_handshake = True
+                    return processed_length, True
+                else:
+                    self.tried_v2_handshake = True
+                    return processed_length, True
             response = response[length:]
 
     def initialize_v2_transport(self, ecdh_secret):
@@ -246,6 +297,24 @@ class EncryptedP2PState:
             self.peer['recv_P'] = FSChaCha20Poly1305(peer['initiator_P'])
             self.peer['recv_garbage_terminator'] = peer['garbage_terminators'][:16]
         self.peer['session_id'] = peer['session_id']
+        # Bells: one more output, which only the hybrid upgrade of the keys uses
+        self.peer['pq_upgrade_secret'] = hkdf_sha256(salt=salt, ikm=ecdh_secret, info=b'bells_pq_upgrade', length=32)
+
+    def pq_upgrade(self, kem_secret):
+        """Bells: replace the keys of both directions by the keys of the hybrid upgrade (doc/pq-transport.md)."""
+        assert len(kem_secret) == mlkem.SHARED_SECRET_BYTES
+        ikm = self.peer['pq_upgrade_secret'] + kem_secret + hashlib.sha256(self.kem_public_key + self.kem_ciphertext).digest()
+        salt = b'bells_v2_mlkem512_hybrid' + MAGIC_BYTES[self.net]
+        keys = {name: hkdf_sha256(salt=salt, ikm=ikm, info=name.encode('utf-8'), length=32)
+                for name in ('initiator_L', 'initiator_P', 'responder_L', 'responder_P', 'session_id')}
+        ours, theirs = ('initiator', 'responder') if self.initiating else ('responder', 'initiator')
+        self.peer['send_L'] = FSChaCha20(keys[ours + '_L'])
+        self.peer['send_P'] = FSChaCha20Poly1305(keys[ours + '_P'])
+        self.peer['recv_L'] = FSChaCha20(keys[theirs + '_L'])
+        self.peer['recv_P'] = FSChaCha20Poly1305(keys[theirs + '_P'])
+        self.peer['session_id_before_pq'] = self.peer['session_id']
+        self.peer['session_id'] = keys['session_id']
+        self.pq_active = True
 
     def v2_enc_packet(self, contents, aad=b'', ignore=False):
         """Encrypt a BIP324 packet.

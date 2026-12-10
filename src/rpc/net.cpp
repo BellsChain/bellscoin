@@ -220,6 +220,8 @@ static RPCMethod getpeerinfo()
                                                               "best capture connection behaviors."},
                     {RPCResult::Type::STR, "transport_protocol_type", "Type of transport protocol: \n" + Join(TRANSPORT_TYPE_DOC, ",\n") + ".\n"},
                     {RPCResult::Type::STR, "session_id", "The session ID for this connection, or \"\" if there is none (\"v2\" transport protocol only).\n"},
+                    {RPCResult::Type::STR, "pq_key_exchange", "The post-quantum key exchange that the encryption keys of this connection also come from:\n"
+                                                              "\"ml-kem-512\", or \"\" if there is none (\"v2\" transport protocol only; see -pqtransport).\n"},
                 }},
             }},
         },
@@ -329,6 +331,7 @@ static RPCMethod getpeerinfo()
         obj.pushKV("connection_type", ConnectionTypeAsString(stats.m_conn_type));
         obj.pushKV("transport_protocol_type", TransportTypeAsString(stats.m_transport_type));
         obj.pushKV("session_id", stats.m_session_id);
+        obj.pushKV("pq_key_exchange", stats.m_pq_key_exchange ? "ml-kem-512" : "");
 
         ret.push_back(std::move(obj));
     }

@@ -8,6 +8,7 @@
 #include <crypto/chacha20.h>
 #include <crypto/chacha20poly1305.h>
 #include <crypto/hkdf_sha256_32.h>
+#include <crypto/sha256.h>
 #include <key.h>
 #include <pubkey.h>
 #include <random.h>
@@ -63,11 +64,82 @@ void BIP324Cipher::Initialize(const EllSwiftPubKey& their_pubkey, bool initiator
     // Derive session id from shared secret.
     hkdf.Expand32("session_id", UCharCast(m_session_id.data()));
 
+    // Bells: one more secret, which only a hybrid upgrade of the keys uses (PrepareUpgrade).
+    hkdf.Expand32("bells_pq_upgrade", UCharCast(m_upgrade_secret.data()));
+    m_upgrade_secret_set = true;
+    m_initiator_side = side;
+
     // Wipe all variables that contain information which could be used to re-derive encryption keys.
     memory_cleanse(ecdh_secret.data(), ecdh_secret.size());
     memory_cleanse(hkdf_32_okm.data(), sizeof(hkdf_32_okm));
     memory_cleanse(&hkdf, sizeof(hkdf));
     m_key = CKey();
+}
+
+void BIP324Cipher::PrepareUpgrade(std::span<const std::byte> kem_secret, std::span<const std::byte> kem_pubkey, std::span<const std::byte> kem_ciphertext) noexcept
+{
+    assert(m_upgrade_secret_set && !m_upgrade_keys && !m_send_upgraded && !m_recv_upgraded);
+    assert(kem_secret.size() == 32);
+
+    // The keys depend on both secrets, so they are safe as long as one of the two exchanges is.
+    // The public key and the ciphertext are bound in as well, by their hash.
+    std::array<std::byte, 32 + 32 + CSHA256::OUTPUT_SIZE> ikm;
+    std::copy(m_upgrade_secret.begin(), m_upgrade_secret.end(), ikm.begin());
+    std::copy(kem_secret.begin(), kem_secret.end(), ikm.begin() + 32);
+    CSHA256().Write(UCharCast(kem_pubkey.data()), kem_pubkey.size()).Write(UCharCast(kem_ciphertext.data()), kem_ciphertext.size()).Finalize(UCharCast(ikm.data() + 64));
+
+    const auto& message_header = Params().MessageStart();
+    const std::string salt = std::string{"bells_v2_mlkem512_hybrid"} + std::string(std::begin(message_header), std::end(message_header));
+    CHKDF_HMAC_SHA256_L32 hkdf(UCharCast(ikm.data()), ikm.size(), salt);
+
+    UpgradeKeys& keys{m_upgrade_keys.emplace()};
+    hkdf.Expand32("initiator_L", UCharCast((m_initiator_side ? keys.send_l : keys.recv_l).data()));
+    hkdf.Expand32("initiator_P", UCharCast((m_initiator_side ? keys.send_p : keys.recv_p).data()));
+    hkdf.Expand32("responder_L", UCharCast((m_initiator_side ? keys.recv_l : keys.send_l).data()));
+    hkdf.Expand32("responder_P", UCharCast((m_initiator_side ? keys.recv_p : keys.send_p).data()));
+    hkdf.Expand32("session_id", UCharCast(keys.session_id.data()));
+
+    memory_cleanse(ikm.data(), ikm.size());
+    memory_cleanse(&hkdf, sizeof(hkdf));
+    memory_cleanse(m_upgrade_secret.data(), m_upgrade_secret.size());
+    m_upgrade_secret_set = false;
+}
+
+void BIP324Cipher::UpgradeSend() noexcept
+{
+    assert(m_upgrade_keys && !m_send_upgraded);
+    m_send_l_cipher.emplace(m_upgrade_keys->send_l, REKEY_INTERVAL);
+    m_send_p_cipher.emplace(m_upgrade_keys->send_p, REKEY_INTERVAL);
+    m_send_upgraded = true;
+    FinishUpgrade();
+}
+
+void BIP324Cipher::UpgradeRecv() noexcept
+{
+    assert(m_upgrade_keys && !m_recv_upgraded);
+    m_recv_l_cipher.emplace(m_upgrade_keys->recv_l, REKEY_INTERVAL);
+    m_recv_p_cipher.emplace(m_upgrade_keys->recv_p, REKEY_INTERVAL);
+    m_recv_upgraded = true;
+    FinishUpgrade();
+}
+
+void BIP324Cipher::FinishUpgrade() noexcept
+{
+    if (!(m_send_upgraded && m_recv_upgraded)) return;
+    m_session_id = m_upgrade_keys->session_id;
+    memory_cleanse(&*m_upgrade_keys, sizeof(*m_upgrade_keys));
+    m_upgrade_keys.reset();
+}
+
+void BIP324Cipher::DiscardUpgrade() noexcept
+{
+    assert(!m_send_upgraded && !m_recv_upgraded);
+    memory_cleanse(m_upgrade_secret.data(), m_upgrade_secret.size());
+    m_upgrade_secret_set = false;
+    if (m_upgrade_keys) {
+        memory_cleanse(&*m_upgrade_keys, sizeof(*m_upgrade_keys));
+        m_upgrade_keys.reset();
+    }
 }
 
 void BIP324Cipher::Encrypt(std::span<const std::byte> contents, std::span<const std::byte> aad, bool ignore, std::span<std::byte> output) noexcept

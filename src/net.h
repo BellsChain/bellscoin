@@ -54,6 +54,9 @@ class CChainParams;
 class CNode;
 class CScheduler;
 struct bilingual_str;
+namespace pq {
+class MLKEM512Keypair;
+} // namespace pq
 
 /** Time after which to disconnect, after waiting for a ping response (or inactivity). */
 inline constexpr std::chrono::minutes TIMEOUT_INTERVAL{20};
@@ -106,6 +109,8 @@ inline constexpr size_t DEFAULT_MAXRECEIVEBUFFER = 5 * 1000;
 inline constexpr size_t DEFAULT_MAXSENDBUFFER    = 1 * 1000;
 
 inline constexpr bool DEFAULT_V2_TRANSPORT{true};
+/** Bells: -pqtransport default */
+inline constexpr bool DEFAULT_PQ_TRANSPORT{true};
 
 typedef int64_t NodeId;
 
@@ -233,6 +238,8 @@ public:
     TransportProtocolType m_transport_type;
     /** BIP324 session id string in hex, if any. */
     std::string m_session_id;
+    /** Bells: whether the keys of the v2 connection also come from an ML-KEM-512 key exchange. */
+    bool m_pq_key_exchange{false};
 };
 
 
@@ -273,6 +280,8 @@ public:
     {
         TransportProtocolType transport_type;
         std::optional<uint256> session_id;
+        /** Bells: whether the keys of a v2 connection also come from an ML-KEM-512 key exchange. */
+        bool pq_key_exchange{false};
     };
 
     /** Retrieve information about this transport. */
@@ -468,6 +477,14 @@ private:
      *  an empty version packet contents is interpreted as no extensions supported. */
     static constexpr std::array<std::byte, 0> VERSION_CONTENTS = {};
 
+    /** Bells: the contents of the version packet of a side that takes part in the hybrid upgrade
+     *  of the keys with ML-KEM-512: a tag, and one byte for each parameter set (0x01 is
+     *  ML-KEM-512, the only one). From the initiator it says that its garbage starts with its
+     *  ML-KEM public key; from the responder that the next packet which is not a decoy is the
+     *  ciphertext for such a key, if the initiator sent one. A side that does not know the
+     *  contents ignores them, as BIP324 asks. See doc/pq-transport.md. */
+    static constexpr std::array<std::byte, 6> VERSION_CONTENTS_PQ = {std::byte{'p'}, std::byte{'q'}, std::byte{'k'}, std::byte{'e'}, std::byte{'m'}, std::byte{0x01}};
+
     /** The length of the V1 prefix to match bytes initially received by responders with to
      *  determine if their peer is speaking V1 or V2. */
     static constexpr size_t V1_PREFIX_LEN = 16;
@@ -488,6 +505,7 @@ private:
      *        |          |                                  |         |
      *        v          v                                  v         |
      *  KEY_MAYBE_V1 -> KEY -> GARB_GARBTERM -> VERSION -> APP -> APP_READY
+     *  (Bells: an initiator whose hybrid upgrade is accepted goes VERSION -> PQ_CIPHERTEXT -> APP)
      *        |
      *        \-------> V1
      */
@@ -523,6 +541,14 @@ private:
          * version negotiation (currently, that means ignoring the contents, but it can be used for
          * negotiating future extensions), and afterwards the state becomes APP. */
         VERSION,
+
+        /** Bells: (initiator only) the ML-KEM ciphertext of the responder.
+         *
+         * Entered from VERSION when we sent an ML-KEM public key in our garbage and the version
+         * packet of the responder says that it takes part in the hybrid upgrade. The first packet
+         * that is not a decoy must hold the ciphertext and nothing else. The keys of both
+         * directions are then replaced and the state becomes APP. */
+        PQ_CIPHERTEXT,
 
         /** Application packet.
          *
@@ -625,6 +651,22 @@ private:
     /** Whether we've sent at least 24 bytes (which would trigger disconnect for V1 peers). */
     bool m_sent_v1_header_worth GUARDED_BY(m_send_mutex) {false};
 
+    // Bells: the hybrid upgrade of the keys with ML-KEM-512.
+    /** Whether this side offers the upgrade (initiator) or accepts it (responder). Not changed
+     *  after construction. */
+    bool m_pq_enabled;
+    /** (Initiator) our ML-KEM key pair, until the answer of the responder is known. */
+    std::unique_ptr<pq::MLKEM512Keypair> m_kem_key GUARDED_BY(m_recv_mutex);
+    /** (Responder) whether the garbage of the initiator started with an ML-KEM public key, for
+     *  which the ciphertext has been put into the send buffer. */
+    bool m_pq_ciphertext_sent GUARDED_BY(m_recv_mutex) {false};
+    /** Whether both directions use the keys of the hybrid upgrade. */
+    bool m_pq_active GUARDED_BY(m_recv_mutex) {false};
+    /** While set, no message is taken for sending. It is set from the moment packets can be sent
+     *  until the version packet of the other side (and for an initiator the ciphertext) has been
+     *  handled, because only then it is known which keys the next packet has to use. */
+    bool m_send_hold GUARDED_BY(m_send_mutex) {false};
+
     /** Change the receive state. */
     void SetReceiveState(RecvState recv_state) noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex);
     /** Change the send state. */
@@ -640,9 +682,15 @@ private:
     /** Process bytes in m_recv_buffer, while in KEY state. */
     bool ProcessReceivedKeyBytes() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex, !m_send_mutex);
     /** Process bytes in m_recv_buffer, while in GARB_GARBTERM state. */
-    bool ProcessReceivedGarbageBytes() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex);
-    /** Process bytes in m_recv_buffer, while in VERSION/APP state. */
-    bool ProcessReceivedPacketBytes() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex);
+    bool ProcessReceivedGarbageBytes() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex, !m_send_mutex);
+    /** Process bytes in m_recv_buffer, while in VERSION/PQ_CIPHERTEXT/APP state. */
+    bool ProcessReceivedPacketBytes() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex, !m_send_mutex);
+    /** Bells: (responder) if the garbage received so far is an ML-KEM public key, send the ciphertext for it. */
+    void MaybeSendPQCiphertext() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex, !m_send_mutex);
+    /** Bells: handle the contents of the version packet in m_recv_decode_buffer; false to abort the connection. */
+    bool ProcessVersionContents() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex, !m_send_mutex);
+    /** Bells: (initiator) handle the ML-KEM ciphertext in m_recv_decode_buffer; false to abort the connection. */
+    bool ProcessPQCiphertext() noexcept EXCLUSIVE_LOCKS_REQUIRED(m_recv_mutex, !m_send_mutex);
 
 public:
     static constexpr uint32_t MAX_GARBAGE_LEN = 4095;
@@ -651,11 +699,16 @@ public:
      *
      * @param[in] nodeid      the node's NodeId (only for debug log output).
      * @param[in] initiating  whether we are the initiator side.
+     * @param[in] pq          Bells: whether to offer (initiator) or accept (responder) the hybrid
+     *                        upgrade of the keys with ML-KEM-512.
      */
-    V2Transport(NodeId nodeid, bool initiating) noexcept;
+    V2Transport(NodeId nodeid, bool initiating, bool pq = false) noexcept;
 
-    /** Construct a V2 transport with specified keys and garbage (test use only). */
-    V2Transport(NodeId nodeid, bool initiating, const CKey& key, std::span<const std::byte> ent32, std::vector<uint8_t> garbage) noexcept;
+    /** Construct a V2 transport with specified keys and garbage (test use only). An initiator
+     *  with pq set sends its ML-KEM public key first and then as much of the garbage as fits. */
+    V2Transport(NodeId nodeid, bool initiating, const CKey& key, std::span<const std::byte> ent32, std::vector<uint8_t> garbage, bool pq = false) noexcept;
+
+    ~V2Transport() override;
 
     // Receive side functions.
     bool ReceivedMessageComplete() const noexcept override EXCLUSIVE_LOCKS_REQUIRED(!m_recv_mutex);
@@ -681,6 +734,8 @@ struct CNodeOptions
     bool prefer_evict = false;
     size_t recv_flood_size{DEFAULT_MAXRECEIVEBUFFER * 1000};
     bool use_v2transport = false;
+    //! Bells: with the v2 transport, offer or accept the hybrid upgrade of the keys with ML-KEM-512
+    bool use_pq_transport = false;
 };
 
 /** Information about a peer */
@@ -1114,6 +1169,7 @@ public:
         /// we should bind on `0.0.0.0` (IPv4) and `::` (IPv6).
         bool bind_on_any;
         bool m_use_addrman_outgoing = true;
+        bool m_pq_transport = DEFAULT_PQ_TRANSPORT;
         std::vector<std::string> m_specified_outgoing;
         std::vector<std::string> m_added_nodes;
         bool m_i2p_accept_incoming;
@@ -1134,6 +1190,7 @@ public:
         m_max_inbound = std::max(0, m_max_automatic_connections - m_max_automatic_outbound);
         m_max_inbound_full_relay = std::max(0, static_cast<int>(connOptions.m_full_relay_inbound_percent / 100.0 * m_max_inbound));
         m_use_addrman_outgoing = connOptions.m_use_addrman_outgoing;
+        m_pq_transport = connOptions.m_pq_transport;
         m_client_interface = connOptions.uiInterface;
         m_banman = connOptions.m_banman;
         m_msgproc = connOptions.m_msgproc;
@@ -1744,6 +1801,8 @@ private:
     int m_max_inbound_full_relay;
 
     bool m_use_addrman_outgoing;
+    //! Bells: offer and accept the hybrid upgrade of v2 connections with ML-KEM-512 (-pqtransport)
+    bool m_pq_transport{DEFAULT_PQ_TRANSPORT};
     CClientUIInterface* m_client_interface;
     NetEventsInterface* m_msgproc;
     /** Pointer to this node's banman. May be nullptr - check existence before dereferencing. */

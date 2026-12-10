@@ -10,6 +10,7 @@
 #include <test/fuzz/FuzzedDataProvider.h>
 #include <test/fuzz/fuzz.h>
 #include <test/fuzz/util.h>
+#include <test/util/random.h>
 #include <util/chaintype.h>
 
 #include <algorithm>
@@ -336,7 +337,7 @@ std::unique_ptr<Transport> MakeV1Transport(NodeId nodeid) noexcept
 }
 
 template<RandomNumberGenerator RNG>
-std::unique_ptr<Transport> MakeV2Transport(NodeId nodeid, bool initiator, RNG& rng, FuzzedDataProvider& provider)
+std::unique_ptr<Transport> MakeV2Transport(NodeId nodeid, bool initiator, RNG& rng, FuzzedDataProvider& provider, bool pq = false)
 {
     // Retrieve key
     auto key = ConsumePrivateKey(provider);
@@ -366,7 +367,7 @@ std::unique_ptr<Transport> MakeV2Transport(NodeId nodeid, bool initiator, RNG& r
              .Write(garb.data(), garb.size())
              .Finalize(UCharCast(ent.data()));
 
-    return std::make_unique<V2Transport>(nodeid, initiator, key, ent, std::move(garb));
+    return std::make_unique<V2Transport>(nodeid, initiator, key, ent, std::move(garb), pq);
 }
 
 } // namespace
@@ -391,6 +392,27 @@ FUZZ_TARGET(p2p_transport_bidirectional_v2, .init = initialize_p2p_transport_ser
     auto t2 = MakeV2Transport(NodeId{1}, false, rng, provider);
     if (!t1 || !t2) return;
     SimulationTest(*t1, *t2, rng, provider);
+}
+
+FUZZ_TARGET(p2p_transport_bidirectional_v2_pq, .init = initialize_p2p_transport_serialization)
+{
+    // Bells: two V2 transports, each with or without the hybrid upgrade of the keys with ML-KEM-512.
+    SeedRandomStateForTest(SeedRand::ZEROS);
+    FuzzedDataProvider provider{buffer.data(), buffer.size()};
+    InsecureRandomContext rng(provider.ConsumeIntegral<uint64_t>());
+    const bool pq1{provider.ConsumeBool()}, pq2{provider.ConsumeBool()};
+    auto t1 = MakeV2Transport(NodeId{0}, true, rng, provider, pq1);
+    auto t2 = MakeV2Transport(NodeId{1}, false, rng, provider, pq2);
+    if (!t1 || !t2) return;
+    SimulationTest(*t1, *t2, rng, provider);
+    // When the simulation has brought both sides to the end of the handshake, they agree on
+    // whether the keys were upgraded, and they were exactly if both sides have the upgrade.
+    const auto info1{t1->GetInfo()}, info2{t2->GetInfo()};
+    if (info1.transport_type == TransportProtocolType::V2 && info2.transport_type == TransportProtocolType::V2) {
+        assert(info1.pq_key_exchange == (pq1 && pq2));
+        assert(info2.pq_key_exchange == (pq1 && pq2));
+        assert(info1.session_id == info2.session_id);
+    }
 }
 
 FUZZ_TARGET(p2p_transport_bidirectional_v1v2, .init = initialize_p2p_transport_serialization)

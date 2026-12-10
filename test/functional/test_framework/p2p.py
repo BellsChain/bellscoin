@@ -178,6 +178,9 @@ class P2PConnection(asyncio.Protocol):
         # p2p_lock must not be acquired after _send_lock as it could result in deadlocks.
         self._send_lock = threading.Lock()
         self.v2_state = None  # EncryptedP2PState object needed for v2 p2p connections
+        # Bells: whether a v2 connection of this peer takes part in the hybrid upgrade of the keys
+        # with ML-KEM-512 (see doc/pq-transport.md). Set before connecting.
+        self.supports_pq_transport = False
         self.reconnect = False  # set if reconnection needs to happen
 
     @property
@@ -202,7 +205,7 @@ class P2PConnection(asyncio.Protocol):
     def peer_connect(self, dstaddr, dstport, *, net, timeout_factor, supports_v2_p2p):
         self.peer_connect_helper(dstaddr, dstport, net, timeout_factor)
         if supports_v2_p2p:
-            self.v2_state = EncryptedP2PState(initiating=True, net=net)
+            self.v2_state = EncryptedP2PState(initiating=True, net=net, pq=self.supports_pq_transport)
 
         loop = NetworkThread.network_event_loop
         logger.debug('Connecting to Bitcoin Node: %s:%d' % (self.dstaddr, self.dstport))
@@ -213,7 +216,7 @@ class P2PConnection(asyncio.Protocol):
         self.peer_connect_helper('0', 0, net, timeout_factor)
         self.reconnect = reconnect
         if supports_v2_p2p:
-            self.v2_state = EncryptedP2PState(initiating=False, net=net)
+            self.v2_state = EncryptedP2PState(initiating=False, net=net, pq=self.supports_pq_transport)
 
         logger.debug('Listening for Bitcoin Node with id: {}'.format(connect_id))
         return lambda: NetworkThread.listen(self, connect_cb, idx=connect_id)
@@ -297,6 +300,10 @@ class P2PConnection(asyncio.Protocol):
         # so `authenticate_handshake()` which uses the BIP324 derived ciphers gets called after `complete_handshake()`.
         assert self.v2_state.peer
         length, is_mac_auth = self.v2_state.authenticate_handshake(self.recvbuf)
+        if self.v2_state.pq_to_send:
+            # Bells: the ML-KEM ciphertext of a responder, before anything else is sent
+            self.send_raw_message(self.v2_state.pq_to_send)
+            self.v2_state.pq_to_send = b""
         if not is_mac_auth:
             raise ValueError("invalid v2 mac tag in handshake authentication")
         self.recvbuf = self.recvbuf[length:]
