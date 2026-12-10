@@ -55,6 +55,9 @@ unsigned-integer-overflow:MurmurHash3
 unsigned-integer-overflow:TxConfirmStats::EstimateMedianVal
 unsigned-integer-overflow:InsecureRandomContext::rand64
 unsigned-integer-overflow:InsecureRandomContext::SplitMix64
+# Bells: the same function where it is inlined and the build has reduced debug
+# information (-g1): the frame then has the short name only.
+unsigned-integer-overflow:SplitMix64
 unsigned-integer-overflow:bitset_detail::PopCount
 implicit-integer-sign-change:compressor.h
 implicit-integer-sign-change:crypto/
