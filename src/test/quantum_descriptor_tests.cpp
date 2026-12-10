@@ -192,6 +192,16 @@ void CheckSpend(const Descriptor& desc, const FlatSigningProvider& keys, int pos
     BOOST_CHECK_EQUAL(*desc.ScriptSize(), 34);
 }
 
+/** The provider of an expansion names the one PQ key of the descriptor with the seed and this path. */
+void CheckOrigin(const FlatSigningProvider& out, const std::array<uint32_t, 6>& path)
+{
+    const Bytes pubkey{DeriveKey(path).GetPubKey().Bytes()};
+    BOOST_REQUIRE_EQUAL(out.quantum_origins.size(), 1U);
+    const auto& [id, origin]{*out.quantum_origins.begin()};
+    BOOST_CHECK(id == QuantumPubKey{pubkey}.GetID());
+    BOOST_CHECK(origin == (QuantumKeyOrigin{pubkey, SeedID(), path}));
+}
+
 } // namespace
 
 BOOST_FIXTURE_TEST_SUITE(quantum_descriptor_tests, BasicTestingSetup)
@@ -563,6 +573,7 @@ BOOST_AUTO_TEST_CASE(cache)
         FlatSigningProvider out;
         BOOST_REQUIRE(desc->Expand(pos, keys, scripts, out, &cache));
         expected.push_back(scripts);
+        CheckOrigin(out, Path(10003, 1, 7, 0, 0, pos));
     }
     // The PQ keys are cached under the index of their key expression, one for each position.
     const auto cached{cache.GetCachedDerivedQuantumPubKeys()};
@@ -583,6 +594,8 @@ BOOST_AUTO_TEST_CASE(cache)
         BOOST_CHECK_EQUAL(out.scripts.size(), 1U);
         BOOST_CHECK(out.quantum_keys.empty());
         BOOST_CHECK(out.keys.empty());
+        // Where the PQ key comes from is known without the seed
+        CheckOrigin(out, Path(10003, 1, 7, 0, 0, pos));
     }
     std::vector<CScript> scripts;
     FlatSigningProvider out;
@@ -608,14 +621,18 @@ BOOST_AUTO_TEST_CASE(cache)
         const auto single{ParseOne("qsh(pk(" + PQHDSeed("10002h/1h/9h/0h/0h/4h") + "))", single_keys)};
         DescriptorCache single_cache;
         std::vector<CScript> first, again;
-        BOOST_REQUIRE(single->Expand(7, single_keys, first, out, &single_cache));
+        FlatSigningProvider single_out;
+        BOOST_REQUIRE(single->Expand(7, single_keys, first, single_out, &single_cache));
+        CheckOrigin(single_out, Path(10002, 1, 9, 0, 0, 4));
         const auto single_cached{single_cache.GetCachedDerivedQuantumPubKeys()};
         BOOST_REQUIRE_EQUAL(single_cached.size(), 1U);
         BOOST_REQUIRE_EQUAL(single_cached.at(0).size(), 1U);
         BOOST_CHECK(single_cached.at(0).at(0) == DeriveKey(Path(10002, 1, 9, 0, 0, 4)).GetPubKey().Bytes());
         for (const int pos : {0, 7, 100}) {
-            BOOST_REQUIRE(single->ExpandFromCache(pos, single_cache, again, out));
+            FlatSigningProvider cached_out;
+            BOOST_REQUIRE(single->ExpandFromCache(pos, single_cache, again, cached_out));
             BOOST_CHECK(again == first);
+            CheckOrigin(cached_out, Path(10002, 1, 9, 0, 0, 4));
         }
     }
 

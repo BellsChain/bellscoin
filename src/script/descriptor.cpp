@@ -3130,7 +3130,15 @@ public:
     PQHDQuantumKeyExpr(uint32_t exp_index, const uint256& seed_id, std::vector<uint32_t> path, bool ranged, const pq::SchemeInfo& info)
         : QuantumKeyExpr(exp_index), m_seed_id(seed_id), m_path(std::move(path)), m_ranged(ranged), m_info(info) {}
 
-    std::optional<std::vector<unsigned char>> GetKey(int pos, const SigningProvider& arg, FlatSigningProvider&, const DescriptorCache* read_cache, DescriptorCache* write_cache) const override
+    //! The seed and the path of the key go to the provider, for the origin records of a PSBT.
+    void AddOrigin(int pos, const std::vector<unsigned char>& pubkey, FlatSigningProvider& out) const
+    {
+        const auto path{LeafPath(pos)};
+        if (!path) return;
+        out.quantum_origins.emplace(QuantumPubKey{pubkey}.GetID(), QuantumKeyOrigin{pubkey, m_seed_id, *path});
+    }
+
+    std::optional<std::vector<unsigned char>> GetKey(int pos, const SigningProvider& arg, FlatSigningProvider& out, const DescriptorCache* read_cache, DescriptorCache* write_cache) const override
     {
         if (m_ranged && pos < 0) return std::nullopt;
         const uint32_t der_index{m_ranged ? static_cast<uint32_t>(pos) : 0};
@@ -3138,12 +3146,14 @@ public:
             std::vector<unsigned char> cached;
             if (!read_cache->GetCachedDerivedQuantumPubKey(m_expr_index, der_index, cached)) return std::nullopt;
             if (cached.size() != 1 + m_info.pubkey_bytes || cached[0] != m_info.prefix) return std::nullopt;
+            AddOrigin(pos, cached, out);
             return cached;
         }
         const auto key{Derive(pos, arg)};
         if (!key) return std::nullopt;
         const std::vector<unsigned char>& pubkey{key->GetPubKey().Bytes()};
         if (write_cache) write_cache->CacheDerivedQuantumPubKey(m_expr_index, der_index, pubkey);
+        AddOrigin(pos, pubkey, out);
         return pubkey;
     }
     void GetPrivKey(int pos, const SigningProvider& arg, FlatSigningProvider& out) const override

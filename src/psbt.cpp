@@ -7,6 +7,8 @@
 #include <common/types.h>
 #include <node/types.h>
 #include <policy/policy.h>
+#include <pq/pq_api.h>
+#include <pq/pqhd_kdf.h>
 #include <primitives/transaction.h>
 #include <script/interpreter.h>
 #include <script/signingprovider.h>
@@ -15,7 +17,9 @@
 #include <util/strencodings.h>
 
 #include <algorithm>
+#include <map>
 #include <set>
+#include <utility>
 
 using common::PSBTError;
 
@@ -45,6 +49,13 @@ bool PartiallySignedTransaction::Merge(const PartiallySignedTransaction& psbt)
     }
     if (GetVersion() != psbt.GetVersion()) {
         return false;
+    }
+    // Bells: nor two PSBTs that say different things about where a PQ key comes from
+    for (unsigned int i = 0; i < inputs.size(); ++i) {
+        if (!bells_psbt::QuantumOriginsCompatible(inputs[i].m_proprietary, psbt.inputs[i].m_proprietary)) return false;
+    }
+    for (unsigned int i = 0; i < outputs.size(); ++i) {
+        if (!bells_psbt::QuantumOriginsCompatible(outputs[i].m_proprietary, psbt.outputs[i].m_proprietary)) return false;
     }
 
     for (unsigned int i = 0; i < inputs.size(); ++i) {
@@ -330,6 +341,78 @@ std::optional<std::pair<std::vector<unsigned char>, std::vector<unsigned char>>>
     }
     return std::nullopt;
 }
+
+static_assert(PSBT_IN_PROPRIETARY == PSBT_OUT_PROPRIETARY);
+
+PSBTProprietary MakeQuantumOrigin(const QuantumKeyOrigin& origin)
+{
+    PSBTProprietary entry;
+    entry.identifier.assign(PROPRIETARY_IDENTIFIER.begin(), PROPRIETARY_IDENTIFIER.end());
+    entry.subtype = SUBTYPE_QUANTUM_ORIGIN;
+    entry.key = MakeProprietaryKey(PSBT_IN_PROPRIETARY, entry.identifier, entry.subtype, origin.pubkey);
+    VectorWriter writer{entry.value, /*nPosIn=*/0};
+    writer << origin.seed_id;
+    writer << CompactSizeWriter(origin.path.size());
+    for (const uint32_t step : origin.path) writer << step;
+    return entry;
+}
+
+bool IsQuantumOriginRecord(const PSBTProprietary& entry)
+{
+    return entry.subtype == SUBTYPE_QUANTUM_ORIGIN && std::ranges::equal(entry.identifier, PROPRIETARY_IDENTIFIER);
+}
+
+std::optional<QuantumKeyOrigin> DecodeQuantumOrigin(const PSBTProprietary& entry)
+{
+    if (!IsQuantumOriginRecord(entry)) return std::nullopt;
+    const std::vector<unsigned char> fixed{MakeProprietaryKey(PSBT_IN_PROPRIETARY, entry.identifier, entry.subtype, {})};
+    if (entry.key.size() <= fixed.size() || !std::equal(fixed.begin(), fixed.end(), entry.key.begin())) return std::nullopt;
+    QuantumKeyOrigin origin;
+    origin.pubkey.assign(entry.key.begin() + fixed.size(), entry.key.end());
+    if (ClassifyQuantumPubKey(origin.pubkey) != QuantumKeyForm::PQ) return std::nullopt;
+    try {
+        SpanReader reader{entry.value};
+        reader >> origin.seed_id;
+        if (ReadCompactSize(reader) != origin.path.size()) return std::nullopt;
+        for (uint32_t& step : origin.path) reader >> step;
+        if (!reader.empty()) return std::nullopt;
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+    // Hardened steps, a purpose and a coin type of PQ wallet keys, and the scheme of this key
+    if (!pqhd::ValidateV1LeafPath(origin.path)) return std::nullopt;
+    const pq::SchemeInfo* info{pq::SchemeFromPrefix(origin.pubkey[0])};
+    if (!info || (origin.path[2] & 0x7FFFFFFFU) != static_cast<uint32_t>(info->id)) return std::nullopt;
+    return origin;
+}
+
+bool UpdateQuantumOrigins(std::set<PSBTProprietary>& records, const std::map<QuantumKeyID, QuantumKeyOrigin>& known, bool add)
+{
+    std::vector<PSBTProprietary> missing;
+    for (const auto& [id, origin] : known) {
+        PSBTProprietary entry{MakeQuantumOrigin(origin)};
+        // A set of records is ordered by the key of the record
+        if (const auto existing{records.find(entry)}; existing != records.end()) {
+            if (existing->value != entry.value) return false;
+        } else if (add) {
+            missing.push_back(std::move(entry));
+        }
+    }
+    records.insert(missing.begin(), missing.end());
+    return true;
+}
+
+bool QuantumOriginsCompatible(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b)
+{
+    for (const auto& [records, other] : {std::pair{&a, &b}, std::pair{&b, &a}}) {
+        for (const PSBTProprietary& entry : *records) {
+            if (!IsQuantumOriginRecord(entry)) continue;
+            if (!DecodeQuantumOrigin(entry)) return false;
+            if (const auto same_key{other->find(entry)}; same_key != other->end() && same_key->value != entry.value) return false;
+        }
+    }
+    return true;
+}
 } // namespace bells_psbt
 
 void PSBTInput::FillSignatureData(SignatureData& sigdata) const
@@ -408,7 +491,8 @@ void PSBTInput::FromSignatureData(const SignatureData& sigdata)
         redeem_script.clear();
         witness_script.clear();
         // Bells: the signatures for the keys of a PQ script are in the final witness now
-        std::erase_if(m_proprietary, [](const PSBTProprietary& entry) { return bells_psbt::DecodeQuantumSig(entry).has_value(); });
+        // and the origins of its keys have served, as the BIP 32 derivations above
+        std::erase_if(m_proprietary, [](const PSBTProprietary& entry) { return bells_psbt::DecodeQuantumSig(entry).has_value() || bells_psbt::IsQuantumOriginRecord(entry); });
 
         if (!sigdata.scriptSig.empty()) {
             final_script_sig = sigdata.scriptSig;

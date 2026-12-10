@@ -20,7 +20,9 @@
 #include <util/result.h>
 #include <util/expected.h>
 
+#include <map>
 #include <optional>
+#include <set>
 #include <span>
 #include <string_view>
 #include <bitset>
@@ -134,6 +136,30 @@ PSBTProprietary MakeQuantumSig(std::span<const unsigned char> pubkey, std::span<
 /** The key and the signature of an input record of the subtype SUBTYPE_QUANTUM_SIG.
  *  Nothing for another record, and for one whose key data is not a key of a PQ script or whose value is empty. */
 std::optional<std::pair<std::vector<unsigned char>, std::vector<unsigned char>>> DecodeQuantumSig(const PSBTProprietary& entry);
+
+/** Input and output record: where a PQ key of the script comes from, for a signer that holds the seed
+ *  and not the wallet. Key data: the PQ key with its prefix. Value: the id of the seed (32 bytes), the
+ *  number of steps (6) as a compact size, and the steps as 32-bit little-endian numbers, each with the
+ *  hardened bit. It is the counterpart of the BIP 32 derivation records of the other keys. */
+inline constexpr uint64_t SUBTYPE_QUANTUM_ORIGIN{0x02};
+
+/** The record for the origin of one PQ key. The type of a proprietary record is the same in inputs and outputs. */
+PSBTProprietary MakeQuantumOrigin(const QuantumKeyOrigin& origin);
+
+/** Whether the record has the identifier and the subtype of an origin record, valid or not. */
+bool IsQuantumOriginRecord(const PSBTProprietary& entry);
+
+/** The origin of a record of the subtype SUBTYPE_QUANTUM_ORIGIN. Nothing for another record, and for one
+ *  whose key data is not a PQ key, whose path is not a path of PQ wallet keys or does not name the
+ *  scheme of the key, or whose value has other bytes. */
+std::optional<QuantumKeyOrigin> DecodeQuantumOrigin(const PSBTProprietary& entry);
+
+/** Compare the origins that are known with the records, and add the missing ones if asked to.
+ *  False, with the records unchanged, if a record of a known key says something else. */
+[[nodiscard]] bool UpdateQuantumOrigins(std::set<PSBTProprietary>& records, const std::map<QuantumKeyID, QuantumKeyOrigin>& known, bool add);
+
+/** Whether two sets of records can be merged: every origin record is valid, and no key has two origins. */
+bool QuantumOriginsCompatible(const std::set<PSBTProprietary>& a, const std::set<PSBTProprietary>& b);
 } // namespace bells_psbt
 
 // Takes a stream and multiple arguments and serializes them as if first serialized into a vector and then into the stream

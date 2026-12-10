@@ -350,6 +350,15 @@ static bool CreateQuantumSig(const BaseSignatureCreator& creator, SignatureData&
         sig_out = it->second;
         return true;
     }
+    // The BIP 32 origin of an ECDSA key of the script goes to the PSBT like that of any other ECDSA key.
+    // (The origin of a PQ key is a record of its own, which the wallet writes: bells_psbt::UpdateQuantumOrigins.)
+    if (ClassifyQuantumPubKey(pubkey) == QuantumKeyForm::ECDSA) {
+        const CPubKey ec_pubkey{pubkey};
+        KeyOriginInfo info;
+        if (provider.GetKeyOrigin(ec_pubkey.GetID(), info)) {
+            sigdata.misc_pubkeys.emplace(ec_pubkey.GetID(), std::make_pair(ec_pubkey, std::move(info)));
+        }
+    }
     if (creator.CreateQuantumSig(provider, sig_out, pubkey, script)) {
         sigdata.quantum_signatures.emplace(pubkey, sig_out);
         return true;

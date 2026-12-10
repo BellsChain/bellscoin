@@ -11,6 +11,7 @@
 #include <pq/pq_api.h>
 #include <pq/pq_key.h>
 #include <pq/pqhd_keygen.h>
+#include <pq/pqhd_params.h>
 #include <primitives/transaction.h>
 #include <psbt.h>
 #include <pubkey.h>
@@ -847,6 +848,170 @@ BOOST_AUTO_TEST_CASE(psbt_record)
     BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key.push_back(0x00); }));
     BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key[8] = 0x0c; }));
     BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key.resize(8); e.key.resize(8 + 65, 0x04); }));
+}
+
+// The PSBT record for the origin of a PQ key: the seed and the six hardened steps from it.
+BOOST_AUTO_TEST_CASE(psbt_origin_record)
+{
+    constexpr uint32_t H{0x80000000U};
+    const auto origin_of{[&](const SignKey& key, uint32_t index = 5) {
+        const uint32_t scheme{key.pubkey[0]}; // the id of a scheme in a path is the prefix of its keys
+        return QuantumKeyOrigin{key.pubkey, uint256{0xa5}, {pqhd::PURPOSE_QUANTUM | H, pqhd::COIN_TYPE_MAIN | H, scheme | H, 0 | H, 1 | H, index | H}};
+    }};
+
+    // The five PQ schemes
+    for (size_t i = 0; i < 5; ++i) {
+        const SignKey& key{keys[i]};
+        const QuantumKeyOrigin origin{origin_of(key)};
+        const PSBTProprietary entry{bells_psbt::MakeQuantumOrigin(origin)};
+        // The key of the record: type 0xFC, the identifier with its length, the subtype, the PQ key.
+        Bytes expected_key{0xfc, 0x05, 'b', 'e', 'l', 'l', 's', 0x02};
+        expected_key.insert(expected_key.end(), key.pubkey.begin(), key.pubkey.end());
+        BOOST_CHECK_MESSAGE(entry.key == expected_key, key.name);
+        BOOST_CHECK_EQUAL(entry.subtype, 2U);
+        // The value: the id of the seed, the number of steps, the steps as little-endian numbers.
+        Bytes expected_value(32, 0x00);
+        expected_value[0] = 0xa5;
+        expected_value.push_back(0x06);
+        for (const uint32_t step : origin.path) {
+            for (int byte = 0; byte < 4; ++byte) expected_value.push_back(static_cast<unsigned char>(step >> (8 * byte)));
+        }
+        BOOST_CHECK_MESSAGE(entry.value == expected_value, key.name);
+        BOOST_CHECK_EQUAL(entry.value.size(), 57U);
+        BOOST_CHECK(bells_psbt::IsQuantumOriginRecord(entry));
+        const auto decoded{bells_psbt::DecodeQuantumOrigin(entry)};
+        BOOST_REQUIRE_MESSAGE(decoded, key.name);
+        BOOST_CHECK(*decoded == origin);
+        // It is no signature record, and a signature record is no origin record
+        BOOST_CHECK(!bells_psbt::DecodeQuantumSig(entry));
+        BOOST_CHECK(!bells_psbt::DecodeQuantumOrigin(bells_psbt::MakeQuantumSig(key.pubkey, Bytes{0x01, SIGHASH_ALL})));
+        BOOST_CHECK(!bells_psbt::IsQuantumOriginRecord(bells_psbt::MakeQuantumSig(key.pubkey, Bytes{0x01, SIGHASH_ALL})));
+    }
+
+    const QuantumKeyOrigin good_origin{origin_of(MLDSA44())};
+    const PSBTProprietary good{bells_psbt::MakeQuantumOrigin(good_origin)};
+    const auto changed{[&](const std::function<void(PSBTProprietary&)>& change) {
+        PSBTProprietary entry{good};
+        change(entry);
+        return bells_psbt::DecodeQuantumOrigin(entry).has_value();
+    }};
+    const auto with_path{[&](const std::function<void(QuantumKeyOrigin&)>& change) {
+        QuantumKeyOrigin origin{good_origin};
+        change(origin);
+        return bells_psbt::DecodeQuantumOrigin(bells_psbt::MakeQuantumOrigin(origin)).has_value();
+    }};
+    BOOST_CHECK(changed([](PSBTProprietary&) {}));
+    BOOST_CHECK(with_path([](QuantumKeyOrigin&) {}));
+    // Another subtype or identifier
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.subtype = 1; }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.subtype = 3; }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.identifier = {'B', 'e', 'l', 'l', 's'}; }));
+    // The key of the record does not go with its identifier and subtype, or has no key data
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key[0] = 0xfb; }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key[7] = 0x01; }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key.resize(8); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key.clear(); }));
+    // The key data is not a PQ key: a byte less or more, an unknown prefix, an ECDSA key, a Schnorr key
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key.pop_back(); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key.push_back(0x00); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.key[8] = 0x0c; }));
+    BOOST_CHECK(!changed([&](PSBTProprietary& e) { e.key.resize(8); e.key.insert(e.key.end(), EC().pubkey.begin(), EC().pubkey.end()); }));
+    BOOST_CHECK(!changed([&](PSBTProprietary& e) { e.key.resize(8); e.key.insert(e.key.end(), Schnorr().pubkey.begin(), Schnorr().pubkey.end()); }));
+    // The value: empty, a byte less or more, five steps, seven steps, the count as a longer number
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value.clear(); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value.pop_back(); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value.push_back(0x80); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value[32] = 0x05; }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value[32] = 0x07; }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value[32] = 0x05; e.value.resize(e.value.size() - 4); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value[32] = 0x07; e.value.insert(e.value.end(), {0x00, 0x00, 0x00, 0x80}); }));
+    BOOST_CHECK(!changed([](PSBTProprietary& e) { e.value.insert(e.value.begin() + 33, {0x00, 0x00}); e.value[32] = 0xfd; e.value[33] = 0x06; }));
+    // The path: a step without the hardened bit at each place, an unknown purpose or coin type,
+    // the scheme of another key, a scheme that does not exist
+    for (size_t step = 0; step < 6; ++step) {
+        BOOST_CHECK_MESSAGE(!with_path([&](QuantumKeyOrigin& o) { o.path[step] &= ~H; }), step);
+    }
+    BOOST_CHECK(!with_path([&](QuantumKeyOrigin& o) { o.path[0] = 84 | H; }));
+    BOOST_CHECK(!with_path([&](QuantumKeyOrigin& o) { o.path[1] = 0 | H; }));
+    BOOST_CHECK(!with_path([&](QuantumKeyOrigin& o) { o.path[2] = uint32_t{Falcon512().pubkey[0]} | H; }));
+    BOOST_CHECK(!with_path([&](QuantumKeyOrigin& o) { o.path[2] = 0x0c | H; }));
+    BOOST_CHECK(!with_path([&](QuantumKeyOrigin& o) { o.path[2] = 0x109 | H; }));
+    // a side that is neither receiving nor change
+    BOOST_CHECK(!with_path([&](QuantumKeyOrigin& o) { o.path[4] = 2 | H; }));
+    // The other purpose, the other coin type, the receiving side, any account and index
+    BOOST_CHECK(with_path([&](QuantumKeyOrigin& o) { o.path[0] = pqhd::PURPOSE_QUANTUM_HYBRID | H; }));
+    BOOST_CHECK(with_path([&](QuantumKeyOrigin& o) { o.path[1] = pqhd::COIN_TYPE_TEST | H; }));
+    BOOST_CHECK(with_path([&](QuantumKeyOrigin& o) { o.path[4] = 0 | H; }));
+    BOOST_CHECK(with_path([&](QuantumKeyOrigin& o) { o.path[3] = 0xffffffffU; o.path[5] = 0xffffffffU; }));
+
+    // What a wallet does with the records of a PSBT: compare, and add what is missing if asked to
+    const QuantumKeyOrigin falcon{origin_of(Falcon512())};
+    const QuantumKeyOrigin mldsa{origin_of(MLDSA44())};
+    const std::map<QuantumKeyID, QuantumKeyOrigin> known{{QuantumPubKey{falcon.pubkey}.GetID(), falcon}, {QuantumPubKey{mldsa.pubkey}.GetID(), mldsa}};
+    const PSBTProprietary sig_record{bells_psbt::MakeQuantumSig(falcon.pubkey, Bytes{0x01, SIGHASH_ALL})};
+    std::set<PSBTProprietary> records{sig_record};
+    BOOST_CHECK(bells_psbt::UpdateQuantumOrigins(records, known, /*add=*/false));
+    BOOST_CHECK(records == std::set<PSBTProprietary>{sig_record});
+    BOOST_CHECK(bells_psbt::UpdateQuantumOrigins(records, known, /*add=*/true));
+    const std::set<PSBTProprietary> filled{sig_record, bells_psbt::MakeQuantumOrigin(falcon), bells_psbt::MakeQuantumOrigin(mldsa)};
+    BOOST_CHECK(records == filled);
+    BOOST_CHECK(records.find(bells_psbt::MakeQuantumOrigin(falcon))->value == bells_psbt::MakeQuantumOrigin(falcon).value);
+    // again, and with nothing known
+    BOOST_CHECK(bells_psbt::UpdateQuantumOrigins(records, known, /*add=*/true));
+    BOOST_CHECK(bells_psbt::UpdateQuantumOrigins(records, {}, /*add=*/true));
+    BOOST_CHECK(records == filled);
+    // A record that names another index, another seed, or has a value that is no origin: refused, nothing changed
+    for (int kind = 0; kind < 3; ++kind) {
+        PSBTProprietary other{bells_psbt::MakeQuantumOrigin(origin_of(MLDSA44(), 6))};
+        if (kind == 1) { other = bells_psbt::MakeQuantumOrigin(mldsa); other.value[31] ^= 0x01; }
+        if (kind == 2) { other = bells_psbt::MakeQuantumOrigin(mldsa); other.value.pop_back(); }
+        for (const bool add : {false, true}) {
+            std::set<PSBTProprietary> with_other{sig_record, other};
+            BOOST_CHECK_MESSAGE(!bells_psbt::UpdateQuantumOrigins(with_other, known, add), kind);
+            BOOST_CHECK_EQUAL(with_other.size(), 2U);
+            BOOST_CHECK(with_other.find(other)->value == other.value);
+        }
+        // The record of a key that is not known is left alone
+        std::set<PSBTProprietary> foreign{other};
+        BOOST_CHECK(bells_psbt::UpdateQuantumOrigins(foreign, {{QuantumPubKey{falcon.pubkey}.GetID(), falcon}}, /*add=*/true));
+        BOOST_CHECK_EQUAL(foreign.size(), 2U);
+        BOOST_CHECK(foreign.find(other)->value == other.value);
+
+        // Two sets of records are merged if no key has two origins and every origin record is valid
+        const std::set<PSBTProprietary> one{sig_record, bells_psbt::MakeQuantumOrigin(mldsa)};
+        const std::set<PSBTProprietary> two{other};
+        BOOST_CHECK(!bells_psbt::QuantumOriginsCompatible(one, two));
+        BOOST_CHECK(!bells_psbt::QuantumOriginsCompatible(two, one));
+        // on its own a set with an invalid origin record is not compatible with anything
+        BOOST_CHECK_EQUAL(bells_psbt::QuantumOriginsCompatible(two, {}), kind != 2);
+        BOOST_CHECK_EQUAL(bells_psbt::QuantumOriginsCompatible({}, two), kind != 2);
+        BOOST_CHECK_EQUAL(bells_psbt::QuantumOriginsCompatible(two, two), kind != 2);
+    }
+    BOOST_CHECK(bells_psbt::QuantumOriginsCompatible(filled, filled));
+    BOOST_CHECK(bells_psbt::QuantumOriginsCompatible(filled, {}));
+    BOOST_CHECK(bells_psbt::QuantumOriginsCompatible({bells_psbt::MakeQuantumOrigin(falcon)}, {bells_psbt::MakeQuantumOrigin(mldsa), sig_record}));
+
+    // Whole PSBTs: the same rule in the inputs and in the outputs
+    Spend spend{SingleKeyScript(MLDSA44())};
+    const PartiallySignedTransaction blank{spend.MakePSBT()};
+    for (const bool in_output : {false, true}) {
+        const auto with_record{[&](const QuantumKeyOrigin& origin) {
+            PartiallySignedTransaction psbt{blank};
+            (in_output ? psbt.outputs[0].m_proprietary : psbt.inputs[Spend::IN].m_proprietary).insert(bells_psbt::MakeQuantumOrigin(origin));
+            return psbt;
+        }};
+        PartiallySignedTransaction merged{blank};
+        BOOST_CHECK(merged.Merge(with_record(mldsa)));
+        BOOST_CHECK(merged.Merge(with_record(falcon)));
+        BOOST_CHECK(merged.Merge(with_record(mldsa)));
+        BOOST_CHECK_EQUAL((in_output ? merged.outputs[0].m_proprietary : merged.inputs[Spend::IN].m_proprietary).size(), 2U);
+        const PartiallySignedTransaction before{merged};
+        BOOST_CHECK(!merged.Merge(with_record(origin_of(MLDSA44(), 6))));
+        BOOST_CHECK(merged.inputs[Spend::IN].m_proprietary == before.inputs[Spend::IN].m_proprietary);
+        BOOST_CHECK(merged.outputs[0].m_proprietary == before.outputs[0].m_proprietary);
+        PartiallySignedTransaction other{with_record(origin_of(MLDSA44(), 6))};
+        BOOST_CHECK(!other.Merge(before));
+    }
 }
 
 // Two signers, one after the other, and a finalizer that has nothing but the PSBT.

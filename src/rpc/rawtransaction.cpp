@@ -978,6 +978,15 @@ const RPCResult& DecodePSBTInputs()
                 {
                     {RPCResult::Type::STR_HEX, "key", "(key-value pair) An unknown key-value pair"},
                 }},
+                {RPCResult::Type::ARR, "quantum_origins", /*optional=*/true, "Where the post-quantum keys of the script come from (proprietary records of the identifier \"bells\", subtype 2)",
+                {
+                    {RPCResult::Type::OBJ, "", "",
+                    {
+                        {RPCResult::Type::STR_HEX, "pubkey", "The key with its prefix, as it stands in the script"},
+                        {RPCResult::Type::STR_HEX, "seed_id", "The id of the seed that the key is derived from"},
+                        {RPCResult::Type::STR, "path", "The path from the seed to the key"},
+                    }},
+                }},
                 {RPCResult::Type::ARR, "proprietary", /*optional=*/true, "The input proprietary map",
                 {
                     {RPCResult::Type::OBJ, "", "",
@@ -1064,6 +1073,15 @@ const RPCResult& DecodePSBTOutputs()
                 {
                     {RPCResult::Type::STR_HEX, "key", "(key-value pair) An unknown key-value pair"},
                 }},
+                {RPCResult::Type::ARR, "quantum_origins", /*optional=*/true, "Where the post-quantum keys of the script come from (proprietary records of the identifier \"bells\", subtype 2)",
+                {
+                    {RPCResult::Type::OBJ, "", "",
+                    {
+                        {RPCResult::Type::STR_HEX, "pubkey", "The key with its prefix, as it stands in the script"},
+                        {RPCResult::Type::STR_HEX, "seed_id", "The id of the seed that the key is derived from"},
+                        {RPCResult::Type::STR, "path", "The path from the seed to the key"},
+                    }},
+                }},
                 {RPCResult::Type::ARR, "proprietary", /*optional=*/true, "The output proprietary map",
                 {
                     {RPCResult::Type::OBJ, "", "",
@@ -1078,6 +1096,16 @@ const RPCResult& DecodePSBTOutputs()
         }
     };
     return decodepsbt_outputs;
+}
+
+//! Bells: the origin record of a PQ key, as decodepsbt shows it.
+static UniValue QuantumOriginToUniv(const QuantumKeyOrigin& origin)
+{
+    UniValue obj(UniValue::VOBJ);
+    obj.pushKV("pubkey", HexStr(origin.pubkey));
+    obj.pushKV("seed_id", origin.seed_id.ToString());
+    obj.pushKV("path", WriteHDKeypath(std::vector<uint32_t>(origin.path.begin(), origin.path.end())));
+    return obj;
 }
 
 static RPCMethod decodepsbt()
@@ -1467,12 +1495,17 @@ static RPCMethod decodepsbt()
             in.pushKV("musig2_partial_sigs", musig_partial_sigs);
         }
 
-        // Proprietary. Bells: the signatures for the keys of a PQ script are shown on their own.
+        // Proprietary. Bells: the signatures for the keys of a PQ script and the origins of its PQ keys are shown on their own.
         UniValue quantum_sigs(UniValue::VOBJ);
+        UniValue quantum_origins(UniValue::VARR);
         UniValue proprietary(UniValue::VARR);
         for (const auto& entry : input.m_proprietary) {
             if (const auto sig{bells_psbt::DecodeQuantumSig(entry)}) {
                 quantum_sigs.pushKV(HexStr(sig->first), HexStr(sig->second));
+                continue;
+            }
+            if (const auto origin{bells_psbt::DecodeQuantumOrigin(entry)}) {
+                quantum_origins.push_back(QuantumOriginToUniv(*origin));
                 continue;
             }
             UniValue this_prop(UniValue::VOBJ);
@@ -1483,6 +1516,7 @@ static RPCMethod decodepsbt()
             proprietary.push_back(std::move(this_prop));
         }
         if (!quantum_sigs.empty()) in.pushKV("quantum_signatures", std::move(quantum_sigs));
+        if (!quantum_origins.empty()) in.pushKV("quantum_origins", std::move(quantum_origins));
         if (!proprietary.empty()) in.pushKV("proprietary", std::move(proprietary));
 
         // Unknown data
@@ -1590,10 +1624,15 @@ static RPCMethod decodepsbt()
             out.pushKV("musig2_participant_pubkeys", musig_pubkeys);
         }
 
-        // Proprietary
+        // Proprietary. Bells: the origins of PQ keys are shown on their own.
         if (!output.m_proprietary.empty()) {
+            UniValue quantum_origins(UniValue::VARR);
             UniValue proprietary(UniValue::VARR);
             for (const auto& entry : output.m_proprietary) {
+                if (const auto origin{bells_psbt::DecodeQuantumOrigin(entry)}) {
+                    quantum_origins.push_back(QuantumOriginToUniv(*origin));
+                    continue;
+                }
                 UniValue this_prop(UniValue::VOBJ);
                 this_prop.pushKV("identifier", HexStr(entry.identifier));
                 this_prop.pushKV("subtype", entry.subtype);
@@ -1601,7 +1640,8 @@ static RPCMethod decodepsbt()
                 this_prop.pushKV("value", HexStr(entry.value));
                 proprietary.push_back(std::move(this_prop));
             }
-            out.pushKV("proprietary", std::move(proprietary));
+            if (!quantum_origins.empty()) out.pushKV("quantum_origins", std::move(quantum_origins));
+            if (!proprietary.empty()) out.pushKV("proprietary", std::move(proprietary));
         }
 
         // Unknown data

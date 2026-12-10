@@ -20,6 +20,7 @@
 #include <compare>
 #include <cstdint>
 #include <functional>
+#include <array>
 #include <map>
 #include <memory>
 #include <optional>
@@ -239,6 +240,16 @@ public:
     void DeleteMuSig2Session(const uint256& session_id) const override;
 };
 
+/** Bells: where a PQ key of a wallet comes from: the seed, and the six hardened steps from it
+ *  (purpose, coin type, scheme, account, change, index; each with the hardened bit). */
+struct QuantumKeyOrigin {
+    std::vector<unsigned char> pubkey; //!< The key with its prefix, as it stands in a script
+    uint256 seed_id;                   //!< pqhd::ComputeSeedID32AsUint256 of the seed
+    std::array<uint32_t, 6> path;
+
+    friend bool operator==(const QuantumKeyOrigin&, const QuantumKeyOrigin&) = default;
+};
+
 struct FlatSigningProvider final : public SigningProvider
 {
     std::map<CScriptID, CScript> scripts;
@@ -247,6 +258,7 @@ struct FlatSigningProvider final : public SigningProvider
     std::map<CKeyID, CKey> keys;
     std::map<QuantumKeyID, QuantumKey> quantum_keys; /** PQ secret keys by the hash of their public key */
     std::map<uint256, pq::SecureKeyBytes> quantum_seeds; /** Seeds of PQ keys (32 bytes) by their id */
+    std::map<QuantumKeyID, QuantumKeyOrigin> quantum_origins; /** Where PQ keys come from, by the hash of the public key */
     std::map<XOnlyPubKey, TaprootBuilder> tr_trees; /** Map from output key to Taproot tree (which can then make the TaprootSpendData */
     std::map<CPubKey, std::vector<CPubKey>> aggregate_pubkeys; /** MuSig2 aggregate pubkeys */
     std::map<uint256, MuSig2SecNonce>* musig2_secnonces{nullptr};

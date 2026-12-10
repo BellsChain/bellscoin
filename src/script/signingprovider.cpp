@@ -175,6 +175,7 @@ FlatSigningProvider& FlatSigningProvider::Merge(FlatSigningProvider&& b)
     keys.merge(b.keys);
     quantum_keys.merge(b.quantum_keys);
     quantum_seeds.merge(b.quantum_seeds);
+    quantum_origins.merge(b.quantum_origins);
     origins.merge(b.origins);
     tr_trees.merge(b.tr_trees);
     aggregate_pubkeys.merge(b.aggregate_pubkeys);

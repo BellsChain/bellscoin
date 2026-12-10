@@ -24,6 +24,8 @@ enum class PSBTError {
     UNSUPPORTED,
     INCOMPLETE,
     INVALID_TX,
+    //! Bells: the PSBT names another seed or path for a PQ key than the wallet that holds the key
+    QUANTUM_ORIGIN_MISMATCH,
 };
 /**
  * Instructions for how a PSBT should be signed or filled with information.

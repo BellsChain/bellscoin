@@ -1613,6 +1613,12 @@ std::optional<PSBTError> DescriptorScriptPubKeyMan::FillPSBT(PartiallySignedTran
             }
         }
 
+        // Bells: where the PQ keys of the script come from. A record that says something else about
+        // a key of this wallet is refused, whether origins are asked for or not.
+        if (!bells_psbt::UpdateQuantumOrigins(input.m_proprietary, keys->quantum_origins, /*add=*/options.bip32_derivs)) {
+            return PSBTError::QUANTUM_ORIGIN_MISMATCH;
+        }
+
         const auto sign_result = SignPSBTInput(HidingSigningProvider(keys.get(), /*hide_secret=*/!options.sign, /*hide_origin=*/!options.bip32_derivs), psbtx, i, &txdata, options, /*out_sigdata=*/nullptr);
         if (!sign_result.has_value() && sign_result.error() != PSBTError::INCOMPLETE) {
             return sign_result.error();
@@ -1629,9 +1635,13 @@ std::optional<PSBTError> DescriptorScriptPubKeyMan::FillPSBT(PartiallySignedTran
 
     // Fill in the bip32 keypaths and redeemscripts for the outputs so that hardware wallets can identify change
     for (unsigned int i = 0; i < psbtx.outputs.size(); ++i) {
-        std::unique_ptr<SigningProvider> keys = GetSolvingProvider(psbtx.outputs.at(i).script);
+        std::unique_ptr<FlatSigningProvider> keys = GetSigningProvider(psbtx.outputs.at(i).script, /*include_private=*/false);
         if (!keys) {
             continue;
+        }
+        // Bells: and the origins of PQ keys, by which a signer knows its own change
+        if (!bells_psbt::UpdateQuantumOrigins(psbtx.outputs.at(i).m_proprietary, keys->quantum_origins, /*add=*/options.bip32_derivs)) {
+            return PSBTError::QUANTUM_ORIGIN_MISMATCH;
         }
         UpdatePSBTOutput(HidingSigningProvider(keys.get(), /*hide_secret=*/true, /*hide_origin=*/!options.bip32_derivs), psbtx, i);
     }

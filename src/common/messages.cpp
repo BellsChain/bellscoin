@@ -111,6 +111,8 @@ bilingual_str PSBTErrorString(PSBTError err)
             return Untranslated("Input needs additional signatures or other data");
         case PSBTError::INVALID_TX:
             return Untranslated("The transaction cannot be valid");
+        case PSBTError::QUANTUM_ORIGIN_MISMATCH:
+            return Untranslated("The PSBT names another origin for a PQ key than this wallet");
     } // no default case, so the compiler can warn about missing cases
     assert(false);
 }
