@@ -13,6 +13,7 @@ No invalidateblock, reconsiderblock, or preciousblock calls are used.
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 from test_framework.blocktools import create_block, create_coinbase
@@ -126,7 +127,8 @@ class OpcodeReorgTest(BitcoinTestFramework):
         self.results = {"passed": False, "schedule": SCHEDULE, "binaries": [], "blocks": [], "checkpoints": []}
         try:
             for node in self.nodes:
-                binary = Path(node.args[0]).resolve()
+                # With BELLS_CMD the program is a name that is looked up in PATH.
+                binary = Path(shutil.which(node.args[0]) or node.args[0]).resolve()
                 digest = hashlib.sha256()
                 with binary.open("rb") as stream:
                     for chunk in iter(lambda: stream.read(1 << 20), b""):

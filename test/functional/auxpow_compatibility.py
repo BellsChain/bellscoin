@@ -17,6 +17,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import struct
 
 from test_framework.authproxy import JSONRPCException
@@ -332,7 +333,8 @@ class AuxpowCompatibilityTest(BitcoinTestFramework):
         self.results = {"passed": False, "schedule": SCHEDULE, "binaries": [], "blocks": []}
         try:
             for node in self.nodes:
-                binary = Path(node.args[0])
+                # With BELLS_CMD the program is a name that is looked up in PATH.
+                binary = Path(shutil.which(node.args[0]) or node.args[0]).resolve()
                 digest = hashlib.sha256()
                 with binary.open("rb") as stream:
                     for chunk in iter(lambda: stream.read(1 << 20), b""):
