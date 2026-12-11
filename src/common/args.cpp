@@ -858,9 +858,9 @@ bool HasTestOption(const ArgsManager& args, const std::string& test_option)
 fs::path GetDefaultDataDir()
 {
     // Windows:
-    //   old: C:\Users\Username\AppData\Roaming\Bitcoin
-    //   new: C:\Users\Username\AppData\Local\Bitcoin
-    // macOS: ~/Library/Application Support/Bitcoin
+    //   old: C:\Users\Username\AppData\Roaming\Bells
+    //   new: C:\Users\Username\AppData\Local\Bells
+    // macOS: ~/Library/Application Support/Bells
     // Unix-like: ~/.bells
 #ifdef WIN32
     // Windows

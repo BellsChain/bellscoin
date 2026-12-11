@@ -40,7 +40,7 @@ Commands:
 static constexpr auto HELP_FULL = R"(
 Additional less commonly used commands:
   bench [ARGS]      Run bench command, equivalent to running 'bench_bells [ARGS]'.
-  chainstate [ARGS] Run bitcoin kernel chainstate util, equivalent to running 'bells-chainstate [ARGS]'.
+  chainstate [ARGS] Run Bells kernel chainstate util, equivalent to running 'bells-chainstate [ARGS]'.
   test [ARGS]       Run unit tests, equivalent to running 'test_bells [ARGS]'.
   test-gui [ARGS]   Run GUI unit tests, equivalent to running 'test_bells-qt [ARGS]'.
 )";

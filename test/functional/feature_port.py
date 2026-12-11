@@ -35,14 +35,14 @@ class PortTest(BitcoinTestFramework):
         with node.assert_debug_log(expected_msgs=[f'Bound to 0.0.0.0:{port1}', f'Bound to 127.0.0.1:{port1 + 1}']):
             self.restart_node(0, extra_args=["-listen", f"-port={port1}"])
 
-        self.log.info("Verifying that another process cannot bind the same P2P listen port as bitcoind")
+        self.log.info("Verifying that another process cannot bind the same P2P listen port as bellsd")
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as competing_listener:
             competing_listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             # Misconfigured sockets allow port reuse unless the original
             # listener requested for exclusive address use.
             assert_raises(OSError, lambda: competing_listener.bind(("0.0.0.0", port1)))
 
-        self.log.info("Verifying that bitcoind fails during startup if another process is already bound to the same P2P listen port")
+        self.log.info("Verifying that bellsd fails during startup if another process is already bound to the same P2P listen port")
         self.stop_node(0)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as competing_listener:
             competing_listener.bind(("0.0.0.0", port1))

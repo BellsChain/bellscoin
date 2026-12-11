@@ -18,8 +18,15 @@ by these names then do not conflict.
 
 The GUI is covered except for its translations (src/qt/locale): a translated
 text whose English source changed is shown in English until it is translated
-again. In the documentation under doc/ only the names of programs, files and
-the currency unit are changed; its text is still that of the upstream project.
+again. In the documentation under doc/ the script changes only the names of
+programs, files and the currency unit.
+
+Not done by this script, because it is not a matter of rules: the text of the
+documentation, the scripts in contrib/, the packaging (share/, the installer
+and bundle templates, cmake/), the name of the kernel library, and files that
+are renamed (doc/bells-conf.md, share/pixmaps/bells*, libbellskernel.pc.in).
+These were changed by hand. test/lint/lint-bells-naming.py finds names of the
+upstream project that come back there, for instance with a merge.
 """
 
 import argparse
@@ -117,6 +124,15 @@ EXACT = [
     ("src/util/exception.cpp", 'const char* pszModule = "bitcoin";', 'const char* pszModule = "bells";', 1),
     ("src/clientversion.cpp", 'const std::string UA_NAME("Satoshi");', 'const std::string UA_NAME("Bells");', 1),
     ("src/common/args.cpp", '/ "Bitcoin";', '/ "Bells";', 2),
+    # The comment above them.
+    ("src/common/args.cpp", '//   old: C:\\Users\\Username\\AppData\\Roaming\\Bitcoin', '//   old: C:\\Users\\Username\\AppData\\Roaming\\Bells', 1),
+    ("src/common/args.cpp", '//   new: C:\\Users\\Username\\AppData\\Local\\Bitcoin', '//   new: C:\\Users\\Username\\AppData\\Local\\Bells', 1),
+    ("src/common/args.cpp", '// macOS: ~/Library/Application Support/Bitcoin', '// macOS: ~/Library/Application Support/Bells', 1),
+    # The directory of the unit tests under the temporary directory of the system.
+    ("src/test/util/setup_common.cpp", 'TEST_DIR_PATH_ELEMENT{"test_common bitcoin"}', 'TEST_DIR_PATH_ELEMENT{"test_common bells"}', 1),
+    # The default socket of a program is named after it without the prefix: node.sock for bells-node.
+    ("src/ipc/process.cpp", 'RemovePrefixView(dest_exe_name, "bitcoin-")', 'RemovePrefixView(dest_exe_name, "bells-")', 1),
+    ("src/bitcoin.cpp", 'Run bitcoin kernel chainstate util', 'Run Bells kernel chainstate util', 1),
     ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),
     ("src/common/signmessage.cpp", '"Bitcoin Signed Message:\\n"', '"Bells Signed Message:\\n"', 1),
     ("test/functional/test_framework/util.py", '"bitcoin": "BITCOIN_BIN",', '"bells": "BITCOIN_BIN",', 1),

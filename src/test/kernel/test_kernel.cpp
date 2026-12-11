@@ -875,7 +875,7 @@ Context create_context(std::shared_ptr<TestKernelNotifications> notifications, C
 BOOST_AUTO_TEST_CASE(btck_chainman_tests)
 {
     Logger logger{std::make_unique<TestLog>()};
-    auto test_directory{TestDirectory{"chainman_test_bitcoin_kernel"}};
+    auto test_directory{TestDirectory{"chainman_test_bells_kernel"}};
 
     { // test with default context
         Context context{};
@@ -1153,7 +1153,7 @@ BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
 
 BOOST_AUTO_TEST_CASE(btck_chainman_mainnet_tests)
 {
-    auto test_directory{TestDirectory{"mainnet_test_bitcoin_kernel"}};
+    auto test_directory{TestDirectory{"mainnet_test_bells_kernel"}};
     chainman_mainnet_validation_test(test_directory);
     chainman_reindex_test(test_directory);
     chainman_reindex_chainstate_test(test_directory);
@@ -1176,7 +1176,7 @@ BOOST_AUTO_TEST_CASE(btck_block_hash_tests)
 
 BOOST_AUTO_TEST_CASE(btck_block_tree_entry_tests)
 {
-    auto test_directory{TestDirectory{"block_tree_entry_test_bitcoin_kernel"}};
+    auto test_directory{TestDirectory{"block_tree_entry_test_bells_kernel"}};
     auto notifications{std::make_shared<TestKernelNotifications>()};
     auto context{create_context(notifications, ChainType::REGTEST)};
     auto chainman{create_chainman(
@@ -1223,7 +1223,7 @@ BOOST_AUTO_TEST_CASE(btck_block_tree_entry_tests)
 
 BOOST_AUTO_TEST_CASE(btck_chainman_in_memory_tests)
 {
-    auto in_memory_test_directory{TestDirectory{"in-memory_test_bitcoin_kernel"}};
+    auto in_memory_test_directory{TestDirectory{"in-memory_test_bells_kernel"}};
 
     auto notifications{std::make_shared<TestKernelNotifications>()};
     auto context{create_context(notifications, ChainType::REGTEST)};
@@ -1247,7 +1247,7 @@ BOOST_AUTO_TEST_CASE(btck_chainman_in_memory_tests)
 
 BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
 {
-    auto test_directory{TestDirectory{"regtest_test_bitcoin_kernel"}};
+    auto test_directory{TestDirectory{"regtest_test_bells_kernel"}};
 
     auto notifications{std::make_shared<TestKernelNotifications>()};
     auto context{create_context(notifications, ChainType::REGTEST)};
@@ -1612,7 +1612,7 @@ BOOST_AUTO_TEST_CASE(btck_set_mock_time_tests)
     BOOST_CHECK_EXCEPTION(set_mock_time(max_time + std::chrono::seconds{1}), std::runtime_error, HasReason("timestamp out of range"));
 
     // Confirm the mock time actually takes effect by exercising the header future-time check
-    auto test_directory{TestDirectory{"set_mock_time_test_bitcoin_kernel"}};
+    auto test_directory{TestDirectory{"set_mock_time_test_bells_kernel"}};
     auto notifications{std::make_shared<TestKernelNotifications>()};
     auto context{create_context(notifications, ChainType::REGTEST)};
     auto chainman{create_chainman(
