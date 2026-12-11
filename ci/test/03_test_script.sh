@@ -62,22 +62,25 @@ if [[ "${RUN_IWYU}" == true ]]; then
   git commit -m "dummy CI ./src init for IWYU"
 fi
 
-if [ "$RUN_FUZZ_TESTS" = "true" ]; then
+if [ "$RUN_FUZZ_TESTS" = "true" ] || [ "$RUN_UNIT_TESTS" = "true" ]; then
+  # As in Tidecoin: inputs come from the project's own repository, if one is
+  # configured. Without it the fuzz targets start from an empty corpus and
+  # the unit test that needs script_assets_test.json is skipped.
+  if [ -n "$BELLS_QA_ASSETS_REPO" ] && [ ! -d "${DIR_QA_ASSETS}/.git" ]; then
+    ${CI_RETRY_EXE} git clone --depth=1 "$BELLS_QA_ASSETS_REPO" "${DIR_QA_ASSETS}"
+  fi
+  if [ -d "${DIR_QA_ASSETS}/.git" ]; then
+    (
+      cd "${DIR_QA_ASSETS}"
+      echo "Using qa-assets repo from commit ..."
+      git log -1
+    )
+  else
+    echo "No qa-assets repo configured (BELLS_QA_ASSETS_REPO)."
+  fi
   export DIR_FUZZ_IN=${DIR_QA_ASSETS}/fuzz_corpora/
-  if [ ! -d "$DIR_FUZZ_IN" ]; then
-    ${CI_RETRY_EXE} git clone --depth=1 https://github.com/bitcoin-core/qa-assets "${DIR_QA_ASSETS}"
-  fi
-  (
-    cd "${DIR_QA_ASSETS}"
-    echo "Using qa-assets repo from commit ..."
-    git log -1
-  )
-elif [ "$RUN_UNIT_TESTS" = "true" ]; then
   export DIR_UNIT_TEST_DATA=${DIR_QA_ASSETS}/unit_test_data/
-  if [ ! -d "$DIR_UNIT_TEST_DATA" ]; then
-    mkdir -p "$DIR_UNIT_TEST_DATA"
-    ${CI_RETRY_EXE} curl --location --fail https://github.com/bitcoin-core/qa-assets/raw/main/unit_test_data/script_assets_test.json -o "${DIR_UNIT_TEST_DATA}/script_assets_test.json"
-  fi
+  mkdir -p "$DIR_FUZZ_IN" "$DIR_UNIT_TEST_DATA"
 fi
 
 # Make sure default datadir does not exist and is never read by creating a dummy file

@@ -63,6 +63,10 @@ export PREVIOUS_RELEASES_DIR=${PREVIOUS_RELEASES_DIR:-$BASE_ROOT_DIR/prev_releas
 export CI_BASE_PACKAGES=${CI_BASE_PACKAGES:-build-essential pkgconf curl ca-certificates ccache python3-dev rsync git procps bison e2fsprogs cmake ninja-build}
 export GOAL=${GOAL:-install}
 export DIR_QA_ASSETS=${DIR_QA_ASSETS:-${BASE_SCRATCH_DIR}/qa-assets}
+# Optional git repository with fuzz inputs (fuzz_corpora/) and unit test data
+# (unit_test_data/) made for Bells. The inputs of Bitcoin Core are not used:
+# they were made for other consensus rules.
+export BELLS_QA_ASSETS_REPO=${BELLS_QA_ASSETS_REPO:-}
 export CI_RETRY_EXE=${CI_RETRY_EXE:-"retry"}
 
 # The --platform argument used with `docker build` and `docker run`.
