@@ -1,0 +1,424 @@
+diff --git a/src/pq/falcon-512/api.h b/src/pq/falcon-512/api.h
+index 49489d2b100d554d2fc799f9de2042978812126c..badbda2d0f514f1eb8797bb93bfe52a78fa69523 100644
+--- a/src/pq/falcon-512/api.h
++++ b/src/pq/falcon-512/api.h
+@@ -10,7 +10,11 @@
+
+ #define PQCLEAN_FALCON512_CLEAN_CRYPTO_ALGNAME          "Falcon-512"
+
+-#define PQCLEAN_FALCONPADDED512_CLEAN_CRYPTO_BYTES      666 // used in signature verification
++#define PQCLEAN_FALCONPADDED512_CLEAN_CRYPTO_BYTES      666 // reference padded size; used for wallet size estimates
++
++#ifdef __cplusplus
++extern "C" {
++#endif
+
+ /*
+  * Generate a new key pair. Public key goes into pk[], private key in sk[].
+@@ -22,6 +26,9 @@
+  */
+ int PQCLEAN_FALCON512_CLEAN_crypto_sign_keypair(
+     uint8_t *pk, uint8_t *sk);
++int PQCLEAN_FALCON512_CLEAN_crypto_sign_keypair_deterministic(
++    uint8_t *pk, uint8_t *sk,
++    const uint8_t *seed, size_t seed_len);
+
+ /*
+  * Compute a signature on a provided message (m, mlen), with a given
+@@ -79,4 +86,8 @@ int PQCLEAN_FALCON512_CLEAN_crypto_sign_open(
+     uint8_t *m, size_t *mlen,
+     const uint8_t *sm, size_t smlen, const uint8_t *pk);
+
++#ifdef __cplusplus
++} // extern "C"
++#endif
++
+ #endif
+diff --git a/src/pq/falcon-512/inner.h b/src/pq/falcon-512/inner.h
+index 58a2f7e23af65ebf07130d5f094d83f46c47414d..7c7eac42939c619d15c7efa558c965b3d35e2863 100644
+--- a/src/pq/falcon-512/inner.h
++++ b/src/pq/falcon-512/inner.h
+@@ -106,7 +106,7 @@ set_fpu_cw(unsigned x) {
+  * as part of PQClean.
+  */
+
+-#include "fips202.h"
++#include "../fips202.h"
+
+ #define inner_shake256_context                shake256incctx
+ #define inner_shake256_init(sc)               shake256_inc_init(sc)
+diff --git a/src/pq/falcon-512/keygen.c b/src/pq/falcon-512/keygen.c
+index 6a44078dac5c6df4cf2b77cb27447ab51a20806e..c97c8f026c7b9d873db33a6da66781428345617e 100644
+--- a/src/pq/falcon-512/keygen.c
++++ b/src/pq/falcon-512/keygen.c
+@@ -29,6 +29,7 @@
+  * @author   Thomas Pornin <thomas.pornin@nccgroup.com>
+  */
+
++#include "../cleanse.h"
+ #include "inner.h"
+
+ #define MKN(logn)   ((size_t)1 << (logn))
+@@ -2196,7 +2197,7 @@ get_rng_u64(inner_shake256_context *rng) {
+     uint8_t tmp[8];
+
+     inner_shake256_extract(rng, tmp, sizeof tmp);
+-    return (uint64_t)tmp[0]
++    uint64_t result = (uint64_t)tmp[0]
+            | ((uint64_t)tmp[1] << 8)
+            | ((uint64_t)tmp[2] << 16)
+            | ((uint64_t)tmp[3] << 24)
+@@ -2204,6 +2205,8 @@ get_rng_u64(inner_shake256_context *rng) {
+            | ((uint64_t)tmp[5] << 40)
+            | ((uint64_t)tmp[6] << 48)
+            | ((uint64_t)tmp[7] << 56);
++    pq_cleanse(tmp, sizeof tmp);
++    return result;
+ }
+
+ /*
+diff --git a/src/pq/falcon-512/pqclean.c b/src/pq/falcon-512/pqclean.c
+index 80d8cbe32d00fa8b7af479bf0dd2b8d3346f22fe..f664c6df070146b66aab29976f234e17402bebb1 100644
+--- a/src/pq/falcon-512/pqclean.c
++++ b/src/pq/falcon-512/pqclean.c
+@@ -1,8 +1,10 @@
++#include "../cleanse.h"
+ /*
+  * Wrapper for implementing the PQClean API.
+  */
+
+ #include <stddef.h>
++#include <stdio.h>
+ #include <string.h>
+
+ #include "api.h"
+@@ -10,7 +12,7 @@
+
+ #define NONCELEN   40
+
+-#include "randombytes.h"
++#include "../randombytes.h"
+
+ /*
+  * Encoding formats (nnnn = log of degree, 9 for Falcon-512, 10 for Falcon-1024)
+@@ -53,10 +55,8 @@ PQCLEAN_FALCON512_CLEAN_crypto_sign_keypair(
+     unsigned char seed[48];
+     inner_shake256_context rng;
+     size_t u, v;
++    int result = -1;
+
+-    /*
+-     * Generate key pair.
+-     */
+     randombytes(seed, sizeof seed);
+     inner_shake256_init(&rng);
+     inner_shake256_inject(&rng, seed, sizeof seed);
+@@ -64,48 +64,123 @@ PQCLEAN_FALCON512_CLEAN_crypto_sign_keypair(
+     PQCLEAN_FALCON512_CLEAN_keygen(&rng, f, g, F, NULL, h, 9, tmp.b);
+     inner_shake256_ctx_release(&rng);
+
+-    /*
+-     * Encode private key.
+-     */
+     sk[0] = 0x50 + 9;
+     u = 1;
+     v = PQCLEAN_FALCON512_CLEAN_trim_i8_encode(
+             sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u,
+             f, 9, PQCLEAN_FALCON512_CLEAN_max_fg_bits[9]);
+     if (v == 0) {
+-        return -1;
++        goto cleanup;
+     }
+     u += v;
+     v = PQCLEAN_FALCON512_CLEAN_trim_i8_encode(
+             sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u,
+             g, 9, PQCLEAN_FALCON512_CLEAN_max_fg_bits[9]);
+     if (v == 0) {
+-        return -1;
++        goto cleanup;
+     }
+     u += v;
+     v = PQCLEAN_FALCON512_CLEAN_trim_i8_encode(
+             sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u,
+             F, 9, PQCLEAN_FALCON512_CLEAN_max_FG_bits[9]);
+     if (v == 0) {
+-        return -1;
++        goto cleanup;
+     }
+     u += v;
+     if (u != PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES) {
+-        return -1;
++        goto cleanup;
+     }
+
+-    /*
+-     * Encode public key.
+-     */
+     pk[0] = 0x00 + 9;
+     v = PQCLEAN_FALCON512_CLEAN_modq_encode(
+             pk + 1, PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1,
+             h, 9);
+     if (v != PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1) {
++        goto cleanup;
++    }
++
++    result = 0;
++cleanup:
++    pq_cleanse(&tmp, sizeof tmp);
++    pq_cleanse(&f, sizeof f);
++    pq_cleanse(&g, sizeof g);
++    pq_cleanse(&F, sizeof F);
++    pq_cleanse(&h, sizeof h);
++    pq_cleanse(&seed, sizeof seed);
++    return result;
++}
++
++int
++PQCLEAN_FALCON512_CLEAN_crypto_sign_keypair_deterministic(
++    uint8_t *pk, uint8_t *sk,
++    const uint8_t *seed, size_t seed_len) {
++    if (seed_len != 48) {
+         return -1;
+     }
++    union {
++        uint8_t b[FALCON_KEYGEN_TEMP_9];
++        uint64_t dummy_u64;
++        fpr dummy_fpr;
++    } tmp;
++    int8_t f[512], g[512], F[512];
++    uint16_t h[512];
++    inner_shake256_context rng;
++    size_t u, v;
++    int result = -1;
+
+-    return 0;
++    inner_shake256_init(&rng);
++    inner_shake256_inject(&rng, seed, seed_len);
++    inner_shake256_flip(&rng);
++    PQCLEAN_FALCON512_CLEAN_keygen(&rng, f, g, F, NULL, h, 9, tmp.b);
++    inner_shake256_ctx_release(&rng);
++
++    sk[0] = 0x50 + 9;
++    u = 1;
++    v = PQCLEAN_FALCON512_CLEAN_trim_i8_encode(
++            sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u,
++            f, 9, PQCLEAN_FALCON512_CLEAN_max_fg_bits[9]);
++    if (v == 0) {
++        goto cleanup;
++    }
++    u += v;
++    v = PQCLEAN_FALCON512_CLEAN_trim_i8_encode(
++            sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u,
++            g, 9, PQCLEAN_FALCON512_CLEAN_max_fg_bits[9]);
++    if (v == 0) {
++        goto cleanup;
++    }
++    u += v;
++    v = PQCLEAN_FALCON512_CLEAN_trim_i8_encode(
++            sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u,
++            F, 9, PQCLEAN_FALCON512_CLEAN_max_FG_bits[9]);
++    if (v == 0) {
++        goto cleanup;
++    }
++    u += v;
++    if (u != PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES) {
++        goto cleanup;
++    }
++
++    pk[0] = 0x00 + 9;
++    v = PQCLEAN_FALCON512_CLEAN_modq_encode(
++            pk + 1, PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1,
++            h, 9);
++    if (v != PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1) {
++        goto cleanup;
++    }
++
++    result = 0;
++cleanup:
++    pq_cleanse(&tmp, sizeof tmp);
++    pq_cleanse(f, sizeof f);
++    pq_cleanse(g, sizeof g);
++    pq_cleanse(F, sizeof F);
++    pq_cleanse(h, sizeof h);
++    if (result != 0) {
++        pq_cleanse(sk, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES);
++        pq_cleanse(pk, PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES);
++    }
++    return result;
+ }
+
+ /*
+@@ -135,40 +210,41 @@ do_sign(uint8_t *nonce, uint8_t *sigbuf, size_t *sigbuflen,
+     unsigned char seed[48];
+     inner_shake256_context sc;
+     size_t u, v;
++    int result = -1;
+
+     /*
+      * Decode the private key.
+      */
+     if (sk[0] != 0x50 + 9) {
+-        return -1;
++        goto cleanup;
+     }
+     u = 1;
+     v = PQCLEAN_FALCON512_CLEAN_trim_i8_decode(
+             f, 9, PQCLEAN_FALCON512_CLEAN_max_fg_bits[9],
+             sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u);
+     if (v == 0) {
+-        return -1;
++        goto cleanup;
+     }
+     u += v;
+     v = PQCLEAN_FALCON512_CLEAN_trim_i8_decode(
+             g, 9, PQCLEAN_FALCON512_CLEAN_max_fg_bits[9],
+             sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u);
+     if (v == 0) {
+-        return -1;
++        goto cleanup;
+     }
+     u += v;
+     v = PQCLEAN_FALCON512_CLEAN_trim_i8_decode(
+             F, 9, PQCLEAN_FALCON512_CLEAN_max_FG_bits[9],
+             sk + u, PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES - u);
+     if (v == 0) {
+-        return -1;
++        goto cleanup;
+     }
+     u += v;
+     if (u != PQCLEAN_FALCON512_CLEAN_CRYPTO_SECRETKEYBYTES) {
+-        return -1;
++        goto cleanup;
+     }
+     if (!PQCLEAN_FALCON512_CLEAN_complete_private(G, f, g, F, 9, tmp.b)) {
+-        return -1;
++        goto cleanup;
+     }
+
+     /*
+@@ -199,12 +275,20 @@ do_sign(uint8_t *nonce, uint8_t *sigbuf, size_t *sigbuflen,
+      */
+     PQCLEAN_FALCON512_CLEAN_sign_dyn(r.sig, &sc, f, g, F, G, r.hm, 9, tmp.b);
+     v = PQCLEAN_FALCON512_CLEAN_comp_encode(sigbuf, *sigbuflen, r.sig, 9);
++    inner_shake256_ctx_release(&sc);
+     if (v != 0) {
+-        inner_shake256_ctx_release(&sc);
+         *sigbuflen = v;
+-        return 0;
++        result = 0;
+     }
+-    return -1;
++cleanup:
++    pq_cleanse(&tmp, sizeof tmp);
++    pq_cleanse(&f, sizeof f);
++    pq_cleanse(&g, sizeof g);
++    pq_cleanse(&F, sizeof F);
++    pq_cleanse(&G, sizeof G);
++    pq_cleanse(&r, sizeof r);
++    pq_cleanse(&seed, sizeof seed);
++    return result;
+ }
+
+ /*
+@@ -232,9 +316,10 @@ do_verify(
+     if (pk[0] != 0x00 + 9) {
+         return -1;
+     }
+-    if (PQCLEAN_FALCON512_CLEAN_modq_decode(h, 9,
++    v = PQCLEAN_FALCON512_CLEAN_modq_decode(h, 9,
+                                             pk + 1, PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1)
+-            != PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1) {
++            ;
++    if (v != PQCLEAN_FALCON512_CLEAN_CRYPTO_PUBLICKEYBYTES - 1) {
+         return -1;
+     }
+     PQCLEAN_FALCON512_CLEAN_to_ntt_monty(h, 9);
+@@ -247,20 +332,10 @@ do_verify(
+     }
+
+     v = PQCLEAN_FALCON512_CLEAN_comp_decode(sig, 9, sigbuf, sigbuflen);
+-    if (v == 0) {
++    /* Tidecoin requires the exact compressed encoding, without trailing bytes. */
++    if (v == 0 || v != sigbuflen) {
+         return -1;
+     }
+-    if (v != sigbuflen) {
+-        if (sigbuflen == PQCLEAN_FALCONPADDED512_CLEAN_CRYPTO_BYTES - NONCELEN - 1) {
+-            while (v < sigbuflen) {
+-                if (sigbuf[v++] != 0) {
+-                    return -1;
+-                }
+-            }
+-        } else {
+-            return -1;
+-        }
+-    }
+
+     /*
+      * Hash nonce + message into a vector.
+diff --git a/src/pq/falcon-512/rng.c b/src/pq/falcon-512/rng.c
+index f26367df76851a11e00880249a0f785bd415083f..7bc216fa1be65d97111aebd44f0c93e273eb8086 100644
+--- a/src/pq/falcon-512/rng.c
++++ b/src/pq/falcon-512/rng.c
+@@ -29,6 +29,7 @@
+  * @author   Thomas Pornin <thomas.pornin@nccgroup.com>
+  */
+
++#include "../cleanse.h"
+ #include <assert.h>
+
+ #include "inner.h"
+@@ -61,6 +62,7 @@ PQCLEAN_FALCON512_CLEAN_prng_init(prng *p, inner_shake256_context *src) {
+     tl = d32[48 / sizeof(uint32_t)];
+     th = d32[52 / sizeof(uint32_t)];
+     d64[48 / sizeof(uint64_t)] = tl + (th << 32);
++    pq_cleanse(tmp, sizeof tmp);
+     PQCLEAN_FALCON512_CLEAN_prng_refill(p);
+ }
+
+@@ -158,6 +160,7 @@ PQCLEAN_FALCON512_CLEAN_prng_refill(prng *p) {
+             p->buf.d[(u << 2) + (v << 5) + 3] =
+                 (uint8_t)(state[v] >> 24);
+         }
++        pq_cleanse(state, sizeof state);
+     }
+     *(uint64_t *)(p->state.d + 48) = cc;
+
+diff --git a/src/pq/falcon-512/sign.c b/src/pq/falcon-512/sign.c
+index c5474873798b769213b887b464d8cb0b618b0abb..bb67911fc8c73c7158e99d1dcd1c6ae071b005cc 100644
+--- a/src/pq/falcon-512/sign.c
++++ b/src/pq/falcon-512/sign.c
+@@ -29,6 +29,7 @@
+  * @author   Thomas Pornin <thomas.pornin@nccgroup.com>
+  */
+
++#include "../cleanse.h"
+ #include "inner.h"
+
+ /* =================================================================== */
+@@ -1197,8 +1198,10 @@ PQCLEAN_FALCON512_CLEAN_sign_tree(int16_t *sig, inner_shake256_context *rng,
+         /*
+          * Do the actual signature.
+          */
+-        if (do_sign_tree(samp, samp_ctx, sig,
+-                         expanded_key, hm, logn, ftmp)) {
++        int accepted = do_sign_tree(samp, samp_ctx, sig,
++                                    expanded_key, hm, logn, ftmp);
++        pq_cleanse(&spc, sizeof spc);
++        if (accepted) {
+             break;
+         }
+     }
+@@ -1240,8 +1243,10 @@ PQCLEAN_FALCON512_CLEAN_sign_dyn(int16_t *sig, inner_shake256_context *rng,
+         /*
+          * Do the actual signature.
+          */
+-        if (do_sign_dyn(samp, samp_ctx, sig,
+-                        f, g, F, G, hm, logn, ftmp)) {
++        int accepted = do_sign_dyn(samp, samp_ctx, sig,
++                                   f, g, F, G, hm, logn, ftmp);
++        pq_cleanse(&spc, sizeof spc);
++        if (accepted) {
+             break;
+         }
+     }

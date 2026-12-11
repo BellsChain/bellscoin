@@ -1,0 +1,215 @@
+diff --git a/src/pq/ml-dsa-44/api.h b/src/pq/ml-dsa-44/api.h
+index 898f88c2faf88e4db21b8d369cf2b7fa4f15a679..dcdf94b03d801a2d23df9fb982f1fb3a2ece32ca 100644
+--- a/src/pq/ml-dsa-44/api.h
++++ b/src/pq/ml-dsa-44/api.h
+@@ -10,6 +10,9 @@
+ #define PQCLEAN_MLDSA44_CLEAN_CRYPTO_ALGNAME "ML-DSA-44"
+
+ int PQCLEAN_MLDSA44_CLEAN_crypto_sign_keypair(uint8_t *pk, uint8_t *sk);
++int PQCLEAN_MLDSA44_CLEAN_crypto_sign_keypair_deterministic(
++    uint8_t *pk, uint8_t *sk,
++    const uint8_t *seed, size_t seed_len);
+
+ int PQCLEAN_MLDSA44_CLEAN_crypto_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+         const uint8_t *m, size_t mlen,
+diff --git a/src/pq/ml-dsa-44/poly.c b/src/pq/ml-dsa-44/poly.c
+index caeb6342259762f3f1490d4fafad499603f62293..b80f528e59763328636ec20d30798ef67afa846e 100644
+--- a/src/pq/ml-dsa-44/poly.c
++++ b/src/pq/ml-dsa-44/poly.c
+@@ -1,3 +1,4 @@
++#include "../cleanse.h"
+ #include "ntt.h"
+ #include "params.h"
+ #include "poly.h"
+@@ -399,11 +400,11 @@ static unsigned int rej_eta(int32_t *a,
+
+         if (t0 < 15) {
+             t0 = t0 - (205 * t0 >> 10) * 5;
+-            a[ctr++] = 2 - t0;
++            a[ctr++] = 2 - (int32_t)t0;
+         }
+         if (t1 < 15 && ctr < len) {
+             t1 = t1 - (205 * t1 >> 10) * 5;
+-            a[ctr++] = 2 - t1;
++            a[ctr++] = 2 - (int32_t)t1;
+         }
+     }
+
+@@ -441,6 +442,7 @@ void PQCLEAN_MLDSA44_CLEAN_poly_uniform_eta(poly *a,
+         ctr += rej_eta(a->coeffs + ctr, N - ctr, buf, STREAM256_BLOCKBYTES);
+     }
+     stream256_release(&state);
++    pq_cleanse(&buf, sizeof buf);
+ }
+
+ /*************************************************
+@@ -465,6 +467,7 @@ void PQCLEAN_MLDSA44_CLEAN_poly_uniform_gamma1(poly *a,
+     stream256_squeezeblocks(buf, POLY_UNIFORM_GAMMA1_NBLOCKS, &state);
+     stream256_release(&state);
+     PQCLEAN_MLDSA44_CLEAN_polyz_unpack(a, buf);
++    pq_cleanse(&buf, sizeof buf);
+ }
+
+ /*************************************************
+@@ -508,10 +511,11 @@ void PQCLEAN_MLDSA44_CLEAN_poly_challenge(poly *c, const uint8_t seed[CTILDEBYTE
+         } while (b > i);
+
+         c->coeffs[i] = c->coeffs[b];
+-        c->coeffs[b] = 1 - 2 * (signs & 1);
++        c->coeffs[b] = 1 - 2 * (int32_t)(signs & 1);
+         signs >>= 1;
+     }
+     shake256_inc_ctx_release(&state);
++    pq_cleanse(buf, sizeof buf);
+ }
+
+ /*************************************************
+@@ -538,12 +542,13 @@ void PQCLEAN_MLDSA44_CLEAN_polyeta_pack(uint8_t *r, const poly *a) {
+         t[6] = (uint8_t) (ETA - a->coeffs[8 * i + 6]);
+         t[7] = (uint8_t) (ETA - a->coeffs[8 * i + 7]);
+
+-        r[3 * i + 0]  = (t[0] >> 0) | (t[1] << 3) | (t[2] << 6);
+-        r[3 * i + 1]  = (t[2] >> 2) | (t[3] << 1) | (t[4] << 4) | (t[5] << 7);
++        r[3 * i + 0]  = (uint8_t)((t[0] >> 0) | (t[1] << 3) | (t[2] << 6));
++        r[3 * i + 1]  = (uint8_t)((t[2] >> 2) | (t[3] << 1) | (t[4] << 4) | (t[5] << 7));
+         r[3 * i + 2]  = (t[5] >> 1) | (t[6] << 2) | (t[7] << 5);
+     }
+
+     DBENCH_STOP(*tpack);
++    pq_cleanse(&t, sizeof t);
+ }
+
+ /*************************************************
+@@ -676,6 +681,7 @@ void PQCLEAN_MLDSA44_CLEAN_polyt0_pack(uint8_t *r, const poly *a) {
+     }
+
+     DBENCH_STOP(*tpack);
++    pq_cleanse(&t, sizeof t);
+ }
+
+ /*************************************************
+@@ -776,6 +782,7 @@ void PQCLEAN_MLDSA44_CLEAN_polyz_pack(uint8_t *r, const poly *a) {
+     }
+
+     DBENCH_STOP(*tpack);
++    pq_cleanse(&t, sizeof t);
+ }
+
+ /*************************************************
+diff --git a/src/pq/ml-dsa-44/polyvec.c b/src/pq/ml-dsa-44/polyvec.c
+index 70377a9329f8b6f99a15921ea41043749d0fe523..3bd427732340be664f801acdac95f006b5dad749 100644
+--- a/src/pq/ml-dsa-44/polyvec.c
++++ b/src/pq/ml-dsa-44/polyvec.c
+@@ -1,3 +1,4 @@
++#include "../cleanse.h"
+ #include "params.h"
+ #include "poly.h"
+ #include "polyvec.h"
+@@ -131,6 +132,7 @@ void PQCLEAN_MLDSA44_CLEAN_polyvecl_pointwise_acc_montgomery(poly *w,
+         PQCLEAN_MLDSA44_CLEAN_poly_pointwise_montgomery(&t, &u->vec[i], &v->vec[i]);
+         PQCLEAN_MLDSA44_CLEAN_poly_add(w, w, &t);
+     }
++    pq_cleanse(&t, sizeof t);
+ }
+
+ /*************************************************
+diff --git a/src/pq/ml-dsa-44/sign.c b/src/pq/ml-dsa-44/sign.c
+index b8e4e22e1d5dcd5373bdbd53ea6d7f18f2b8819f..f1b3fc8c1d9d3feef10f48293fa55a674cc1b0e3 100644
+--- a/src/pq/ml-dsa-44/sign.c
++++ b/src/pq/ml-dsa-44/sign.c
+@@ -1,11 +1,13 @@
++#include "../cleanse.h"
+ #include "fips202.h"
+ #include "packing.h"
+ #include "params.h"
+ #include "poly.h"
+ #include "polyvec.h"
+-#include "randombytes.h"
++#include "../randombytes.h"
+ #include "sign.h"
+ #include "symmetric.h"
++#include <string.h>
+ #include <stdint.h>
+
+ /*************************************************
+@@ -63,6 +65,63 @@ int PQCLEAN_MLDSA44_CLEAN_crypto_sign_keypair(uint8_t *pk, uint8_t *sk) {
+     shake256(tr, TRBYTES, pk, PQCLEAN_MLDSA44_CLEAN_CRYPTO_PUBLICKEYBYTES);
+     PQCLEAN_MLDSA44_CLEAN_pack_sk(sk, rho, tr, key, &t0, &s1, &s2);
+
++    pq_cleanse(&seedbuf, sizeof seedbuf);
++    pq_cleanse(&tr, sizeof tr);
++    pq_cleanse(&s1, sizeof s1);
++    pq_cleanse(&s1hat, sizeof s1hat);
++    pq_cleanse(&s2, sizeof s2);
++    pq_cleanse(&t0, sizeof t0);
++    pq_cleanse(&t1, sizeof t1);
++    return 0;
++}
++
++int PQCLEAN_MLDSA44_CLEAN_crypto_sign_keypair_deterministic(uint8_t *pk, uint8_t *sk,
++                                                           const uint8_t *seed, size_t seed_len)
++{
++    if (seed_len != SEEDBYTES) {
++        return -1;
++    }
++    uint8_t seedbuf[2 * SEEDBYTES + CRHBYTES];
++    uint8_t tr[TRBYTES];
++    const uint8_t *rho, *rhoprime, *key;
++    polyvecl mat[K];
++    polyvecl s1, s1hat;
++    polyveck s2, t1, t0;
++
++    memcpy(seedbuf, seed, SEEDBYTES);
++    seedbuf[SEEDBYTES + 0] = K;
++    seedbuf[SEEDBYTES + 1] = L;
++    shake256(seedbuf, 2 * SEEDBYTES + CRHBYTES, seedbuf, SEEDBYTES + 2);
++    rho = seedbuf;
++    rhoprime = rho + SEEDBYTES;
++    key = rhoprime + CRHBYTES;
++
++    PQCLEAN_MLDSA44_CLEAN_polyvec_matrix_expand(mat, rho);
++    PQCLEAN_MLDSA44_CLEAN_polyvecl_uniform_eta(&s1, rhoprime, 0);
++    PQCLEAN_MLDSA44_CLEAN_polyveck_uniform_eta(&s2, rhoprime, L);
++
++    s1hat = s1;
++    PQCLEAN_MLDSA44_CLEAN_polyvecl_ntt(&s1hat);
++    PQCLEAN_MLDSA44_CLEAN_polyvec_matrix_pointwise_montgomery(&t1, mat, &s1hat);
++    PQCLEAN_MLDSA44_CLEAN_polyveck_reduce(&t1);
++    PQCLEAN_MLDSA44_CLEAN_polyveck_invntt_tomont(&t1);
++
++    PQCLEAN_MLDSA44_CLEAN_polyveck_add(&t1, &t1, &s2);
++
++    PQCLEAN_MLDSA44_CLEAN_polyveck_caddq(&t1);
++    PQCLEAN_MLDSA44_CLEAN_polyveck_power2round(&t1, &t0, &t1);
++    PQCLEAN_MLDSA44_CLEAN_pack_pk(pk, rho, &t1);
++
++    shake256(tr, TRBYTES, pk, PQCLEAN_MLDSA44_CLEAN_CRYPTO_PUBLICKEYBYTES);
++    PQCLEAN_MLDSA44_CLEAN_pack_sk(sk, rho, tr, key, &t0, &s1, &s2);
++
++    pq_cleanse(seedbuf, sizeof seedbuf);
++    pq_cleanse(tr, sizeof tr);
++    pq_cleanse(&s1, sizeof s1);
++    pq_cleanse(&s1hat, sizeof s1hat);
++    pq_cleanse(&s2, sizeof s2);
++    pq_cleanse(&t0, sizeof t0);
++    pq_cleanse(&t1, sizeof t1);
+     return 0;
+ }
+
+@@ -191,6 +250,16 @@ rej:
+     /* Write signature */
+     PQCLEAN_MLDSA44_CLEAN_pack_sig(sig, sig, &z, &h);
+     *siglen = PQCLEAN_MLDSA44_CLEAN_CRYPTO_BYTES;
++    pq_cleanse(&seedbuf, sizeof seedbuf);
++    pq_cleanse(&s1, sizeof s1);
++    pq_cleanse(&y, sizeof y);
++    pq_cleanse(&z, sizeof z);
++    pq_cleanse(&t0, sizeof t0);
++    pq_cleanse(&s2, sizeof s2);
++    pq_cleanse(&w1, sizeof w1);
++    pq_cleanse(&w0, sizeof w0);
++    pq_cleanse(&h, sizeof h);
++    pq_cleanse(&cp, sizeof cp);
+     return 0;
+ }
+

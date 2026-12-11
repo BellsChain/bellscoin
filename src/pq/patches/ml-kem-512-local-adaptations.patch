@@ -1,0 +1,280 @@
+diff --git a/src/pq/ml-kem-512/api.h b/src/pq/ml-kem-512/api.h
+index 44bf7ccddb55562f7f4ef306b56d83a4b43046d6..c577d79fb9a66e518a792cb66d6695a7c4b30b01 100644
+--- a/src/pq/ml-kem-512/api.h
++++ b/src/pq/ml-kem-512/api.h
+@@ -9,10 +9,22 @@
+ #define PQCLEAN_MLKEM512_CLEAN_CRYPTO_BYTES           32
+ #define PQCLEAN_MLKEM512_CLEAN_CRYPTO_ALGNAME "ML-KEM-512"
+
++#ifdef __cplusplus
++extern "C" {
++#endif
++
+ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair(uint8_t *pk, uint8_t *sk);
+
++int PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair_derand(uint8_t *pk, uint8_t *sk, const uint8_t *coins);
++
+ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(uint8_t *ct, uint8_t *ss, const uint8_t *pk);
+
++int PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc_derand(uint8_t *ct, uint8_t *ss, const uint8_t *pk, const uint8_t *coins);
++
+ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_dec(uint8_t *ss, const uint8_t *ct, const uint8_t *sk);
+
++#ifdef __cplusplus
++} // extern "C"
++#endif
++
+ #endif
+diff --git a/src/pq/ml-kem-512/indcpa.c b/src/pq/ml-kem-512/indcpa.c
+index 3eed8f4e2fcbf53dfc7b54c86849a977078e7b5f..2ed91a5f07a04fd6dd1d565f6cef63b49582405c 100644
+--- a/src/pq/ml-kem-512/indcpa.c
++++ b/src/pq/ml-kem-512/indcpa.c
+@@ -1,9 +1,10 @@
++#include "../cleanse.h"
+ #include "indcpa.h"
+ #include "ntt.h"
+ #include "params.h"
+ #include "poly.h"
+ #include "polyvec.h"
+-#include "randombytes.h"
++#include "../randombytes.h"
+ #include "symmetric.h"
+ #include <stddef.h>
+ #include <stdint.h>
+@@ -232,6 +233,10 @@ void PQCLEAN_MLKEM512_CLEAN_indcpa_keypair_derand(uint8_t pk[KYBER_INDCPA_PUBLIC
+
+     pack_sk(sk, &skpv);
+     pack_pk(pk, &pkpv, publicseed);
++    pq_cleanse(&buf, sizeof buf);
++    pq_cleanse(&e, sizeof e);
++    pq_cleanse(&pkpv, sizeof pkpv);
++    pq_cleanse(&skpv, sizeof skpv);
+ }
+
+
+@@ -292,6 +297,12 @@ void PQCLEAN_MLKEM512_CLEAN_indcpa_enc(uint8_t c[KYBER_INDCPA_BYTES],
+     PQCLEAN_MLKEM512_CLEAN_poly_reduce(&v);
+
+     pack_ciphertext(c, &b, &v);
++    pq_cleanse(&sp, sizeof sp);
++    pq_cleanse(&ep, sizeof ep);
++    pq_cleanse(&b, sizeof b);
++    pq_cleanse(&v, sizeof v);
++    pq_cleanse(&k, sizeof k);
++    pq_cleanse(&epp, sizeof epp);
+ }
+
+ /*************************************************
+@@ -324,4 +335,6 @@ void PQCLEAN_MLKEM512_CLEAN_indcpa_dec(uint8_t m[KYBER_INDCPA_MSGBYTES],
+     PQCLEAN_MLKEM512_CLEAN_poly_reduce(&mp);
+
+     PQCLEAN_MLKEM512_CLEAN_poly_tomsg(m, &mp);
++    pq_cleanse(&skpv, sizeof skpv);
++    pq_cleanse(&mp, sizeof mp);
+ }
+diff --git a/src/pq/ml-kem-512/kem.c b/src/pq/ml-kem-512/kem.c
+index 3d3eae32889c4b01cedd661bca52f28be4b97218..e7c9fd49cf5145a549ef7b2bbfe89e9326645d32 100644
+--- a/src/pq/ml-kem-512/kem.c
++++ b/src/pq/ml-kem-512/kem.c
+@@ -1,7 +1,8 @@
++#include "../cleanse.h"
+ #include "indcpa.h"
+ #include "kem.h"
+ #include "params.h"
+-#include "randombytes.h"
++#include "../randombytes.h"
+ #include "symmetric.h"
+ #include "verify.h"
+ #include <stddef.h>
+@@ -51,6 +52,7 @@ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair(uint8_t *pk,
+     uint8_t coins[2 * KYBER_SYMBYTES];
+     randombytes(coins, 2 * KYBER_SYMBYTES);
+     PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair_derand(pk, sk, coins);
++    pq_cleanse(&coins, sizeof coins);
+     return 0;
+ }
+
+@@ -89,6 +91,8 @@ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc_derand(uint8_t *ct,
+     PQCLEAN_MLKEM512_CLEAN_indcpa_enc(ct, buf, pk, kr + KYBER_SYMBYTES);
+
+     memcpy(ss, kr, KYBER_SYMBYTES);
++    pq_cleanse(&buf, sizeof buf);
++    pq_cleanse(&kr, sizeof kr);
+     return 0;
+ }
+
+@@ -113,6 +117,7 @@ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(uint8_t *ct,
+     uint8_t coins[KYBER_SYMBYTES];
+     randombytes(coins, KYBER_SYMBYTES);
+     PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc_derand(ct, ss, pk, coins);
++    pq_cleanse(&coins, sizeof coins);
+     return 0;
+ }
+
+@@ -160,5 +165,8 @@ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_dec(uint8_t *ss,
+     /* Copy true key to return buffer if fail is false */
+     PQCLEAN_MLKEM512_CLEAN_cmov(ss, kr, KYBER_SYMBYTES, (uint8_t) (1 - fail));
+
++    pq_cleanse(&buf, sizeof buf);
++    pq_cleanse(&kr, sizeof kr);
++    pq_cleanse(&cmp, sizeof cmp);
+     return 0;
+ }
+diff --git a/src/pq/ml-kem-512/kem.h b/src/pq/ml-kem-512/kem.h
+index ed79efd15986a4ba56b2d28823b6074e5445532a..771cca189d0e915346eb79cf1b7d51aea2594e22 100644
+--- a/src/pq/ml-kem-512/kem.h
++++ b/src/pq/ml-kem-512/kem.h
+@@ -10,6 +10,10 @@
+
+ #define PQCLEAN_MLKEM512_CLEAN_CRYPTO_ALGNAME "ML-KEM-512"
+
++#ifdef __cplusplus
++extern "C" {
++#endif
++
+ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair_derand(uint8_t *pk, uint8_t *sk, const uint8_t *coins);
+
+ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair(uint8_t *pk, uint8_t *sk);
+@@ -20,4 +24,8 @@ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(uint8_t *ct, uint8_t *ss, const uint8_
+
+ int PQCLEAN_MLKEM512_CLEAN_crypto_kem_dec(uint8_t *ss, const uint8_t *ct, const uint8_t *sk);
+
++#ifdef __cplusplus
++} // extern "C"
++#endif
++
+ #endif
+diff --git a/src/pq/ml-kem-512/poly.c b/src/pq/ml-kem-512/poly.c
+index e179de8830df7ff1a00dbb9b03a9bf48967c7e7f..b38fafc7b9a054a69740e39e52682b0dd6fa442e 100644
+--- a/src/pq/ml-kem-512/poly.c
++++ b/src/pq/ml-kem-512/poly.c
+@@ -1,3 +1,4 @@
++#include "../cleanse.h"
+ #include "cbd.h"
+ #include "ntt.h"
+ #include "params.h"
+@@ -79,10 +80,10 @@ void PQCLEAN_MLKEM512_CLEAN_poly_tobytes(uint8_t r[KYBER_POLYBYTES], const poly
+
+     for (i = 0; i < KYBER_N / 2; i++) {
+         // map to positive standard representatives
+-        t0  = a->coeffs[2 * i];
+-        t0 += ((int16_t)t0 >> 15) & KYBER_Q;
+-        t1 = a->coeffs[2 * i + 1];
+-        t1 += ((int16_t)t1 >> 15) & KYBER_Q;
++        t0  = (uint16_t)a->coeffs[2 * i];
++        t0 = (uint16_t)(t0 + (((int16_t)t0 >> 15) & KYBER_Q));
++        t1 = (uint16_t)a->coeffs[2 * i + 1];
++        t1 = (uint16_t)(t1 + (((int16_t)t1 >> 15) & KYBER_Q));
+         r[3 * i + 0] = (uint8_t)(t0 >> 0);
+         r[3 * i + 1] = (uint8_t)((t0 >> 8) | (t1 << 4));
+         r[3 * i + 2] = (uint8_t)(t1 >> 4);
+@@ -141,7 +142,7 @@ void PQCLEAN_MLKEM512_CLEAN_poly_tomsg(uint8_t msg[KYBER_INDCPA_MSGBYTES], const
+     for (i = 0; i < KYBER_N / 8; i++) {
+         msg[i] = 0;
+         for (j = 0; j < 8; j++) {
+-            t  = a->coeffs[8 * i + j];
++            t  = (uint32_t)a->coeffs[8 * i + j];
+             // t += ((int16_t)t >> 15) & KYBER_Q;
+             // t  = (((t << 1) + KYBER_Q/2)/KYBER_Q) & 1;
+             t <<= 1;
+@@ -170,6 +171,7 @@ void PQCLEAN_MLKEM512_CLEAN_poly_getnoise_eta1(poly *r, const uint8_t seed[KYBER
+     uint8_t buf[KYBER_ETA1 * KYBER_N / 4];
+     prf(buf, sizeof(buf), seed, nonce);
+     PQCLEAN_MLKEM512_CLEAN_poly_cbd_eta1(r, buf);
++    pq_cleanse(&buf, sizeof buf);
+ }
+
+ /*************************************************
+@@ -188,6 +190,7 @@ void PQCLEAN_MLKEM512_CLEAN_poly_getnoise_eta2(poly *r, const uint8_t seed[KYBER
+     uint8_t buf[KYBER_ETA2 * KYBER_N / 4];
+     prf(buf, sizeof(buf), seed, nonce);
+     PQCLEAN_MLKEM512_CLEAN_poly_cbd_eta2(r, buf);
++    pq_cleanse(&buf, sizeof buf);
+ }
+
+
+diff --git a/src/pq/ml-kem-512/polyvec.c b/src/pq/ml-kem-512/polyvec.c
+index 5111056df2d5f7b917a1bd06a5931326ac13a582..a67b4f2aa71fae98f8fbae889fcdd11aef77b0dd 100644
+--- a/src/pq/ml-kem-512/polyvec.c
++++ b/src/pq/ml-kem-512/polyvec.c
+@@ -1,3 +1,4 @@
++#include "../cleanse.h"
+ #include "params.h"
+ #include "poly.h"
+ #include "polyvec.h"
+@@ -20,8 +21,8 @@ void PQCLEAN_MLKEM512_CLEAN_polyvec_compress(uint8_t r[KYBER_POLYVECCOMPRESSEDBY
+     for (i = 0; i < KYBER_K; i++) {
+         for (j = 0; j < KYBER_N / 4; j++) {
+             for (k = 0; k < 4; k++) {
+-                t[k]  = a->vec[i].coeffs[4 * j + k];
+-                t[k] += ((int16_t)t[k] >> 15) & KYBER_Q;
++                t[k]  = (uint16_t)a->vec[i].coeffs[4 * j + k];
++                t[k] = (uint16_t)(t[k] + (((int16_t)t[k] >> 15) & KYBER_Q));
+                 /*      t[k]  = ((((uint32_t)t[k] << 10) + KYBER_Q/2)/ KYBER_Q) & 0x3ff; */
+                 d0 = t[k];
+                 d0 <<= 10;
+@@ -153,6 +154,7 @@ void PQCLEAN_MLKEM512_CLEAN_polyvec_basemul_acc_montgomery(poly *r, const polyve
+     }
+
+     PQCLEAN_MLKEM512_CLEAN_poly_reduce(r);
++    pq_cleanse(&t, sizeof t);
+ }
+
+ /*************************************************
+diff --git a/src/pq/ml-kem-512/reduce.c b/src/pq/ml-kem-512/reduce.c
+index c3bbc145eaccebb4c110525fb2772d92fe0cb973..532e4bee648ff1c4a9b782111fe91b0740dccf9d 100644
+--- a/src/pq/ml-kem-512/reduce.c
++++ b/src/pq/ml-kem-512/reduce.c
+@@ -16,7 +16,7 @@
+ int16_t PQCLEAN_MLKEM512_CLEAN_montgomery_reduce(int32_t a) {
+     int16_t t;
+
+-    t = (int16_t)a * QINV;
++    t = (int16_t)((int16_t)a * QINV);
+     t = (a - (int32_t)t * KYBER_Q) >> 16;
+     return t;
+ }
+diff --git a/src/pq/ml-kem-512/symmetric-shake.c b/src/pq/ml-kem-512/symmetric-shake.c
+index 5c788e406cf774b9b302f536147f1f5af3df1f92..6443be1d721946f861df6eff6617edd29632c9f5 100644
+--- a/src/pq/ml-kem-512/symmetric-shake.c
++++ b/src/pq/ml-kem-512/symmetric-shake.c
+@@ -1,3 +1,4 @@
++#include "../cleanse.h"
+ #include "fips202.h"
+ #include "params.h"
+ #include "symmetric.h"
+@@ -46,6 +47,7 @@ void PQCLEAN_MLKEM512_CLEAN_kyber_shake256_prf(uint8_t *out, size_t outlen, cons
+     extkey[KYBER_SYMBYTES] = nonce;
+
+     shake256(out, outlen, extkey, sizeof(extkey));
++    pq_cleanse(&extkey, sizeof extkey);
+ }
+
+ /*************************************************
+diff --git a/src/pq/ml-kem-512/verify.c b/src/pq/ml-kem-512/verify.c
+index b913890413191884db6dfd823e80f3c5418bf234..9f660d40c2271c8a91c489378165d490abdf1910 100644
+--- a/src/pq/ml-kem-512/verify.c
++++ b/src/pq/ml-kem-512/verify.c
+@@ -1,4 +1,4 @@
+-#include "compat.h"
++#include "../compat.h"
+ #include "verify.h"
+ #include <stddef.h>
+ #include <stdint.h>
+@@ -43,7 +43,7 @@ void PQCLEAN_MLKEM512_CLEAN_cmov(uint8_t *r, const uint8_t *x, size_t len, uint8
+
+     PQCLEAN_PREVENT_BRANCH_HACK(b);
+
+-    b = -b;
++    b = (uint8_t)-b;
+     for (i = 0; i < len; i++) {
+         r[i] ^= b & (r[i] ^ x[i]);
+     }
+@@ -62,6 +62,6 @@ void PQCLEAN_MLKEM512_CLEAN_cmov(uint8_t *r, const uint8_t *x, size_t len, uint8
+ *              uint8_t b:        Condition bit; has to be in {0,1}
+ **************************************************/
+ void PQCLEAN_MLKEM512_CLEAN_cmov_int16(int16_t *r, int16_t v, uint16_t b) {
+-    b = -b;
++    b = (uint16_t)-b;
+     *r ^= b & ((*r) ^ v);
+ }
