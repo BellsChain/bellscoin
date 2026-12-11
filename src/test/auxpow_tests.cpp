@@ -512,7 +512,7 @@ BOOST_FIXTURE_TEST_CASE(parent_coinbase_witness_serialization, BasicTestingSetup
 
     // Marker and flag (2), number of stack items (1), length of the item (1) and the item.
     const size_t witness_bytes{2 + 1 + 1 + witness_size};
-    const size_t stripped{GetSerializeSize(TX_NO_WITNESS(plain))};
+    const uint64_t stripped{GetSerializeSize(TX_NO_WITNESS(plain))};
     BOOST_CHECK_EQUAL(GetSerializeSize(TX_NO_WITNESS(header)), stripped);
     BOOST_CHECK_EQUAL(GetSerializeSize(TX_WITH_WITNESS(header)), stripped + witness_bytes);
 
