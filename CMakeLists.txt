@@ -364,6 +364,13 @@ if(WIN32)
   endif()
 endif()
 
+# Post-quantum signing needs more than the 128 KiB that musl gives a thread by
+# default. A default of 1 MiB is recorded in the ELF header, which musl reads;
+# glibc keeps its own thread defaults.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  try_append_linker_flag("-Wl,-z,stack-size=1048576" TARGET core_interface)
+endif()
+
 # Use 64-bit off_t on 32-bit Linux.
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SIZEOF_VOID_P EQUAL 4)
   # Ensure 64-bit offsets are used for filesystem accesses for 32-bit compilation.
