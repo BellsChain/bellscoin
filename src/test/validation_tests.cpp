@@ -22,8 +22,13 @@
 
 #include <test/util/setup_common.h>
 
+// Boost.Random is not among the Boost libraries of the depends build. The
+// comparison that needs it runs where the Boost of the system is used.
+#if __has_include(<boost/random/mersenne_twister.hpp>) && __has_include(<boost/random/uniform_int.hpp>)
+#define HAVE_BOOST_RANDOM
 #include <boost/random/mersenne_twister.hpp>
 #include <boost/random/uniform_int.hpp>
+#endif
 
 #include <boost/test/unit_test.hpp>
 
@@ -95,6 +100,8 @@ BOOST_AUTO_TEST_CASE(subsidy_limit_test)
 
 // Bells 3.x computes the draw with these two classes of Boost. GetBlockSubsidy
 // does not use them, and must give the same result at every height.
+// subsidy_limit_test above pins the same values without Boost.
+#ifdef HAVE_BOOST_RANDOM
 BOOST_AUTO_TEST_CASE(block_subsidy_matches_boost)
 {
     Consensus::Params consensus;
@@ -118,6 +125,7 @@ BOOST_AUTO_TEST_CASE(block_subsidy_matches_boost)
         }
     }
 }
+#endif // HAVE_BOOST_RANDOM
 
 BOOST_AUTO_TEST_CASE(signet_parse_tests)
 {
