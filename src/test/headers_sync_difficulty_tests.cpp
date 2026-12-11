@@ -63,7 +63,7 @@ struct TestChain {
             header.nVersion = 1;
             header.hashPrevBlock = hashes.back();
             header.hashMerkleRoot = uint256{static_cast<uint8_t>(height % 251)};
-            header.nTime = index.back()->nTime + Spacing(height);
+            header.nTime = static_cast<uint32_t>(int64_t{index.back()->nTime} + Spacing(height));
             header.nBits = GetNextWorkRequired(index.back().get(), &header, params);
             Add(header);
             headers.push_back(header);
