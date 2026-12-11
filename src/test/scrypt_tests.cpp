@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <span>
 #include <string>
 #include <thread>
@@ -80,9 +81,11 @@ BOOST_AUTO_TEST_CASE(scrypt_implementations_agree)
             input.fill(0xff);
         } else if (round > 1) {
             for (auto& byte : input) {
-                state ^= state << 13;
+                // The bits that a shift would push out are cleared first: the
+                // integer sanitizer reports a left shift that loses bits.
+                state ^= (state & (std::numeric_limits<uint64_t>::max() >> 13)) << 13;
                 state ^= state >> 7;
-                state ^= state << 17;
+                state ^= (state & (std::numeric_limits<uint64_t>::max() >> 17)) << 17;
                 byte = static_cast<unsigned char>(state >> 32);
             }
         }
