@@ -31,7 +31,7 @@
       ]
     },
     "tests": {
-      "description": "Build test_bitcoin.exe executable",
+      "description": "Build test_bells.exe executable",
       "dependencies": [
         "boost-test"
       ]

@@ -7,6 +7,9 @@ include_guard(GLOBAL)
 # Add a fusion manifest to Windows executables.
 # See: https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests
 function(add_windows_application_manifest target)
+  # Bells: the identity has the name of the installed program, not of the target
+  # (see the end of the top-level CMakeLists.txt).
+  string(REPLACE "bitcoin" "bells" program "${target}")
   configure_file(${PROJECT_SOURCE_DIR}/cmake/windows-app.manifest.in ${target}.manifest USE_SOURCE_PERMISSIONS)
   if(MSVC)
     target_sources(${target} PRIVATE ${target}.manifest)
