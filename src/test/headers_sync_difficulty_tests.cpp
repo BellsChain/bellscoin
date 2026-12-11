@@ -145,7 +145,7 @@ HeadersSyncState::ProcessingResult Feed(HeadersSyncState& hss, std::span<const C
 //! A copy of the header with a target that differs in the last place.
 CBlockHeader WithOtherTarget(CBlockHeader header, int change)
 {
-    header.nBits += change;
+    header.nBits = static_cast<uint32_t>(int64_t{header.nBits} + change);
     return header;
 }
 
