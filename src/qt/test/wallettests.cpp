@@ -1172,6 +1172,76 @@ void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
     QObject::disconnect(second_answer);
 }
 
+//! Bells: a wallet file that has a post-quantum public key which is not the key of its seed. The dialog
+//! that unlocks the wallet and the dialog that changes its passphrase say so; the wallet stays locked.
+void TestQuantumWrongKey(interfaces::Node& node, TestChain100Setup& test)
+{
+    const std::shared_ptr<CWallet> made = SetupDescriptorsWallet(node, test);
+    QVERIFY(made->EncryptWallet("passphrase"));
+    // A copy of its file with the first change key in the place of the first receiving key
+    auto database{wallet::DuplicateMockDatabase(made->GetDatabase())};
+    {
+        LOCK(made->cs_wallet);
+        auto* receive{dynamic_cast<DescriptorScriptPubKeyMan*>(made->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false))};
+        auto* change{dynamic_cast<DescriptorScriptPubKeyMan*>(made->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/true))};
+        QVERIFY(receive && change);
+        LOCK2(receive->cs_desc_man, change->cs_desc_man);
+        const auto receive_keys{receive->GetWalletDescriptor().cache.GetCachedDerivedQuantumPubKeys()};
+        const auto change_keys{change->GetWalletDescriptor().cache.GetCachedDerivedQuantumPubKeys()};
+        QCOMPARE(receive_keys.size(), size_t{1});
+        QCOMPARE(change_keys.size(), size_t{1});
+        QVERIFY(wallet::WalletBatch(*database).WriteDescriptorQuantumPubKeyCache(change_keys.begin()->second.at(0), receive->GetID(), receive_keys.begin()->first, 0));
+    }
+    bilingual_str load_error;
+    std::vector<bilingual_str> load_warnings;
+    std::shared_ptr<CWallet> wallet{CWallet::LoadExisting(*Assert(node.context()->wallet_loader->context()), "", std::move(database), load_error, load_warnings)};
+    QVERIFY2(wallet, load_error.original.c_str());
+    {
+        std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+        MiniGUI mini_gui(node, platformStyle.get());
+        mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+        WalletModel& walletModel = *mini_gui.walletModel;
+        QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+
+        const QString no_box{"no message box"};
+        const QString wrong_key{"Error unlocking wallet: post-quantum keys kept in the wallet file are not the keys of its seed. Your wallet file may be corrupt."};
+        // Fills in a dialog and confirms it. message: the text of the message box that it showed, if any.
+        const auto confirm{[&](AskPassphraseDialog::Mode mode, const QString& passphrase, QString& message) {
+            message = no_box;
+            AskPassphraseDialog dialog(mode, nullptr);
+            dialog.setModel(&walletModel);
+            dialog.findChild<QLineEdit*>("passEdit1")->setText(passphrase);
+            if (mode == AskPassphraseDialog::ChangePass) {
+                dialog.findChild<QLineEdit*>("passEdit2")->setText("a new passphrase");
+                dialog.findChild<QLineEdit*>("passEdit3")->setText("a new passphrase");
+            }
+            ConfirmMessage(&message, 0ms);
+            dialog.accept();
+            QApplication::processEvents(); // without a message box the timer is still to run
+            return dialog.result();
+        }};
+
+        QString message;
+        for (int i{0}; i < 2; ++i) {
+            QCOMPARE(confirm(AskPassphraseDialog::Unlock, "passphrase", message), int{QDialog::Rejected});
+            QCOMPARE(message, wrong_key);
+            QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+        }
+        QCOMPARE(confirm(AskPassphraseDialog::Unlock, "another passphrase", message), int{QDialog::Rejected});
+        QCOMPARE(message, QString("Error: The wallet passphrase entered was incorrect."));
+        // The change of the passphrase unlocks the wallet first: the same answer, and the passphrase is as it was
+        QCOMPARE(confirm(AskPassphraseDialog::ChangePass, "passphrase", message), int{QDialog::Rejected});
+        QCOMPARE(message, wrong_key);
+        QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
+        QCOMPARE(confirm(AskPassphraseDialog::Unlock, "a new passphrase", message), int{QDialog::Rejected});
+        QCOMPARE(message, QString("Error: The wallet passphrase entered was incorrect."));
+        // The receive dialog gives no address of the descriptor that has the wrong key
+        QVERIFY(!wallet->GetNewDestination(OutputType::QUANTUM, ""));
+        QVERIFY(wallet->GetNewDestination(OutputType::BECH32, ""));
+    }
+    wallet::TestUnloadWallet(std::move(wallet));
+}
+
 void TestGUI(interfaces::Node& node)
 {
     // Set up wallet and chain with 105 blocks (5 mature blocks for spending).
@@ -1202,6 +1272,9 @@ void TestGUI(interfaces::Node& node)
 
     // Bells: keys of another scheme are being made when the wallet is closed
     TestQuantumKeysAtClose(node, test);
+
+    // Bells: a wallet file with a post-quantum public key that is not the key of its seed
+    TestQuantumWrongKey(node, test);
 
     // Bells: the progress of a wallet that is created
     TestCreateWalletProgress(node);

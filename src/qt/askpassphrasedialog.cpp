@@ -196,12 +196,18 @@ void AskPassphraseDialog::accept()
     case ChangePass:
         if(newpass1 == newpass2)
         {
-            if (auto changed{model->changePassphrase(oldpass, newpass1)}) {
-                QMessageBox::information(this, tr("Wallet encrypted"),
-                                     tr("Wallet passphrase was successfully changed."));
-                QDialog::accept(); // Success
-            } else {
-                QMessageBox::critical(this, tr("Passphrase change failed"), QString::fromStdString(changed.error().message.translated));
+            // Bells: the change unlocks the wallet first, and an unlock can throw as in the
+            // case above (keys of the wallet file that are not the keys of its seed).
+            try {
+                if (auto changed{model->changePassphrase(oldpass, newpass1)}) {
+                    QMessageBox::information(this, tr("Wallet encrypted"),
+                                         tr("Wallet passphrase was successfully changed."));
+                    QDialog::accept(); // Success
+                } else {
+                    QMessageBox::critical(this, tr("Passphrase change failed"), QString::fromStdString(changed.error().message.translated));
+                }
+            } catch (const std::runtime_error& e) {
+                QMessageBox::critical(this, tr("Passphrase change failed"), e.what());
             }
         }
         else
