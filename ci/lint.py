@@ -5,10 +5,13 @@
 
 import os
 import shlex
+import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+import docker_resources
 
 
 def run(cmd, **kwargs):
@@ -36,9 +39,29 @@ def get_worktree_mounts(repo_root):
 
 
 def main():
+    # The image and the container are private to this invocation, so that
+    # several jobs can share one Docker daemon, and they are removed however
+    # this script ends.
+    docker_name = docker_resources.init("linter")
+
+    def on_signal(signum, _frame):
+        sys.exit(128 + signum)
+
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+    try:
+        lint(docker_name)
+    finally:
+        # A second signal must not interrupt the cleanup.
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        docker_resources.cleanup(docker_name)
+
+
+def lint(docker_name):
     repo_root = Path(__file__).resolve().parent.parent
     is_ci = os.environ.get("GITHUB_ACTIONS") == "true"
-    container = "bitcoin-linter"
+    container = docker_resources.image_tag(docker_name)
 
     build_cmd = [
         "docker",
@@ -63,20 +86,58 @@ def main():
         elif os.environ.get("GITHUB_REPOSITORY") == "bitcoin/bitcoin":
             extra_env = ["--env", "LINT_CI_SANITY_CHECK_COMMIT_SIG=1"]
 
-    run(
+    # The Docker daemon may not see the files of this job, for example when
+    # the job itself runs in a container that only has the socket of the
+    # daemon. Then the repository is copied into the container.
+    can_mount = run(
         [
             "docker",
             "run",
             "--rm",
+            f"--name={docker_resources.bind_check_name(docker_name)}",
+            f"--volume={repo_root}:/ci-bind-check:ro",
+            container,
+            "test",
+            "-e",
+            "/ci-bind-check/ci/lint/06_script.sh",
+        ],
+        check=False,
+    ).returncode == 0
+
+    if can_mount:
+        run(
+            [
+                "docker",
+                "run",
+                "--rm",
+                f"--name={docker_name}",
+                *extra_env,
+                f"--volume={repo_root}:/bitcoin",
+                *get_worktree_mounts(repo_root),
+                *([] if is_ci else ["-it"]),
+                container,
+                "./ci/lint/06_script.sh",
+                *sys.argv[1:],
+            ]
+        )
+        return
+
+    print("Docker daemon cannot bind-mount the repository; copying it into the linter container instead")
+    run(
+        [
+            "docker",
+            "create",
+            f"--name={docker_name}",
             *extra_env,
-            f"--volume={repo_root}:/bitcoin",
-            *get_worktree_mounts(repo_root),
-            *([] if is_ci else ["-it"]),
             container,
             "./ci/lint/06_script.sh",
             *sys.argv[1:],
         ]
     )
+    run(["docker", "cp", f"{repo_root}/.", f"{docker_name}:/bitcoin/"])
+    exit_code = run(["docker", "start", "--attach", docker_name], check=False).returncode
+    if exit_code != 0:
+        sys.exit(exit_code)
 
 
 if __name__ == "__main__":

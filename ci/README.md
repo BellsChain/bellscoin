@@ -74,6 +74,47 @@ In order to avoid rebuilding all dependencies for each build, the binaries are
 cached and reused when possible. Changes in the dependency-generator will
 trigger cache-invalidation and rebuilds as necessary.
 
+## Running on a shared Docker host
+
+The CI can run on a host whose Docker daemon also serves other jobs and other
+projects, including jobs that themselves run in a container and only reach the
+daemon through its socket.
+
+Each invocation of `ci/test_run_all.sh` and of `ci/lint.py` creates its image,
+its containers and its network under a name of its own. The name is made of
+`bells-ci`, the configuration, the workflow run, the attempt and a random
+suffix. The script removes exactly these when it ends, also after a failure or
+a cancellation, and removes the image by its tag with
+`docker image rm --no-prune`. A workflow can choose the name in advance and
+repeat the cleanup in a step that always runs:
+
+```
+python3 ci/docker_resources.py init >> "$GITHUB_ENV"   # needs CONTAINER_NAME
+python3 ci/docker_resources.py cleanup                 # needs CI_DOCKER_NAME
+```
+
+The caches live in Docker volumes named `bells_<CONTAINER_NAME>_ccache`,
+`_depends`, `_depends_sources` and `_previous_releases`. They are shared by
+all runs of one configuration and are never removed by the CI. Nothing limits
+the size of the two `depends` volumes; the host's administrator has to watch
+them.
+
+Do not prune images from a job. A prune, even one filtered by label, can remove
+what another job on the same daemon is importing at that moment (Moby issue
+[53321](https://github.com/moby/moby/issues/53321)). A host crash or a killed
+runner can leave an image, a container or a network behind; all of them start
+with `bells-ci-`. `RESTART_CI_DOCKER_BEFORE_RUN` removes every container of the
+host and must not be set on a shared host.
+
+If the Docker daemon cannot mount the source folder of the job, the script
+copies the source into the container instead and uses the cache volumes even
+when `DANGER_CI_ON_HOST_FOLDERS` asks for folders of the host. In that mode the
+build folder stays in the container; set `CI_COPY_BUILD_RESULT_BACK=1` to have
+it copied to `BASE_BUILD_DIR` afterwards.
+
+Each configuration has a network with a subnet of its own. If that subnet is
+in use, the script takes another free one.
+
 ## Configuring a repository for CI
 
 ### Primary repository
