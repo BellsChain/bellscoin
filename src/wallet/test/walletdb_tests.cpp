@@ -99,6 +99,24 @@ BOOST_AUTO_TEST_CASE(walletdb_txn_listeners)
     BOOST_CHECK(!has_name());
     heard.clear();
 
+    // An abort that fails: the listeners hear nothing from it. They hear of the end of the
+    // transaction when the batch goes away, and the database drops the changes then.
+    {
+        WalletBatch batch(database);
+        BOOST_REQUIRE(batch.TxnBegin());
+        batch.RegisterTxnListener(listener("a"));
+        batch.RegisterTxnListener(listener("b"));
+        BOOST_REQUIRE(batch.WriteName("address", "name"));
+        database.FailNextAbort();
+        BOOST_CHECK(!batch.TxnAbort());
+        BOOST_CHECK(heard.empty());
+        database.FailNextAbort();
+    }
+    BOOST_CHECK(!database.HasPendingFailure());
+    BOOST_CHECK(heard == (Heard{"abort b", "abort a"}));
+    BOOST_CHECK(!has_name());
+    heard.clear();
+
     // The database is free for the next transaction, and that one is written
     {
         WalletBatch batch(database);

@@ -88,6 +88,8 @@ public:
     }
     void FailNextErase(std::string record_type) { m_fail_erase = {std::move(record_type)}; }
     void FailNextCommit(size_t skip_count = 0) { m_fail_commit = skip_count; }
+    //! Bells: the next abort says that it failed and leaves the transaction open
+    void FailNextAbort() { m_fail_abort = true; }
     //! Bells: unlike the database it derives from, this one writes its copies; the next one fails.
     void FailNextBackup() { m_fail_backup = true; }
     bool Backup(const std::string& dest) const override
@@ -99,7 +101,7 @@ public:
         return SQLiteDatabase::Backup(dest);
     }
     //! Whether a failure that was asked for has not happened yet
-    bool HasPendingFailure() const { return m_fail_write || m_fail_erase || m_fail_commit || m_fail_backup; }
+    bool HasPendingFailure() const { return m_fail_write || m_fail_erase || m_fail_commit || m_fail_backup || m_fail_abort; }
 
     std::optional<SerializeData> GetRecordValue(const std::string& record_type)
     {
@@ -153,6 +155,14 @@ private:
             }
             return SQLiteBatch::TxnCommit();
         }
+        bool TxnAbort() override
+        {
+            if (m_owner.m_fail_abort) {
+                m_owner.m_fail_abort = false;
+                return false;
+            }
+            return SQLiteBatch::TxnAbort();
+        }
 
         bool WriteKey(DataStream&& key, DataStream&& value, bool overwrite = true) override
         {
@@ -172,6 +182,7 @@ private:
     std::optional<Failure> m_fail_write;
     std::optional<Failure> m_fail_erase;
     std::optional<size_t> m_fail_commit;
+    bool m_fail_abort{false};
 };
 
 std::unique_ptr<WalletDatabase> CreateMockableWalletDatabase();
