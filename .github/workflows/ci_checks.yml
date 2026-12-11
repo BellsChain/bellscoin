@@ -7,14 +7,6 @@ on:
         description: 'Commit SHA for checks (default: latest in branch)'
         required: false
         default: ''
-  pull_request:
-    branches:
-      - main
-      - dev
-  push:
-    branches:
-      - main
-      - dev
 
 jobs:
   semgrep-ci:
