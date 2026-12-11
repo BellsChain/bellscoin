@@ -208,6 +208,11 @@ BOOST_FIXTURE_TEST_CASE(set_quantum_schemes_write_failure, QuantumEncryptionFail
         BOOST_REQUIRE(!refused);
         BOOST_CHECK_EQUAL(util::ErrorString(refused).original, "A signature scheme is chosen for the post-quantum address types only");
         BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+        // The same for a scheme that is not known
+        const auto unknown{wallet->SetActiveQuantumSchemes({{OutputType::QUANTUM, pq::kSchemePrefixMLDSA87}, {OutputType::QUANTUM_HYBRID, uint8_t{0xff}}})};
+        BOOST_REQUIRE(!unknown);
+        BOOST_CHECK_EQUAL(util::ErrorString(unknown).original, "The signature scheme is not known");
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
     }
     BOOST_CHECK(schemes_of(*wallet) == before);
 
@@ -220,6 +225,21 @@ BOOST_FIXTURE_TEST_CASE(set_quantum_schemes_write_failure, QuantumEncryptionFail
     const auto again{set()};
     BOOST_REQUIRE(again);
     BOOST_CHECK(!*again);
+
+    // An address type that the wallet has no descriptor in use for: refused, and none is set
+    // for the type that it has
+    {
+        LOCK(wallet->cs_wallet);
+        for (const bool internal : {false, true}) {
+            wallet->DeactivateScriptPubKeyMan(Assert(wallet->GetScriptPubKeyMan(OutputType::QUANTUM_HYBRID, internal))->GetID(), OutputType::QUANTUM_HYBRID, internal);
+        }
+        const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+        const auto refused{wallet->SetActiveQuantumSchemes({{OutputType::QUANTUM, pq::kSchemePrefixMLDSA87}, {OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA87}})};
+        BOOST_REQUIRE(!refused);
+        BOOST_CHECK_EQUAL(util::ErrorString(refused).original, strprintf("Error: No %s addresses available.", FormatOutputType(OutputType::QUANTUM_HYBRID)));
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+    }
+    BOOST_CHECK((schemes_of(*wallet) == Schemes{pq::kSchemePrefixFalcon512, pq::kSchemePrefixFalcon512, std::nullopt, std::nullopt}));
 }
 
 BOOST_FIXTURE_TEST_CASE(encrypt_wallet_master_key_write_failure, EncryptionFailureSetup)
