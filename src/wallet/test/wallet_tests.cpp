@@ -223,13 +223,27 @@ BOOST_FIXTURE_TEST_CASE(refill_failure_changes_nothing, QuantumEncryptionFailure
 
         // What the refill makes, taken from a wallet of a copy of the file
         std::set<CScript> to_come;
+        std::vector<CPubKey> pubkeys_to_come;
         {
             auto twin{TestLoadWallet(DuplicateMockDatabase(*fail_db), context)};
             BOOST_REQUIRE(refill(*twin));
             const DescriptorState made{StateOf(*twin, type)};
-            TestUnloadWallet(std::move(twin));
             std::set_difference(made.scripts.begin(), made.scripts.end(), before.scripts.begin(), before.scripts.end(), std::inserter(to_come, to_come.end()));
             BOOST_REQUIRE_EQUAL(to_come.size(), 4U); // the pool of the fixture has one item
+            if (type == OutputType::BECH32) {
+                LOCK(twin->cs_wallet);
+                for (const CScript& script : to_come) {
+                    CTxDestination dest;
+                    BOOST_REQUIRE(ExtractDestination(script, dest));
+                    const auto* keyhash{std::get_if<WitnessV0KeyHash>(&dest)};
+                    BOOST_REQUIRE(keyhash);
+                    CPubKey pubkey;
+                    BOOST_REQUIRE(Assert(ReceiveDescriptor(*twin, type).GetSolvingProvider(script))->GetPubKey(ToKeyID(*keyhash), pubkey));
+                    BOOST_REQUIRE(ReceiveDescriptor(*twin, type).GetSigningProvider(pubkey));
+                    pubkeys_to_come.push_back(pubkey);
+                }
+            }
+            TestUnloadWallet(std::move(twin));
         }
 
         // A write that fails, and a commit that fails. The first, the third and the last of the
@@ -252,6 +266,8 @@ BOOST_FIXTURE_TEST_CASE(refill_failure_changes_nothing, QuantumEncryptionFailure
             // The wallet did not hear of scripts that its file does not have
             LOCK(wallet->cs_wallet);
             for (const CScript& script : to_come) BOOST_CHECK(!wallet->IsMine(script));
+            // and the descriptor does not sign for public keys of items that it does not have
+            for (const CPubKey& pubkey : pubkeys_to_come) BOOST_CHECK(!ReceiveDescriptor(*wallet, type).GetSigningProvider(pubkey));
         }
 
         // The pool that is there still gives its address, and the next refill is complete
@@ -264,7 +280,66 @@ BOOST_FIXTURE_TEST_CASE(refill_failure_changes_nothing, QuantumEncryptionFailure
         BOOST_CHECK(std::includes(after.scripts.begin(), after.scripts.end(), to_come.begin(), to_come.end()));
         BOOST_CHECK_EQUAL(after.known_to_wallet, after.scripts.size());
         BOOST_CHECK(StateInFile(*fail_db, context, type) == after);
+        LOCK(wallet->cs_wallet);
+        for (const CPubKey& pubkey : pubkeys_to_come) BOOST_CHECK(ReceiveDescriptor(*wallet, type).GetSigningProvider(pubkey));
     }
+}
+
+namespace {
+//! A descriptor object whose refill can be called as code of the wallet calls it
+struct OpenDescriptorManager : DescriptorScriptPubKeyMan {
+    OpenDescriptorManager(WalletStorage& storage, WalletDescriptor& descriptor, int64_t keypool_size) : DescriptorScriptPubKeyMan(storage, descriptor, keypool_size) {}
+    using DescriptorScriptPubKeyMan::TopUpWithDB;
+};
+} // namespace
+
+//! Bells: a refill that is called with a batch that has no transaction is written whole all the same
+BOOST_FIXTURE_TEST_CASE(refill_without_a_transaction, QuantumEncryptionFailureSetup)
+{
+    CExtKey extkey;
+    extkey.SetSeed(std::array<std::byte, 32>{});
+    FlatSigningProvider none;
+    std::string error;
+    auto parsed{Parse("wpkh(" + EncodeExtPubKey(extkey.Neuter()) + "/0/*)", none, error, /*require_checksum=*/false)};
+    BOOST_REQUIRE_MESSAGE(parsed.size() == 1, error);
+    const std::shared_ptr<Descriptor> desc{std::move(parsed.at(0))};
+
+    auto database{std::make_unique<FaultInjectingDatabase>()};
+    FaultInjectingDatabase& db{*database};
+    CWallet keystore(m_node.chain.get(), "", std::move(database));
+    keystore.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+    const size_t records{CountRecords(db)};
+    WalletDescriptor w_desc(desc, /*creation_time=*/1, /*range_start=*/0, /*range_end=*/0, /*next_index=*/0);
+    OpenDescriptorManager spkm(keystore, w_desc, /*keypool_size=*/3);
+    LOCK(keystore.cs_wallet);
+    const auto end{[&] { return WITH_LOCK(spkm.cs_desc_man, return spkm.GetWalletDescriptor().GetEnd()); }};
+
+    for (const auto& [fail, reason] : std::vector<std::pair<std::function<void()>, std::string>>{
+             {[&] { db.FailNextWrite(DBKeys::WALLETDESCRIPTOR); }, "TopUpWithDB: writing descriptor failed"},
+             {[&] { db.FailNextCommit(); }, "TopUpWithDB: the refill could not be committed to the wallet file"},
+         }) {
+        fail();
+        WalletBatch batch(keystore.GetDatabase());
+        BOOST_CHECK_EXCEPTION(spkm.TopUpWithDB(batch), std::runtime_error, HasReason{reason});
+        BOOST_CHECK(!db.HasPendingFailure());
+        BOOST_CHECK(!batch.HasActiveTxn());
+        BOOST_CHECK(spkm.GetScriptPubKeys().empty());
+        BOOST_CHECK_EQUAL(end(), 0);
+        BOOST_CHECK_EQUAL(CountRecords(db), records);
+    }
+    {
+        WalletBatch batch(keystore.GetDatabase());
+        BOOST_CHECK(spkm.TopUpWithDB(batch));
+        BOOST_CHECK(!batch.HasActiveTxn());
+    }
+    const auto scripts{spkm.GetScriptPubKeys()};
+    BOOST_CHECK_EQUAL(scripts.size(), 3U);
+    BOOST_CHECK_EQUAL(end(), 3);
+    BOOST_CHECK(db.HasRecordType(DBKeys::WALLETDESCRIPTOR));
+    // The wallet was told of the scripts. The object is not one of the wallet, so it forgets them here.
+    for (const CScript& script : scripts) BOOST_CHECK(keystore.IsMine(script));
+    keystore.TopUpAbortCallback({scripts.begin(), scripts.end()}, &spkm);
+    for (const CScript& script : scripts) BOOST_CHECK(!keystore.IsMine(script));
 }
 
 //! Bells: an address that is given back counts as given back only when the wallet file says so
@@ -304,6 +379,22 @@ BOOST_FIXTURE_TEST_CASE(return_address_write_failure, QuantumEncryptionFailureSe
         }
         BOOST_CHECK_EQUAL(StateOf(*wallet, type).next, index + 1);
         BOOST_CHECK_EQUAL(StateInFile(*fail_db, context, type).next, index + 1);
+        // An address that is not the last one given is not given back, written or not
+        {
+            LOCK(wallet->cs_wallet);
+            DescriptorScriptPubKeyMan& spkm{ReceiveDescriptor(*wallet, type)};
+            int64_t earlier{-1}, later{-1};
+            const auto one{spkm.GetReservedDestination(type, /*internal=*/false, earlier)};
+            const auto two{spkm.GetReservedDestination(type, /*internal=*/false, later)};
+            BOOST_REQUIRE(one && two);
+            BOOST_REQUIRE_EQUAL(later, earlier + 1);
+            fail_db->FailNextWrite(DBKeys::WALLETDESCRIPTOR);
+            spkm.ReturnDestination(earlier, /*internal=*/false, *one);
+            BOOST_CHECK(!fail_db->HasPendingFailure());
+            spkm.ReturnDestination(earlier, /*internal=*/false, *one);
+        }
+        BOOST_CHECK_EQUAL(StateOf(*wallet, type).next, index + 3);
+        BOOST_CHECK_EQUAL(StateInFile(*fail_db, context, type).next, index + 3);
     }
 }
 
@@ -369,6 +460,94 @@ BOOST_FIXTURE_TEST_CASE(update_descriptor_failure_changes_nothing, QuantumEncryp
         BOOST_CHECK_EQUAL(after.known_to_wallet, after.scripts.size());
         BOOST_CHECK(StateInFile(*fail_db, context, type) == after);
     }
+}
+
+//! Bells: a descriptor that the wallet watches is given again with its private key or its seed.
+//! When a later write of the update fails, the key or the seed is not kept in memory either.
+BOOST_FIXTURE_TEST_CASE(update_descriptor_failure_forgets_new_keys, QuantumEncryptionFailureSetup)
+{
+    const std::vector<std::pair<std::function<void(FaultInjectingDatabase&)>, std::string>> failures{
+        {[](FaultInjectingDatabase& db) { db.FailNextWrite(DBKeys::WALLETDESCRIPTOR); }, "TopUpWithDB: writing descriptor failed"},
+        {[](FaultInjectingDatabase& db) { db.FailNextCommit(); }, "UpdateWalletDescriptor: the update could not be committed to the wallet file"},
+    };
+    // A private key, in a wallet that is not encrypted and in one that is
+    for (const bool encrypted : {false, true}) {
+        RecreateWallet(WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET);
+        const CKey key{GenerateRandomKey()};
+        auto* spkm{CreateDescriptor(*wallet, strprintf("combo(%s)", HexStr(key.GetPubKey())), /*success=*/true)};
+        WalletDescriptor descriptor{WITH_LOCK(spkm->cs_desc_man, return spkm->GetWalletDescriptor())};
+        FlatSigningProvider provider;
+        provider.keys.emplace(key.GetPubKey().GetID(), key);
+        if (encrypted) {
+            BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+            BOOST_REQUIRE(wallet->Unlock("passphrase"));
+        }
+        const std::string record_type{encrypted ? DBKeys::WALLETDESCRIPTORCKEY : DBKeys::WALLETDESCRIPTORKEY};
+        const auto add_key{[&] { return WITH_LOCK(wallet->cs_wallet, return wallet->AddWalletDescriptor(descriptor, provider, /*label=*/"", /*internal=*/false)); }};
+        const auto has_key{[&] { return WITH_LOCK(wallet->cs_wallet, return wallet->GetKey(key.GetPubKey().GetID()).has_value()); }};
+        for (const auto& [fail, reason] : failures) {
+            fail(*fail_db);
+            BOOST_CHECK_EXCEPTION((void)add_key(), std::runtime_error, HasReason{reason});
+            BOOST_CHECK(!fail_db->HasPendingFailure());
+            BOOST_CHECK(!has_key());
+            BOOST_CHECK(!WITH_LOCK(spkm->cs_desc_man, return spkm->HasPrivKey(key.GetPubKey().GetID())));
+            BOOST_CHECK(!fail_db->HasRecordType(record_type));
+        }
+        BOOST_CHECK(add_key());
+        BOOST_CHECK(has_key());
+        BOOST_CHECK(fail_db->HasRecordType(record_type));
+    }
+
+    // A seed of post-quantum keys
+    RecreateWallet(WALLET_FLAG_DESCRIPTORS);
+    std::string with_seed, without_seed;
+    std::optional<WalletDescriptor> source;
+    {
+        LOCK(wallet->cs_wallet);
+        DescriptorScriptPubKeyMan& spkm{ReceiveDescriptor(*wallet, OutputType::QUANTUM)};
+        BOOST_REQUIRE(spkm.GetDescriptorString(with_seed, /*priv=*/true));
+        BOOST_REQUIRE(spkm.GetDescriptorString(without_seed, /*priv=*/false));
+        LOCK(spkm.cs_desc_man);
+        source.emplace(spkm.GetWalletDescriptor());
+    }
+    FlatSigningProvider seeds, none;
+    std::string error;
+    auto parsed_with{Parse(with_seed, seeds, error, /*require_checksum=*/true)};
+    BOOST_REQUIRE_MESSAGE(parsed_with.size() == 1, error);
+    auto parsed_without{Parse(without_seed, none, error, /*require_checksum=*/true)};
+    BOOST_REQUIRE_MESSAGE(parsed_without.size() == 1, error);
+    BOOST_REQUIRE_EQUAL(seeds.quantum_seeds.size(), 1U);
+    BOOST_REQUIRE(none.quantum_seeds.empty());
+    const std::shared_ptr<Descriptor> desc_with{std::move(parsed_with.at(0))}, desc_without{std::move(parsed_without.at(0))};
+
+    auto database{std::make_unique<FaultInjectingDatabase>()};
+    FaultInjectingDatabase& db{*database};
+    CWallet keystore(m_node.chain.get(), "", std::move(database));
+    keystore.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+    keystore.m_keypool_size = 1;
+    const auto add{[&](const std::shared_ptr<Descriptor>& desc, const FlatSigningProvider& provider) {
+        LOCK(keystore.cs_wallet);
+        WalletDescriptor w_desc(desc, /*creation_time=*/1, source->GetStart(), source->GetEnd(), source->GetNext());
+        w_desc.cache = source->cache;
+        return keystore.AddWalletDescriptor(w_desc, provider, "", /*internal=*/false);
+    }};
+    // The descriptor with its keys and without its seed, as a wallet that only watches has it
+    const auto watched{add(desc_without, none)};
+    BOOST_REQUIRE(watched);
+    DescriptorScriptPubKeyMan& spkm{watched->get()};
+    BOOST_REQUIRE(spkm.GetQuantumSeedIDs().empty());
+    BOOST_REQUIRE(!db.HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+    for (const auto& [fail, reason] : failures) {
+        fail(db);
+        BOOST_CHECK_EXCEPTION((void)add(desc_with, seeds), std::runtime_error, HasReason{reason});
+        BOOST_CHECK(!db.HasPendingFailure());
+        BOOST_CHECK(spkm.GetQuantumSeedIDs().empty());
+        BOOST_CHECK(!db.HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
+    }
+    BOOST_REQUIRE(add(desc_with, seeds));
+    BOOST_CHECK_EQUAL(WITH_LOCK(keystore.cs_wallet, return keystore.GetAllScriptPubKeyMans().size()), 1U);
+    BOOST_CHECK_EQUAL(spkm.GetQuantumSeedIDs().size(), 1U);
+    BOOST_CHECK(db.HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
 }
 
 //! Bells: a descriptor that is new to a wallet is written whole, with its seed and the keys that
