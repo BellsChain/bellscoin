@@ -287,7 +287,7 @@ BOOST_FIXTURE_TEST_CASE (check_auxpow, BasicTestingSetup)
   BOOST_CHECK (auxpow.check (hashAux, ourChainId, params));
   auxpow = builder.get (builder.parentBlock.vtx[1]);
   BOOST_CHECK (!auxpow.check (hashAux, ourChainId, params));
- 
+
   /* The parent chain can't have the same chain ID if its using auxpow.  */
   CAuxpowBuilder builder2(builder);
   builder2.parentBlock.SetChainId (100);
@@ -315,7 +315,7 @@ BOOST_FIXTURE_TEST_CASE (check_auxpow, BasicTestingSetup)
   tamperWith (builder2.parentBlock.hashMerkleRoot);
   BOOST_CHECK (!builder2.get ().check (hashAux, ourChainId, params));
 
-  /* Build a non-header legacy version and check that it should be rejected, no backwards compat auxpow unlike NMC, 
+  /* Build a non-header legacy version and check that it should be rejected, no backwards compat auxpow unlike NMC,
   because bridge smart contracts validates auxpow and doesn't have compat fallback, so Bellscoin consensus needs to enforce.  */
   builder2 = builder;
   index = CAuxPow::getExpectedIndex (nonce, ourChainId, height);

@@ -12,7 +12,7 @@ Bells Core [BEL]
 ## This branch contains Bells Core 4.0, in development. It is not released.
 
 ## What is Bells?
-Bells is a joke cryptocurrency referencing the "Bells" currency in Animal Crossing. Created by Billy Markus in 2013 right before Dogecoin and revived in 2023, it's Dogecoin's older brother. The shared "Nintondo" mention - a playful nod to Nintendo - in both genesis blocks underscores their sibling connection. 
+Bells is a joke cryptocurrency referencing the "Bells" currency in Animal Crossing. Created by Billy Markus in 2013 right before Dogecoin and revived in 2023, it's Dogecoin's older brother. The shared "Nintondo" mention - a playful nod to Nintendo - in both genesis blocks underscores their sibling connection.
 
 [Visit blockchain explorer](https://nintondo.io/bells/mainnet/explorer)
 

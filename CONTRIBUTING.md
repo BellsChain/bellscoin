@@ -1,7 +1,7 @@
 Contributing to Bells Core
 ============================
 
-The Bells Core project operates an open contributor model where anyone is 
+The Bells Core project operates an open contributor model where anyone is
 welcome to contribute towards development in the form of peer review, testing
 and patches. This document explains the practical process and guidelines for
 contributing.
@@ -246,7 +246,7 @@ workload on reviewing.
 "Decision Making" Process
 -------------------------
 
-The following applies to code changes to the Bells Core project, 
+The following applies to code changes to the Bells Core project,
 and is not to be confused with overall Bells Network Protocol consensus changes.
 
 Whether a pull request is merged into Bells Core rests with the project merge
@@ -329,8 +329,8 @@ mistakes could be very costly to the wider community. This includes refactoring
 of consensus-critical code.
 
 Where a patch set proposes to change the Bells consensus, it must have been
-discussed extensively, be accompanied by a widely discussed BIP and have a 
-generally widely perceived technical consensus of being a worthwhile change based on 
+discussed extensively, be accompanied by a widely discussed BIP and have a
+generally widely perceived technical consensus of being a worthwhile change based on
 the judgement of the maintainers.
 
 ### Finding Reviewers

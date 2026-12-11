@@ -66,7 +66,7 @@ def template_hash_for_outputs(outputs, nIn=0, nVin=1, vin_override=None):
         c.vin = [CTxIn()] * nVin
     c.vout = outputs
     return bip119_template_hash(c, nIn)
-    
+
 
 
 def random_p2sh():
@@ -201,7 +201,8 @@ class CheckTemplateVerifyTest(BitcoinTestFramework):
             self.nodes[0].getblock(b)["tx"][0]
             for b in self.generate(wallet, BLOCKS)[:-100]
         ]
-        get_coinbase = lambda: coinbase_txids.pop()
+        def get_coinbase():
+            return coinbase_txids.pop()
 
         self.log.info("Creating setup transactions")
 

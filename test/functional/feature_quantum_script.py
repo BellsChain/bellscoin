@@ -43,7 +43,6 @@ from test_framework.messages import (
 from test_framework.script import (
     CScript,
     OP_0,
-    OP_1,
     OP_2,
     OP_2DROP,
     OP_3,

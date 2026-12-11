@@ -41,6 +41,14 @@ EXPECTED_BOOST_INCLUDES = [
                            "boost/tuple/tuple.hpp",
                           ]
 
+# Bells: Boost headers that one file may include, and no other. Bells 3.x draws
+# the block subsidy of the first 518,400 blocks with these two classes; the
+# node does not use them, and one test compares its result with theirs.
+BOOST_INCLUDES_OF_ONE_FILE = {
+    "boost/random/mersenne_twister.hpp": "src/test/validation_tests.cpp",
+    "boost/random/uniform_int.hpp": "src/test/validation_tests.cpp",
+}
+
 
 def get_toplevel():
     return check_output(["git", "rev-parse", "--show-toplevel"], text=True).rstrip("\n")
@@ -95,7 +103,10 @@ def find_extra_boosts():
             raise e
 
     for boost in included_boosts:
-        filtered_included_boost_set.add(re.findall(r'(?<=\<).+?(?=\>)', boost)[0])
+        header = re.findall(r'(?<=\<).+?(?=\>)', boost)[0]
+        if BOOST_INCLUDES_OF_ONE_FILE.get(header) == boost.split(":", 1)[0]:
+            continue
+        filtered_included_boost_set.add(header)
 
     for expected_boost in EXPECTED_BOOST_INCLUDES:
         for boost in filtered_included_boost_set:
