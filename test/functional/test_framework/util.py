@@ -308,14 +308,14 @@ class Binaries:
     def _argv(self, command, bin_path, *, need_ipc=False, use_gui=False):
         """Return argv array that should be used to invoke the command.
 
-        It either uses the bitcoin wrapper executable (if BITCOIN_CMD, need_ipc,
+        It either uses the bells wrapper executable (if BELLS_CMD, need_ipc,
         or use_gui are set), or the direct binary path (bellsd, etc). When
         bin_dir is set (by tests calling binaries from previous releases) it
         always uses the direct path.
 
         The returned args include valgrind, except when bin_dir is set
-        (previous releases). Also, valgrind will only apply to the bitcoin
-        wrapper executable directly, not to the commands that `bitcoin` calls.
+        (previous releases). Also, valgrind will only apply to the bells
+        wrapper executable directly, not to the commands that `bells` calls.
         """
         if self.bin_dir is not None:
             return [os.path.join(self.bin_dir, os.path.basename(bin_path))]
@@ -352,9 +352,9 @@ def get_binary_paths(config):
             binary + config["environment"]["EXEEXT"],
         )
         setattr(paths, env_variable_name.lower(), os.getenv(env_variable_name, default=default_filename))
-    # BITCOIN_CMD environment variable can be specified to invoke bitcoin
+    # BELLS_CMD environment variable can be specified to invoke the bells
     # wrapper binary instead of other executables.
-    paths.bitcoin_cmd = shlex.split(os.getenv("BITCOIN_CMD", "")) or None
+    paths.bitcoin_cmd = shlex.split(os.getenv("BELLS_CMD", "")) or None
     return paths
 
 

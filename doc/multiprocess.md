@@ -26,7 +26,7 @@ HOST_PLATFORM="x86_64-pc-linux-gnu"
 cmake -B build --toolchain=depends/$HOST_PLATFORM/toolchain.cmake
 cmake --build build
 build/bin/bells -m node -regtest -printtoconsole -debug=ipc
-BITCOIN_CMD="bells -m" build/test/functional/test_runner.py
+BELLS_CMD="bells -m" build/test/functional/test_runner.py
 ```
 
 The `cmake` build will pick up settings and library locations from the depends directory, so there is no need to pass `-DENABLE_IPC=ON` as a separate flag when using the depends system (it's controlled by the `NO_IPC=1` option).
