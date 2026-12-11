@@ -131,7 +131,8 @@ CScript OutputScript(const CScript& script)
 
 /** A transaction with two inputs. Input 1 spends the PQ output of the script; input 0 spends something else. */
 struct Spend {
-    static constexpr unsigned int IN{1};
+    //! The input the tests sign. Not "IN": that is a macro of the Windows headers.
+    static constexpr unsigned int SPEND_INPUT{1};
     CScript script;
     CMutableTransaction tx;
     std::vector<CTxOut> spent;
@@ -166,11 +167,11 @@ struct Spend {
     {
         PrecomputedTransactionData txdata;
         txdata.Init(tx, std::vector<CTxOut>{spent}, /*force=*/true);
-        const MutableTransactionSignatureCreator creator{tx, IN, spent[IN].nValue, &txdata, SignOptions{.sighash_type = hash_type}};
-        SignatureData sigdata{DataFromTransaction(tx, IN, spent[IN], &txdata)};
-        const bool complete{ProduceSignature(provider, creator, spent[IN].scriptPubKey, sigdata)};
+        const MutableTransactionSignatureCreator creator{tx, SPEND_INPUT, spent[SPEND_INPUT].nValue, &txdata, SignOptions{.sighash_type = hash_type}};
+        SignatureData sigdata{DataFromTransaction(tx, SPEND_INPUT, spent[SPEND_INPUT], &txdata)};
+        const bool complete{ProduceSignature(provider, creator, spent[SPEND_INPUT].scriptPubKey, sigdata)};
         BOOST_CHECK_EQUAL(complete, sigdata.complete);
-        UpdateInput(tx.vin[IN], sigdata);
+        UpdateInput(tx.vin[SPEND_INPUT], sigdata);
         if (sigdata_out) *sigdata_out = sigdata;
         return complete;
     }
@@ -180,12 +181,12 @@ struct Spend {
     {
         std::map<int, bilingual_str> errors;
         SignTransaction(tx, &provider, coins, SignOptions{.sighash_type = hash_type}, errors);
-        const auto it{errors.find(IN)};
+        const auto it{errors.find(SPEND_INPUT)};
         if (error) *error = it == errors.end() ? "" : it->second.original;
         return it == errors.end();
     }
 
-    const std::vector<Bytes>& Witness() const { return tx.vin[IN].scriptWitness.stack; }
+    const std::vector<Bytes>& Witness() const { return tx.vin[SPEND_INPUT].scriptWitness.stack; }
 
     /** The PSBT of the transaction without signatures, with the spent outputs: what an updater hands to the signers. */
     PartiallySignedTransaction MakePSBT() const
@@ -203,7 +204,7 @@ struct Spend {
     /** The final witness of the PQ input of a PSBT passes the script check of a block. */
     ScriptError VerifyFinal(const PartiallySignedTransaction& psbt)
     {
-        tx.vin[IN].scriptWitness = psbt.inputs[IN].final_script_witness;
+        tx.vin[SPEND_INPUT].scriptWitness = psbt.inputs[SPEND_INPUT].final_script_witness;
         return Verify();
     }
 
@@ -214,8 +215,8 @@ struct Spend {
         txdata.Init(tx, std::vector<CTxOut>{spent});
         const CTransaction ctx{tx};
         ScriptError error{SCRIPT_ERR_UNKNOWN_ERROR};
-        const TransactionSignatureChecker checker{&ctx, IN, spent[IN].nValue, txdata, MissingDataBehavior::FAIL};
-        VerifyScript(ctx.vin[IN].scriptSig, spent[IN].scriptPubKey, &ctx.vin[IN].scriptWitness, STANDARD_SCRIPT_VERIFY_FLAGS, checker, &error);
+        const TransactionSignatureChecker checker{&ctx, SPEND_INPUT, spent[SPEND_INPUT].nValue, txdata, MissingDataBehavior::FAIL};
+        VerifyScript(ctx.vin[SPEND_INPUT].scriptSig, spent[SPEND_INPUT].scriptPubKey, &ctx.vin[SPEND_INPUT].scriptWitness, STANDARD_SCRIPT_VERIFY_FLAGS, checker, &error);
         return error;
     }
 };
@@ -225,13 +226,13 @@ util::Expected<void, common::PSBTError> SignPSBT(PartiallySignedTransaction& psb
 {
     const auto txdata{PrecomputePSBTData(psbt)};
     BOOST_REQUIRE(txdata);
-    return SignPSBTInput(provider, psbt, Spend::IN, &*txdata, {.sighash_type = hash_type, .finalize = finalize}, out);
+    return SignPSBTInput(provider, psbt, Spend::SPEND_INPUT, &*txdata, {.sighash_type = hash_type, .finalize = finalize}, out);
 }
 
 /** The finalizer: no key and no script of its own, as FinalizePSBT does it for each input. */
 bool FinalizeInput(PartiallySignedTransaction& psbt)
 {
-    return SignPSBT(psbt, DUMMY_SIGNING_PROVIDER, /*finalize=*/true, psbt.inputs[Spend::IN].sighash_type).has_value();
+    return SignPSBT(psbt, DUMMY_SIGNING_PROVIDER, /*finalize=*/true, psbt.inputs[Spend::SPEND_INPUT].sighash_type).has_value();
 }
 
 /** A PSBT after it was written and read. */
@@ -248,7 +249,7 @@ PartiallySignedTransaction RoundTrip(const PartiallySignedTransaction& psbt)
 std::map<Bytes, Bytes> QuantumSigs(const PartiallySignedTransaction& psbt)
 {
     std::map<Bytes, Bytes> sigs;
-    for (const PSBTProprietary& entry : psbt.inputs[Spend::IN].m_proprietary) {
+    for (const PSBTProprietary& entry : psbt.inputs[Spend::SPEND_INPUT].m_proprietary) {
         if (const auto sig{bells_psbt::DecodeQuantumSig(entry)}) sigs.emplace(sig->first, sig->second);
     }
     return sigs;
@@ -281,7 +282,7 @@ BOOST_AUTO_TEST_CASE(single_key_of_every_kind)
                 BOOST_CHECK(spend.Witness()[1] == script_bytes);
                 // Without a choice the hash type is ALL, and the byte is there.
                 BOOST_CHECK_EQUAL(spend.Witness()[0].back(), SIGHASH_ALL);
-                BOOST_CHECK(spend.tx.vin[Spend::IN].scriptSig.empty());
+                BOOST_CHECK(spend.tx.vin[Spend::SPEND_INPUT].scriptSig.empty());
                 CHECK_RESULT(spend.Verify(), SCRIPT_ERR_OK);
                 BOOST_CHECK(sigdata.witness);
                 BOOST_CHECK(sigdata.witness_script == script);
@@ -318,7 +319,7 @@ BOOST_AUTO_TEST_CASE(single_key_of_every_kind)
                 SignatureData sigdata;
                 BOOST_CHECK(!spend.Sign(spend.Provider({&key}, /*with_script=*/false), SIGHASH_DEFAULT, &sigdata));
                 BOOST_CHECK(spend.Witness().empty());
-                BOOST_CHECK(sigdata.missing_witness_script == uint256{std::span{spend.spent[Spend::IN].scriptPubKey}.subspan(2)});
+                BOOST_CHECK(sigdata.missing_witness_script == uint256{std::span{spend.spent[Spend::SPEND_INPUT].scriptPubKey}.subspan(2)});
             }
             {
                 // A key of the same kind that is not the key of the script does not sign.
@@ -350,10 +351,10 @@ BOOST_AUTO_TEST_CASE(needs_the_spent_outputs)
         const CScript script{SingleKeyScript(*key)};
         Spend spend{script};
         const FlatSigningProvider provider{spend.Provider({key})};
-        const CTxOut& out{spend.spent[Spend::IN]};
+        const CTxOut& out{spend.spent[Spend::SPEND_INPUT]};
         {
             // No precomputed data.
-            const MutableTransactionSignatureCreator creator{spend.tx, Spend::IN, out.nValue, SignOptions{}};
+            const MutableTransactionSignatureCreator creator{spend.tx, Spend::SPEND_INPUT, out.nValue, SignOptions{}};
             SignatureData sigdata;
             BOOST_CHECK(!ProduceSignature(provider, creator, out.scriptPubKey, sigdata));
             Bytes sig;
@@ -364,7 +365,7 @@ BOOST_AUTO_TEST_CASE(needs_the_spent_outputs)
             // Precomputed data without spent outputs.
             PrecomputedTransactionData txdata;
             txdata.Init(spend.tx, {}, /*force=*/true);
-            const MutableTransactionSignatureCreator creator{spend.tx, Spend::IN, out.nValue, &txdata, SignOptions{}};
+            const MutableTransactionSignatureCreator creator{spend.tx, Spend::SPEND_INPUT, out.nValue, &txdata, SignOptions{}};
             SignatureData sigdata;
             BOOST_CHECK(!ProduceSignature(provider, creator, out.scriptPubKey, sigdata));
         }
@@ -443,7 +444,7 @@ BOOST_AUTO_TEST_CASE(all_of_several_keys)
         BOOST_CHECK(!first.SignAll(first.Provider({&EC()})));
         Spend second{script};
         second.tx.nLockTime = 78;
-        second.tx.vin[Spend::IN].scriptWitness = first.tx.vin[Spend::IN].scriptWitness;
+        second.tx.vin[Spend::SPEND_INPUT].scriptWitness = first.tx.vin[Spend::SPEND_INPUT].scriptWitness;
         BOOST_CHECK(!second.SignAll(second.Provider({&MLDSA44()})));
         BOOST_CHECK(second.Verify() != SCRIPT_ERR_OK);
         // The witness now holds the new signature only.
@@ -512,9 +513,9 @@ BOOST_AUTO_TEST_CASE(multisig)
         // No key and no script from the key store: everything comes from the merged data.
         PrecomputedTransactionData txdata;
         txdata.Init(combined.tx, std::vector<CTxOut>{combined.spent}, /*force=*/true);
-        const MutableTransactionSignatureCreator creator{combined.tx, Spend::IN, combined.spent[Spend::IN].nValue, &txdata, SignOptions{}};
-        BOOST_CHECK(ProduceSignature(FlatSigningProvider{}, creator, combined.spent[Spend::IN].scriptPubKey, merged));
-        UpdateInput(combined.tx.vin[Spend::IN], merged);
+        const MutableTransactionSignatureCreator creator{combined.tx, Spend::SPEND_INPUT, combined.spent[Spend::SPEND_INPUT].nValue, &txdata, SignOptions{}};
+        BOOST_CHECK(ProduceSignature(FlatSigningProvider{}, creator, combined.spent[Spend::SPEND_INPUT].scriptPubKey, merged));
+        UpdateInput(combined.tx.vin[Spend::SPEND_INPUT], merged);
         BOOST_REQUIRE_EQUAL(combined.Witness().size(), 4U);
         CHECK_RESULT(combined.Verify(), SCRIPT_ERR_OK);
     }
@@ -538,8 +539,8 @@ BOOST_AUTO_TEST_CASE(not_inside_p2sh)
     const CScript script{SingleKeyScript(MLDSA44())};
     Spend spend{script};
     const CScript program{OutputScript(script)};
-    spend.spent[Spend::IN].scriptPubKey = GetScriptForDestination(ScriptHash{program});
-    spend.coins.at(spend.tx.vin[Spend::IN].prevout).out = spend.spent[Spend::IN];
+    spend.spent[Spend::SPEND_INPUT].scriptPubKey = GetScriptForDestination(ScriptHash{program});
+    spend.coins.at(spend.tx.vin[Spend::SPEND_INPUT].prevout).out = spend.spent[Spend::SPEND_INPUT];
     FlatSigningProvider provider{spend.Provider({&MLDSA44()})};
     provider.scripts.emplace(CScriptID{program}, program);
     SignatureData sigdata;
@@ -547,19 +548,19 @@ BOOST_AUTO_TEST_CASE(not_inside_p2sh)
     BOOST_CHECK(spend.Witness().empty());
     BOOST_CHECK(sigdata.quantum_signatures.empty());
     // The input script holds the P2SH script and nothing else, as for any witness program without rules.
-    BOOST_CHECK(spend.tx.vin[Spend::IN].scriptSig == (CScript() << Bytes(program.begin(), program.end())));
+    BOOST_CHECK(spend.tx.vin[Spend::SPEND_INPUT].scriptSig == (CScript() << Bytes(program.begin(), program.end())));
     {
         Spend unknown{script};
         const CScript v3_program{CScript() << OP_3 << Bytes(32, 0x42)};
-        unknown.spent[Spend::IN].scriptPubKey = GetScriptForDestination(ScriptHash{v3_program});
+        unknown.spent[Spend::SPEND_INPUT].scriptPubKey = GetScriptForDestination(ScriptHash{v3_program});
         FlatSigningProvider v3_provider;
         v3_provider.scripts.emplace(CScriptID{v3_program}, v3_program);
         BOOST_CHECK(!unknown.Sign(v3_provider));
-        BOOST_CHECK(unknown.tx.vin[Spend::IN].scriptSig == (CScript() << Bytes(v3_program.begin(), v3_program.end())));
+        BOOST_CHECK(unknown.tx.vin[Spend::SPEND_INPUT].scriptSig == (CScript() << Bytes(v3_program.begin(), v3_program.end())));
 
         // A witness that was there is treated the same way for both programs.
-        unknown.tx.vin[Spend::IN].scriptWitness.stack = {Bytes{0x01}};
-        spend.tx.vin[Spend::IN].scriptWitness.stack = {Bytes{0x01}};
+        unknown.tx.vin[Spend::SPEND_INPUT].scriptWitness.stack = {Bytes{0x01}};
+        spend.tx.vin[Spend::SPEND_INPUT].scriptWitness.stack = {Bytes{0x01}};
         BOOST_CHECK(!unknown.Sign(v3_provider));
         BOOST_CHECK(!spend.Sign(provider));
         BOOST_CHECK(unknown.Witness().empty());
@@ -664,8 +665,8 @@ BOOST_AUTO_TEST_CASE(size_estimate)
             Spend spend{script};
             const FlatSigningProvider provider{spend.Provider({})}; // no secret key
             SignatureData low, high;
-            BOOST_CHECK(ProduceSignature(provider, DUMMY_SIGNATURE_CREATOR, spend.spent[Spend::IN].scriptPubKey, low));
-            BOOST_CHECK(ProduceSignature(provider, DUMMY_MAXIMUM_SIGNATURE_CREATOR, spend.spent[Spend::IN].scriptPubKey, high));
+            BOOST_CHECK(ProduceSignature(provider, DUMMY_SIGNATURE_CREATOR, spend.spent[Spend::SPEND_INPUT].scriptPubKey, low));
+            BOOST_CHECK(ProduceSignature(provider, DUMMY_MAXIMUM_SIGNATURE_CREATOR, spend.spent[Spend::SPEND_INPUT].scriptPubKey, high));
             BOOST_REQUIRE_EQUAL(low.scriptWitness.stack.size(), 2U);
             BOOST_REQUIRE_EQUAL(high.scriptWitness.stack.size(), 2U);
             const size_t low_size{low.scriptWitness.stack[0].size()}, high_size{high.scriptWitness.stack[0].size()};
@@ -693,7 +694,7 @@ BOOST_AUTO_TEST_CASE(size_estimate)
         // 2 of 3: two signatures and the extra item.
         Spend spend{MultisigScript(2, {&Falcon512(), &EC(), &MLDSA44()})};
         SignatureData sigdata;
-        BOOST_CHECK(ProduceSignature(spend.Provider({}), DUMMY_MAXIMUM_SIGNATURE_CREATOR, spend.spent[Spend::IN].scriptPubKey, sigdata));
+        BOOST_CHECK(ProduceSignature(spend.Provider({}), DUMMY_MAXIMUM_SIGNATURE_CREATOR, spend.spent[Spend::SPEND_INPUT].scriptPubKey, sigdata));
         BOOST_REQUIRE_EQUAL(sigdata.scriptWitness.stack.size(), 4U);
         BOOST_CHECK(sigdata.scriptWitness.stack[0].empty());
         BOOST_CHECK_EQUAL(sigdata.scriptWitness.stack[1].size(), pq::kFalcon512Info.sig_bytes_sign_max + 1);
@@ -997,17 +998,17 @@ BOOST_AUTO_TEST_CASE(psbt_origin_record)
     for (const bool in_output : {false, true}) {
         const auto with_record{[&](const QuantumKeyOrigin& origin) {
             PartiallySignedTransaction psbt{blank};
-            (in_output ? psbt.outputs[0].m_proprietary : psbt.inputs[Spend::IN].m_proprietary).insert(bells_psbt::MakeQuantumOrigin(origin));
+            (in_output ? psbt.outputs[0].m_proprietary : psbt.inputs[Spend::SPEND_INPUT].m_proprietary).insert(bells_psbt::MakeQuantumOrigin(origin));
             return psbt;
         }};
         PartiallySignedTransaction merged{blank};
         BOOST_CHECK(merged.Merge(with_record(mldsa)));
         BOOST_CHECK(merged.Merge(with_record(falcon)));
         BOOST_CHECK(merged.Merge(with_record(mldsa)));
-        BOOST_CHECK_EQUAL((in_output ? merged.outputs[0].m_proprietary : merged.inputs[Spend::IN].m_proprietary).size(), 2U);
+        BOOST_CHECK_EQUAL((in_output ? merged.outputs[0].m_proprietary : merged.inputs[Spend::SPEND_INPUT].m_proprietary).size(), 2U);
         const PartiallySignedTransaction before{merged};
         BOOST_CHECK(!merged.Merge(with_record(origin_of(MLDSA44(), 6))));
-        BOOST_CHECK(merged.inputs[Spend::IN].m_proprietary == before.inputs[Spend::IN].m_proprietary);
+        BOOST_CHECK(merged.inputs[Spend::SPEND_INPUT].m_proprietary == before.inputs[Spend::SPEND_INPUT].m_proprietary);
         BOOST_CHECK(merged.outputs[0].m_proprietary == before.outputs[0].m_proprietary);
         PartiallySignedTransaction other{with_record(origin_of(MLDSA44(), 6))};
         BOOST_CHECK(!other.Merge(before));
@@ -1098,7 +1099,7 @@ BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
         PartiallySignedTransaction psbt{spend.MakePSBT()};
         const auto result{SignPSBT(psbt, updater, /*finalize=*/false)};
         BOOST_CHECK(!result && result.error() == common::PSBTError::INCOMPLETE);
-        const PSBTInput& input{psbt.inputs[Spend::IN]};
+        const PSBTInput& input{psbt.inputs[Spend::SPEND_INPUT]};
         BOOST_CHECK(input.witness_script == spend.script);
         BOOST_CHECK(values_equal(input.m_proprietary, both_origins)); // and no signature record
         check_ec_origins(input, true);
@@ -1106,12 +1107,12 @@ BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
         BOOST_CHECK(psbt.inputs[0].m_proprietary.empty());
         // Written and read, and decoded
         const PartiallySignedTransaction read{RoundTrip(psbt)};
-        BOOST_CHECK(values_equal(read.inputs[Spend::IN].m_proprietary, both_origins));
-        check_ec_origins(read.inputs[Spend::IN], true);
+        BOOST_CHECK(values_equal(read.inputs[Spend::SPEND_INPUT].m_proprietary, both_origins));
+        check_ec_origins(read.inputs[Spend::SPEND_INPUT], true);
         // Again: nothing changes
         const PartiallySignedTransaction once{psbt};
         BOOST_CHECK(!SignPSBT(psbt, updater, /*finalize=*/false));
-        BOOST_CHECK(values_equal(psbt.inputs[Spend::IN].m_proprietary, once.inputs[Spend::IN].m_proprietary));
+        BOOST_CHECK(values_equal(psbt.inputs[Spend::SPEND_INPUT].m_proprietary, once.inputs[Spend::SPEND_INPUT].m_proprietary));
 
         // The outputs: the one with the script, and not the other
         UpdatePSBTOutput(updater, psbt, 0);
@@ -1131,9 +1132,9 @@ BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
         PartiallySignedTransaction psbt{spend.MakePSBT()};
         const HidingSigningProvider hiding{&updater, /*hide_secret=*/true, /*hide_origin=*/true};
         BOOST_CHECK(!SignPSBT(psbt, hiding, /*finalize=*/false));
-        BOOST_CHECK(psbt.inputs[Spend::IN].witness_script == spend.script);
-        BOOST_CHECK(psbt.inputs[Spend::IN].m_proprietary.empty());
-        check_ec_origins(psbt.inputs[Spend::IN], false);
+        BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].witness_script == spend.script);
+        BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].m_proprietary.empty());
+        check_ec_origins(psbt.inputs[Spend::SPEND_INPUT], false);
         UpdatePSBTOutput(hiding, psbt, 0);
         BOOST_CHECK(psbt.outputs[0].witness_script == spend.script);
         BOOST_CHECK(psbt.outputs[0].m_proprietary.empty());
@@ -1147,21 +1148,21 @@ BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
         const FlatSigningProvider signer{spend.Provider(script_keys)};
         BOOST_CHECK(SignPSBT(psbt, signer, /*finalize=*/false));
         BOOST_CHECK_EQUAL(QuantumSigs(psbt).size(), 5U);
-        BOOST_CHECK(origin_records(psbt.inputs[Spend::IN].m_proprietary).empty());
-        check_ec_origins(psbt.inputs[Spend::IN], false);
+        BOOST_CHECK(origin_records(psbt.inputs[Spend::SPEND_INPUT].m_proprietary).empty());
+        check_ec_origins(psbt.inputs[Spend::SPEND_INPUT], false);
         BOOST_CHECK(SignPSBT(psbt, updater, /*finalize=*/false));
         BOOST_CHECK_EQUAL(QuantumSigs(psbt).size(), 5U);
-        BOOST_CHECK(values_equal(origin_records(psbt.inputs[Spend::IN].m_proprietary), both_origins));
-        check_ec_origins(psbt.inputs[Spend::IN], true);
+        BOOST_CHECK(values_equal(origin_records(psbt.inputs[Spend::SPEND_INPUT].m_proprietary), both_origins));
+        check_ec_origins(psbt.inputs[Spend::SPEND_INPUT], true);
 
         BOOST_CHECK(FinalizeInput(psbt));
         CHECK_RESULT(spend.VerifyFinal(psbt), SCRIPT_ERR_OK);
         // A final input keeps no signature and no origin of a PQ key, and no BIP 32 record of the
         // ECDSA key. The record of the Schnorr key stays, as the records of 32-byte keys stay in
         // a final Taproot input.
-        BOOST_CHECK(psbt.inputs[Spend::IN].m_proprietary.empty());
-        BOOST_CHECK(psbt.inputs[Spend::IN].hd_keypaths.empty());
-        BOOST_CHECK_EQUAL(psbt.inputs[Spend::IN].m_tap_bip32_paths.size(), 1U);
+        BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].m_proprietary.empty());
+        BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].hd_keypaths.empty());
+        BOOST_CHECK_EQUAL(psbt.inputs[Spend::SPEND_INPUT].m_tap_bip32_paths.size(), 1U);
     }
 
     // A signer with keys and origins, in one step
@@ -1169,17 +1170,17 @@ BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
         PartiallySignedTransaction psbt{spend.MakePSBT()};
         BOOST_CHECK(SignPSBT(psbt, with_origins(spend.Provider(script_keys)), /*finalize=*/false));
         BOOST_CHECK_EQUAL(QuantumSigs(psbt).size(), 5U);
-        BOOST_CHECK(values_equal(origin_records(psbt.inputs[Spend::IN].m_proprietary), both_origins));
-        check_ec_origins(psbt.inputs[Spend::IN], true);
+        BOOST_CHECK(values_equal(origin_records(psbt.inputs[Spend::SPEND_INPUT].m_proprietary), both_origins));
+        check_ec_origins(psbt.inputs[Spend::SPEND_INPUT], true);
     }
 
     // A record that is there is not replaced. Whoever fills a PSBT compares first:
     const PSBTProprietary other_index{bells_psbt::MakeQuantumOrigin(origin_of(MLDSA44(), 6))};
     {
         PartiallySignedTransaction psbt{spend.MakePSBT()};
-        psbt.inputs[Spend::IN].m_proprietary.insert(other_index);
+        psbt.inputs[Spend::SPEND_INPUT].m_proprietary.insert(other_index);
         BOOST_CHECK(!SignPSBT(psbt, updater, /*finalize=*/false));
-        BOOST_CHECK(values_equal(psbt.inputs[Spend::IN].m_proprietary, {other_index, bells_psbt::MakeQuantumOrigin(falcon)}));
+        BOOST_CHECK(values_equal(psbt.inputs[Spend::SPEND_INPUT].m_proprietary, {other_index, bells_psbt::MakeQuantumOrigin(falcon)}));
     }
     PSBTProprietary other_seed{bells_psbt::MakeQuantumOrigin(mldsa)};
     other_seed.value[31] ^= 0x01;
@@ -1214,7 +1215,7 @@ BOOST_AUTO_TEST_CASE(psbt_origins_from_the_provider)
     for (const bool in_output : {false, true}) {
         const auto with_record{[&](const PSBTProprietary& entry) {
             PartiallySignedTransaction psbt{blank};
-            (in_output ? psbt.outputs[1].m_proprietary : psbt.inputs[Spend::IN].m_proprietary).insert(entry);
+            (in_output ? psbt.outputs[1].m_proprietary : psbt.inputs[Spend::SPEND_INPUT].m_proprietary).insert(entry);
             return psbt;
         }};
         const auto check{[&](const std::vector<PartiallySignedTransaction>& psbts, bool combines, Conflict conflict) {
@@ -1256,7 +1257,7 @@ BOOST_AUTO_TEST_CASE(psbt_signers_in_turn)
         BOOST_REQUIRE(!result);
         BOOST_CHECK(result.error() == common::PSBTError::INCOMPLETE);
         BOOST_CHECK(QuantumSigs(copy).empty());
-        BOOST_CHECK(copy.inputs[Spend::IN].witness_script.empty());
+        BOOST_CHECK(copy.inputs[Spend::SPEND_INPUT].witness_script.empty());
     }
 
     // The first signer: its signature and the script are in the PSBT, the input is not final.
@@ -1265,9 +1266,9 @@ BOOST_AUTO_TEST_CASE(psbt_signers_in_turn)
     BOOST_CHECK(result.error() == common::PSBTError::INCOMPLETE);
     BOOST_CHECK(KeysOf(QuantumSigs(psbt)) == std::set<Bytes>{Falcon512().pubkey});
     BOOST_CHECK_EQUAL(QuantumSigs(psbt).at(Falcon512().pubkey).back(), SIGHASH_ALL);
-    BOOST_CHECK(psbt.inputs[Spend::IN].witness_script == spend.script);
-    BOOST_CHECK(psbt.inputs[Spend::IN].final_script_witness.IsNull());
-    BOOST_CHECK(psbt.inputs[Spend::IN].partial_sigs.empty());
+    BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].witness_script == spend.script);
+    BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].final_script_witness.IsNull());
+    BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].partial_sigs.empty());
     BOOST_CHECK(!FinalizeInput(psbt));
     const Bytes first_sig{QuantumSigs(psbt).at(Falcon512().pubkey)};
 
@@ -1296,27 +1297,27 @@ BOOST_AUTO_TEST_CASE(psbt_signers_in_turn)
         PartiallySignedTransaction copy{psbt};
         BOOST_CHECK(SignPSBT(copy, spend.Provider({&EC()}), /*finalize=*/false));
         BOOST_CHECK(KeysOf(QuantumSigs(copy)) == (std::set<Bytes>{Falcon512().pubkey, EC().pubkey}));
-        BOOST_CHECK(copy.inputs[Spend::IN].final_script_witness.IsNull());
+        BOOST_CHECK(copy.inputs[Spend::SPEND_INPUT].final_script_witness.IsNull());
         // The finalizer has no key and no script.
         copy = RoundTrip(copy);
         BOOST_CHECK(FinalizeInput(copy));
         BOOST_CHECK(QuantumSigs(copy).empty());
-        BOOST_CHECK(copy.inputs[Spend::IN].witness_script.empty());
-        BOOST_REQUIRE_EQUAL(copy.inputs[Spend::IN].final_script_witness.stack.size(), 4U);
-        BOOST_CHECK(copy.inputs[Spend::IN].final_script_witness.stack[1] == first_sig);
+        BOOST_CHECK(copy.inputs[Spend::SPEND_INPUT].witness_script.empty());
+        BOOST_REQUIRE_EQUAL(copy.inputs[Spend::SPEND_INPUT].final_script_witness.stack.size(), 4U);
+        BOOST_CHECK(copy.inputs[Spend::SPEND_INPUT].final_script_witness.stack[1] == first_sig);
         CHECK_RESULT(spend.VerifyFinal(copy), SCRIPT_ERR_OK);
         // A final input is left as it is.
-        const CScriptWitness final_witness{copy.inputs[Spend::IN].final_script_witness};
+        const CScriptWitness final_witness{copy.inputs[Spend::SPEND_INPUT].final_script_witness};
         BOOST_CHECK(SignPSBT(copy, spend.Provider({&MLDSA44()}), /*finalize=*/true));
-        BOOST_CHECK(copy.inputs[Spend::IN].final_script_witness.stack == final_witness.stack);
+        BOOST_CHECK(copy.inputs[Spend::SPEND_INPUT].final_script_witness.stack == final_witness.stack);
         BOOST_CHECK(QuantumSigs(copy).empty());
     }
 
     // The second signer finalizes at once.
     BOOST_CHECK(SignPSBT(psbt, spend.Provider({&MLDSA44()}), /*finalize=*/true));
     BOOST_CHECK(QuantumSigs(psbt).empty());
-    BOOST_REQUIRE_EQUAL(psbt.inputs[Spend::IN].final_script_witness.stack.size(), 4U);
-    BOOST_CHECK(psbt.inputs[Spend::IN].final_script_witness.stack[1] == first_sig);
+    BOOST_REQUIRE_EQUAL(psbt.inputs[Spend::SPEND_INPUT].final_script_witness.stack.size(), 4U);
+    BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].final_script_witness.stack[1] == first_sig);
     CHECK_RESULT(spend.VerifyFinal(psbt), SCRIPT_ERR_OK);
     CHECK_RESULT(spend.VerifyFinal(RoundTrip(psbt)), SCRIPT_ERR_OK);
 }
@@ -1334,17 +1335,17 @@ BOOST_AUTO_TEST_CASE(psbt_signers_side_by_side)
         BOOST_CHECK(KeysOf(QuantumSigs(with_ec)) == std::set<Bytes>{EC().pubkey});
         BOOST_CHECK(KeysOf(QuantumSigs(with_pq)) == std::set<Bytes>{MLDSA44().pubkey});
         // The signature of the ECDSA key of a PQ script is not a partial signature of the usual kind.
-        BOOST_CHECK(with_ec.inputs[Spend::IN].partial_sigs.empty());
+        BOOST_CHECK(with_ec.inputs[Spend::SPEND_INPUT].partial_sigs.empty());
 
         for (const bool ec_first : {false, true}) {
             auto combined{CombinePSBTs(ec_first ? std::vector{RoundTrip(with_ec), RoundTrip(with_pq)} : std::vector{RoundTrip(with_pq), RoundTrip(with_ec)})};
             BOOST_REQUIRE(combined);
             BOOST_CHECK(KeysOf(QuantumSigs(*combined)) == (std::set<Bytes>{EC().pubkey, MLDSA44().pubkey}));
-            BOOST_CHECK(combined->inputs[Spend::IN].witness_script == spend.script);
+            BOOST_CHECK(combined->inputs[Spend::SPEND_INPUT].witness_script == spend.script);
             BOOST_CHECK(FinalizeInput(*combined));
-            BOOST_REQUIRE_EQUAL(combined->inputs[Spend::IN].final_script_witness.stack.size(), 3U);
+            BOOST_REQUIRE_EQUAL(combined->inputs[Spend::SPEND_INPUT].final_script_witness.stack.size(), 3U);
             // The signature of the first key of the script is the last one before the script.
-            BOOST_CHECK(combined->inputs[Spend::IN].final_script_witness.stack[1] == QuantumSigs(pq_first ? with_pq : with_ec).begin()->second);
+            BOOST_CHECK(combined->inputs[Spend::SPEND_INPUT].final_script_witness.stack[1] == QuantumSigs(pq_first ? with_pq : with_ec).begin()->second);
             CHECK_RESULT(spend.VerifyFinal(*combined), SCRIPT_ERR_OK);
         }
 
@@ -1381,9 +1382,9 @@ BOOST_AUTO_TEST_CASE(psbt_bad_signature_and_other_records)
     no_key.subtype = 1;
     no_key.key = bells_psbt::MakeProprietaryKey(PSBT_IN_PROPRIETARY, no_key.identifier, no_key.subtype, Bytes(40, 0x07));
     no_key.value = {0xcc, SIGHASH_ALL};
-    for (const PSBTProprietary& entry : {foreign, other_subtype, no_key}) BOOST_CHECK(psbt.inputs[Spend::IN].m_proprietary.insert(entry).second);
+    for (const PSBTProprietary& entry : {foreign, other_subtype, no_key}) BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].m_proprietary.insert(entry).second);
     psbt = RoundTrip(psbt);
-    BOOST_CHECK_EQUAL(psbt.inputs[Spend::IN].m_proprietary.size(), 4U);
+    BOOST_CHECK_EQUAL(psbt.inputs[Spend::SPEND_INPUT].m_proprietary.size(), 4U);
     BOOST_CHECK(KeysOf(QuantumSigs(psbt)) == std::set<Bytes>{MLDSA44().pubkey});
     // They are not taken for the signature of the Falcon key.
     BOOST_CHECK(!FinalizeInput(psbt));
@@ -1393,12 +1394,12 @@ BOOST_AUTO_TEST_CASE(psbt_bad_signature_and_other_records)
         PartiallySignedTransaction bad{psbt};
         Bytes bad_sig{good_sig};
         bad_sig[bad_sig.size() / 2] ^= 0x01;
-        BOOST_CHECK_EQUAL(std::erase_if(bad.inputs[Spend::IN].m_proprietary, [](const PSBTProprietary& e) { return bells_psbt::DecodeQuantumSig(e).has_value(); }), 1U);
-        bad.inputs[Spend::IN].m_proprietary.insert(bells_psbt::MakeQuantumSig(MLDSA44().pubkey, bad_sig));
+        BOOST_CHECK_EQUAL(std::erase_if(bad.inputs[Spend::SPEND_INPUT].m_proprietary, [](const PSBTProprietary& e) { return bells_psbt::DecodeQuantumSig(e).has_value(); }), 1U);
+        bad.inputs[Spend::SPEND_INPUT].m_proprietary.insert(bells_psbt::MakeQuantumSig(MLDSA44().pubkey, bad_sig));
         const auto result{SignPSBT(bad, spend.Provider({&Falcon512()}), /*finalize=*/true)};
         BOOST_REQUIRE(!result);
         BOOST_CHECK(result.error() == common::PSBTError::INCOMPLETE);
-        BOOST_CHECK(bad.inputs[Spend::IN].final_script_witness.IsNull());
+        BOOST_CHECK(bad.inputs[Spend::SPEND_INPUT].final_script_witness.IsNull());
         BOOST_CHECK(!FinalizeInput(bad));
         // The signer with the key of the bad signature does not replace it: a signature that is there stays.
         BOOST_CHECK(!SignPSBT(bad, spend.Provider({&MLDSA44()}), /*finalize=*/true));
@@ -1413,8 +1414,8 @@ BOOST_AUTO_TEST_CASE(psbt_bad_signature_and_other_records)
     BOOST_CHECK(SignPSBT(psbt, spend.Provider({&Falcon512()}), /*finalize=*/true));
     CHECK_RESULT(spend.VerifyFinal(psbt), SCRIPT_ERR_OK);
     BOOST_CHECK(QuantumSigs(psbt).empty());
-    BOOST_CHECK_EQUAL(psbt.inputs[Spend::IN].m_proprietary.size(), 3U);
-    for (const PSBTProprietary& entry : {foreign, other_subtype, no_key}) BOOST_CHECK(psbt.inputs[Spend::IN].m_proprietary.contains(entry));
+    BOOST_CHECK_EQUAL(psbt.inputs[Spend::SPEND_INPUT].m_proprietary.size(), 3U);
+    for (const PSBTProprietary& entry : {foreign, other_subtype, no_key}) BOOST_CHECK(psbt.inputs[Spend::SPEND_INPUT].m_proprietary.contains(entry));
 }
 
 // All signers of an input use one hash type.
@@ -1425,8 +1426,8 @@ BOOST_AUTO_TEST_CASE(psbt_hash_type)
     Spend spend{AllOfScript(script_keys)};
     PartiallySignedTransaction psbt{spend.MakePSBT()};
     BOOST_CHECK(!SignPSBT(psbt, spend.Provider({&MLDSA44()}), /*finalize=*/true, other_type));
-    BOOST_REQUIRE(psbt.inputs[Spend::IN].sighash_type);
-    BOOST_CHECK_EQUAL(*psbt.inputs[Spend::IN].sighash_type, other_type);
+    BOOST_REQUIRE(psbt.inputs[Spend::SPEND_INPUT].sighash_type);
+    BOOST_CHECK_EQUAL(*psbt.inputs[Spend::SPEND_INPUT].sighash_type, other_type);
     BOOST_CHECK_EQUAL(QuantumSigs(psbt).at(MLDSA44().pubkey).back(), other_type);
     psbt = RoundTrip(psbt);
 
@@ -1439,14 +1440,14 @@ BOOST_AUTO_TEST_CASE(psbt_hash_type)
         BOOST_CHECK(KeysOf(QuantumSigs(copy)) == std::set<Bytes>{MLDSA44().pubkey});
     }
     BOOST_CHECK(SignPSBT(psbt, spend.Provider({&Schnorr()}), /*finalize=*/true, other_type));
-    BOOST_REQUIRE_EQUAL(psbt.inputs[Spend::IN].final_script_witness.stack.size(), 3U);
-    for (size_t i = 0; i < 2; ++i) BOOST_CHECK_EQUAL(psbt.inputs[Spend::IN].final_script_witness.stack[i].back(), other_type);
+    BOOST_REQUIRE_EQUAL(psbt.inputs[Spend::SPEND_INPUT].final_script_witness.stack.size(), 3U);
+    for (size_t i = 0; i < 2; ++i) BOOST_CHECK_EQUAL(psbt.inputs[Spend::SPEND_INPUT].final_script_witness.stack[i].back(), other_type);
     CHECK_RESULT(spend.VerifyFinal(psbt), SCRIPT_ERR_OK);
 
     // A signature in the PSBT with another hash type than the one that is signed with, and no hash type named in the PSBT.
     PartiallySignedTransaction mixed{spend.MakePSBT()};
     BOOST_CHECK(!SignPSBT(mixed, spend.Provider({&MLDSA44()}), /*finalize=*/true, other_type));
-    mixed.inputs[Spend::IN].sighash_type.reset();
+    mixed.inputs[Spend::SPEND_INPUT].sighash_type.reset();
     for (const std::optional<int> hash_type : {std::optional<int>{}, std::optional<int>{SIGHASH_DEFAULT}, std::optional<int>{SIGHASH_ALL}}) {
         PartiallySignedTransaction copy{mixed};
         const auto result{SignPSBT(copy, spend.Provider({&Schnorr()}), /*finalize=*/true, hash_type)};
@@ -1458,7 +1459,7 @@ BOOST_AUTO_TEST_CASE(psbt_hash_type)
     // The default stands for ALL: signatures made with either go together.
     PartiallySignedTransaction usual{spend.MakePSBT()};
     BOOST_CHECK(!SignPSBT(usual, spend.Provider({&MLDSA44()}), /*finalize=*/true, SIGHASH_DEFAULT));
-    BOOST_CHECK(!usual.inputs[Spend::IN].sighash_type);
+    BOOST_CHECK(!usual.inputs[Spend::SPEND_INPUT].sighash_type);
     BOOST_CHECK_EQUAL(QuantumSigs(usual).at(MLDSA44().pubkey).back(), SIGHASH_ALL);
     BOOST_CHECK(SignPSBT(usual, spend.Provider({&Schnorr()}), /*finalize=*/true, SIGHASH_ALL));
     CHECK_RESULT(spend.VerifyFinal(usual), SCRIPT_ERR_OK);
