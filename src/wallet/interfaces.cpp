@@ -174,10 +174,10 @@ public:
         LOCK(m_wallet->cs_wallet);
         return m_wallet->QuantumSchemeNeedsKeys(type, scheme);
     }
-    util::Result<bool> setQuantumScheme(OutputType type, uint8_t scheme) override
+    util::Result<bool> setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes) override
     {
         LOCK(m_wallet->cs_wallet);
-        return m_wallet->SetActiveQuantumScheme(type, scheme);
+        return m_wallet->SetActiveQuantumSchemes(schemes);
     }
     bool quantumDescriptorMissing(OutputType type, uint8_t scheme) override
     {

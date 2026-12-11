@@ -92,8 +92,13 @@ bool WalletModel::makeQuantumKeys(OutputType type, uint8_t scheme)
 {
     interfaces::Wallet* const wallet{m_wallet.get()};
     return startKeyThread(/*unlock=*/true, [wallet, type, scheme] {
-        // A failure shows when an address of the scheme is asked for
-        (void)wallet->createQuantumDescriptor(type, scheme);
+        // A failure shows when an address of the scheme is asked for. An exception must not
+        // leave the thread: that would end the program.
+        try {
+            (void)wallet->createQuantumDescriptor(type, scheme);
+        } catch (const std::exception& e) {
+            qWarning() << "Making post-quantum keys failed:" << e.what();
+        }
     }, [this] { Q_EMIT quantumKeysMade(); });
 }
 
@@ -108,11 +113,15 @@ bool WalletModel::setQuantumSchemes(const std::vector<std::pair<OutputType, uint
     interfaces::Wallet* const wallet{m_wallet.get()};
     const auto error{std::make_shared<QString>()};
     return startKeyThread(needs_keys, [wallet, schemes, error] {
-        for (const auto& [type, scheme] : schemes) {
-            if (const auto result{wallet->setQuantumScheme(type, scheme)}; !result) {
+        // All of them or none. A failure of the wallet file while keys are written comes as an
+        // exception; it must not leave the thread (that would end the program) and is reported
+        // as what the wallet refuses is.
+        try {
+            if (const auto result{wallet->setQuantumSchemes(schemes)}; !result) {
                 *error = QString::fromStdString(util::ErrorString(result).translated);
-                return;
             }
+        } catch (const std::exception& e) {
+            *error = QString::fromStdString(e.what());
         }
     }, [this, error] {
         // The dialog that asked is closed by now

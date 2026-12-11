@@ -906,14 +906,17 @@ void TestQuantumOptions(interfaces::Node& node, TestChain100Setup& test)
     QCOMPARE(results.size(), 2);
 
     // What the wallet refuses is told by the model, since the dialog is closed by then
+    const size_t count_before_refusal{descriptors()};
     QVERIFY(walletModel.setQuantumSchemes({{OutputType::QUANTUM_HYBRID, pq::kSchemePrefixFalcon512}, {OutputType::BECH32, pq::kSchemePrefixFalcon512}, {OutputType::QUANTUM, pq::kSchemePrefixFalcon512}}));
     QVERIFY(!walletModel.setQuantumSchemes({{OutputType::QUANTUM, pq::kSchemePrefixFalcon512}})); // one at a time
     QTRY_COMPARE(results.size(), 3);
     QCOMPARE(results[2], QString("A signature scheme is chosen for the post-quantum address types only"));
     QCOMPARE(messages, QStringList{"Signature scheme|A signature scheme is chosen for the post-quantum address types only|error"});
-    // Set up to the one that was refused, and not after it
-    QVERIFY(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixFalcon512));
+    // All or none: one was refused, so the one before it is not set either
+    QVERIFY(schemes(OutputType::QUANTUM_HYBRID) == both(pq::kSchemePrefixMLDSA87));
     QVERIFY(schemes(OutputType::QUANTUM) == both(pq::kSchemePrefixMLDSA44));
+    // and no keys were made for it
+    QCOMPARE(descriptors(), count_before_refusal);
 }
 
 //! Bells: a wallet whose keys are being made is closed: the keys are finished first, and a wallet that was unlocked for them is locked again.

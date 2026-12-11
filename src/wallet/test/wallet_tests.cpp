@@ -4,6 +4,7 @@
 
 #include <wallet/wallet.h>
 
+#include <array>
 #include <cstdint>
 #include <future>
 #include <map>
@@ -148,6 +149,77 @@ BOOST_FIXTURE_TEST_CASE(new_address_write_failure, QuantumEncryptionFailureSetup
         LOCK(spkm->cs_desc_man);
         BOOST_CHECK_EQUAL(spkm->GetWalletDescriptor().GetNext(), 2);
     }
+}
+
+//! Bells: the signature schemes of the post-quantum address types are set for every side of every
+//! type, or nothing changes, in the wallet and in its file
+BOOST_FIXTURE_TEST_CASE(set_quantum_schemes_write_failure, QuantumEncryptionFailureSetup)
+{
+    using Schemes = std::array<std::optional<uint8_t>, 4>;
+    const auto schemes_of{[](CWallet& w) {
+        LOCK(w.cs_wallet);
+        return Schemes{w.GetActiveQuantumScheme(OutputType::QUANTUM, /*internal=*/false), w.GetActiveQuantumScheme(OutputType::QUANTUM, /*internal=*/true),
+                       w.GetActiveQuantumScheme(OutputType::QUANTUM_HYBRID, /*internal=*/false), w.GetActiveQuantumScheme(OutputType::QUANTUM_HYBRID, /*internal=*/true)};
+    }};
+    //! What a wallet has that is read from the file as it is now
+    const auto schemes_in_file{[&] {
+        auto reloaded{TestLoadWallet(DuplicateMockDatabase(*fail_db), context)};
+        const Schemes schemes{schemes_of(*reloaded)};
+        TestUnloadWallet(std::move(reloaded));
+        return schemes;
+    }};
+    const uint8_t first{pq::kSchemePrefixMLDSA44};
+    const Schemes before{first, first, first, first};
+    BOOST_REQUIRE(schemes_of(*wallet) == before);
+    BOOST_REQUIRE(schemes_in_file() == before);
+    const std::vector<std::pair<OutputType, uint8_t>> wanted{{OutputType::QUANTUM, pq::kSchemePrefixFalcon512}, {OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA65}};
+    const Schemes after{pq::kSchemePrefixFalcon512, pq::kSchemePrefixFalcon512, pq::kSchemePrefixMLDSA65, pq::kSchemePrefixMLDSA65};
+    const auto set{[&] { return WITH_LOCK(wallet->cs_wallet, return wallet->SetActiveQuantumSchemes(wanted)); }};
+    const auto check_nothing_changed{[&](const util::Result<bool>& result) {
+        BOOST_CHECK(!fail_db->HasPendingFailure());
+        BOOST_REQUIRE(!result);
+        BOOST_CHECK_EQUAL(util::ErrorString(result).original, "Error: The wallet file could not be written. Nothing was changed.");
+        BOOST_CHECK(schemes_of(*wallet) == before);
+        BOOST_CHECK(schemes_in_file() == before);
+    }};
+
+    // Each of the four records in turn cannot be written: receiving and change of the first
+    // address type, then of the second
+    for (const auto& [record, skip] : {std::pair{DBKeys::ACTIVEEXTERNALSPK, size_t{0}}, std::pair{DBKeys::ACTIVEINTERNALSPK, size_t{0}},
+                                       std::pair{DBKeys::ACTIVEEXTERNALSPK, size_t{1}}, std::pair{DBKeys::ACTIVEINTERNALSPK, size_t{1}}}) {
+        fail_db->FailNextWrite(record, skip);
+        check_nothing_changed(set());
+    }
+    // The descriptors of the schemes were made at the first attempt and are kept
+    {
+        LOCK(wallet->cs_wallet);
+        BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+        BOOST_CHECK(!wallet->QuantumSchemeNeedsKeys(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA65));
+    }
+    // The four are written and cannot be committed
+    fail_db->FailNextCommit();
+    check_nothing_changed(set());
+
+    // One of several that is refused: none is set, and no keys are made for the others
+    {
+        LOCK(wallet->cs_wallet);
+        const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+        const auto refused{wallet->SetActiveQuantumSchemes({{OutputType::QUANTUM, pq::kSchemePrefixMLDSA87}, {OutputType::BECH32, pq::kSchemePrefixMLDSA87}})};
+        BOOST_REQUIRE(!refused);
+        BOOST_CHECK_EQUAL(util::ErrorString(refused).original, "A signature scheme is chosen for the post-quantum address types only");
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+    }
+    BOOST_CHECK(schemes_of(*wallet) == before);
+
+    // Without a failure all four are set, in the wallet and in its file
+    const auto done{set()};
+    BOOST_REQUIRE(done);
+    BOOST_CHECK(*done);
+    BOOST_CHECK(schemes_of(*wallet) == after);
+    BOOST_CHECK(schemes_in_file() == after);
+    const auto again{set()};
+    BOOST_REQUIRE(again);
+    BOOST_CHECK(!*again);
 }
 
 BOOST_FIXTURE_TEST_CASE(encrypt_wallet_master_key_write_failure, EncryptionFailureSetup)

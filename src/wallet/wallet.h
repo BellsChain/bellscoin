@@ -954,6 +954,14 @@ public:
      * The descriptors in use until now are kept. Returns whether anything changed.
      */
     util::Result<bool> SetActiveQuantumScheme(OutputType type, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    /**
+     * Bells: the same for several address types at once, as the options dialog of the GUI sets
+     * them. Either every side of every address type gets its scheme or nothing changes: all is
+     * checked first, then all descriptors are made, and they are taken into use together
+     * (SetActiveScriptPubKeyMans). Descriptors that were made stay in the wallet when the last
+     * step fails.
+     */
+    util::Result<bool> SetActiveQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     //! The title of the progress of a wallet that is being created
     std::string CreationProgressTitle() const;
     //! The number of keys that the wallet makes when it is created: none for one that makes no keys of its own
@@ -1132,6 +1140,19 @@ public:
     //! @param[in] type The OutputType this ScriptPubKeyMan provides addresses for
     //! @param[in] internal Whether this ScriptPubKeyMan provides change addresses
     void LoadActiveScriptPubKeyMan(uint256 id, OutputType type, bool internal);
+
+    //! Bells: a descriptor that is to give the addresses of an address type, for receiving or for change
+    struct ActiveScriptPubKeyMan {
+        uint256 id;
+        OutputType type;
+        bool internal;
+    };
+    /**
+     * Bells: takes several descriptors into use, all of them or none. They are written in one
+     * transaction of the wallet file, and the wallet in memory changes after that is committed.
+     * AddActiveScriptPubKeyMan does one, and throws when it cannot be written.
+     */
+    util::Result<void> SetActiveScriptPubKeyMans(const std::vector<ActiveScriptPubKeyMan>& changes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     //! Remove specified ScriptPubKeyMan from set of active SPK managers. Writes the change to the wallet file.
     //! @param[in] id The unique id for the ScriptPubKeyMan

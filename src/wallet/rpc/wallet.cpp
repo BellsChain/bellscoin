@@ -932,11 +932,21 @@ static RPCMethod setquantumscheme()
             for (const auto& [type, internal] : sides) {
                 spkms.push_back(&EnsureQuantumScriptPubKeyMan(*pwallet, type, internal, scheme));
             }
+            // And then all of them or none
+            std::vector<bool> changes;
+            std::vector<CWallet::ActiveScriptPubKeyMan> to_set;
+            for (size_t i{0}; i < sides.size(); ++i) {
+                const auto& [type, internal]{sides[i]};
+                changes.push_back(pwallet->GetScriptPubKeyMan(type, internal) != spkms[i]);
+                if (changes.back()) to_set.push_back({spkms[i]->GetID(), type, internal});
+            }
+            if (const auto set{pwallet->SetActiveScriptPubKeyMans(to_set)}; !set) {
+                throw JSONRPCError(RPC_WALLET_ERROR, util::ErrorString(set).original);
+            }
             UniValue result{UniValue::VARR};
             for (size_t i{0}; i < sides.size(); ++i) {
                 const auto& [type, internal]{sides[i]};
-                const bool changed{pwallet->GetScriptPubKeyMan(type, internal) != spkms[i]};
-                if (changed) pwallet->AddActiveScriptPubKeyMan(spkms[i]->GetID(), type, internal);
+                const bool changed{changes[i]};
                 std::string desc_str;
                 const bool ok{spkms[i]->GetDescriptorString(desc_str, /*priv=*/false)};
                 CHECK_NONFATAL(ok);
