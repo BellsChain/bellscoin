@@ -152,6 +152,24 @@ check_cxx_source_compiles("
   " HAVE_SYSCTL_ARND
 )
 
+# Check for SSE2 intrinsics without any extra flag: the SSE2 implementation of
+# scrypt is called without a check at run time, so it is built only where all
+# of the code may use SSE2 (always on x86_64).
+if(ENABLE_SSE2)
+  check_cxx_source_compiles("
+    #include <emmintrin.h>
+
+    int main()
+    {
+      __m128i a = _mm_set1_epi32(0);
+      return _mm_cvtsi128_si32(a);
+    }
+    " HAVE_SSE2
+  )
+else()
+  set(HAVE_SSE2 OFF)
+endif()
+
 if(NOT MSVC)
   include(CheckSourceCompilesWithFlags)
 

@@ -8,6 +8,11 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <span>
 #include <string>
 #include <thread>
 #include <vector>
@@ -52,6 +57,41 @@ BOOST_AUTO_TEST_CASE(scrypt_hash_vectors)
         BOOST_CHECK_EQUAL(ScryptHash(header).GetHex(), vector.pow_hash);
         // The scratchpad is reused between calls; a second call must give the same result.
         BOOST_CHECK_EQUAL(ScryptHash(header).GetHex(), vector.pow_hash);
+    }
+}
+
+// scrypt_1024_1_1_256() uses the SSE2 implementation where the build has one.
+// It must give the hash of the portable implementation for every input. In a
+// build without SSE2 both sides are the same code.
+BOOST_AUTO_TEST_CASE(scrypt_implementations_agree)
+{
+    BOOST_TEST_MESSAGE("scrypt implementation: " << scrypt_implementation());
+    const std::string implementation{scrypt_implementation()};
+    BOOST_CHECK(implementation == "sse2" || implementation == "generic");
+
+    // The scratchpad of the caller need not be aligned: start it at an odd address.
+    std::vector<char> scratchpad(SCRYPT_SCRATCHPAD_SIZE + 1);
+
+    std::array<unsigned char, 80> input{};
+    // A fixed sequence (xorshift64), so that a failure can be repeated.
+    uint64_t state{0x9e3779b97f4a7c15ULL};
+    for (int round = 0; round < 300; ++round) {
+        if (round == 1) {
+            input.fill(0xff);
+        } else if (round > 1) {
+            for (auto& byte : input) {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                byte = static_cast<unsigned char>(state >> 32);
+            }
+        }
+        std::array<char, 32> used{};
+        std::array<char, 32> generic{};
+        scrypt_1024_1_1_256(reinterpret_cast<const char*>(input.data()), used.data());
+        scrypt_1024_1_1_256_sp_generic(reinterpret_cast<const char*>(input.data()), generic.data(), scratchpad.data() + 1);
+        BOOST_REQUIRE_MESSAGE(std::memcmp(used.data(), generic.data(), used.size()) == 0,
+                              "round " << round << ": " << HexStr(std::as_bytes(std::span{input})));
     }
 }
 

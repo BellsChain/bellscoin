@@ -9,7 +9,16 @@ static const int SCRYPT_SCRATCHPAD_SIZE = 131072 + 63;
 void scrypt_1024_1_1_256(const char *input, char *output);
 void scrypt_1024_1_1_256_sp_generic(const char *input, char *output, char *scratchpad);
 
-#define scrypt_1024_1_1_256_sp(input, output, scratchpad) scrypt_1024_1_1_256_sp_generic((input), (output), (scratchpad))
+// USE_SSE2 is set by the build for the crypto library alone, when the
+// instruction set that the whole build may use has SSE2 (always on x86_64).
+// scrypt_1024_1_1_256() then calls the SSE2 implementation. There is no
+// selection at run time.
+#if defined(USE_SSE2)
+void scrypt_1024_1_1_256_sp_sse2(const char *input, char *output, char *scratchpad);
+#endif
+
+/** The implementation that scrypt_1024_1_1_256() uses in this build: "sse2" or "generic". */
+const char* scrypt_implementation();
 
 void
 PBKDF2_SHA256(const uint8_t *passwd, size_t passwdlen, const uint8_t *salt,

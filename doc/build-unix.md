@@ -16,6 +16,10 @@ cmake --build build    # Append "-j N" for N parallel jobs
 cmake --install build  # Optional
 ```
 
+The SSE2 implementation of scrypt is built when the compiler can use SSE2 in
+all of the code, which is always the case on x86_64. `-DENABLE_SSE2=OFF`
+selects the portable implementation.
+
 See below for instructions on how to [install the dependencies on popular Linux
 distributions](#dependencies).
 

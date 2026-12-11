@@ -208,11 +208,24 @@ void scrypt_1024_1_1_256_sp_generic(const char *input, char *output, char *scrat
     PBKDF2_SHA256((const uint8_t *)input, 80, B, 128, 1, (uint8_t *)output, 32);
 }
 
+const char* scrypt_implementation()
+{
+#if defined(USE_SSE2)
+    return "sse2";
+#else
+    return "generic";
+#endif
+}
+
 void scrypt_1024_1_1_256(const char *input, char *output)
 {
     thread_local char scratchpad[SCRYPT_SCRATCHPAD_SIZE];
 #ifdef SCRYPT_ZERO_SCRATCHPAD
     memset(scratchpad, 0, sizeof(scratchpad));
 #endif
-    scrypt_1024_1_1_256_sp(input, output, scratchpad);
+#if defined(USE_SSE2)
+    scrypt_1024_1_1_256_sp_sse2(input, output, scratchpad);
+#else
+    scrypt_1024_1_1_256_sp_generic(input, output, scratchpad);
+#endif
 }

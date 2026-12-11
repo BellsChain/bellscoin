@@ -162,6 +162,10 @@ Programs, files and build
   `belk_block_header_get_auxpow_parent_header`,
   `belk_block_header_to_bytes_with_auxpow` and `belk_block_header_read` are
   new.
+- On x86_64 the proof-of-work hash (scrypt) is computed with SSE2
+  instructions. The log names the implementation at startup: `Using the
+  'sse2' scrypt implementation`. The build option `-DENABLE_SSE2=OFF` selects
+  the portable code, which other processors use.
 - The icon files of the GUI are `src/qt/res/icons/bells*`. The Windows icons
   of the test networks showed the Bitcoin logo; they show the Bells image.
 - `contrib/verify-binaries` is removed. It verified downloads of Bitcoin Core.

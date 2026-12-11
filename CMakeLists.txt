@@ -114,6 +114,8 @@ option(BUILD_UTIL_CHAINSTATE "Build experimental bells-chainstate executable." O
 option(BUILD_KERNEL_LIB "Build experimental bellskernel library." ${BUILD_UTIL_CHAINSTATE})
 cmake_dependent_option(BUILD_KERNEL_TEST "Build tests for the experimental bellskernel library." ON "BUILD_KERNEL_LIB" OFF)
 
+option(ENABLE_SSE2 "Use the SSE2 implementation of scrypt where the target has SSE2." ON)
+
 option(ENABLE_WALLET "Enable wallet." ON)
 cmake_dependent_option(BUILD_WALLET_TOOL "Build bells-wallet tool." ${BUILD_TESTS} "ENABLE_WALLET" OFF)
 
