@@ -60,7 +60,11 @@ static void BlockAssemblerAddPackageTxns(benchmark::Bench& bench)
 {
     FastRandomContext det_rand{true};
     auto testing_setup{MakeNoLogFileContext<TestChain100Setup>()};
-    testing_setup->PopulateMempool(det_rand, /*num_transactions=*/1000, /*submit=*/true);
+    // PopulateMempool() draws a random transaction graph from the 100 early
+    // coinbases and loops until it has the number asked for. With the 2 BEL
+    // of a Bells coinbase the graph of this seed ends in 14 full clusters,
+    // 896 transactions, and a higher number is never reached.
+    testing_setup->PopulateMempool(det_rand, /*num_transactions=*/800, /*submit=*/true);
 
     bench.run([&] {
         PrepareBlock(testing_setup->m_node, {

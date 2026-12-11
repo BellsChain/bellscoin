@@ -78,7 +78,8 @@ CBlock CreateTestBlock(
  * Creates key pairs and corresponding outputs for the benchmark transactions.
  * - For Schnorr signatures: Creates simple key path spendable outputs
  * - For Ecdsa signatures: Creates P2WPKH (native SegWit v0) outputs
- * - All outputs have value of 1 BEL
+ * - All outputs have value of 0.1 BEL, so that the 2 BEL of one early
+ *   coinbase pay for all of them
  */
 std::pair<std::vector<CKey>, std::vector<CTxOut>> CreateKeysAndOutputs(const CKey& coinbaseKey, size_t num_schnorr, size_t num_ecdsa)
 {
@@ -90,12 +91,12 @@ std::pair<std::vector<CKey>, std::vector<CTxOut>> CreateKeysAndOutputs(const CKe
 
     for (size_t i{0}; i < num_ecdsa; ++i) {
         keys.emplace_back(GenerateRandomKey());
-        outputs.emplace_back(COIN, GetScriptForDestination(WitnessV0KeyHash{keys.back().GetPubKey()}));
+        outputs.emplace_back(COIN / 10, GetScriptForDestination(WitnessV0KeyHash{keys.back().GetPubKey()}));
     }
 
     for (size_t i{0}; i < num_schnorr; ++i) {
         keys.emplace_back(GenerateRandomKey());
-        outputs.emplace_back(COIN, GetScriptForDestination(WitnessV1Taproot{XOnlyPubKey(keys.back().GetPubKey())}));
+        outputs.emplace_back(COIN / 10, GetScriptForDestination(WitnessV1Taproot{XOnlyPubKey(keys.back().GetPubKey())}));
     }
 
     return {keys, outputs};

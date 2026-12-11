@@ -45,7 +45,9 @@ static void CheckBlockTest(benchmark::Bench& bench)
         })
         .run([&] {
             BlockValidationState validationState;
-            const bool checked{CheckBlock(block, validationState, chain_params->GetConsensus())};
+            // The block is a Bitcoin block: its hash is no scrypt proof of
+            // work, so the proof of work is not part of this benchmark.
+            const bool checked{CheckBlock(block, validationState, chain_params->GetConsensus(), /*fCheckPOW=*/false)};
             assert(checked);
         });
 }
