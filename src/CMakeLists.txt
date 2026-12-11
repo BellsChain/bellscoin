@@ -76,7 +76,6 @@ add_library(bitcoin_consensus STATIC EXCLUDE_FROM_ALL
   consensus/merkle.cpp
   consensus/tx_check.cpp
   hash.cpp
-  auxpow.cpp
   primitives/block.cpp
   primitives/pureheader.cpp
   primitives/transaction.cpp
@@ -103,6 +102,7 @@ endif()
 # Similar to `bitcoin_util` library, but higher-level.
 add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   addresstype.cpp
+  auxpow.cpp
   base58.cpp
   bech32.cpp
   chain.cpp
