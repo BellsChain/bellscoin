@@ -314,7 +314,9 @@ std::vector<std::byte> write_bytes(const T* object, int (*to_bytes)(const T*, bt
     };
 
     if (to_bytes(object, write, &user_data) != 0) {
-        std::rethrow_exception(user_data.exception);
+        // The writer failed, or the object cannot be serialized
+        if (user_data.exception) std::rethrow_exception(user_data.exception);
+        throw std::runtime_error("Failed to serialize btck object");
     }
     return bytes;
 }
@@ -848,6 +850,17 @@ public:
         }
         return header;
     }
+
+    bool HasAuxpow() const
+    {
+        return btck_block_header_has_auxpow(impl()) == 1;
+    }
+
+    //! The 80 bytes of the header, followed by its auxpow if it is the header of a merge-mined block.
+    std::vector<std::byte> ToBytesWithAuxpow() const
+    {
+        return write_bytes(impl(), btck_block_header_to_bytes_with_auxpow);
+    }
 };
 
 class BlockHeaderView : public View<btck_BlockHeader>, public BlockHeaderApi<BlockHeaderView>
@@ -867,6 +880,14 @@ public:
 
     BlockHeader(btck_BlockHeader* header)
         : Handle{header} {}
+
+    //! The header of the parent block in the auxpow, if this header holds an auxpow.
+    std::optional<BlockHeader> AuxpowParentHeader() const
+    {
+        auto parent{btck_block_header_get_auxpow_parent_header(get())};
+        if (!parent) return std::nullopt;
+        return parent;
+    }
 };
 
 class ConsensusParamsView : public View<btck_ConsensusParams>
@@ -1407,6 +1428,14 @@ public:
         auto block{btck_block_read(get(), entry.get())};
         if (!block) return std::nullopt;
         return block;
+    }
+
+    //! The header of the entry with its auxpow, if it is the header of a merge-mined block.
+    std::optional<BlockHeader> ReadBlockHeader(const BlockTreeEntry& entry) const
+    {
+        auto header{btck_block_header_read(get(), entry.get())};
+        if (!header) return std::nullopt;
+        return header;
     }
 
     BlockSpentOutputs ReadBlockSpentOutputs(const BlockTreeEntry& entry) const

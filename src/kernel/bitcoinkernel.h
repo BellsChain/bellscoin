@@ -1111,6 +1111,10 @@ BITCOINKERNEL_API const btck_BlockTreeEntry* btck_block_tree_entry_get_previous(
 /**
  * @brief Return the btck_BlockHeader associated with this entry.
  *
+ * The block tree holds the 80 bytes of a header and not its auxpow. The
+ * header of a merge-mined block is therefore returned without its auxpow;
+ * btck_block_header_read returns it with the auxpow.
+ *
  * @param[in] block_tree_entry Non-null.
  * @return                     btck_BlockHeader.
  */
@@ -1282,6 +1286,9 @@ BITCOINKERNEL_API const btck_BlockTreeEntry* btck_chainstate_manager_get_best_en
 
 /**
  * @brief Processes and validates the provided btck_BlockHeader.
+ *
+ * The header of a merge-mined block must hold its auxpow: the proof of work
+ * of such a block is in the auxpow, and without it the header is not valid.
  *
  * @param[in] chainstate_manager        Non-null.
  * @param[in] header                    Non-null btck_BlockHeader to be validated.
@@ -1976,9 +1983,15 @@ BITCOINKERNEL_API void btck_block_hash_destroy(btck_BlockHash* block_hash);
 /**
  * @brief Create a btck_BlockHeader from serialized data.
  *
- * @param[in] raw_block_header      Non-null, serialized header data (80 bytes)
- * @param[in] raw_block_header_len  Length of serialized header (must be 80)
- * @return                          btck_BlockHeader, or null on error.
+ * The data is the 80 bytes of a header. The header of a merge-mined block
+ * (its version has the bit 0x100) may be given with its auxpow, which follows
+ * the 80 bytes as in a block and in the `headers` message of the P2P network.
+ * Given as 80 bytes only, such a header holds no auxpow.
+ *
+ * @param[in] raw_block_header      Non-null, serialized header data
+ * @param[in] raw_block_header_len  Length of the data: 80, or more for a header with its auxpow
+ * @return                          btck_BlockHeader, or null on error: fewer than 80 bytes, an
+ *                                  auxpow that cannot be decoded, or bytes after the header.
  */
 BITCOINKERNEL_API btck_BlockHeader* BITCOINKERNEL_WARN_UNUSED_RESULT btck_block_header_create(
     const void* raw_block_header, size_t raw_block_header_len) BITCOINKERNEL_ARG_NONNULL(1);
@@ -2048,8 +2061,9 @@ BITCOINKERNEL_API uint32_t btck_block_header_get_nonce(
     const btck_BlockHeader* header) BITCOINKERNEL_ARG_NONNULL(1);
 
 /**
- * @brief Serializes the btck_BlockHeader to bytes.
- * This is consensus serialization that is also used for the P2P network.
+ * @brief Serializes the 80 bytes of the btck_BlockHeader, which the block
+ * hash covers. An auxpow of the header is not part of them; see
+ * btck_block_header_to_bytes_with_auxpow.
  *
  * @param[in] header    Non-null.
  * @param[out] output   The serialized block header (80 bytes).
@@ -2057,6 +2071,65 @@ BITCOINKERNEL_API uint32_t btck_block_header_get_nonce(
  */
 BITCOINKERNEL_API int BITCOINKERNEL_WARN_UNUSED_RESULT btck_block_header_to_bytes(
     const btck_BlockHeader* header, unsigned char output[80]) BITCOINKERNEL_ARG_NONNULL(1, 2);
+
+/**
+ * @brief Whether the btck_BlockHeader holds an auxpow.
+ *
+ * The header of a merge-mined block has the bit 0x100 in its version. It
+ * holds its auxpow when it was created from data with the auxpow, taken from
+ * a block, or read with btck_block_header_read.
+ *
+ * @param[in] header    Non-null.
+ * @return              1 if the header holds an auxpow, 0 otherwise.
+ */
+BITCOINKERNEL_API int BITCOINKERNEL_WARN_UNUSED_RESULT btck_block_header_has_auxpow(
+    const btck_BlockHeader* header) BITCOINKERNEL_ARG_NONNULL(1);
+
+/**
+ * @brief Get the header of the parent block from the auxpow of the
+ * btck_BlockHeader. The proof of work of a merge-mined block is done on this
+ * header of another chain.
+ *
+ * @param[in] header    Non-null.
+ * @return              The header of the parent block, or null if the header holds no auxpow.
+ */
+BITCOINKERNEL_API btck_BlockHeader* BITCOINKERNEL_WARN_UNUSED_RESULT btck_block_header_get_auxpow_parent_header(
+    const btck_BlockHeader* header) BITCOINKERNEL_ARG_NONNULL(1);
+
+/**
+ * @brief Serializes the btck_BlockHeader with its auxpow through the passed
+ * in callback to bytes: the 80 bytes of the header, followed by the auxpow
+ * if the header is that of a merge-mined block. This is the serialization of
+ * a header in the `headers` message of the P2P network without the count of
+ * transactions that follows each header there.
+ *
+ * @param[in] header    Non-null.
+ * @param[in] writer    Non-null, callback to a write bytes function.
+ * @param[in] user_data Holds a user-defined opaque structure that will be
+ *                      passed back through the writer callback.
+ * @return              0 on success. An error if the header is that of a
+ *                      merge-mined block and holds no auxpow.
+ */
+BITCOINKERNEL_API int BITCOINKERNEL_WARN_UNUSED_RESULT btck_block_header_to_bytes_with_auxpow(
+    const btck_BlockHeader* header,
+    btck_WriteBytes writer,
+    void* user_data) BITCOINKERNEL_ARG_NONNULL(1, 2);
+
+/**
+ * @brief Reads the btck_BlockHeader of the block tree entry with its auxpow.
+ *
+ * The auxpow of a merge-mined block is stored with the block only. For the
+ * header of such a block this reads from the block file and fails if the
+ * data of the block is not there: the block was not received yet (only its
+ * header was processed) or was pruned.
+ *
+ * @param[in] chainstate_manager Non-null.
+ * @param[in] block_tree_entry   Non-null.
+ * @return                       The header with its auxpow if it has one, or null on error.
+ */
+BITCOINKERNEL_API btck_BlockHeader* BITCOINKERNEL_WARN_UNUSED_RESULT btck_block_header_read(
+    const btck_ChainstateManager* chainstate_manager,
+    const btck_BlockTreeEntry* block_tree_entry) BITCOINKERNEL_ARG_NONNULL(1, 2);
 
 /**
  * Destroy the btck_BlockHeader.

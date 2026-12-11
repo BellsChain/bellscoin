@@ -9,7 +9,7 @@
 
 // Boost.Test's SIGSTKSZ alternate stack can be smaller than Linux requires on musl.
 #define BOOST_TEST_DISABLE_ALT_STACK
-#define BOOST_TEST_MODULE Bitcoin Kernel Test Suite
+#define BOOST_TEST_MODULE Bells Kernel Test Suite
 #include <boost/test/included/unit_test.hpp>
 
 #include <test/kernel/block_data.h>
@@ -29,6 +29,9 @@
 #include <vector>
 
 using namespace btck;
+
+//! Block 1 of the Bells main chain, in hex. It is not merge-mined.
+constexpr std::string_view MAINNET_BLOCK_1{"010000009806fe9a92fb1eed1b5048ebf8f848692961a9bd062f5cd1823ac457df24bee56d8e45437c69dc63cc528a89d0ccd31a096b952879db2513d2a4275cfb8b82dc7ee57065f0ff0f1eaa4700000101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0e0478e570650101062f503253482fffffffff0100c2eb0b00000000232103ba86c9bd5aabbed71342da45b4f599ec7dc3ec487d377e73766cd9a7e647a1f5ac00000000"};
 
 std::string random_string(uint32_t length)
 {
@@ -710,34 +713,131 @@ BOOST_AUTO_TEST_CASE(btck_block_header_tests)
     BlockHeader header_1{hex_string_to_byte_vec("00c00020e7cb7b4de21d26d55bd384017b8bb9333ac3b2b55bed00000000000000000000d91b4484f801b99f03d36b9d26cfa83420b67f81da12d7e6c1e7f364e743c5ba9946e268b4dd011799c8533d")};
     CheckHandle(header_0, header_1);
 
-    // Test all header field accessors using mainnet block 1
-    auto mainnet_block_1_header = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299");
+    // Test all header field accessors using block 1 of the Bells main chain
+    auto mainnet_block_1_header = hex_string_to_byte_vec(MAINNET_BLOCK_1.substr(0, 160));
     BlockHeader header{mainnet_block_1_header};
     BOOST_CHECK_EQUAL(header.Version(), 1);
-    BOOST_CHECK_EQUAL(header.Timestamp(), 1231469665);
-    BOOST_CHECK_EQUAL(header.Bits(), 0x1d00ffff);
-    BOOST_CHECK_EQUAL(header.Nonce(), 2573394689);
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(header.Hash().ToBytes()), "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048");
+    BOOST_CHECK_EQUAL(header.Timestamp(), 1701897598);
+    BOOST_CHECK_EQUAL(header.Bits(), 0x1e0ffff0);
+    BOOST_CHECK_EQUAL(header.Nonce(), 18346);
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(header.Hash().ToBytes()), "75fc86c3debe0540d3ff064b8eb51abf845b6d3f9cfaecbdc822fa4807de28b3");
     auto prev_hash = header.PrevHash();
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(prev_hash.ToBytes()), "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f");
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(prev_hash.ToBytes()), "e5be24df57c43a82d15c2f06bda961296948f8f8eb48501bed1efb929afe0698");
 
     // Test round-trip serialization of block header
     auto header_roundtrip{BlockHeader{header.ToBytes()}};
     check_equal(header_roundtrip.ToBytes(), mainnet_block_1_header);
 
-    auto raw_block = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e362990101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0104ffffffff0100f2052a0100000043410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac00000000");
+    auto raw_block = hex_string_to_byte_vec(MAINNET_BLOCK_1);
     Block block{raw_block};
     BlockHeader block_header{block.GetHeader()};
     BOOST_CHECK_EQUAL(block_header.Version(), 1);
-    BOOST_CHECK_EQUAL(block_header.Timestamp(), 1231469665);
-    BOOST_CHECK_EQUAL(block_header.Bits(), 0x1d00ffff);
-    BOOST_CHECK_EQUAL(block_header.Nonce(), 2573394689);
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(block_header.Hash().ToBytes()), "00000000839a8e6886ab5951d76f411475428afc90947ee320161bbf18eb6048");
+    BOOST_CHECK_EQUAL(block_header.Timestamp(), 1701897598);
+    BOOST_CHECK_EQUAL(block_header.Bits(), 0x1e0ffff0);
+    BOOST_CHECK_EQUAL(block_header.Nonce(), 18346);
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(block_header.Hash().ToBytes()), "75fc86c3debe0540d3ff064b8eb51abf845b6d3f9cfaecbdc822fa4807de28b3");
 
     // Verify header from block serializes to first 80 bytes of raw block
     auto block_header_bytes = block_header.ToBytes();
     BOOST_CHECK_EQUAL(block_header_bytes.size(), 80);
     check_equal(block_header_bytes, std::span<const std::byte>(raw_block.data(), 80));
+}
+
+//! Whether the block of REGTEST_BLOCK_DATA at this height is merge-mined.
+bool is_merge_mined(int32_t height)
+{
+    return std::ranges::find(REGTEST_AUXPOW_HEIGHTS, height) != REGTEST_AUXPOW_HEIGHTS.end();
+}
+
+BOOST_AUTO_TEST_CASE(btck_block_header_auxpow_tests)
+{
+    constexpr int32_t AUXPOW_VERSION_FLAG{0x100};
+
+    // The header of a merge-mined block, taken from the block
+    const auto raw_block{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[REGTEST_AUXPOW_HEIGHTS[0] - 1])};
+    Block block{raw_block};
+    BlockHeader header{block.GetHeader()};
+    BOOST_CHECK(header.HasAuxpow());
+    BOOST_CHECK(header.Version() & AUXPOW_VERSION_FLAG);
+    BOOST_CHECK(header.Hash() == block.GetHash());
+
+    // A block is the header with its auxpow, followed by the transactions.
+    // The 80 bytes of the header are the same with and without the auxpow.
+    const auto with_auxpow{header.ToBytesWithAuxpow()};
+    BOOST_REQUIRE_GT(with_auxpow.size(), 80U);
+    BOOST_REQUIRE_LT(with_auxpow.size(), raw_block.size());
+    check_equal(with_auxpow, std::span{raw_block}.first(with_auxpow.size()));
+    check_equal(header.ToBytes(), std::span{raw_block}.first(80));
+
+    // The same header from its bytes with the auxpow
+    BlockHeader from_bytes{with_auxpow};
+    BOOST_CHECK(from_bytes.HasAuxpow());
+    BOOST_CHECK(from_bytes.Hash() == header.Hash());
+    check_equal(from_bytes.ToBytesWithAuxpow(), with_auxpow);
+
+    // A copy keeps the auxpow
+    BlockHeader copy{from_bytes};
+    BOOST_CHECK(copy.HasAuxpow());
+    check_equal(copy.ToBytesWithAuxpow(), with_auxpow);
+
+    // The proof of work is done on the parent block, whose header is the end of the auxpow
+    const auto parent{header.AuxpowParentHeader()};
+    BOOST_REQUIRE(parent);
+    BOOST_CHECK(!parent->HasAuxpow());
+    BOOST_CHECK(!parent->AuxpowParentHeader());
+    BOOST_CHECK(parent->Hash() != header.Hash());
+    check_equal(parent->ToBytes(), std::span{with_auxpow}.last(80));
+
+    // From its 80 bytes the header has the same hash and holds no auxpow.
+    // Its version still says that an auxpow belongs to it, so it cannot be
+    // written with one.
+    BlockHeader bare{header.ToBytes()};
+    BOOST_CHECK(!bare.HasAuxpow());
+    BOOST_CHECK(bare.Version() & AUXPOW_VERSION_FLAG);
+    BOOST_CHECK(bare.Hash() == header.Hash());
+    BOOST_CHECK(!bare.AuxpowParentHeader());
+    check_equal(bare.ToBytes(), header.ToBytes());
+    BOOST_CHECK_THROW(bare.ToBytesWithAuxpow(), std::runtime_error);
+
+    // Data that ends inside the header or inside the auxpow is not a header
+    for (size_t size{0}; size < with_auxpow.size(); ++size) {
+        if (size == 80) continue;
+        BOOST_CHECK_EXCEPTION(BlockHeader{std::span{with_auxpow}.first(size)}, std::runtime_error,
+                              HasReason{"failed to instantiate btck object"});
+    }
+    // Neither is data that goes on after the auxpow, such as a block
+    auto too_long{with_auxpow};
+    too_long.push_back(std::byte{0x00});
+    BOOST_CHECK_THROW(BlockHeader{too_long}, std::runtime_error);
+    BOOST_CHECK_THROW(BlockHeader{raw_block}, std::runtime_error);
+
+    // The header of a block that is not merge-mined
+    const int32_t plain_height{2};
+    BOOST_REQUIRE(!is_merge_mined(plain_height));
+    const auto raw_plain_block{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[plain_height - 1])};
+    BlockHeader plain{Block{raw_plain_block}.GetHeader()};
+    BOOST_CHECK(!plain.HasAuxpow());
+    BOOST_CHECK(!(plain.Version() & AUXPOW_VERSION_FLAG));
+    BOOST_CHECK(!plain.AuxpowParentHeader());
+    check_equal(plain.ToBytes(), std::span{raw_plain_block}.first(80));
+    check_equal(plain.ToBytesWithAuxpow(), plain.ToBytes());
+    // Nothing may follow its 80 bytes
+    BOOST_CHECK_THROW(BlockHeader{std::span{raw_plain_block}.first(81)}, std::runtime_error);
+    BOOST_CHECK_THROW(BlockHeader{raw_plain_block}, std::runtime_error);
+
+    // Every merge-mined block of the data, and no other, has a header with an auxpow
+    size_t merge_mined{0};
+    for (size_t i{0}; i < REGTEST_BLOCK_DATA.size(); ++i) {
+        const auto raw{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[i])};
+        const BlockHeader block_header{Block{raw}.GetHeader()};
+        BOOST_CHECK_EQUAL(block_header.HasAuxpow(), is_merge_mined(i + 1));
+        const auto bytes{block_header.ToBytesWithAuxpow()};
+        BOOST_CHECK_EQUAL(bytes.size() > 80, is_merge_mined(i + 1));
+        check_equal(bytes, std::span{raw}.first(bytes.size()));
+        check_equal(BlockHeader{bytes}.ToBytesWithAuxpow(), bytes);
+        if (block_header.HasAuxpow()) ++merge_mined;
+    }
+    BOOST_CHECK_EQUAL(merge_mined, REGTEST_AUXPOW_HEIGHTS.size());
 }
 
 BOOST_AUTO_TEST_CASE(btck_block)
@@ -912,16 +1012,16 @@ void chainman_mainnet_validation_test(TestDirectory& test_directory)
         test_directory, /*reindex=*/false, /*wipe_chainstate=*/false,
         /*block_tree_db_in_memory=*/false, /*chainstate_db_in_memory=*/false, context)};
 
-    // mainnet block 1
-    auto raw_block = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e362990101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0104ffffffff0100f2052a0100000043410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac00000000");
+    // Block 1 of the Bells main chain
+    auto raw_block = hex_string_to_byte_vec(MAINNET_BLOCK_1);
     Block block{raw_block};
     BlockHeader header{block.GetHeader()};
     TransactionView tx{block.GetTransaction(block.CountTransactions() - 1)};
-    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(tx.Txid().ToBytes()), "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098");
+    BOOST_CHECK_EQUAL(byte_span_to_hex_string_reversed(tx.Txid().ToBytes()), "dc828bfb5c27a4d21325db7928956b091ad3ccd0898a52cc63dc697c43458e6d");
     BOOST_CHECK_EQUAL(header.Version(), 1);
-    BOOST_CHECK_EQUAL(header.Timestamp(), 1231469665);
-    BOOST_CHECK_EQUAL(header.Bits(), 0x1d00ffff);
-    BOOST_CHECK_EQUAL(header.Nonce(), 2573394689);
+    BOOST_CHECK_EQUAL(header.Timestamp(), 1701897598);
+    BOOST_CHECK_EQUAL(header.Bits(), 0x1e0ffff0);
+    BOOST_CHECK_EQUAL(header.Nonce(), 18346);
     BOOST_CHECK_EQUAL(tx.CountInputs(), 1);
     Transaction tx2 = tx;
     BOOST_CHECK_EQUAL(tx2.CountInputs(), 1);
@@ -973,8 +1073,8 @@ BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
     constexpr size_t NBITS_OFFSET{4 + 32 + 32 + 4};
     constexpr size_t COINBASE_PREVOUT_N_OFFSET{4 + 32 + 32 + 4 + 4 + 4 + 1 + 4 + 1 + 32};
 
-    // Mainnet block 1
-    auto raw_block = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e362990101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0104ffffffff0100f2052a0100000043410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac00000000");
+    // Block 1 of the Bells main chain
+    auto raw_block = hex_string_to_byte_vec(MAINNET_BLOCK_1);
 
     // Context-free block checks still need consensus params for the optional
     // proof-of-work validation path.
@@ -1020,8 +1120,33 @@ BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
     BOOST_CHECK(state.GetValidationMode() == ValidationMode::INVALID);
     BOOST_CHECK(state.GetBlockValidationResult() == BlockValidationResult::CONSENSUS);
 
+    // A merge-mined block: its proof of work is that of the parent block in
+    // its auxpow.
+    ChainParams regtest_params{ChainType::REGTEST};
+    auto regtest_consensus_params = regtest_params.GetConsensusParams();
+    const auto raw_auxpow_block{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[REGTEST_AUXPOW_HEIGHTS[0] - 1])};
+    Block auxpow_block{raw_auxpow_block};
+    BOOST_CHECK(auxpow_block.Check(regtest_consensus_params, BlockCheckFlags::ALL, state));
+    BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
+
+    // With another parent block the hash of the block is the same and the
+    // proof of work is gone. The header of the parent block is the end of
+    // the auxpow.
+    const size_t parent_header_offset{auxpow_block.GetHeader().ToBytesWithAuxpow().size() - 80};
+    auto bad_auxpow_block_data = raw_auxpow_block;
+    bad_auxpow_block_data[parent_header_offset + MERKLE_ROOT_OFFSET] ^= std::byte{0x01};
+    Block bad_auxpow_block{bad_auxpow_block_data};
+    BOOST_CHECK(bad_auxpow_block.GetHash() == auxpow_block.GetHash());
+
+    BOOST_CHECK(!bad_auxpow_block.Check(regtest_consensus_params, BlockCheckFlags::POW, state));
+    BOOST_CHECK(state.GetValidationMode() == ValidationMode::INVALID);
+    BOOST_CHECK(state.GetBlockValidationResult() == BlockValidationResult::MUTATED);
+
+    BOOST_CHECK(bad_auxpow_block.Check(regtest_consensus_params, BlockCheckFlags::MERKLE, state));
+    BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
+
     // Test with invalid truncated block data.
-    auto truncated_block_data = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e36299");
+    auto truncated_block_data = hex_string_to_byte_vec(MAINNET_BLOCK_1.substr(0, 160));
     BOOST_CHECK_EXCEPTION(Block{truncated_block_data}, std::runtime_error,
                           HasReason{"failed to instantiate btck object"});
 }
@@ -1131,9 +1256,20 @@ BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
         auto chainman{create_chainman(
             test_directory, /*reindex=*/false, /*wipe_chainstate=*/false,
             /*block_tree_db_in_memory=*/false, /*chainstate_db_in_memory=*/false, context)};
-        for (const auto& data : REGTEST_BLOCK_DATA) {
-            Block block{hex_string_to_byte_vec(data)};
+        for (size_t i{0}; i < REGTEST_BLOCK_DATA.size(); ++i) {
+            Block block{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[i])};
             BlockHeader header = block.GetHeader();
+            const bool merge_mined{is_merge_mined(i + 1)};
+            BOOST_CHECK_EQUAL(header.HasAuxpow(), merge_mined);
+            if (merge_mined) {
+                // The proof of work of a merge-mined block is in its auxpow.
+                // Without it the header is not accepted, and that does not
+                // stand in the way of the same header with its auxpow.
+                BlockValidationState bare_state{chainman->ProcessBlockHeader(BlockHeader{header.ToBytes()})};
+                BOOST_CHECK(bare_state.GetValidationMode() == ValidationMode::INVALID);
+                BOOST_CHECK(bare_state.GetBlockValidationResult() == BlockValidationResult::MUTATED);
+                BOOST_CHECK(!chainman->GetBlockTreeEntry(header.Hash()));
+            }
             BlockValidationState state = chainman->ProcessBlockHeader(header);
             BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
             BOOST_CHECK(state.GetBlockValidationResult() == BlockValidationResult::UNSET);
@@ -1142,6 +1278,13 @@ BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
             BlockTreeEntry best_entry{chainman->GetBestEntry()};
             BlockHash hash{entry.GetHash()};
             BOOST_CHECK(hash == best_entry.GetHeader().Hash());
+            // The block tree holds the 80 bytes of a header. The auxpow is
+            // stored with the block, which is not there yet.
+            BOOST_CHECK(!entry.GetHeader().HasAuxpow());
+            check_equal(entry.GetHeader().ToBytes(), header.ToBytes());
+            const auto stored_header{chainman->ReadBlockHeader(entry)};
+            BOOST_CHECK_EQUAL(stored_header.has_value(), !merge_mined);
+            if (stored_header) check_equal(stored_header->ToBytesWithAuxpow(), header.ToBytes());
         }
     }
 
@@ -1251,8 +1394,8 @@ BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
     // Validate coin properties
     TransactionOutputView output = coin.GetOutput();
     uint32_t coin_height = coin.GetConfirmationHeight();
-    BOOST_CHECK_EQUAL(coin_height, 143);
-    BOOST_CHECK_EQUAL(output.Amount(), 3949990974);
+    BOOST_CHECK_EQUAL(coin_height, REGTEST_LAST_SPENT_COIN_HEIGHT);
+    BOOST_CHECK_EQUAL(output.Amount(), REGTEST_LAST_SPENT_COIN_AMOUNT);
 
     // Test script pubkey serialization
     auto script_pubkey = output.GetScriptPubkey();
@@ -1291,9 +1434,32 @@ BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
     }
     BOOST_CHECK_EQUAL(count, chain.CountEntries());
 
+    // The headers of the chain. Now that the blocks are stored, the header
+    // of a merge-mined block can be read with its auxpow.
+    for (const BlockTreeEntry entry : chain.Entries()) {
+        const int32_t height{entry.GetHeight()};
+        if (height == 0) continue;
+        const auto raw{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[height - 1])};
+        BOOST_CHECK(!entry.GetHeader().HasAuxpow());
+        check_equal(entry.GetHeader().ToBytes(), std::span{raw}.first(80));
+        const auto header{chainman->ReadBlockHeader(entry)};
+        BOOST_REQUIRE(header);
+        BOOST_CHECK_EQUAL(header->HasAuxpow(), is_merge_mined(height));
+        BOOST_CHECK(header->Hash() == entry.GetHash());
+        const auto bytes{header->ToBytesWithAuxpow()};
+        BOOST_CHECK_EQUAL(bytes.size() > 80, is_merge_mined(height));
+        check_equal(bytes, std::span{raw}.first(bytes.size()));
+    }
+    // The last block is merge-mined, the one before it is not
+    BOOST_REQUIRE(is_merge_mined(tip.GetHeight()));
+    BOOST_REQUIRE(!is_merge_mined(tip_2.GetHeight()));
 
     fs::remove(test_directory.m_directory / "blocks" / "blk00000.dat");
     BOOST_CHECK(!chainman->ReadBlock(tip_2).has_value());
+    // Without the block file the auxpow of a header cannot be read. A header
+    // that has none is still returned.
+    BOOST_CHECK(!chainman->ReadBlockHeader(tip).has_value());
+    BOOST_CHECK(chainman->ReadBlockHeader(tip_2).has_value());
     fs::remove(test_directory.m_directory / "blocks" / "rev00000.dat");
     BOOST_CHECK_THROW(chainman->ReadBlockSpentOutputs(tip), std::runtime_error);
 }
@@ -1381,7 +1547,7 @@ BOOST_AUTO_TEST_CASE(btck_transaction_check_tests)
         "000000006e493046022100e1eadba00d9296c743cb6ecc703fd9ddc9b3cd12906176a226ae"
         "4c18d6b00796022100a71aef7d2874deff681ba6080f1b278bac7bb99c61b08a85f4311970"
         "ffe7f63f012321030c0588dc44d92bdcbf8e72093466766fdc265ead8db64517b0c542275b"
-        "70fffbacffffffff010140075af0750700015100000000");
+        "70fffbacffffffff010100efeb59af2000015100000000");
 
     // MAX_MONEY output + 1 output: sum exceeds MAX_MONEY (BADTX)
     expect_invalid(
@@ -1389,7 +1555,7 @@ BOOST_AUTO_TEST_CASE(btck_transaction_check_tests)
         "000000006d483045022027deccc14aa6668e78a8c9da3484fbcd4f9dcc9bb7d1b85146314b"
         "21b9ae4d86022100d0b43dece8cfb07348de0ca8bc5b86276fa88f7f2138381128b7c36ab2"
         "e42264012321029bb13463ddd5d2cc05da6e84e37536cb9525703cfd8f43afdb414988987a"
-        "92f6acffffffff020040075af075070001510001000000000000015100000000");
+        "92f6acffffffff020000efeb59af200001510001000000000000015100000000");
 
     // Duplicate inputs (BADTX)
     expect_invalid(

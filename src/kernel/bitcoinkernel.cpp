@@ -70,6 +70,9 @@ static const kernel::Context btck_context_static{};
 
 namespace {
 
+//! Size of a serialized block header without an auxpow.
+constexpr size_t HEADER_BYTES{80};
+
 bool is_valid_flag_combination(script_verify_flags flags)
 {
     if (flags & SCRIPT_VERIFY_CLEANSTACK && ~flags & (SCRIPT_VERIFY_P2SH | SCRIPT_VERIFY_WITNESS)) return false;
@@ -1441,15 +1444,24 @@ int btck_chain_contains(const btck_Chain* chain, const btck_BlockTreeEntry* entr
 
 btck_BlockHeader* btck_block_header_create(const void* raw_block_header, size_t raw_block_header_len)
 {
-    assert(raw_block_header != nullptr && raw_block_header_len == 80);
+    assert(raw_block_header != nullptr);
     auto header{std::make_unique<CBlockHeader>()};
     SpanReader stream{std::span{reinterpret_cast<const std::byte*>(raw_block_header), raw_block_header_len}};
 
     try {
-        // 80 bytes: a header that has an auxpow comes without it.
-        stream >> static_cast<CPureBlockHeader&>(*header);
+        if (raw_block_header_len == HEADER_BYTES) {
+            // The header of a merge-mined block is given without its auxpow.
+            stream >> static_cast<CPureBlockHeader&>(*header);
+        } else {
+            // Shorter data fails here. Longer data is a header with its auxpow.
+            stream >> *header;
+        }
     } catch (...) {
         LogError("Block header decode failed.");
+        return nullptr;
+    }
+    if (!stream.empty()) {
+        LogError("Block header decode failed: %d bytes follow the header.", stream.size());
         return nullptr;
     }
 
@@ -1494,11 +1506,54 @@ uint32_t btck_block_header_get_nonce(const btck_BlockHeader* header)
 int btck_block_header_to_bytes(const btck_BlockHeader* header, unsigned char output[80])
 {
     try {
-        SpanWriter{std::as_writable_bytes(std::span{output, 80})} << static_cast<const CPureBlockHeader&>(btck_BlockHeader::get(header));
+        SpanWriter{std::as_writable_bytes(std::span{output, HEADER_BYTES})} << static_cast<const CPureBlockHeader&>(btck_BlockHeader::get(header));
         return 0;
     } catch (...) {
         return -1;
     }
+}
+
+int btck_block_header_has_auxpow(const btck_BlockHeader* header)
+{
+    return btck_BlockHeader::get(header).auxpow ? 1 : 0;
+}
+
+btck_BlockHeader* btck_block_header_get_auxpow_parent_header(const btck_BlockHeader* header)
+{
+    const auto& auxpow{btck_BlockHeader::get(header).auxpow};
+    if (!auxpow) return nullptr;
+    // The parent block can be merge-mined itself. Its auxpow is not part of ours.
+    CBlockHeader parent;
+    static_cast<CPureBlockHeader&>(parent) = auxpow->GetParentBlock();
+    return btck_BlockHeader::create(parent);
+}
+
+int btck_block_header_to_bytes_with_auxpow(const btck_BlockHeader* header, btck_WriteBytes writer, void* user_data)
+{
+    const CBlockHeader& block_header{btck_BlockHeader::get(header)};
+    // Serialization requires the auxpow that the version of the header announces.
+    if (block_header.IsAuxpow() && !block_header.auxpow) return -1;
+    try {
+        WriterStream ws{writer, user_data};
+        if (block_header.IsAuxpow()) {
+            ws << block_header;
+        } else {
+            ws << static_cast<const CPureBlockHeader&>(block_header);
+        }
+        return 0;
+    } catch (...) {
+        return -1;
+    }
+}
+
+btck_BlockHeader* btck_block_header_read(const btck_ChainstateManager* chainman, const btck_BlockTreeEntry* entry)
+{
+    const auto header{btck_ChainstateManager::get(chainman).m_chainman->m_blockman.ReadBlockHeader(btck_BlockTreeEntry::get(entry))};
+    if (!header) {
+        LogError("Failed to read block header.");
+        return nullptr;
+    }
+    return btck_BlockHeader::create(*header);
 }
 
 void btck_block_header_destroy(btck_BlockHeader* header)
