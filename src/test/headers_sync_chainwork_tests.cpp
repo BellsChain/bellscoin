@@ -8,7 +8,6 @@
 #include <consensus/params.h>
 #include <headerssync.h>
 #include <net_processing.h>
-#include <pow.h>
 #include <test/util/common.h>
 #include <test/util/setup_common.h>
 #include <test/util/time.h>
@@ -93,24 +92,20 @@ struct HeadersGeneratorSetup : public RegTestingSetup {
     }
 
 private:
-    /** Search for a nonce to meet (regtest) proof of work */
-    void FindProofOfWork(CBlockHeader& starting_header);
     /**
      * Generate headers in a chain that build off a given starting hash, using
      * the given nVersion, advancing time by 1 second from the starting
      * prev_time, and with a fixed merkle root hash.
+     *
+     * No nonce is searched for. HeadersSyncState does not look at the
+     * proof-of-work hash of a header: net_processing checks it before the
+     * headers reach the sync state. With the regtest target one scrypt hash in
+     * 17 is valid, and mining the two chains took about half a million hashes.
      */
     std::vector<CBlockHeader> GenerateHeaders(size_t count,
             uint256 prev_hash, int32_t nVersion, uint32_t prev_time,
             const uint256& merkle_root, uint32_t nBits);
 };
-
-void HeadersGeneratorSetup::FindProofOfWork(CBlockHeader& starting_header)
-{
-    while (!CheckProofOfWork(starting_header.GetPoWHash(), starting_header.nBits, Params().GetConsensus())) {
-        ++starting_header.nNonce;
-    }
-}
 
 std::vector<CBlockHeader> HeadersGeneratorSetup::GenerateHeaders(
         const size_t count, uint256 prev_hash, const int32_t nVersion,
@@ -123,15 +118,13 @@ std::vector<CBlockHeader> HeadersGeneratorSetup::GenerateHeaders(
         next_header.hashMerkleRoot = merkle_root;
         next_header.nTime = ++prev_time;
         next_header.nBits = nBits;
-
-        FindProofOfWork(next_header);
         prev_hash = next_header.GetHash();
     }
     return headers;
 }
 
 // In this test, we construct two sets of headers from genesis, one with
-// sufficient proof of work and one without.
+// sufficient chain work and one without.
 // 1. We deliver the first set of headers and verify that the headers sync state
 //    updates to the REDOWNLOAD phase successfully.
 //    Then we deliver the second set of headers and verify that they fail
