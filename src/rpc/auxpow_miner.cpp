@@ -14,11 +14,9 @@
 #include <interfaces/mining.h>
 #include <net.h>
 #include <node/blockstorage.h>
-#include <node/context.h>
 #include <primitives/transaction.h>
 #include <rpc/protocol.h>
 #include <rpc/request.h>
-#include <rpc/server_util.h>
 #include <streams.h>
 #include <tinyformat.h>
 #include <txmempool.h>
@@ -68,7 +66,7 @@ AuxpowMiner::Work AuxpowMiner::GetCurrentBlock(ChainstateManager& chainman, inte
     block.SetAuxpowVersion(true);
 
     Work work;
-    work.height = WITH_LOCK(::cs_main, return Assert(chainman.m_blockman.LookupBlockIndex(block.hashPrevBlock))->nHeight + 1);
+    work.height = WITH_LOCK(::cs_main, return CHECK_NONFATAL(chainman.m_blockman.LookupBlockIndex(block.hashPrevBlock))->nHeight + 1);
     work.block = std::make_shared<const CBlock>(std::move(block));
     m_blocks[work.block->GetHash()] = work;
     m_current[coinbase_script] = {.work = work, .transactions_updated = transactions_updated, .time = GetTime()};
@@ -124,40 +122,4 @@ bool AuxpowMiner::SubmitAuxBlock(ChainstateManager& chainman, const std::string&
     CHECK_NONFATAL(block->GetHash() == saved->GetHash());
 
     return chainman.ProcessNewBlock(block, /*force_processing=*/true, /*min_pow_checked=*/true, /*new_block=*/nullptr);
-}
-
-/** The conditions of getblocktemplate for handing out work, and that merged mining has started. */
-static void CheckAuxMiningAllowed(const node::NodeContext& node, ChainstateManager& chainman)
-{
-    const CConnman& connman{EnsureConnman(node)};
-    const CChainParams& params{chainman.GetParams()};
-
-    // Only regtest hands out work without peers or during initial sync.
-    if (!params.MineBlocksOnDemand()) {
-        if (connman.GetNodeCount(ConnectionDirection::Both) == 0) {
-            throw JSONRPCError(RPC_CLIENT_NOT_CONNECTED, CLIENT_NAME " is not connected!");
-        }
-        if (chainman.IsInitialBlockDownload()) {
-            throw JSONRPCError(RPC_CLIENT_IN_INITIAL_DOWNLOAD, CLIENT_NAME " is in initial sync and waiting for blocks...");
-        }
-    }
-
-    const int next_height{WITH_LOCK(::cs_main, return chainman.ActiveChain().Height() + 1)};
-    if (next_height < params.GetConsensus().nAuxpowStartHeight) {
-        throw std::runtime_error("mining auxblock method is not yet available");
-    }
-}
-
-UniValue CreateAuxBlock(node::NodeContext& node, const CScript& coinbase_script)
-{
-    ChainstateManager& chainman{EnsureChainman(node)};
-    CheckAuxMiningAllowed(node, chainman);
-    return Assert(node.auxpow_miner)->CreateAuxBlock(chainman, EnsureMining(node), EnsureMemPool(node), coinbase_script);
-}
-
-bool SubmitAuxBlock(node::NodeContext& node, const std::string& hash_hex, const std::string& auxpow_hex)
-{
-    ChainstateManager& chainman{EnsureChainman(node)};
-    CheckAuxMiningAllowed(node, chainman);
-    return Assert(node.auxpow_miner)->SubmitAuxBlock(chainman, hash_hex, auxpow_hex);
 }

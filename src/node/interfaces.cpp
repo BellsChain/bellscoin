@@ -54,6 +54,7 @@
 #include <primitives/transaction.h>
 #include <rpc/auxpow_miner.h>
 #include <rpc/blockchain.h>
+#include <rpc/mining.h>
 #include <rpc/protocol.h>
 #include <rpc/request.h>
 #include <rpc/server.h>

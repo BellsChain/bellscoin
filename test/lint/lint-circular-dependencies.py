@@ -12,6 +12,8 @@ import subprocess
 import sys
 
 EXPECTED_CIRCULAR_DEPENDENCIES = (
+    # Bells: a block header holds its auxpow, and an auxpow is made for a block header.
+    "auxpow -> primitives/block -> auxpow",
     "chainparamsbase -> common/args -> chainparamsbase",
     "node/blockstorage -> validation -> node/blockstorage",
     "node/utxo_snapshot -> validation -> node/utxo_snapshot",

@@ -1178,6 +1178,42 @@ static RPCMethod submitheader()
     };
 }
 
+/** The conditions of getblocktemplate for handing out work, and that merged mining has started. */
+static void CheckAuxMiningAllowed(const node::NodeContext& node, ChainstateManager& chainman)
+{
+    const CConnman& connman{EnsureConnman(node)};
+    const CChainParams& params{chainman.GetParams()};
+
+    // Only regtest hands out work without peers or during initial sync.
+    if (!params.MineBlocksOnDemand()) {
+        if (connman.GetNodeCount(ConnectionDirection::Both) == 0) {
+            throw JSONRPCError(RPC_CLIENT_NOT_CONNECTED, CLIENT_NAME " is not connected!");
+        }
+        if (chainman.IsInitialBlockDownload()) {
+            throw JSONRPCError(RPC_CLIENT_IN_INITIAL_DOWNLOAD, CLIENT_NAME " is in initial sync and waiting for blocks...");
+        }
+    }
+
+    const int next_height{WITH_LOCK(::cs_main, return chainman.ActiveChain().Height() + 1)};
+    if (next_height < params.GetConsensus().nAuxpowStartHeight) {
+        throw std::runtime_error("mining auxblock method is not yet available");
+    }
+}
+
+UniValue CreateAuxBlock(node::NodeContext& node, const CScript& coinbase_script)
+{
+    ChainstateManager& chainman{EnsureChainman(node)};
+    CheckAuxMiningAllowed(node, chainman);
+    return CHECK_NONFATAL(node.auxpow_miner)->CreateAuxBlock(chainman, EnsureMining(node), EnsureMemPool(node), coinbase_script);
+}
+
+bool SubmitAuxBlock(node::NodeContext& node, const std::string& hash_hex, const std::string& auxpow_hex)
+{
+    ChainstateManager& chainman{EnsureChainman(node)};
+    CheckAuxMiningAllowed(node, chainman);
+    return CHECK_NONFATAL(node.auxpow_miner)->SubmitAuxBlock(chainman, hash_hex, auxpow_hex);
+}
+
 static RPCMethod createauxblock()
 {
     return RPCMethod{

@@ -22,9 +22,6 @@ class UniValue;
 namespace interfaces {
 class Mining;
 } // namespace interfaces
-namespace node {
-struct NodeContext;
-} // namespace node
 
 /**
  * The blocks handed out to merged miners by createauxblock, so that
@@ -74,14 +71,5 @@ private:
     //! The block that the blocks above build on.
     uint256 m_tip GUARDED_BY(m_mutex);
 };
-
-/**
- * The work of the RPC createauxblock for this node. Throws a JSONRPCError if
- * the node is not in a state to hand out work.
- */
-UniValue CreateAuxBlock(node::NodeContext& node, const CScript& coinbase_script);
-
-/** The work of the RPC submitauxblock for this node. */
-bool SubmitAuxBlock(node::NodeContext& node, const std::string& hash_hex, const std::string& auxpow_hex);
 
 #endif // BITCOIN_RPC_AUXPOW_MINER_H
