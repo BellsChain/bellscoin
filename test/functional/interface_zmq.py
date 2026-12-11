@@ -355,6 +355,11 @@ class ZMQTest (BitcoinTestFramework):
         # Replace it to test eviction/addition notification
         payment_tx['tx'].vout[0].nValue -= 1000
         rbf_txid = self.nodes[1].sendrawtransaction(payment_tx['tx'].serialize().hex())
+        # The replacement did not go through the wallet, which still counts
+        # the output of the replaced transaction as its own. The wallet spends
+        # its largest coin first, and with the varying reward of Bells blocks
+        # that can be this very output. Take it out of the wallet.
+        self.wallet.get_utxo(txid=payment_txid)
         self.sync_all()
         assert_equal((payment_txid, "R", seq_num), seq.receive_sequence())
         seq_num += 1
@@ -410,9 +415,13 @@ class ZMQTest (BitcoinTestFramework):
         orig_txid = orig_tx['txid']
 
         # More to be simply mined
+        # They spend confirmed coins. Left to its choice the wallet takes its
+        # largest coin, which with the varying reward of Bells blocks can be
+        # the output of the transaction before; these would then all descend
+        # from orig_tx, and its replacement would have to pay for them.
         more_tx = []
         for _ in range(5):
-            more_tx.append(self.wallet.send_self_transfer(from_node=self.nodes[0]))
+            more_tx.append(self.wallet.send_self_transfer(from_node=self.nodes[0], utxo_to_spend=self.wallet.get_utxo(confirmed_only=True)))
 
         orig_tx['tx'].vout[0].nValue -= 1000
         bump_txid = self.nodes[0].sendrawtransaction(orig_tx['tx'].serialize().hex())
