@@ -874,6 +874,35 @@ QuantumCacheCheck CheckQuantumCache(const Descriptor& descriptor, const Descript
     return QuantumCacheCheck::MATCH;
 }
 
+/** Bells: a cache without the items of another one. What a cache was before items were merged into it. */
+DescriptorCache CacheWithout(const DescriptorCache& cache, const DescriptorCache& added)
+{
+    DescriptorCache out;
+    const auto added_parent{added.GetCachedParentExtPubKeys()};
+    for (const auto& [pos, xpub] : cache.GetCachedParentExtPubKeys()) {
+        if (!added_parent.contains(pos)) out.CacheParentExtPubKey(pos, xpub);
+    }
+    const auto added_last_hardened{added.GetCachedLastHardenedExtPubKeys()};
+    for (const auto& [pos, xpub] : cache.GetCachedLastHardenedExtPubKeys()) {
+        if (!added_last_hardened.contains(pos)) out.CacheLastHardenedExtPubKey(pos, xpub);
+    }
+    const auto added_derived{added.GetCachedDerivedExtPubKeys()};
+    for (const auto& [pos, by_index] : cache.GetCachedDerivedExtPubKeys()) {
+        const auto added_at{added_derived.find(pos)};
+        for (const auto& [index, xpub] : by_index) {
+            if (added_at == added_derived.end() || !added_at->second.contains(index)) out.CacheDerivedExtPubKey(pos, index, xpub);
+        }
+    }
+    const auto added_quantum{added.GetCachedDerivedQuantumPubKeys()};
+    for (const auto& [pos, by_index] : cache.GetCachedDerivedQuantumPubKeys()) {
+        const auto added_at{added_quantum.find(pos)};
+        for (const auto& [index, pubkey] : by_index) {
+            if (added_at == added_quantum.end() || !added_at->second.contains(index)) out.CacheDerivedQuantumPubKey(pos, index, pubkey);
+        }
+    }
+    return out;
+}
+
 bool HasQuantumCache(const DescriptorCache& cache)
 {
     for (const auto& [_, keys] : cache.GetCachedDerivedQuantumPubKeys()) {
@@ -901,8 +930,21 @@ std::unique_ptr<DescriptorScriptPubKeyMan> DescriptorScriptPubKeyMan::CreateFrom
             break;
         }
     }
+    // Bells: the keys, the seeds, the cache and the record of the descriptor are one transaction
+    // of the wallet file. When it is given up (an exception passes, or the commit fails), the
+    // file has nothing of the descriptor, and the caller gets no object.
     WalletBatch batch(storage.GetDatabase());
+    if (!batch.TxnBegin()) {
+        throw std::runtime_error(std::string(__func__) + ": the wallet file could not be written");
+    }
+    // The items that come with the descriptor. The refill does not write them: it finds them in the cache.
+    if (!batch.WriteDescriptorCacheItems(spkm->GetID(), descriptor.cache)) {
+        throw std::runtime_error(std::string(__func__) + ": writing cache items failed");
+    }
     spkm->UpdateWithSigningProvider(batch, provider);
+    if (!batch.TxnCommit()) {
+        throw std::runtime_error(std::string(__func__) + ": the descriptor could not be committed to the wallet file");
+    }
     return spkm;
 }
 
@@ -1180,10 +1222,16 @@ void DescriptorScriptPubKeyMan::ReturnDestination(int64_t index, bool internal, 
 {
     LOCK(cs_desc_man);
     // Only return when the index was the most recent
-    if (m_wallet_descriptor.GetNext() - 1 == index) {
+    const bool returned{m_wallet_descriptor.GetNext() - 1 == index};
+    if (returned) {
         DecIndex();
     }
-    WalletBatch(m_storage.GetDatabase()).WriteDescriptor(GetID(), m_wallet_descriptor);
+    // Bells: an address that the wallet file still counts as given is not given a second time
+    // in this run either. This is called from destructors, so a failure is not thrown.
+    if (!WalletBatch(m_storage.GetDatabase()).WriteDescriptor(GetID(), m_wallet_descriptor) && returned) {
+        IncIndex();
+        WalletLogPrintf("%s: the wallet file could not be written; the address stays reserved\n", __func__);
+    }
 }
 
 std::map<CKeyID, CKey> DescriptorScriptPubKeyMan::GetKeys() const
@@ -1374,6 +1422,9 @@ std::optional<CKey> DescriptorScriptPubKeyMan::GetKey(const CKeyID& keyid) const
 
 bool DescriptorScriptPubKeyMan::TopUp(unsigned int size)
 {
+    // Bells: when a write throws or the commit fails, the batch gives the transaction up as it
+    // goes out of scope, and the refill takes back what it added in memory (see TopUpWithDB).
+    // A refill that could not make every item is committed: what it made is recorded whole.
     WalletBatch batch(m_storage.GetDatabase());
     if (!batch.TxnBegin()) return false;
     bool res = TopUpWithDB(batch, size);
@@ -1381,11 +1432,64 @@ bool DescriptorScriptPubKeyMan::TopUp(unsigned int size)
     return res;
 }
 
+struct DescriptorScriptPubKeyMan::RefillUndo {
+    int32_t range_end;
+    int32_t max_cached_index;
+    std::vector<CScript> scripts;                             //!< new in the map of scripts
+    std::vector<std::pair<CScript, int32_t>> replaced_scripts; //!< were in it under another index
+    std::vector<CPubKey> pubkeys;                             //!< new in the map of public keys
+    DescriptorCache cache;                                    //!< new in the cache
+    std::set<CScript> told;                                   //!< what the wallet was told of
+};
+
+void DescriptorScriptPubKeyMan::UndoRefill(const RefillUndo& undo)
+{
+    AssertLockHeld(cs_desc_man);
+    for (const CScript& script : undo.scripts) m_map_script_pub_keys.erase(script);
+    for (const auto& [script, index] : undo.replaced_scripts) m_map_script_pub_keys[script] = index;
+    for (const CPubKey& pubkey : undo.pubkeys) m_map_pubkeys.erase(pubkey);
+    m_wallet_descriptor.cache = CacheWithout(m_wallet_descriptor.cache, undo.cache);
+    m_map_signing_providers.clear();
+    m_max_cached_index = undo.max_cached_index;
+    SetRangeEnd(undo.range_end);
+}
+
 bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int size)
 {
     LOCK(cs_desc_man);
     // Bells: nothing is added to a cache that has a wrong key (see VerifyQuantumCache)
     if (m_quantum_cache_state == QuantumCacheState::INVALID) return false;
+
+    // Bells: a refill is written whole or not at all. A caller that has no transaction gets one.
+    if (!batch.HasActiveTxn()) {
+        if (!batch.TxnBegin()) return false;
+        bool res;
+        try {
+            res = TopUpWithDB(batch, size);
+        } catch (...) {
+            batch.TxnAbort();
+            throw;
+        }
+        if (!batch.TxnCommit()) {
+            batch.TxnAbort();
+            throw std::runtime_error(std::string(__func__) + ": the refill could not be committed to the wallet file");
+        }
+        return res;
+    }
+    // What is added in memory below is taken back when the transaction is given up: otherwise
+    // the wallet would count on items that its file does not have, and a later refill would
+    // record a range that the file cannot expand.
+    const auto undo{std::make_shared<RefillUndo>()};
+    undo->range_end = m_wallet_descriptor.GetEnd();
+    undo->max_cached_index = m_max_cached_index;
+    batch.RegisterTxnListener({.on_commit = {}, .on_abort = [this, &storage = m_storage, lifetime = std::weak_ptr<int>{m_lifetime}, undo] {
+        // The wallet forgets the scripts also when this object is gone by now
+        storage.TopUpAbortCallback(undo->told, this);
+        if (lifetime.expired()) return;
+        LOCK(cs_desc_man);
+        UndoRefill(*undo);
+    }});
+
     std::set<CScript> new_spks;
     unsigned int target_size;
     if (size > 0) {
@@ -1433,7 +1537,13 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
         // Add all of the scriptPubKeys to the scriptPubKey set
         new_spks.insert(scripts_temp.begin(), scripts_temp.end());
         for (const CScript& script : scripts_temp) {
-            m_map_script_pub_keys[script] = i;
+            const auto [it, inserted]{m_map_script_pub_keys.try_emplace(script, i)};
+            if (inserted) {
+                undo->scripts.push_back(script);
+            } else if (it->second != i) {
+                undo->replaced_scripts.emplace_back(script, it->second);
+                it->second = i;
+            }
         }
         for (const auto& pk_pair : out_keys.pubkeys) {
             const CPubKey& pubkey = pk_pair.second;
@@ -1443,9 +1553,11 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
                 continue;
             }
             m_map_pubkeys[pubkey] = i;
+            undo->pubkeys.push_back(pubkey);
         }
         // Merge and write the cache
         DescriptorCache new_items = m_wallet_descriptor.cache.MergeAndDiff(temp_cache);
+        undo->cache.MergeAndDiff(new_items);
         if (!batch.WriteDescriptorCacheItems(id, new_items)) {
             throw std::runtime_error(std::string(__func__) + ": writing cache items failed");
         }
@@ -1455,12 +1567,19 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
     // Bells: nothing to record when no item could be added (a locked wallet with hardened keys)
     if (!complete && new_range_end <= m_wallet_descriptor.GetEnd()) return false;
     SetRangeEnd(new_range_end);
-    batch.WriteDescriptor(GetID(), m_wallet_descriptor);
+    // Bells: the range is part of the refill. Without its record the file has cache items that
+    // no range covers; with a later record and without the items it could not be loaded.
+    if (!batch.WriteDescriptor(GetID(), m_wallet_descriptor)) {
+        throw std::runtime_error(std::string(__func__) + ": writing descriptor failed");
+    }
 
     // By this point, the cache size should be the size of the entire range
     assert(m_wallet_descriptor.GetEnd() - 1 == m_max_cached_index);
 
+    // Bells: the wallet hears of the new scripts now, as code that runs later in the same
+    // transaction counts on it (a migration does). It forgets them if the transaction is given up.
     m_storage.TopUpCallback(new_spks, this);
+    undo->told = std::move(new_spks);
     return complete;
 }
 
@@ -1966,15 +2085,45 @@ util::Result<void> DescriptorScriptPubKeyMan::UpdateWalletDescriptor(WalletDescr
         }
     }
 
+    // Bells: the update is one transaction of the wallet file. When it is given up (an exception
+    // passes, or the commit fails), this object is again what it was before the call.
+    WalletBatch batch(m_storage.GetDatabase());
+    if (!batch.TxnBegin()) {
+        return util::Error{_("Error: The wallet file could not be written. Nothing was changed.")};
+    }
+    batch.RegisterTxnListener({.on_commit = {}, .on_abort = [this, lifetime = std::weak_ptr<int>{m_lifetime},
+                                                             wallet_descriptor = m_wallet_descriptor, scripts = m_map_script_pub_keys,
+                                                             pubkeys = m_map_pubkeys, keys = m_map_keys, crypted_keys = m_map_crypted_keys,
+                                                             seeds = m_map_quantum_seeds, crypted_seeds = m_map_crypted_quantum_seeds,
+                                                             max_cached_index = m_max_cached_index, cache_state = m_quantum_cache_state] {
+        if (lifetime.expired()) return;
+        LOCK(cs_desc_man);
+        m_wallet_descriptor.UpdateFrom(wallet_descriptor); // the descriptor itself is never replaced
+        m_map_script_pub_keys = scripts;
+        m_map_pubkeys = pubkeys;
+        m_map_keys = keys;
+        m_map_crypted_keys = crypted_keys;
+        m_map_quantum_seeds = seeds;
+        m_map_crypted_quantum_seeds = crypted_seeds;
+        m_map_signing_providers.clear();
+        m_max_cached_index = max_cached_index;
+        // A key that was found to be wrong stays wrong
+        if (m_quantum_cache_state != QuantumCacheState::INVALID) m_quantum_cache_state = cache_state;
+    }});
+
     m_map_pubkeys.clear();
     m_map_script_pub_keys.clear();
+    m_map_signing_providers.clear();
     m_max_cached_index = -1;
     m_wallet_descriptor.UpdateFrom(descriptor);
     // A key that was found to be wrong stays wrong
     if (m_quantum_cache_state != QuantumCacheState::INVALID) m_quantum_cache_state = given_cache_state;
 
-    WalletBatch batch(m_storage.GetDatabase());
     UpdateWithSigningProvider(batch, provider);
+    if (!batch.TxnCommit()) {
+        // As a write that fails inside: an exception, and the batch gives the transaction up
+        throw std::runtime_error(std::string(__func__) + ": the update could not be committed to the wallet file");
+    }
     NotifyFirstKeyTimeChanged(this, m_wallet_descriptor.creation_time);
     return {};
 }

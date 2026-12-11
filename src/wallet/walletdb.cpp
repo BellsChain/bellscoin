@@ -9,6 +9,7 @@
 
 #include <common/system.h>
 #include <key_io.h>
+#include <logging.h>
 #include <primitives/transaction_identifier.h>
 #include <pq/pqhd_kdf.h>
 #include <protocol.h>
@@ -27,6 +28,7 @@
 #include <atomic>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace wallet {
 namespace DBKeys {
@@ -1428,11 +1430,11 @@ bool WalletBatch::TxnCommit()
 {
     bool res = m_batch->TxnCommit();
     if (res) {
-        for (const auto& listener : m_txn_listeners) {
-            listener.on_commit();
+        // Bells: the list is taken first, so that a listener can begin another transaction
+        const auto listeners{std::exchange(m_txn_listeners, {})};
+        for (const auto& listener : listeners) {
+            if (listener.on_commit) listener.on_commit();
         }
-        // txn finished, clear listeners
-        m_txn_listeners.clear();
     }
     return res;
 }
@@ -1440,14 +1442,34 @@ bool WalletBatch::TxnCommit()
 bool WalletBatch::TxnAbort()
 {
     bool res = m_batch->TxnAbort();
-    if (res) {
-        for (const auto& listener : m_txn_listeners) {
-            listener.on_abort();
-        }
-        // txn finished, clear listeners
-        m_txn_listeners.clear();
-    }
+    if (res) NotifyTxnAborted();
     return res;
+}
+
+void WalletBatch::NotifyTxnAborted()
+{
+    // Bells: the last one first. A listener takes back what was changed in memory since it was
+    // registered, so two of them for the same object must run in the order of an undo.
+    const auto listeners{std::exchange(m_txn_listeners, {})};
+    for (auto it{listeners.rbegin()}; it != listeners.rend(); ++it) {
+        if (it->on_abort) it->on_abort();
+    }
+}
+
+WalletBatch::~WalletBatch()
+{
+    // Bells: a transaction that is still open here is given up: its commit failed, or an
+    // exception passed by. The listeners must hear of it, or what they keep in memory would
+    // stay as if the transaction had been written. When the abort itself fails, the database
+    // drops the changes as it closes this batch (SQLiteBatch::Close), so the answer is the same.
+    if (!m_batch || !m_batch->HasActiveTxn()) return;
+    try {
+        if (!TxnAbort()) NotifyTxnAborted();
+    } catch (const std::exception& e) {
+        LogError("WalletBatch: a listener of an aborted transaction failed: %s\n", e.what());
+    } catch (...) {
+        LogError("WalletBatch: a listener of an aborted transaction failed\n");
+    }
 }
 
 void WalletBatch::RegisterTxnListener(DbTxnListener l)

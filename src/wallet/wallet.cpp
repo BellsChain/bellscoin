@@ -78,6 +78,7 @@
 #include <cassert>
 #include <condition_variable>
 #include <exception>
+#include <iterator>
 #include <limits>
 #include <optional>
 #include <stdexcept>
@@ -5053,6 +5054,20 @@ void CWallet::TopUpCallback(const std::set<CScript>& spks, ScriptPubKeyMan* spkm
 {
     // Update scriptPubKey cache
     CacheNewScriptPubKeys(spks, spkm);
+}
+
+void CWallet::TopUpAbortCallback(const std::set<CScript>& spks, const ScriptPubKeyMan* spkm)
+{
+    // Bells: one entry for each script, the last one. A script that the descriptor had before
+    // has an entry from before, and that one stays.
+    for (const CScript& script : spks) {
+        const auto cached{m_cached_spks.find(script)};
+        if (cached == m_cached_spks.end()) continue;
+        auto& spkms{cached->second};
+        const auto last{std::find(spkms.rbegin(), spkms.rend(), spkm)};
+        if (last != spkms.rend()) spkms.erase(std::next(last).base());
+        if (spkms.empty()) m_cached_spks.erase(cached);
+    }
 }
 
 CWallet::HDPubKeyMap CWallet::GetHDPubKeys(HDKeyFilter filter) const

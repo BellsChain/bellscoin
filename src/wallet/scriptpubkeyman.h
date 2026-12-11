@@ -26,6 +26,7 @@
 #include <wallet/walletutil.h>
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
@@ -58,6 +59,9 @@ public:
     virtual bool IsQuantumActive() const = 0;
     //! Callback function for after TopUp completes containing any scripts that were added by a SPKMan
     virtual void TopUpCallback(const std::set<CScript>&, ScriptPubKeyMan*) = 0;
+    //! Bells: takes back one TopUpCallback, when the transaction of the wallet file that the
+    //! scripts were written in is given up. The pointer is only compared, never used.
+    virtual void TopUpAbortCallback(const std::set<CScript>&, const ScriptPubKeyMan*) = 0;
     //! Bells: called for each key that a descriptor derived for its key pool (after Tidecoin).
     //! Keys of the post-quantum schemes take long to make; the wallet reports how far it is.
     virtual void WalletCreationProgressStep() {}
@@ -354,6 +358,13 @@ private:
 
     void Load();
 
+    //! Bells: gone when this object is; a listener of a wallet-file transaction asks it before it touches the object
+    std::shared_ptr<int> m_lifetime{std::make_shared<int>(0)};
+    //! Bells: what a refill added in memory (see TopUpWithDB)
+    struct RefillUndo;
+    //! Bells: takes back what a refill added in memory, after its transaction of the wallet file was given up
+    void UndoRefill(const RefillUndo& undo) EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
+
     void UpdateWithSigningProvider(WalletBatch& batch, const FlatSigningProvider& signing_provider) EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
 
 protected:
@@ -373,7 +384,12 @@ protected:
     void DecIndex() EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
     void SetRangeEnd(int32_t end) EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
 
-    //! Same as 'TopUp' but designed for use within a batch transaction context
+    /**
+     * Same as 'TopUp' but designed for use within a batch transaction context.
+     * Bells: what it adds, in this object and in what the wallet knows of its scripts, is taken
+     * back when the transaction of the batch is given up. Called with a batch that has no
+     * transaction, it makes one for itself. A write that fails throws.
+     */
     bool TopUpWithDB(WalletBatch& batch, unsigned int size = 0);
 
 public:

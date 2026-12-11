@@ -223,6 +223,8 @@ public:
         m_batch(database.MakeBatch())
     {
     }
+    //! Bells: aborts a transaction that is still open, and tells its listeners
+    ~WalletBatch();
     WalletBatch(const WalletBatch&) = delete;
     WalletBatch& operator=(const WalletBatch&) = delete;
 
@@ -305,6 +307,12 @@ public:
     bool HasActiveTxn() { return m_batch->HasActiveTxn(); }
 
     //! Registers db txn callback functions
+    /**
+     * Bells: on_commit runs after a commit, in the order of registration. on_abort runs after
+     * an abort, also the one of a batch that is destroyed with its transaction open, in the
+     * reverse order: it is the place to take back what was changed in memory. Either may be
+     * empty. Neither may throw.
+     */
     void RegisterTxnListener(DbTxnListener l);
 
 private:
@@ -313,6 +321,7 @@ private:
     // External functions listening to the current db txn outcome.
     // Listeners are cleared at the end of the transaction.
     std::vector<DbTxnListener> m_txn_listeners;
+    void NotifyTxnAborted();
 };
 
 /**

@@ -1220,6 +1220,7 @@ public:
     void CacheNewScriptPubKeys(const std::set<CScript>& spks, ScriptPubKeyMan* spkm);
 
     void TopUpCallback(const std::set<CScript>& spks, ScriptPubKeyMan* spkm) override;
+    void TopUpAbortCallback(const std::set<CScript>& spks, const ScriptPubKeyMan* spkm) override;
 
     //! Which descriptors GetHDPubKeys() should consider.
     enum class HDKeyFilter {
