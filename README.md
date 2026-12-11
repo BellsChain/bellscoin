@@ -22,7 +22,7 @@ Developers work in their own trees, then submit pull requests when they think th
 ## Usage 💻
 To start your journey with Bells Core, see the [installation guide](INSTALL.md).
 
-The JSON-RPC API provided by Bells Core is self-documenting and can be browsed with `bells-cli help`, while detailed information for each command can be viewed with `bells-cli help <command>`. Alternatively, see the [Bitcoin Core documentation](https://developer.bitcoin.org/reference/rpc/) - which implements a similar protocol - to get a browsable version.
+The JSON-RPC API provided by Bells Core is self-documenting and can be browsed with `bells-cli help`, while detailed information for each command can be viewed with `bells-cli help <command>`. Alternatively, see the [Bells Core documentation](https://developer.bitcoin.org/reference/rpc/) - which implements a similar protocol - to get a browsable version.
 
 ## Frequently Asked Questions
 

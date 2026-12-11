@@ -1,12 +1,12 @@
-Bitcoin Core
+Bells Core
 =============
 
-Below are notes on installing Bitcoin Core software on Linux systems.
+Below are notes on installing Bells Core software on Linux systems.
 
 General Runtime Requirements
 ----------------------------
 
-Bitcoin Core requires glibc (GNU C Library) 2.31 or newer.
+Bells Core requires glibc (GNU C Library) 2.31 or newer.
 
 GUI Runtime Requirements
 ------------------------

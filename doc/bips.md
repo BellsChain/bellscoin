@@ -1,4 +1,7 @@
-BIPs that are implemented by Bitcoin Core:
+BIPs that are implemented by Bells Core. Bells Core 4.0 is derived from
+Bitcoin Core v32.1, and the version numbers and pull requests in this list are
+those of the upstream project. Which of the rules are active on the Bells
+chains is set by the chain parameters of Bells, and Bells has no signet (BIP 325):
 
 * [`BIP 9`](https://github.com/bitcoin/bips/blob/master/bip-0009.mediawiki): The changes allowing multiple soft-forks to be deployed in parallel have been implemented since **v0.12.1**  ([PR #7575](https://github.com/bitcoin/bitcoin/pull/7575))
 * [`BIP 11`](https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki): Multisig outputs are standard since **v0.6.0** ([PR #669](https://github.com/bitcoin/bitcoin/pull/669)).

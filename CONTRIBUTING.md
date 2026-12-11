@@ -45,7 +45,7 @@ and is also an effective way to request assistance if and when you need it.
 Communication Channels
 ----------------------
 
-Most communication about Bitcoin Core development happens on TG and Discord.
+Most communication about Bells Core development happens on TG and Discord.
 
 Discussion about codebase improvements happens in GitHub issues and pull
 requests.
@@ -132,7 +132,7 @@ mailing list discussions).
 The description for a new pull request should not contain any `@` mentions. The
 PR description will be included in the commit message when the PR is merged and
 any users mentioned in the description will be annoyingly notified each time a
-fork of Bitcoin Core copies the merge. Instead, make any username mentions in a
+fork of Bells Core copies the merge. Instead, make any username mentions in a
 subsequent comment to the PR.
 
 

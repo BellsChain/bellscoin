@@ -1,6 +1,15 @@
 Release Process
 ====================
 
+> This is the release process of Bitcoin Core, from which Bells Core is derived.
+> It is kept as a reference. The steps that build, sign and package a release
+> with Guix apply to Bells Core, and the files they make are named `bells-*`.
+> The steps that name the infrastructure of Bitcoin Core (its website, mailing
+> lists, translation project and signature repositories) do not apply as
+> written: Bells Core publishes its releases on
+> [GitHub](https://github.com/BellsChain/bellscoin/releases). Bells has no
+> signet, so the steps for signet do not apply either.
+
 ## Branch updates
 
 ### Before every release candidate
@@ -168,7 +177,7 @@ Then open a Pull Request to the [guix.sigs repository](https://github.com/bitcoi
 
 In the `guix-build-${VERSION}/output/x86_64-apple-darwin` and `guix-build-${VERSION}/output/arm64-apple-darwin` directories:
 
-    tar xf bitcoin-${VERSION}-${ARCH}-apple-darwin-codesigning.tar.gz
+    tar xf bells-${VERSION}-${ARCH}-apple-darwin-codesigning.tar.gz
     ./detached-sig-create.sh /path/to/codesign.p12 /path/to/AuthKey_foo.p8 uuid
     Enter the keychain password and authorize the signature
     signature-osx.tar.gz will be created
@@ -177,7 +186,7 @@ In the `guix-build-${VERSION}/output/x86_64-apple-darwin` and `guix-build-${VERS
 
 In the `guix-build-${VERSION}/output/x86_64-w64-mingw32` directory:
 
-    tar xf bitcoin-${VERSION}-win64-codesigning.tar.gz
+    tar xf bells-${VERSION}-win64-codesigning.tar.gz
     ./detached-sig-create.sh /path/to/codesign.key
     Enter the passphrase for the key when prompted
     signature-win.tar.gz will be created

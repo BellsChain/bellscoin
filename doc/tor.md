@@ -1,12 +1,12 @@
-# TOR SUPPORT IN BITCOIN
+# TOR SUPPORT IN BELLS
 
-It is possible to run Bitcoin Core as a Tor onion service, and connect to such services.
+It is possible to run Bells Core as a Tor onion service, and connect to such services.
 
 The following directions assume you have a Tor proxy running on port 9050. Many distributions default to having a SOCKS proxy listening on port 9050, but others may not. In particular, the Tor Browser Bundle defaults to listening on port 9150.
 ## Compatibility
 
-- Starting with version 22.0, Bitcoin Core only supports Tor version 3 hidden
-  services (Tor v3). Tor v2 addresses are ignored by Bitcoin Core and neither
+- Starting with version 22.0, Bells Core only supports Tor version 3 hidden
+  services (Tor v3). Tor v2 addresses are ignored by Bells Core and neither
   relayed nor stored.
 
 - Tor removed v2 support beginning with version 0.4.6.
@@ -16,9 +16,9 @@ The following directions assume you have a Tor proxy running on port 9050. Many 
   ([#34031](https://github.com/bitcoin/bitcoin/pull/34031)).
   The `-debug=tor` logging category is unaffected.
 
-## How to see information about your Tor configuration via Bitcoin Core
+## How to see information about your Tor configuration via Bells Core
 
-There are several ways to see your local onion address in Bitcoin Core:
+There are several ways to see your local onion address in Bells Core:
 - in the "Local addresses" output of CLI `-netinfo`
 - in the "localaddresses" output of RPC `getnetworkinfo`
 - in the debug log (grep for "AddLocal"; the Tor address ends in `.onion`)
@@ -32,11 +32,11 @@ e.g. for `-onlynet=onion`.
 
 You can use the `getnodeaddresses` RPC to fetch a number of onion peers known to your node; run `bells-cli help getnodeaddresses` for details.
 
-`bitcoin rpc` can also be substituted for `bells-cli`.
+`bells rpc` can also be substituted for `bells-cli`.
 
-## 1. Run Bitcoin Core behind a Tor proxy
+## 1. Run Bells Core behind a Tor proxy
 
-The first step is running Bitcoin Core behind a Tor proxy. This will already anonymize all
+The first step is running Bells Core behind a Tor proxy. This will already anonymize all
 outgoing connections, but more is possible.
 
     -proxy=ip[:port]
@@ -91,17 +91,17 @@ In a typical situation, this suffices to run behind a Tor proxy:
 
     bellsd -proxy=127.0.0.1:9050
 
-`bitcoin node` or `bitcoin gui` can also be substituted for `bellsd`.
+`bells node` or `bells gui` can also be substituted for `bellsd`.
 
-## 2. Automatically create a Bitcoin Core onion service
+## 2. Automatically create a Bells Core onion service
 
-Bitcoin Core makes use of Tor's control socket API to create and destroy
+Bells Core makes use of Tor's control socket API to create and destroy
 ephemeral onion services programmatically. This means that if Tor is running and
-proper authentication has been configured, Bitcoin Core automatically creates an
+proper authentication has been configured, Bells Core automatically creates an
 onion service to listen on. The goal is to increase the number of available
 onion nodes.
 
-This feature is enabled by default if Bitcoin Core is listening (`-listen`) and
+This feature is enabled by default if Bells Core is listening (`-listen`) and
 it requires a Tor connection to work. It can be explicitly disabled with
 `-listenonion=0`. If it is not disabled, it can be configured using the
 `-torcontrol` and `-torpassword` settings.
@@ -179,12 +179,12 @@ Manual](https://2019.www.torproject.org/docs/tor-manual.html.en) for more
 details).
 
 
-## 3. Manually create a Bitcoin Core onion service
+## 3. Manually create a Bells Core onion service
 
 You can also manually configure your node to be reachable from the Tor network.
 Add these lines to your `/etc/tor/torrc` (or equivalent config file):
 
-    HiddenServiceDir /var/lib/tor/bitcoin-service/
+    HiddenServiceDir /var/lib/tor/bells-service/
     HiddenServicePort 8333 127.0.0.1:8334
     # If `tor --list-modules` shows "pow: yes", then enable PoW protection.
     # It is available in tor-0.4.8.1-alpha and newer when configured with
@@ -195,10 +195,10 @@ The directory can be different of course, but virtual port numbers should be equ
 your bellsd's P2P listen port (8333 by default), and target addresses and ports
 should be equal to binding address and port for inbound Tor connections (127.0.0.1:8334 by default).
 
-    -externalip=X   You can tell bitcoin about its publicly reachable addresses using
+    -externalip=X   You can tell Bells about its publicly reachable addresses using
                     this option, and this can be an onion address. Given the above
                     configuration, you can find your onion address in
-                    /var/lib/tor/bitcoin-service/hostname. For connections
+                    /var/lib/tor/bells-service/hostname. For connections
                     coming from unroutable addresses (such as 127.0.0.1, where the
                     Tor proxy typically runs), onion addresses are given
                     preference for your node to advertise itself with.
@@ -242,13 +242,13 @@ for normal IPv4/IPv6 communication, use:
 
 ## 4. Privacy recommendations
 
-- Do not add anything but Bitcoin Core ports to the onion service created in section 3.
+- Do not add anything but Bells Core ports to the onion service created in section 3.
   If you run a web service too, create a new onion service for that.
   Otherwise it is trivial to link them, which may reduce privacy. Onion
   services created automatically (as in section 2) always have only one port
   open.
 - Operating a node that listens on multiple networks (e.g. IPv4 and Tor) can help
-  strengthen the Bitcoin network, as nodes in this configuration (i.e. bridge nodes) increase
+  strengthen the Bells network, as nodes in this configuration (i.e. bridge nodes) increase
   the cost and complexity of launching eclipse and partition attacks. However, under certain
   conditions, an adversary that can connect to your node on multiple networks may be
   able to correlate those identities by observing shared runtime characteristics. It

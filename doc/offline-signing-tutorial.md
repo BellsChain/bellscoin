@@ -1,16 +1,20 @@
 # Offline Signing Tutorial
 
-This tutorial will describe how to use two instances of Bitcoin Core, one online and one offline, to greatly increase security by not having private keys reside on a networked device.
+This tutorial will describe how to use two instances of Bells Core, one online and one offline, to greatly increase security by not having private keys reside on a networked device.
 
 Maintaining an air-gap between private keys and any network connections drastically reduces the opportunity for those keys to be exfiltrated from the user.
 
 This workflow uses [Partially Signed Bitcoin Transactions](/doc/psbt.md) (PSBTs) to transfer the transaction to and from the offline wallet for signing using the private keys.
 
 > [!NOTE]
-> While this tutorial demonstrates the process using `signet` network, you should omit the `-signet` flag in the provided commands when working with `mainnet`.
+> This tutorial is the one of Bitcoin Core and was written for its signet
+> network, which Bells does not have: `-signet` is refused. On Bells, use
+> `-testnet` in its place and omit the flag when working with `mainnet`. The
+> addresses shown are examples from that network, and the step that gets coins
+> from a signet faucet does not apply.
 
 ## Overview
-In this tutorial we have two hosts, both running Bitcoin v32.0
+In this tutorial we have two hosts, both running Bells Core 4.0
 
 * `offline` host which is disconnected from all networks (internet, Tor, wifi, bluetooth etc.) and does not have, or need, a copy of the blockchain.
 * `online` host which is a regular online node with a synced blockchain.
@@ -34,7 +38,7 @@ We are going to first create an `offline_wallet` on the offline host. We will th
 }
 ```
 
-`bitcoin rpc` can also be substituted for `bells-cli`.
+`bells rpc` can also be substituted for `bells-cli`.
 
 > [!NOTE]
 > The use of a passphrase is crucial to encrypt the wallet.dat file. This encryption ensures that even if an unauthorized individual gains access to the offline host, they won't be able to access the wallet's contents. Further details about securing your wallet can be found in  [Managing the Wallet](/doc/managing-wallets.md#12-encrypting-the-wallet)

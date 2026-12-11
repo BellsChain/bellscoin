@@ -1,6 +1,6 @@
 # FreeBSD Build Guide
 
-Bitcoin Core is supported on all [supported FreeBSD releases](https://www.freebsd.org/security/#sup).
+Bells Core is supported on all [supported FreeBSD releases](https://www.freebsd.org/security/#sup).
 
 This guide describes how to build bellsd, command-line utilities, and GUI on the most recent production release.
 
@@ -19,7 +19,7 @@ SQLite is required for the wallet:
 pkg install sqlite3
 ```
 
-To build Bitcoin Core without the wallet, use `-DENABLE_WALLET=OFF`.
+To build Bells Core without the wallet, use `-DENABLE_WALLET=OFF`.
 
 Cap'n Proto is needed for IPC functionality (see [multiprocess.md](multiprocess.md)):
 
@@ -31,10 +31,10 @@ Compile with `-DENABLE_IPC=OFF` if you do not need IPC functionality.
 
 See [dependencies.md](dependencies.md) for a complete overview.
 
-### 2. Clone Bitcoin Repo
-Now that `git` and all the required dependencies are installed, let's clone the Bitcoin Core repository to a directory. All build scripts and commands will run from this directory.
+### 2. Clone Bells Repo
+Now that `git` and all the required dependencies are installed, let's clone the Bells Core repository to a directory. All build scripts and commands will run from this directory.
 ```bash
-git clone https://github.com/bitcoin/bitcoin.git
+git clone https://github.com/BellsChain/bellscoin.git
 ```
 
 ### 3. Install Optional Dependencies
@@ -42,7 +42,7 @@ git clone https://github.com/bitcoin/bitcoin.git
 #### GUI Dependencies
 ###### Qt6
 
-Bitcoin Core includes a GUI built with the cross-platform Qt Framework. To compile the GUI, we need to install
+Bells Core includes a GUI built with the cross-platform Qt Framework. To compile the GUI, we need to install
 the necessary parts of Qt, the libqrencode and pass `-DBUILD_GUI=ON`. Skip if you don't intend to use the GUI.
 
 ```bash
@@ -64,7 +64,7 @@ Otherwise, if you don't need QR encoding support, use the `-DWITH_QRENCODE=OFF` 
 #### Notifications
 ###### ZeroMQ
 
-Bitcoin Core can provide notifications via ZeroMQ. To compile ZMQ support, install the following dependency and pass `-DWITH_ZMQ=ON` when configuring.
+Bells Core can provide notifications via ZeroMQ. To compile ZMQ support, install the following dependency and pass `-DWITH_ZMQ=ON` when configuring.
 ```bash
 pkg install libzmq4 pkgconf
 ```
@@ -78,11 +78,11 @@ pkg install python3 databases/py-sqlite3 net/py-pyzmq lsof
 ```
 ---
 
-## Building Bitcoin Core
+## Building Bells Core
 
 ### 1. Configuration
 
-There are many ways to configure Bitcoin Core, here are a few common examples:
+There are many ways to configure Bells Core, here are a few common examples:
 
 ##### Wallet and GUI:
 This enables the GUI, assuming `sqlite` and `qt` are installed.

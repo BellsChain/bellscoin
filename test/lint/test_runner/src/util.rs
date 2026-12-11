@@ -78,6 +78,7 @@ pub fn get_pathspecs_default_excludes() -> Vec<String> {
         .iter()
         .chain(&[
             "doc/release-notes/release-notes-*", // archived notes
+            "doc/release-notes/bitcoin/release-notes-*", // archived notes of Bitcoin Core
         ])
         .map(|s| format!(":(exclude){s}"))
         .collect()
