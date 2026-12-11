@@ -35,6 +35,8 @@ Start a few nodes:
       "assumevalid hash not in headers" and "below minimum chainwork".
 """
 
+import time
+
 from test_framework.blocktools import (
     create_block,
     create_coinbase,
@@ -82,7 +84,13 @@ class AssumeValidTest(BitcoinTestFramework):
         # signature so we can pass in the block hash as assumevalid.
         self.start_node(0)
 
-    def send_all_headers(self, peer):
+    def send_all_headers(self, node, peer):
+        # The node asks for the first blocks as soon as it has their headers,
+        # and disconnects a peer that does not send a block within the time of
+        # one block: 60 seconds on Bells (Bitcoin: 10 minutes). A slow build
+        # needs longer than that to check all the headers, and the blocks are
+        # sent after the headers. The clock of the node stands still from here.
+        node.setmocktime(int(time.time()))
         # A headers message holds at most 2000 headers.
         for i in range(0, len(self.blocks), 2000):
             peer.send_header_for_blocks(self.blocks[i:i + 2000])
@@ -150,7 +158,7 @@ class AssumeValidTest(BitcoinTestFramework):
         # nodes[0]
         self.log.info("Send blocks to node0. Block 102 will be rejected.")
         p2p0 = self.nodes[0].add_p2p_connection(BaseNode())
-        self.send_all_headers(p2p0)
+        self.send_all_headers(self.nodes[0], p2p0)
         with self.nodes[0].assert_debug_log(expected_msgs=[
             f"Enabling script verification at block #1 ({block_1_hash}): assumevalid=0 (always verify).",
         ]):
@@ -167,7 +175,7 @@ class AssumeValidTest(BitcoinTestFramework):
         # nodes[1]
         self.log.info("Send all blocks to node1. All blocks will be accepted.")
         p2p1 = self.nodes[1].add_p2p_connection(BaseNode())
-        self.send_all_headers(p2p1)
+        self.send_all_headers(self.nodes[1], p2p1)
         with self.nodes[1].assert_debug_log(expected_msgs=[
             f"Disabling script verification at block #1 ({self.blocks[0].hash_hex}).",
         ]):
