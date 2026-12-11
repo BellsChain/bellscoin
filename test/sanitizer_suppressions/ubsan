@@ -9,6 +9,10 @@
 # ------------
 
 unsigned-integer-overflow:*/include/c++/
+# Bells: the Mersenne twister of Boost, which one test compares the block
+# subsidy with (src/test/validation_tests.cpp), wraps around by design.
+unsigned-integer-overflow:boost/random/
+shift-base:boost/random/
 unsigned-integer-overflow:FuzzedDataProvider::ConsumeIntegralInRange
 unsigned-integer-overflow:leveldb/
 unsigned-integer-overflow:minisketch/
