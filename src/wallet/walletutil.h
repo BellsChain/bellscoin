@@ -6,6 +6,7 @@
 #define BITCOIN_WALLET_WALLETUTIL_H
 
 #include <script/descriptor.h>
+#include <util/check.h>
 #include <util/fs.h>
 
 #include <vector>
@@ -80,15 +81,30 @@ public:
     int32_t GetNext() const { return next_index; }
     int32_t GetEnd() const { return range_end; }
 
-    //! Increments the next_index of the descriptor.
+    /**
+     * Bells: what must hold for the three numbers: 0 <= range_start <= next_index <= range_end.
+     * next_index == range_end means that every item of the range is given out. A descriptor
+     * that is not ranged has the one item 0, so its range is [0, 1), whatever the start and the
+     * end of its record say (see the constructor).
+     */
+    static bool IsValidRange(bool ranged, int32_t range_start, int32_t range_end, int32_t next_index)
+    {
+        if (!ranged) return next_index >= 0 && next_index <= 1;
+        return range_start >= 0 && range_start <= next_index && next_index <= range_end;
+    }
+    bool HasValidRange() const { return IsValidRange(descriptor->IsRange(), range_start, range_end, next_index); }
+
+    //! Increments the next_index of the descriptor. Bells: not past the end of the range.
     void IncNext()
     {
+        CHECK_NONFATAL(next_index < range_end);
         next_index++;
     }
 
-    //! Increments the next_index of the descriptor.
+    //! Decrements the next_index of the descriptor. Bells: not below the start of the range.
     void DecNext()
     {
+        CHECK_NONFATAL(next_index > range_start);
         next_index--;
     }
 

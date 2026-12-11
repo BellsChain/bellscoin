@@ -10,6 +10,7 @@ except ImportError:
     pass
 
 import re
+import struct
 
 from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.descriptors import descsum_create
@@ -19,6 +20,7 @@ from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
     assert_not_equal,
     assert_equal,
+    assert_greater_than,
     assert_raises_rpc_error
 )
 from test_framework.wallet_util import WalletUnlock
@@ -290,6 +292,36 @@ class WalletDescriptorTest(BitcoinTestFramework):
         conn.close()
         with self.nodes[0].assert_debug_log(["Wallet contains both unencrypted and encrypted keys"]):
             assert_raises_rpc_error(-4, "Wallet corrupted", self.nodes[0].loadwallet, wallet_name)
+
+        self.log.info("Test that a descriptor record with a next index outside of its range fails to load")
+        wallet_name = "bad_range"
+        self.nodes[0].createwallet(wallet_name)
+        self.nodes[0].unloadwallet(wallet_name)
+        wallet_db = self.nodes[0].wallets_path / wallet_name / self.wallet_data_filename
+        desc_prefix = ser_string(b"walletdescriptor")
+        conn = sqlite3.connect(wallet_db)
+        with conn:
+            rows = conn.execute('SELECT key, value FROM main').fetchall()
+            # The key is the record type and the 32 bytes of the descriptor id
+            desc_rows = [(k, v) for k, v in rows if k.startswith(desc_prefix) and len(k) == len(desc_prefix) + 32]
+            assert len(desc_rows) >= 8
+            k, good_value = desc_rows[0]
+            # The record ends with the next index, the start and the end of the range
+            next_index, range_start, range_end = struct.unpack("<iii", good_value[-12:])
+            assert_equal(next_index, 0)
+            assert_equal(range_start, 0)
+            assert_greater_than(range_end, 0)
+            conn.execute('UPDATE main SET value = ? WHERE key = ?', (good_value[:-12] + struct.pack("<iii", range_end + 1, range_start, range_end), k))
+        conn.close()
+        with self.nodes[0].assert_debug_log([f"Error: Invalid range of a descriptor in wallet {wallet_name} (start 0, next {range_end + 1}, end {range_end})"]):
+            assert_raises_rpc_error(-4, "Wallet corrupted", self.nodes[0].loadwallet, wallet_name)
+        # With the record as it was the wallet loads, also with every address given out
+        conn = sqlite3.connect(wallet_db)
+        with conn:
+            conn.execute('UPDATE main SET value = ? WHERE key = ?', (good_value[:-12] + struct.pack("<iii", range_end, range_start, range_end), k))
+        conn.close()
+        self.nodes[0].loadwallet(wallet_name)
+        self.nodes[0].unloadwallet(wallet_name)
 
         self.test_parent_descriptors()
 

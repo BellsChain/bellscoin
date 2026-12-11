@@ -177,6 +177,9 @@ private:
 std::unique_ptr<WalletDatabase> CreateMockableWalletDatabase();
 MockableSQLiteDatabase& GetMockableDatabase(CWallet& wallet);
 
+//! Bells: a second database with the records of the first, to read a wallet again in a test
+std::unique_ptr<WalletDatabase> DuplicateMockDatabase(WalletDatabase& database);
+
 DescriptorScriptPubKeyMan* CreateDescriptor(CWallet& keystore, const std::string& desc_str, bool success);
 } // namespace wallet
 

@@ -4199,6 +4199,11 @@ util::Result<std::reference_wrapper<DescriptorScriptPubKeyMan>> CWallet::AddWall
 
     Assert(IsWalletFlagSet(WALLET_FLAG_DESCRIPTORS));
 
+    // Bells: see WalletDescriptor::IsValidRange
+    if (!desc.HasValidRange()) {
+        return util::Error{Untranslated(strprintf("Invalid range of the descriptor (start %d, next %d, end %d)", desc.GetStart(), desc.GetNext(), desc.GetEnd()))};
+    }
+
     auto spk_man = GetDescriptorScriptPubKeyMan(desc);
     if (spk_man) {
         WalletLogPrintf("Update existing descriptor: %s\n", desc.descriptor->ToString());

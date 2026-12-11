@@ -262,5 +262,65 @@ BOOST_FIXTURE_TEST_CASE(wallet_load_descriptor_cache_invalid_xpub_size, TestingS
     }
 }
 
+// Bells: a descriptor record whose three numbers break their rule (WalletDescriptor::IsValidRange)
+// is a damaged wallet file.
+struct RangeTestRecord {
+    std::string descriptor;
+    uint64_t creation_time{0};
+    int32_t next_index{0};
+    int32_t range_start{0};
+    int32_t range_end{0};
+    SERIALIZE_METHODS(RangeTestRecord, obj) { READWRITE(obj.descriptor, obj.creation_time, obj.next_index, obj.range_start, obj.range_end); }
+};
+
+BOOST_FIXTURE_TEST_CASE(wallet_load_descriptor_range, TestingSetup)
+{
+    // A wallet file with the descriptor and its cache, and then the numbers of its record
+    const auto load{[&](const std::string& text, int32_t start, int32_t end, int32_t next) {
+        CWallet source(m_node.chain.get(), "", CreateMockableWalletDatabase());
+        source.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+        source.m_keypool_size = 10;
+        uint256 id;
+        std::string stored_text;
+        {
+            FlatSigningProvider keys;
+            std::string error;
+            auto descs{Parse(text, keys, error, /*require_checksum=*/false)};
+            BOOST_REQUIRE_EQUAL(descs.size(), 1U);
+            stored_text = descs.at(0)->ToString();
+            WalletDescriptor w_desc(std::move(descs.at(0)), 1, 0, 0, 0);
+            LOCK(source.cs_wallet);
+            const auto added{source.AddWalletDescriptor(w_desc, keys, "", /*internal=*/false)};
+            BOOST_REQUIRE(added);
+            id = added->get().GetID();
+        }
+        std::unique_ptr<WalletDatabase> database{DuplicateMockDatabase(source.GetDatabase())};
+        BOOST_REQUIRE(database->MakeBatch()->Write(std::make_pair(DBKeys::WALLETDESCRIPTOR, id), RangeTestRecord{stored_text, 1, next, start, end}));
+        bilingual_str error;
+        std::vector<bilingual_str> warnings;
+        const std::shared_ptr<CWallet> wallet(new CWallet(m_node.chain.get(), "", std::move(database)));
+        return wallet->PopulateWalletFromDB(error, warnings);
+    }};
+    const std::string ranged{"wpkh([d34db33f/84h/0h/0h]xpub6DJ2dNUysrn5Vt36jH2KLBT2i1auw1tTSSomg8PhqNiUtx8QX2SvC9nrHu81fT41fvDUnhMjEzQgXnQjKEu3oaqMSzhSrHMxyyoEAmUHQbY/0/*)"};
+    const std::string single{"wpkh(" + HexStr(GenerateRandomKey().GetPubKey()) + ")"};
+    // start, end, next
+    BOOST_CHECK_EQUAL(load(ranged, 0, 0, 0), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(ranged, 0, 3, 0), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(ranged, 0, 3, 3), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(ranged, 5, 8, 6), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(single, 0, 1, 0), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(single, 0, 1, 1), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(single, 0, 0, 0), DBErrors::LOAD_OK);
+    BOOST_CHECK_EQUAL(load(single, 7, 9, 1), DBErrors::LOAD_OK);
+    for (const auto& [start, end, next] : {std::tuple{5, 8, 4}, std::tuple{0, 3, 4}, std::tuple{-1, 3, 0}, std::tuple{0, 0, 1}, std::tuple{8, 5, 6}, std::tuple{-9, -3, -5}}) {
+        ASSERT_DEBUG_LOG(strprintf("Error: Invalid range of a descriptor in wallet  (start %d, next %d, end %d)", start, next, end));
+        BOOST_CHECK_EQUAL(load(ranged, start, end, next), DBErrors::CORRUPT);
+    }
+    for (const int32_t next : {2, -1}) {
+        ASSERT_DEBUG_LOG(strprintf("Error: Invalid range of a descriptor in wallet  (start 0, next %d, end 1)", next));
+        BOOST_CHECK_EQUAL(load(single, 0, 1, next), DBErrors::CORRUPT);
+    }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 } // namespace wallet

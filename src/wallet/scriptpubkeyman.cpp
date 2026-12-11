@@ -975,7 +975,10 @@ util::Result<CTxDestination> DescriptorScriptPubKeyMan::GetNewDestination(const 
             // We can't generate anymore keys
             return util::Error{_("Error: Keypool ran out, please call keypoolrefill first")};
         }
-        if (!m_wallet_descriptor.descriptor->ExpandFromCache(m_wallet_descriptor.GetNext(), m_wallet_descriptor.cache, scripts_temp, out_keys)) {
+        // Bells: an item past the end of the range is not given, whatever the cache can expand
+        // (next_index == range_end: the range is used up, see WalletDescriptor::IsValidRange).
+        if (m_wallet_descriptor.GetNext() >= m_wallet_descriptor.GetEnd() ||
+            !m_wallet_descriptor.descriptor->ExpandFromCache(m_wallet_descriptor.GetNext(), m_wallet_descriptor.cache, scripts_temp, out_keys)) {
             // We can't generate anymore keys
             return util::Error{_("Error: Keypool ran out, please call keypoolrefill first")};
         }
@@ -1304,14 +1307,25 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
 
     FlatSigningProvider provider{GetMasterProvider()};
 
+    // Bells: the items of a range begin at its start, not at 0. m_max_cached_index is the
+    // highest item that is expanded, or one below the start when none is.
+    m_max_cached_index = std::max(m_max_cached_index, m_wallet_descriptor.GetStart() - 1);
+
     uint256 id = GetID();
+    bool complete{true};
     for (int32_t i = m_max_cached_index + 1; i < new_range_end; ++i) {
         FlatSigningProvider out_keys;
         std::vector<CScript> scripts_temp;
         DescriptorCache temp_cache;
         // Maybe we have a cached xpub and we can expand from the cache first
         if (!m_wallet_descriptor.descriptor->ExpandFromCache(i, m_wallet_descriptor.cache, scripts_temp, out_keys)) {
-            if (!m_wallet_descriptor.descriptor->Expand(i, provider, scripts_temp, out_keys, &temp_cache)) return false;
+            if (!m_wallet_descriptor.descriptor->Expand(i, provider, scripts_temp, out_keys, &temp_cache)) {
+                // Bells: the range ends where the items end that could be made, so that the
+                // range and what is expanded never differ.
+                complete = false;
+                new_range_end = i;
+                break;
+            }
         }
         // Add all of the scriptPubKeys to the scriptPubKey set
         new_spks.insert(scripts_temp.begin(), scripts_temp.end());
@@ -1332,9 +1346,11 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
         if (!batch.WriteDescriptorCacheItems(id, new_items)) {
             throw std::runtime_error(std::string(__func__) + ": writing cache items failed");
         }
-        m_max_cached_index++;
+        m_max_cached_index = i;
         m_storage.WalletCreationProgressStep();
     }
+    // Bells: nothing to record when no item could be added (a locked wallet with hardened keys)
+    if (!complete && new_range_end <= m_wallet_descriptor.GetEnd()) return false;
     SetRangeEnd(new_range_end);
     batch.WriteDescriptor(GetID(), m_wallet_descriptor);
 
@@ -1342,7 +1358,7 @@ bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int siz
     assert(m_wallet_descriptor.GetEnd() - 1 == m_max_cached_index);
 
     m_storage.TopUpCallback(new_spks, this);
-    return true;
+    return complete;
 }
 
 std::vector<WalletDestination> DescriptorScriptPubKeyMan::MarkUnusedAddresses(const CScript& script)
@@ -1698,6 +1714,12 @@ void DescriptorScriptPubKeyMan::Load()
 {
     LOCK(cs_desc_man);
     std::set<CScript> new_spks;
+    // Bells: see WalletDescriptor::IsValidRange. The record of the wallet file is checked when
+    // it is read; this is for a descriptor that comes another way.
+    if (!m_wallet_descriptor.HasValidRange()) {
+        throw std::runtime_error("Error: Invalid range of a wallet descriptor");
+    }
+    m_max_cached_index = m_wallet_descriptor.GetStart() - 1;
     for (int32_t i = m_wallet_descriptor.GetStart(); i < m_wallet_descriptor.GetEnd(); ++i) {
         FlatSigningProvider out_keys;
         std::vector<CScript> scripts_temp;
@@ -1721,7 +1743,7 @@ void DescriptorScriptPubKeyMan::Load()
             }
             m_map_pubkeys[pubkey] = i;
         }
-        m_max_cached_index++;
+        m_max_cached_index = i;
     }
     // Make sure the wallet knows about our new spks
     m_storage.TopUpCallback(new_spks, this);

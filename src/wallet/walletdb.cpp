@@ -825,6 +825,12 @@ static DBErrors LoadDescriptorWalletRecords(CWallet* pwallet, DatabaseBatch& bat
             strErr = strprintf("%s\nDetails: %s", strErr, e.what());
             return DBErrors::UNKNOWN_DESCRIPTOR;
         }
+        // Bells: the three numbers decide which items are looked for and which is given out
+        // next. A record that breaks their rule is not used: the file is damaged.
+        if (!desc->HasValidRange()) {
+            strErr = strprintf("Error: Invalid range of a descriptor in wallet %s (start %d, next %d, end %d)", pwallet->GetName(), desc->GetStart(), desc->GetNext(), desc->GetEnd());
+            return DBErrors::CORRUPT;
+        }
 
         DescriptorCache cache;
 

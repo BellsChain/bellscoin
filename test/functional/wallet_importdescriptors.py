@@ -566,6 +566,15 @@ class ImportDescriptorsTest(BitcoinTestFramework):
         range_request = {"desc": descsum_create(desc), "timestamp": "now", "range": [5, 10], 'active': True}
         self.test_importdesc(range_request, wallet=wpriv, success=True)
         assert_equal(wpriv.getwalletinfo()['keypoolsize'], 6)
+        # Bells: the items of the range are 5 to 10. What is before its start is not the wallet's,
+        # and that is the same after the wallet was read again.
+        below_start, at_start = self.nodes[1].deriveaddresses(descsum_create(desc), [4, 5])
+        for _ in range(2):
+            assert_equal(wpriv.getaddressinfo(below_start)["ismine"], False)
+            assert_equal(wpriv.getaddressinfo(at_start)["ismine"], True)
+            wpriv.unloadwallet()
+            self.nodes[1].loadwallet("wpriv")
+        assert_equal(wpriv.getwalletinfo()['keypoolsize'], 6)
         self.test_importdesc({**range_request, "range": [0, 10]}, wallet=wpriv, success=True)
         assert_equal(wpriv.getwalletinfo()['keypoolsize'], 11)
         self.test_importdesc({**range_request, "range": [0, 20]}, wallet=wpriv, success=True)

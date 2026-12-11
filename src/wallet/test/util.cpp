@@ -146,6 +146,20 @@ std::unique_ptr<WalletDatabase> CreateMockableWalletDatabase()
     return std::make_unique<MockableSQLiteDatabase>();
 }
 
+std::unique_ptr<WalletDatabase> DuplicateMockDatabase(WalletDatabase& database)
+{
+    auto copy{std::make_unique<MockableSQLiteDatabase>()};
+    MockableSQLiteBatch to{*copy};
+    const auto from{database.MakeBatch()};
+    const auto cursor{Assert(from->GetNewCursor())};
+    while (true) {
+        DataStream key, value;
+        if (cursor->Next(key, value) != DatabaseCursor::Status::MORE) break;
+        Assert(to.WriteKey(std::move(key), std::move(value)));
+    }
+    return copy;
+}
+
 wallet::DescriptorScriptPubKeyMan* CreateDescriptor(CWallet& keystore, const std::string& desc_str, const bool success)
 {
     keystore.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
