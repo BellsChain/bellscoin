@@ -25,6 +25,27 @@ backup of every wallet. Then run the installer (on Windows), copy over
 Version 4.0 starts on a data directory of version 3.0 or 3.1: blocks, coins,
 indexes, the mempool and descriptor wallets are read as they are.
 
+The RPC port has changed
+------------------------
+
+**A program that connects to the RPC port of the node without naming the port
+in its own settings (a pool, a miner, an explorer, a script) must be changed,
+or the node must be given `rpcport=8332` in `bells.conf`.**
+
+Version 3 listened for RPC on the ports of Bitcoin Core, so the two nodes
+could not run on one machine with their defaults, and `bells-cli` could reach
+the wrong node. The default ports are now:
+
+| Network | P2P (unchanged) | RPC | RPC in version 3 |
+|---|---|---|---|
+| main | 19919 | 19918 | 8332 |
+| testnet | 29919 | 29918 | 18332 |
+| regtest | 39919 (was 18444) | 39918 | 18443 |
+
+`bells-cli` uses the new default as well. The port for incoming Tor
+connections is the P2P port plus one (19920, 29920, 39920); version 3 used
+8334, 18334 and 18445.
+
 Wallets
 -------
 
@@ -139,6 +160,8 @@ Programs, files and build
   `btck_block_header_get_auxpow_parent_header`,
   `btck_block_header_to_bytes_with_auxpow` and `btck_block_header_read` are
   new.
+- The icon files of the GUI are `src/qt/res/icons/bells*`. The Windows icons
+  of the test networks showed the Bitcoin logo; they show the Bells image.
 - `contrib/verify-binaries` is removed. It verified downloads of Bitcoin Core.
 
 Changes inherited from Bitcoin Core

@@ -66,7 +66,7 @@ const Expected EXPECTED[]{
      "QNeay4gZVjU5Rkjxa87wZbv8o9UjvdixAeC6oabFL8UKNdKPVdsV",
      "tbel1qqypqxpq9qcrsszg2pvxq6rs0zqg3yyc5sx458t",
      "tbel1pqypqxpq9qcrsszg2pvxq6rs0zqg3yyc5z5tpwxqergd3c8g7rusq38q4d6"},
-    {ChainType::REGTEST, "fabfb5da", 18444, "f97be01b640a39ac10c75da8d749bed0b065f25d9b28f51fe8070a6cdf976e1a",
+    {ChainType::REGTEST, "fabfb5da", 39919, "f97be01b640a39ac10c75da8d749bed0b065f25d9b28f51fe8070a6cdf976e1a",
      "mfcHP2WMCVLsVZA8yrovmhMgxNFW9r98xw", "2MsLZ5FqqYpjM1Q1W4X81zMVZTF9gdbhVwd",
      "cMcfH8sRgBgDMfpBNG6H3haaxLkaYXgqMRef8Nev6tWyBSNr6c3n",
      "bcrt1qqypqxpq9qcrsszg2pvxq6rs0zqg3yyc5phstwt",
@@ -189,16 +189,18 @@ BOOST_AUTO_TEST_CASE(fixed_seeds)
     BOOST_CHECK_EQUAL(main_seeds.back().ToStringAddrPort(), "64.20.53.98:19919");
 }
 
-/** Where a node keeps the data of each chain, and the default RPC ports: as in
- *  Bells 3.x, so that a node that is upgraded finds its chain and wallets. */
+/** Where a node keeps the data of each chain: as in Bells 3.x, so that a node
+ *  that is upgraded finds its chain and wallets. The default RPC ports are the
+ *  P2P ports minus one; none is a default port of Bitcoin Core (Bells 3.x used
+ *  8332, 18332 and 18443, which are). Signet cannot be selected. */
 BOOST_AUTO_TEST_CASE(data_directories_and_rpc_ports)
 {
     struct Expected { ChainType chain; std::string data_dir; uint16_t rpc_port; };
     for (const auto& [chain, data_dir, rpc_port] : {
-             Expected{ChainType::MAIN, "", 8332},
-             Expected{ChainType::TESTNET, "testnet", 18332}, // the base has "testnet3"
+             Expected{ChainType::MAIN, "", 19918},
+             Expected{ChainType::TESTNET, "testnet", 29918}, // the base has "testnet3"
              Expected{ChainType::SIGNET, "signet", 38332},
-             Expected{ChainType::REGTEST, "regtest", 18443},
+             Expected{ChainType::REGTEST, "regtest", 39918},
          }) {
         const auto base_params{CreateBaseChainParams(chain)};
         BOOST_CHECK_EQUAL(base_params->DataDir(), data_dir);

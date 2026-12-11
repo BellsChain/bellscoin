@@ -34,21 +34,24 @@ const CBaseChainParams& BaseParams()
 }
 
 /**
- * Port numbers for incoming Tor connections (8334, 18334, 38334, 48334, 18445) have
- * been chosen arbitrarily to keep ranges of used ports tight.
+ * Bells: the RPC port of a chain is its P2P port minus one (19918, 29918,
+ * 39918), and the port for incoming Tor connections is its P2P port plus one.
+ * No default port is one that Bitcoin Core uses, so both nodes run on one
+ * machine with their defaults. Bells 3.x listened for RPC on 8332, 18332 and
+ * 18443; `-rpcport` gives those back. Signet cannot be selected.
  */
 std::unique_ptr<CBaseChainParams> CreateBaseChainParams(const ChainType chain)
 {
     switch (chain) {
     case ChainType::MAIN:
-        return std::make_unique<CBaseChainParams>("", 8332);
+        return std::make_unique<CBaseChainParams>("", 19918);
     case ChainType::TESTNET:
         // Bells 3.x keeps the testnet in "testnet", not in "testnet3" as the base does
-        return std::make_unique<CBaseChainParams>("testnet", 18332);
+        return std::make_unique<CBaseChainParams>("testnet", 29918);
     case ChainType::SIGNET:
         return std::make_unique<CBaseChainParams>("signet", 38332);
     case ChainType::REGTEST:
-        return std::make_unique<CBaseChainParams>("regtest", 18443);
+        return std::make_unique<CBaseChainParams>("regtest", 39918);
     }
     assert(false);
 }

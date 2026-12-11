@@ -54,7 +54,7 @@ BOOST_AUTO_TEST_CASE(init_test)
     LogInstance().DisconnectTestLogger();
     m_node.args->SetConfigFilePath({});
 
-    // Prevent the test from trying to listen on ports 8332 and 8333.
+    // Prevent the test from trying to listen on the default RPC and P2P ports.
     m_node.args->ForceSetArg("-server", "0");
     m_node.args->ForceSetArg("-listen", "0");
 

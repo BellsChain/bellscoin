@@ -10,7 +10,7 @@
     "limit": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
   },
   "net": {
-    "default_port": 18444,
+    "default_port": 39919,
     "magic": "fabfb5da",
     "dns_seeds": [
       "dummySeed.invalid."

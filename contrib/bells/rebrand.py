@@ -139,6 +139,12 @@ EXACT = [
     ("src/common/signmessage.cpp", '"Bitcoin Signed Message:\\n"', '"Bells Signed Message:\\n"', 1),
     ("test/functional/test_framework/util.py", '"bitcoin": "BITCOIN_BIN",', '"bells": "BITCOIN_BIN",', 1),
     # --- Port of the examples in the help of addnode, addconnection, disconnectnode and addpeeraddress
+    ("src/rpc/mempool.cpp", "Ensure you're running Bitcoin Core with", "Ensure you're running Bells Core with", 2),
+    ("test/functional/p2p_private_broadcast.py", "Ensure you're running Bitcoin Core with", "Ensure you're running Bells Core with", 2),
+    ("src/rpc/server.cpp", '"version", "Bitcoin Core version string."', '"version", "Bells Core version string."', 1),
+    ("src/wallet/rpc/coins.cpp", 'when spending bitcoins.\\n', 'when spending coins.\\n', 1),
+    ("src/rpc/util.cpp", 'http://127.0.0.1:8332/', 'http://127.0.0.1:19918/', 2),
+    ("src/bitcoin-cli.cpp", 'http://127.0.0.1:8332/wallet/', 'http://127.0.0.1:19918/wallet/', 1),
     ("src/rpc/net.cpp", '192.168.0.6:8333', '192.168.0.6:19919', 6),
     ("src/rpc/net.cpp", '"\\"1.2.3.4\\" 8333 true"', '"\\"1.2.3.4\\" 19919 true"', 1),
     ("src/rpc/net.cpp", '"\\"1.2.3.4\\", 8333, true"', '"\\"1.2.3.4\\", 19919, true"', 1),
