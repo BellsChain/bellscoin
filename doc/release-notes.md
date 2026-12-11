@@ -153,12 +153,14 @@ Programs, files and build
   uninstaller of 4.0 does not remove that key.
 - The kernel library (experimental, not built by default) is `libbellskernel`,
   with the header `bellskernel.h` and the pkg-config file `libbellskernel.pc`.
-  Its functions keep the prefix `btck_` of the upstream library. A block
+  Its functions and types have the prefix `belk_` and its macros the prefix
+  `BELLSKERNEL_` (upstream: `btck_`, `BITCOINKERNEL_`), so that one program
+  can use it together with the kernel library of Bitcoin Core. A block
   header carries its auxpow through the interface:
-  `btck_block_header_create` takes a header with its auxpow, and
-  `btck_block_header_has_auxpow`,
-  `btck_block_header_get_auxpow_parent_header`,
-  `btck_block_header_to_bytes_with_auxpow` and `btck_block_header_read` are
+  `belk_block_header_create` takes a header with its auxpow, and
+  `belk_block_header_has_auxpow`,
+  `belk_block_header_get_auxpow_parent_header`,
+  `belk_block_header_to_bytes_with_auxpow` and `belk_block_header_read` are
   new.
 - The icon files of the GUI are `src/qt/res/icons/bells*`. The Windows icons
   of the test networks showed the Bitcoin logo; they show the Bells image.

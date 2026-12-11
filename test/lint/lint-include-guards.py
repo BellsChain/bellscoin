@@ -19,6 +19,8 @@ HEADER_ID_PREFIX = 'BITCOIN_'
 HEADER_ID_SUFFIX = '_H'
 
 EXCLUDE_FILES_WITH_PREFIX = ['contrib/devtools/bitcoin-tidy',
+                             'src/kernel/bitcoinkernel.h',
+                             'src/kernel/bitcoinkernel_wrapper.h',
                              'src/pq/falcon-1024/',
                              'src/pq/falcon-512/',
                              'src/pq/compat.h',

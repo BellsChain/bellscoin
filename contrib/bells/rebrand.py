@@ -29,6 +29,10 @@ the icons src/qt/res/icons/bells*, the Qt resource files src/qt/bells*.qrc and
 the Windows resource files src/bells*-res.rc, src/qt/res/bells-qt-res.rc).
 These were changed by hand. test/lint/lint-bells-naming.py finds names of the
 upstream project that come back there, for instance with a merge.
+
+The C interface of the kernel library is an exception to "identifiers stay":
+its functions and types have the prefix belk_ (upstream: btck_), its macros
+BELLSKERNEL_, and its C++ wrapper the namespace belk.
 """
 
 import argparse
@@ -85,6 +89,21 @@ PROSE_EXCLUDE = ["src/test/", "src/wallet/test/", "src/ipc/test/", "src/qt/test/
 
 # The GUI: the scheme of payment URIs (BIP 21) is "bells:" as in Bells 3.x.
 # Every "bitcoin:" under src/qt is that scheme.
+# The C interface of the kernel library. Its names are not those of the
+# upstream library, so that one program can use both libraries: with the same
+# function names the dynamic linker would give every call to the library that
+# was loaded first, and with the same include guard the second header would be
+# skipped.
+KERNEL_API_FILES = [
+    "src/kernel/bitcoinkernel.h", "src/kernel/bitcoinkernel.cpp", "src/kernel/bitcoinkernel_wrapper.h",
+    "src/kernel/CMakeLists.txt", "src/test/kernel/test_kernel.cpp", "src/bitcoin-chainstate.cpp",
+]
+KERNEL_API_RULES = [
+    (re.compile(r"(?<![A-Za-z0-9])btck(?=_|\b)"), "belk"),
+    (re.compile(r"\bBITCOINKERNEL_"), "BELLSKERNEL_"),
+    (re.compile(r"\bBITCOIN_KERNEL_BITCOINKERNEL_"), "BELLS_KERNEL_BELLSKERNEL_"),
+]
+
 QT_PREFIX = "src/qt/"
 QT_RULES = [
     (re.compile(r"\bbitcoin:"), "bells:"),
@@ -257,6 +276,14 @@ def main():
         if rel in changes:
             return changes[rel]
         return (ROOT / rel).read_text(encoding="utf-8")
+
+    for rel in KERNEL_API_FILES:
+        text = read(rel)
+        new = text
+        for pattern, replacement in KERNEL_API_RULES:
+            new = pattern.sub(replacement, new)
+        if new != text:
+            changes[rel] = new
 
     for rel in tracked_files():
         if rel == "contrib/bells/rebrand.py":

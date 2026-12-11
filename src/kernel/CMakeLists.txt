@@ -124,7 +124,7 @@ add_dependencies(libbellskernel bitcoinkernel)
 
 get_target_property(bitcoinkernel_type bitcoinkernel TYPE)
 if(bitcoinkernel_type STREQUAL "STATIC_LIBRARY")
-  target_compile_definitions(bitcoinkernel PUBLIC BITCOINKERNEL_STATIC)
+  target_compile_definitions(bitcoinkernel PUBLIC BELLSKERNEL_STATIC)
 endif()
 
 configure_file(${PROJECT_SOURCE_DIR}/libbellskernel.pc.in ${PROJECT_BINARY_DIR}/libbellskernel.pc @ONLY)

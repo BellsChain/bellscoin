@@ -28,7 +28,7 @@
 #include <string_view>
 #include <vector>
 
-using namespace btck;
+using namespace belk;
 
 //! Block 1 of the Bells main chain, in hex. It is not merge-mined.
 constexpr std::string_view MAINNET_BLOCK_1{"010000009806fe9a92fb1eed1b5048ebf8f848692961a9bd062f5cd1823ac457df24bee56d8e45437c69dc63cc528a89d0ccd31a096b952879db2513d2a4275cfb8b82dc7ee57065f0ff0f1eaa4700000101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0e0478e570650101062f503253482fffffffff0100c2eb0b00000000232103ba86c9bd5aabbed71342da45b4f599ec7dc3ec487d377e73766cd9a7e647a1f5ac00000000"};
@@ -395,7 +395,7 @@ void CheckRange(const RangeType& range, size_t expected_size)
     BOOST_CHECK(it2 == it + 1);
 }
 
-BOOST_AUTO_TEST_CASE(btck_transaction_tests)
+BOOST_AUTO_TEST_CASE(belk_transaction_tests)
 {
     auto tx_data{hex_string_to_byte_vec("02000000013f7cebd65c27431a90bba7f796914fe8cc2ddfc3f2cbd6f7e5f2fc854534da95000000006b483045022100de1ac3bcdfb0332207c4a91f3832bd2c2915840165f876ab47c5f8996b971c3602201c6c053d750fadde599e6f5c4e1963df0f01fc0d97815e8157e3d59fe09ca30d012103699b464d1d8bc9e47d4fb1cdaa89a1c5783d68363c4dbc4b524ed3d857148617feffffff02836d3c01000000001976a914fc25d6d5c94003bf5b0c7b640a248e2c637fcfb088ac7ada8202000000001976a914fbed3d9b11183209a57999d54d59f67c019e756c88ac6acb0700")};
     auto tx{Transaction{tx_data}};
@@ -477,7 +477,7 @@ BOOST_AUTO_TEST_CASE(btck_transaction_tests)
     check_equal(script_pubkey_roundtrip.ToBytes(), script_pubkey.ToBytes());
 }
 
-BOOST_AUTO_TEST_CASE(btck_script_pubkey)
+BOOST_AUTO_TEST_CASE(belk_script_pubkey)
 {
     auto script_data{hex_string_to_byte_vec("76a9144bfbaf6afb76cc5771bc6404810d1cc041a6933988ac")};
     std::vector<std::byte> script_data_2 = script_data;
@@ -491,7 +491,7 @@ BOOST_AUTO_TEST_CASE(btck_script_pubkey)
     CheckHandle(script, empty_script);
 }
 
-BOOST_AUTO_TEST_CASE(btck_transaction_output)
+BOOST_AUTO_TEST_CASE(belk_transaction_output)
 {
     ScriptPubkey script{hex_string_to_byte_vec("76a9144bfbaf6afb76cc5771bc6404810d1cc041a6933988ac")};
     TransactionOutput output{script, 1};
@@ -499,7 +499,7 @@ BOOST_AUTO_TEST_CASE(btck_transaction_output)
     CheckHandle(output, output2);
 }
 
-BOOST_AUTO_TEST_CASE(btck_transaction_input)
+BOOST_AUTO_TEST_CASE(belk_transaction_input)
 {
     Transaction tx{hex_string_to_byte_vec("020000000248c03e66fd371c7033196ce24298628e59ebefa00363026044e0f35e0325a65d000000006a473044022004893432347f39beaa280e99da595681ddb20fc45010176897e6e055d716dbfa022040a9e46648a5d10c33ef7cee5e6cf4b56bd513eae3ae044f0039824b02d0f44c012102982331a52822fd9b62e9b5d120da1d248558fac3da3a3c51cd7d9c8ad3da760efeffffffb856678c6e4c3c84e39e2ca818807049d6fba274b42af3c6d3f9d4b6513212d2000000006a473044022068bcedc7fe39c9f21ad318df2c2da62c2dc9522a89c28c8420ff9d03d2e6bf7b0220132afd752754e5cb1ea2fd0ed6a38ec666781e34b0e93dc9a08f2457842cf5660121033aeb9c079ea3e08ea03556182ab520ce5c22e6b0cb95cee6435ee17144d860cdfeffffff0260d50b00000000001976a914363cc8d55ea8d0500de728ef6d63804ddddbdc9888ac67040f00000000001976a914c303bdc5064bf9c9a8b507b5496bd0987285707988ac6acb0700")};
     TransactionInput input_0 = tx.GetInput(0);
@@ -538,7 +538,7 @@ BOOST_AUTO_TEST_CASE(btck_transaction_input)
     BOOST_CHECK(segwit_input.GetScriptSig().empty());
 }
 
-BOOST_AUTO_TEST_CASE(btck_precomputed_txdata) {
+BOOST_AUTO_TEST_CASE(belk_precomputed_txdata) {
     auto tx_data{hex_string_to_byte_vec("02000000013f7cebd65c27431a90bba7f796914fe8cc2ddfc3f2cbd6f7e5f2fc854534da95000000006b483045022100de1ac3bcdfb0332207c4a91f3832bd2c2915840165f876ab47c5f8996b971c3602201c6c053d750fadde599e6f5c4e1963df0f01fc0d97815e8157e3d59fe09ca30d012103699b464d1d8bc9e47d4fb1cdaa89a1c5783d68363c4dbc4b524ed3d857148617feffffff02836d3c01000000001976a914fc25d6d5c94003bf5b0c7b640a248e2c637fcfb088ac7ada8202000000001976a914fbed3d9b11183209a57999d54d59f67c019e756c88ac6acb0700")};
     auto tx{Transaction{tx_data}};
     auto tx_data_2{hex_string_to_byte_vec("02000000000101904f4ee5c87d20090b642f116e458cd6693292ad9ece23e72f15fb6c05b956210500000000fdffffff02e2010000000000002251200839a723933b56560487ec4d67dda58f09bae518ffa7e148313c5696ac837d9f10060000000000002251205826bcdae7abfb1c468204170eab00d887b61ab143464a4a09e1450bdc59a3340140f26e7af574e647355830772946356c27e7bbc773c5293688890f58983499581be84de40be7311a14e6d6422605df086620e75adae84ff06b75ce5894de5e994a00000000")};
@@ -554,7 +554,7 @@ BOOST_AUTO_TEST_CASE(btck_precomputed_txdata) {
     CheckHandle(precomputed_txdata, precomputed_txdata_2);
 }
 
-BOOST_AUTO_TEST_CASE(btck_script_verify_tests)
+BOOST_AUTO_TEST_CASE(belk_script_verify_tests)
 {
     // Legacy transaction aca326a724eda9a461c10a876534ecd5ae7b27f10f26c3862fb996f80ea2d45d
     auto legacy_spent_script_pubkey{ScriptPubkey{hex_string_to_byte_vec("76a9144bfbaf6afb76cc5771bc6404810d1cc041a6933988ac")}};
@@ -650,7 +650,7 @@ BOOST_AUTO_TEST_CASE(btck_script_verify_tests)
 
 BOOST_AUTO_TEST_CASE(logging_tests)
 {
-    btck_LoggingOptions logging_options = {
+    belk_LoggingOptions logging_options = {
         .log_timestamps = true,
         .log_time_micros = true,
         .log_threadnames = false,
@@ -674,14 +674,14 @@ BOOST_AUTO_TEST_CASE(logging_tests)
     Logger logger{std::make_unique<TestLog>()};
 }
 
-BOOST_AUTO_TEST_CASE(btck_chainparams_tests)
+BOOST_AUTO_TEST_CASE(belk_chainparams_tests)
 {
     ChainParams params_signet{ChainType::SIGNET};
     ChainParams params_signet_challenge{hex_string_to_byte_vec("51")};
     CheckHandle(params_signet, params_signet_challenge);
 }
 
-BOOST_AUTO_TEST_CASE(btck_context_tests)
+BOOST_AUTO_TEST_CASE(belk_context_tests)
 {
     { // test default context
         Context context{};
@@ -705,7 +705,7 @@ BOOST_AUTO_TEST_CASE(btck_context_tests)
     }
 }
 
-BOOST_AUTO_TEST_CASE(btck_block_header_tests)
+BOOST_AUTO_TEST_CASE(belk_block_header_tests)
 {
     // Block header format: version(4) + prev_hash(32) + merkle_root(32) + timestamp(4) + bits(4) + nonce(4) = 80 bytes
     BlockHeader header_0{hex_string_to_byte_vec("00e07a26beaaeee2e71d7eb19279545edbaf15de0999983626ec00000000000000000000579cf78b65229bfb93f4a11463af2eaa5ad91780f27f5d147a423bea5f7e4cdf2a47e268b4dd01173a9662ee")};
@@ -749,7 +749,7 @@ bool is_merge_mined(int32_t height)
     return std::ranges::find(REGTEST_AUXPOW_HEIGHTS, height) != REGTEST_AUXPOW_HEIGHTS.end();
 }
 
-BOOST_AUTO_TEST_CASE(btck_block_header_auxpow_tests)
+BOOST_AUTO_TEST_CASE(belk_block_header_auxpow_tests)
 {
     constexpr int32_t AUXPOW_VERSION_FLAG{0x100};
 
@@ -803,7 +803,7 @@ BOOST_AUTO_TEST_CASE(btck_block_header_auxpow_tests)
     for (size_t size{0}; size < with_auxpow.size(); ++size) {
         if (size == 80) continue;
         BOOST_CHECK_EXCEPTION(BlockHeader{std::span{with_auxpow}.first(size)}, std::runtime_error,
-                              HasReason{"failed to instantiate btck object"});
+                              HasReason{"failed to instantiate belk object"});
     }
     // Neither is data that goes on after the auxpow, such as a block
     auto too_long{with_auxpow};
@@ -840,7 +840,7 @@ BOOST_AUTO_TEST_CASE(btck_block_header_auxpow_tests)
     BOOST_CHECK_EQUAL(merge_mined, REGTEST_AUXPOW_HEIGHTS.size());
 }
 
-BOOST_AUTO_TEST_CASE(btck_block)
+BOOST_AUTO_TEST_CASE(belk_block)
 {
     Block block{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[0])};
     Block block_100{hex_string_to_byte_vec(REGTEST_BLOCK_DATA[100])};
@@ -872,7 +872,7 @@ Context create_context(std::shared_ptr<TestKernelNotifications> notifications, C
     return context;
 }
 
-BOOST_AUTO_TEST_CASE(btck_chainman_tests)
+BOOST_AUTO_TEST_CASE(belk_chainman_tests)
 {
     Logger logger{std::make_unique<TestLog>()};
     auto test_directory{TestDirectory{"chainman_test_bells_kernel"}};
@@ -1067,7 +1067,7 @@ void chainman_mainnet_validation_test(TestDirectory& test_directory)
     BOOST_CHECK(!new_block);
 }
 
-BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
+BOOST_AUTO_TEST_CASE(belk_check_block_context_free)
 {
     constexpr size_t MERKLE_ROOT_OFFSET{4 + 32};
     constexpr size_t NBITS_OFFSET{4 + 32 + 32 + 4};
@@ -1148,10 +1148,10 @@ BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
     // Test with invalid truncated block data.
     auto truncated_block_data = hex_string_to_byte_vec(MAINNET_BLOCK_1.substr(0, 160));
     BOOST_CHECK_EXCEPTION(Block{truncated_block_data}, std::runtime_error,
-                          HasReason{"failed to instantiate btck object"});
+                          HasReason{"failed to instantiate belk object"});
 }
 
-BOOST_AUTO_TEST_CASE(btck_chainman_mainnet_tests)
+BOOST_AUTO_TEST_CASE(belk_chainman_mainnet_tests)
 {
     auto test_directory{TestDirectory{"mainnet_test_bells_kernel"}};
     chainman_mainnet_validation_test(test_directory);
@@ -1159,7 +1159,7 @@ BOOST_AUTO_TEST_CASE(btck_chainman_mainnet_tests)
     chainman_reindex_chainstate_test(test_directory);
 }
 
-BOOST_AUTO_TEST_CASE(btck_block_hash_tests)
+BOOST_AUTO_TEST_CASE(belk_block_hash_tests)
 {
     std::array<std::byte, 32> test_hash;
     std::array<std::byte, 32> test_hash_2;
@@ -1174,7 +1174,7 @@ BOOST_AUTO_TEST_CASE(btck_block_hash_tests)
     CheckHandle(block_hash, block_hash_2);
 }
 
-BOOST_AUTO_TEST_CASE(btck_block_tree_entry_tests)
+BOOST_AUTO_TEST_CASE(belk_block_tree_entry_tests)
 {
     auto test_directory{TestDirectory{"block_tree_entry_test_bells_kernel"}};
     auto notifications{std::make_shared<TestKernelNotifications>()};
@@ -1221,7 +1221,7 @@ BOOST_AUTO_TEST_CASE(btck_block_tree_entry_tests)
     BOOST_CHECK(entry_2.GetAncestor(0) == entry_0);
 }
 
-BOOST_AUTO_TEST_CASE(btck_chainman_in_memory_tests)
+BOOST_AUTO_TEST_CASE(belk_chainman_in_memory_tests)
 {
     auto in_memory_test_directory{TestDirectory{"in-memory_test_bells_kernel"}};
 
@@ -1245,7 +1245,7 @@ BOOST_AUTO_TEST_CASE(btck_chainman_in_memory_tests)
     BOOST_CHECK(context.interrupt());
 }
 
-BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
+BOOST_AUTO_TEST_CASE(belk_chainman_regtest_tests)
 {
     auto test_directory{TestDirectory{"regtest_test_bells_kernel"}};
 
@@ -1473,11 +1473,11 @@ BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
 //   - VALID  (ValidationMode::VALID, TxValidationResult::UNSET)
 //   - INVALID (ValidationMode::INVALID, TxValidationResult::CONSENSUS)
 // Other TxValidationResult values are set by higher-level validation and are
-// not reachable through btck_transaction_check.
+// not reachable through belk_transaction_check.
 // -----------------------------------------------------------------------------
-BOOST_AUTO_TEST_CASE(btck_transaction_check_tests)
+BOOST_AUTO_TEST_CASE(belk_transaction_check_tests)
 {
-    using namespace btck;
+    using namespace belk;
 
     constexpr std::string_view valid_tx_hex{
         "01000000010001000000000000000000000000000000000000000000000000000000000000"
@@ -1524,11 +1524,11 @@ BOOST_AUTO_TEST_CASE(btck_transaction_check_tests)
         Transaction invalid_tx{hex_string_to_byte_vec(no_outputs_tx_hex)};
         TxValidationState state;
 
-        BOOST_CHECK(btck_transaction_check(valid_tx.get(), state.get()) == 1);
+        BOOST_CHECK(belk_transaction_check(valid_tx.get(), state.get()) == 1);
         BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
         BOOST_CHECK(state.GetTxValidationResult() == TxValidationResult::UNSET);
 
-        BOOST_CHECK(btck_transaction_check(invalid_tx.get(), state.get()) == 0);
+        BOOST_CHECK(belk_transaction_check(invalid_tx.get(), state.get()) == 0);
         BOOST_CHECK(state.GetValidationMode() == ValidationMode::INVALID);
         BOOST_CHECK(state.GetTxValidationResult() == TxValidationResult::CONSENSUS);
     }
@@ -1604,7 +1604,7 @@ public:
     void set(std::chrono::seconds timestamp) { set_mock_time(timestamp); }
 };
 
-BOOST_AUTO_TEST_CASE(btck_set_mock_time_tests)
+BOOST_AUTO_TEST_CASE(belk_set_mock_time_tests)
 {
     // Out-of-range timestamps throw
     BOOST_CHECK_EXCEPTION(set_mock_time(std::chrono::seconds{-1}), std::runtime_error, HasReason("timestamp out of range"));
