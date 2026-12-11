@@ -280,6 +280,18 @@ public:
     bool GetKeyOrigin(const CKeyID& keyid, KeyOriginInfo& info) const override { return m_spk_man.GetKeyOrigin(keyid, info); }
 };
 
+/**
+ * Bells: what is known about the post-quantum public keys in the cache of a descriptor. Their
+ * path is hardened at every step, so the wallet file keeps the keys themselves, and a locked
+ * wallet gives addresses from them. Nothing but the seed says whether a key of the file is the
+ * key that the wallet can sign for.
+ */
+enum class QuantumCacheState : uint8_t {
+    UNVERIFIED, //!< read from the wallet file and not compared with the seed (a locked wallet, or one without the seed)
+    VERIFIED,   //!< there are none, or they were derived from the seed in this run, or compared with it
+    INVALID,    //!< one of them is not the key that the seed gives
+};
+
 class DescriptorScriptPubKeyMan : public ScriptPubKeyMan
 {
 private:
@@ -297,6 +309,10 @@ private:
     //! the secret keys above are: plain, or encrypted once the wallet is encrypted.
     QuantumSeedMap m_map_quantum_seeds GUARDED_BY(cs_desc_man);
     CryptedQuantumSeedMap m_map_crypted_quantum_seeds GUARDED_BY(cs_desc_man);
+    //! Bells: see QuantumCacheState. A descriptor that is made in this run derives its keys.
+    QuantumCacheState m_quantum_cache_state GUARDED_BY(cs_desc_man){QuantumCacheState::VERIFIED};
+    //! Bells: sets the state for a cache that was not derived in this run (read from the file, or given with a descriptor)
+    void SetQuantumCacheStateForGivenCache() EXCLUSIVE_LOCKS_REQUIRED(cs_desc_man);
 
     //! keeps track of whether Unlock has run a thorough check before
     bool m_decryption_thoroughly_checked = false;
@@ -401,6 +417,17 @@ public:
     std::optional<CKeyingMaterial> GetQuantumSeed(const uint256& seed_id) const;
     //! Bells: the scheme of the PQ keys of the scripts of this descriptor, if they are of one scheme.
     std::optional<uint8_t> GetQuantumScheme() const;
+
+    //! Bells: see QuantumCacheState
+    QuantumCacheState GetQuantumCacheState() const;
+    /**
+     * Bells: derives every post-quantum public key of the cache from the seed again and compares.
+     * Does nothing when that was done, or when the seed is not at hand (state UNVERIFIED stays).
+     * Returns false when a key differs. Then the state is INVALID for as long as the wallet is
+     * loaded: the descriptor gives no address and adds no keys, and nothing is written to repair
+     * it. progress, if given, is called for every key that was compared.
+     */
+    bool VerifyQuantumCache(const std::function<void()>& progress = {});
 
     unsigned int GetKeyPoolSize() const override;
 

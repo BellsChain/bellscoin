@@ -1309,6 +1309,13 @@ DBErrors WalletBatch::LoadWallet(CWallet* pwallet)
     if (result != DBErrors::LOAD_OK)
         return result;
 
+    // Bells: a wallet that is not encrypted has its seeds at hand: the post-quantum public keys
+    // of the file are compared with them. An encrypted wallet does that when it is unlocked.
+    if (!pwallet->VerifyQuantumCaches()) {
+        pwallet->WalletLogPrintf("Error: post-quantum keys kept in the wallet file are not the keys of its seed\n");
+        return DBErrors::CORRUPT;
+    }
+
     if (!has_last_client || last_client != CLIENT_VERSION) // Update
         this->WriteVersion(CLIENT_VERSION);
 

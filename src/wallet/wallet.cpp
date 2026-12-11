@@ -3497,6 +3497,23 @@ bool CWallet::Lock()
     return true;
 }
 
+bool CWallet::VerifyQuantumCaches()
+{
+    AssertLockHeld(cs_wallet);
+    const auto start{SteadyClock::now()};
+    uint64_t keys{0};
+    bool match{true};
+    // Every descriptor is looked at, so that the log names each one that has a wrong key
+    for (const auto& [_, spk_man] : m_spk_managers) {
+        auto* desc_spkm{dynamic_cast<DescriptorScriptPubKeyMan*>(spk_man.get())};
+        if (desc_spkm && !desc_spkm->VerifyQuantumCache([&keys] { ++keys; })) match = false;
+    }
+    if (keys > 0) {
+        WalletLogPrintf("Compared %d post-quantum public keys of the wallet file with their seeds in %dms\n", keys, Ticks<std::chrono::milliseconds>(SteadyClock::now() - start));
+    }
+    return match;
+}
+
 bool CWallet::Unlock(const CKeyingMaterial& vMasterKeyIn)
 {
     {
@@ -3507,6 +3524,14 @@ bool CWallet::Unlock(const CKeyingMaterial& vMasterKeyIn)
             }
         }
         vMasterKey = vMasterKeyIn;
+        // Bells: now that the seeds can be read, the post-quantum public keys of the wallet file
+        // are compared with them, once in a run of the program. A wallet with a wrong key is
+        // not unlocked, as one is not whose keys decrypt only in part (CheckDecryptionKey).
+        if (!VerifyQuantumCaches()) {
+            memory_cleanse(vMasterKey.data(), vMasterKey.size() * sizeof(decltype(vMasterKey)::value_type));
+            vMasterKey.clear();
+            throw std::runtime_error("Error unlocking wallet: post-quantum keys kept in the wallet file are not the keys of its seed. Your wallet file may be corrupt.");
+        }
     }
     NotifyStatusChanged(this);
     return true;

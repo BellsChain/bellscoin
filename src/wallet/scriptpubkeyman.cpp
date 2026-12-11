@@ -835,10 +835,72 @@ bool LegacyDataSPKM::DeleteRecordsWithDB(WalletBatch& batch)
     return batch.EraseRecords(DBKeys::LEGACY_TYPES);
 }
 
+namespace {
+enum class QuantumCacheCheck {
+    MATCH,     //!< every post-quantum public key of the cache is the key that the seed gives
+    MISMATCH,  //!< one is not
+    NO_SEED,   //!< the keys cannot be derived with what the provider has
+};
+
+/**
+ * Bells: derives the post-quantum public keys of a cache again and compares them. A record of the
+ * cache that the descriptor would never read (another key expression, an index that is no item)
+ * is not looked at.
+ */
+QuantumCacheCheck CheckQuantumCache(const Descriptor& descriptor, const DescriptorCache& cache, const SigningProvider& provider, const std::function<void()>& progress)
+{
+    const auto cached{cache.GetCachedDerivedQuantumPubKeys()};
+    std::set<uint32_t> indexes;
+    for (const auto& [_, keys] : cached) {
+        for (const auto& [index, key] : keys) indexes.insert(index);
+    }
+    for (const uint32_t index : indexes) {
+        if (index > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())) continue;
+        FlatSigningProvider out;
+        std::vector<CScript> scripts;
+        DescriptorCache derived;
+        if (!descriptor.Expand(static_cast<int>(index), provider, scripts, out, &derived)) return QuantumCacheCheck::NO_SEED;
+        for (const auto& [key_exp_pos, derived_keys] : derived.GetCachedDerivedQuantumPubKeys()) {
+            const auto derived_key{derived_keys.find(index)};
+            if (derived_key == derived_keys.end()) continue;
+            const auto cached_keys{cached.find(key_exp_pos)};
+            if (cached_keys == cached.end()) continue;
+            const auto cached_key{cached_keys->second.find(index)};
+            if (cached_key == cached_keys->second.end()) continue;
+            if (cached_key->second != derived_key->second) return QuantumCacheCheck::MISMATCH;
+            if (progress) progress();
+        }
+    }
+    return QuantumCacheCheck::MATCH;
+}
+
+bool HasQuantumCache(const DescriptorCache& cache)
+{
+    for (const auto& [_, keys] : cache.GetCachedDerivedQuantumPubKeys()) {
+        if (!keys.empty()) return true;
+    }
+    return false;
+}
+} // namespace
+
 std::unique_ptr<DescriptorScriptPubKeyMan> DescriptorScriptPubKeyMan::CreateFromImport(WalletStorage& storage, WalletDescriptor& descriptor, int64_t keypool_size, const FlatSigningProvider& provider)
 {
     auto spkm = std::unique_ptr<DescriptorScriptPubKeyMan>(new DescriptorScriptPubKeyMan(storage, descriptor, keypool_size));
     LOCK(spkm->cs_desc_man);
+    // Bells: a descriptor that comes with post-quantum public keys in its cache: they are
+    // compared with the seed that comes with it before anything is written. Without the seed
+    // they are taken as they are, as a wallet that only watches has them.
+    if (HasQuantumCache(descriptor.cache)) {
+        switch (CheckQuantumCache(*descriptor.descriptor, descriptor.cache, provider, {})) {
+        case QuantumCacheCheck::MISMATCH:
+            throw std::runtime_error("Post-quantum public keys of the descriptor are not the keys that its seed gives");
+        case QuantumCacheCheck::NO_SEED:
+            spkm->m_quantum_cache_state = QuantumCacheState::UNVERIFIED;
+            break;
+        case QuantumCacheCheck::MATCH:
+            break;
+        }
+    }
     WalletBatch batch(storage.GetDatabase());
     spkm->UpdateWithSigningProvider(batch, provider);
     return spkm;
@@ -948,6 +1010,10 @@ void DescriptorScriptPubKeyMan::SetRangeEnd(int32_t end)
 
 util::Result<CTxDestination> DescriptorScriptPubKeyMan::GetNewDestination(const OutputType type)
 {
+    // Bells: no address from keys of the wallet file that are not the keys of the seed (see VerifyQuantumCache)
+    if (WITH_LOCK(cs_desc_man, return m_quantum_cache_state) == QuantumCacheState::INVALID) {
+        return util::Error{_("Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.")};
+    }
     // Returns true if this descriptor supports getting new addresses. Conditions where we may be unable to fetch them (e.g. locked) are caught later
     if (!CanGetAddresses()) {
         return util::Error{_("No addresses available")};
@@ -965,7 +1031,6 @@ util::Result<CTxDestination> DescriptorScriptPubKeyMan::GetNewDestination(const 
         if (IsQuantumOutputType(type) && !m_storage.IsQuantumActive()) {
             return util::Error{QuantumNotActiveError()};
         }
-
         TopUp();
 
         // Get the scriptPubKey from the descriptor
@@ -1195,6 +1260,42 @@ std::optional<uint8_t> DescriptorScriptPubKeyMan::GetQuantumScheme() const
     return scheme;
 }
 
+void DescriptorScriptPubKeyMan::SetQuantumCacheStateForGivenCache()
+{
+    AssertLockHeld(cs_desc_man);
+    // A key that was found to be wrong stays wrong
+    if (m_quantum_cache_state == QuantumCacheState::INVALID) return;
+    m_quantum_cache_state = HasQuantumCache(m_wallet_descriptor.cache) ? QuantumCacheState::UNVERIFIED : QuantumCacheState::VERIFIED;
+}
+
+QuantumCacheState DescriptorScriptPubKeyMan::GetQuantumCacheState() const
+{
+    LOCK(cs_desc_man);
+    return m_quantum_cache_state;
+}
+
+bool DescriptorScriptPubKeyMan::VerifyQuantumCache(const std::function<void()>& progress)
+{
+    LOCK(cs_desc_man);
+    if (m_quantum_cache_state == QuantumCacheState::INVALID) return false;
+    if (m_quantum_cache_state == QuantumCacheState::VERIFIED) return true;
+    const FlatSigningProvider provider{GetMasterProvider()};
+    // A locked wallet and a wallet without the seed use the keys of the file as they are
+    if (provider.quantum_seeds.empty()) return true;
+    switch (CheckQuantumCache(*m_wallet_descriptor.descriptor, m_wallet_descriptor.cache, provider, progress)) {
+    case QuantumCacheCheck::NO_SEED:
+        return true;
+    case QuantumCacheCheck::MATCH:
+        m_quantum_cache_state = QuantumCacheState::VERIFIED;
+        return true;
+    case QuantumCacheCheck::MISMATCH:
+        m_quantum_cache_state = QuantumCacheState::INVALID;
+        WalletLogPrintf("Error: a post-quantum public key kept for descriptor %s is not the key that its seed gives. The descriptor is not used; nothing is rewritten.\n", GetID().ToString());
+        return false;
+    } // no default case, so the compiler can warn about missing cases
+    assert(false);
+}
+
 FlatSigningProvider DescriptorScriptPubKeyMan::GetMasterProvider() const
 {
     AssertLockHeld(cs_desc_man);
@@ -1283,6 +1384,8 @@ bool DescriptorScriptPubKeyMan::TopUp(unsigned int size)
 bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int size)
 {
     LOCK(cs_desc_man);
+    // Bells: nothing is added to a cache that has a wrong key (see VerifyQuantumCache)
+    if (m_quantum_cache_state == QuantumCacheState::INVALID) return false;
     std::set<CScript> new_spks;
     unsigned int target_size;
     if (size > 0) {
@@ -1445,7 +1548,8 @@ bool DescriptorScriptPubKeyMan::CanGetAddresses(bool internal) const
     // We can only give out addresses from descriptors that are single type (not combo), ranged,
     // and either have cached keys or can generate more keys (ignoring encryption)
     LOCK(cs_desc_man);
-    return m_wallet_descriptor.descriptor->IsSingleType() &&
+    return m_quantum_cache_state != QuantumCacheState::INVALID &&
+           m_wallet_descriptor.descriptor->IsSingleType() &&
            m_wallet_descriptor.descriptor->IsRange() &&
            (HavePrivateKeys() || m_wallet_descriptor.GetNext() < m_wallet_descriptor.GetEnd() || m_wallet_descriptor.descriptor->CanSelfExpand());
 }
@@ -1720,6 +1824,8 @@ void DescriptorScriptPubKeyMan::Load()
         throw std::runtime_error("Error: Invalid range of a wallet descriptor");
     }
     m_max_cached_index = m_wallet_descriptor.GetStart() - 1;
+    // Bells: post-quantum public keys of the file are compared with the seed when it is at hand
+    SetQuantumCacheStateForGivenCache();
     for (int32_t i = m_wallet_descriptor.GetStart(); i < m_wallet_descriptor.GetEnd(); ++i) {
         FlatSigningProvider out_keys;
         std::vector<CScript> scripts_temp;
@@ -1843,10 +1949,29 @@ util::Result<void> DescriptorScriptPubKeyMan::UpdateWalletDescriptor(WalletDescr
         return util::Error{Untranslated(std::move(error))};
     }
 
+    // Bells: as in CreateFromImport, with the seeds that the descriptor has already. The cache
+    // of the given descriptor takes the place of the one that was there.
+    QuantumCacheState given_cache_state{QuantumCacheState::VERIFIED};
+    if (HasQuantumCache(descriptor.cache)) {
+        FlatSigningProvider seeds{GetMasterProvider()};
+        seeds.Merge(FlatSigningProvider{provider});
+        switch (CheckQuantumCache(*descriptor.descriptor, descriptor.cache, seeds, {})) {
+        case QuantumCacheCheck::MISMATCH:
+            return util::Error{Untranslated("Post-quantum public keys of the descriptor are not the keys that its seed gives")};
+        case QuantumCacheCheck::NO_SEED:
+            given_cache_state = QuantumCacheState::UNVERIFIED;
+            break;
+        case QuantumCacheCheck::MATCH:
+            break;
+        }
+    }
+
     m_map_pubkeys.clear();
     m_map_script_pub_keys.clear();
     m_max_cached_index = -1;
     m_wallet_descriptor.UpdateFrom(descriptor);
+    // A key that was found to be wrong stays wrong
+    if (m_quantum_cache_state != QuantumCacheState::INVALID) m_quantum_cache_state = given_cache_state;
 
     WalletBatch batch(m_storage.GetDatabase());
     UpdateWithSigningProvider(batch, provider);

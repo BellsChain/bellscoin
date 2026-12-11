@@ -11,6 +11,8 @@
 #include <pq/pqhd_keygen.h>
 #include <script/descriptor.h>
 #include <script/script.h>
+#include <test/util/common.h>
+#include <test/util/logging.h>
 #include <test/util/setup_common.h>
 #include <tinyformat.h>
 #include <util/btcsignals.h>
@@ -26,7 +28,11 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <algorithm>
 #include <array>
+#include <map>
+#include <ostream>
+#include <set>
 #include <string>
 
 namespace wallet {
@@ -1586,6 +1592,299 @@ BOOST_FIXTURE_TEST_CASE(new_address_of_a_scheme_before_activation, MainNetQuantu
     }
     // No descriptor of the other scheme was made for an address that is not given.
     BOOST_CHECK(wallet->GetScriptPubKeyManIDs() == ids);
+}
+
+// Bells: the post-quantum public keys that the wallet file keeps are compared with the keys that
+// the seed gives, when the wallet is loaded, when it is unlocked, and when a descriptor comes
+// with them (DescriptorScriptPubKeyMan::VerifyQuantumCache).
+std::ostream& operator<<(std::ostream& os, QuantumCacheState state)
+{
+    switch (state) {
+    case QuantumCacheState::UNVERIFIED: return os << "UNVERIFIED";
+    case QuantumCacheState::VERIFIED: return os << "VERIFIED";
+    case QuantumCacheState::INVALID: return os << "INVALID";
+    }
+    return os << "?";
+}
+
+namespace {
+struct CachedKeys {
+    uint256 receive_id;            //!< the descriptor that gives the receiving addresses of the type quantum
+    uint256 change_id;
+    uint32_t key_exp;              //!< where its PQ key stands in the descriptor
+    int32_t range_end;
+    std::vector<unsigned char> other_key; //!< a PQ public key of the same scheme and seed, of another path
+    WalletDescriptor receive;      //!< with its cache
+    std::string receive_with_seed; //!< the descriptor with the seed in it
+};
+
+CachedKeys GetCachedKeys(CWallet& wallet)
+{
+    LOCK(wallet.cs_wallet);
+    auto* receive{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet.GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false))};
+    auto* change{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet.GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/true))};
+    BOOST_REQUIRE(receive && change);
+    LOCK2(receive->cs_desc_man, change->cs_desc_man);
+    const auto receive_keys{receive->GetWalletDescriptor().cache.GetCachedDerivedQuantumPubKeys()};
+    const auto change_keys{change->GetWalletDescriptor().cache.GetCachedDerivedQuantumPubKeys()};
+    BOOST_REQUIRE_EQUAL(receive_keys.size(), 1U);
+    BOOST_REQUIRE_EQUAL(change_keys.size(), 1U);
+    CachedKeys out{receive->GetID(), change->GetID(), receive_keys.begin()->first, receive->GetWalletDescriptor().GetEnd(),
+                   change_keys.begin()->second.at(0), receive->GetWalletDescriptor(), {}};
+    BOOST_REQUIRE_EQUAL(out.other_key.size(), receive_keys.begin()->second.at(0).size());
+    BOOST_REQUIRE(out.other_key != receive_keys.begin()->second.at(0));
+    BOOST_REQUIRE(wallet.IsLocked() || receive->GetDescriptorString(out.receive_with_seed, /*priv=*/true));
+    return out;
+}
+
+void ReplaceCachedKey(WalletDatabase& database, const CachedKeys& keys, uint32_t index)
+{
+    BOOST_REQUIRE(WalletBatch(database).WriteDescriptorQuantumPubKeyCache(keys.other_key, keys.receive_id, keys.key_exp, index));
+}
+
+std::map<uint256, QuantumCacheState> CacheStates(CWallet& wallet)
+{
+    LOCK(wallet.cs_wallet);
+    std::map<uint256, QuantumCacheState> states;
+    for (ScriptPubKeyMan* spkm : wallet.GetAllScriptPubKeyMans()) {
+        states.emplace(spkm->GetID(), Assert(dynamic_cast<DescriptorScriptPubKeyMan*>(spkm))->GetQuantumCacheState());
+    }
+    return states;
+}
+
+size_t CountStates(const std::map<uint256, QuantumCacheState>& states, QuantumCacheState state)
+{
+    return std::ranges::count_if(states, [&](const auto& item) { return item.second == state; });
+}
+} // namespace
+
+BOOST_FIXTURE_TEST_CASE(quantum_cache_compared_at_load, NewWalletSetup)
+{
+    const CachedKeys keys{GetCachedKeys(*wallet)};
+    // The keys of a wallet that was made in this run were derived from the seed
+    BOOST_CHECK_EQUAL(CountStates(CacheStates(*wallet), QuantumCacheState::VERIFIED), 12U);
+
+    // The file as it is: the wallet has its seed at hand, and all keys are compared
+    {
+        ASSERT_DEBUG_LOG("Compared 12 post-quantum public keys of the wallet file with their seeds");
+        auto loaded{TestLoadWallet(DuplicateMockDatabase(wallet->GetDatabase()), context)};
+        BOOST_CHECK_EQUAL(CountStates(CacheStates(*loaded), QuantumCacheState::VERIFIED), 12U);
+        BOOST_CHECK(loaded->GetNewDestination(OutputType::QUANTUM, ""));
+        TestUnloadWallet(std::move(loaded));
+    }
+
+    // Another key of the same scheme in the place of the first item, of the last, and of one
+    // that the range does not have yet (the refill would take it from the cache)
+    for (const int32_t index : {0, keys.range_end - 1, keys.range_end + 4}) {
+        auto database{DuplicateMockDatabase(wallet->GetDatabase())};
+        ReplaceCachedKey(*database, keys, index);
+        ASSERT_DEBUG_LOG(strprintf("Error: a post-quantum public key kept for descriptor %s is not the key that its seed gives", keys.receive_id.ToString()));
+        bilingual_str error;
+        std::vector<bilingual_str> warnings;
+        const auto loaded{CWallet::LoadExisting(context, "", std::move(database), error, warnings)};
+        BOOST_CHECK(!loaded);
+        BOOST_CHECK_MESSAGE(error.original.find("Wallet corrupted") != std::string::npos, error.original);
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_cache_compared_at_unlock, NewWalletSetup)
+{
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    const CachedKeys keys{GetCachedKeys(*wallet)};
+
+    // The file as it is. Locked, the wallet has the keys of the file and nothing to compare them with.
+    {
+        auto loaded{TestLoadWallet(DuplicateMockDatabase(wallet->GetDatabase()), context)};
+        const auto locked{CacheStates(*loaded)};
+        BOOST_CHECK_EQUAL(locked.at(keys.receive_id), QuantumCacheState::UNVERIFIED);
+        BOOST_CHECK_EQUAL(locked.at(keys.change_id), QuantumCacheState::UNVERIFIED);
+        BOOST_CHECK_GE(CountStates(locked, QuantumCacheState::UNVERIFIED), 4U);
+        BOOST_CHECK_EQUAL(CountStates(locked, QuantumCacheState::INVALID), 0U);
+        // It gives addresses from them
+        BOOST_CHECK(loaded->GetNewDestination(OutputType::QUANTUM, ""));
+        {
+            ASSERT_DEBUG_LOG("post-quantum public keys of the wallet file with their seeds");
+            BOOST_REQUIRE(loaded->Unlock("passphrase"));
+        }
+        const auto unlocked{CacheStates(*loaded)};
+        BOOST_CHECK_EQUAL(CountStates(unlocked, QuantumCacheState::VERIFIED), unlocked.size());
+        // Once in a run
+        BOOST_REQUIRE(loaded->Lock());
+        BOOST_REQUIRE(loaded->Unlock("passphrase"));
+        BOOST_CHECK(CacheStates(*loaded) == unlocked);
+        BOOST_CHECK(loaded->GetNewDestination(OutputType::QUANTUM, ""));
+        TestUnloadWallet(std::move(loaded));
+    }
+
+    // Another key of the same scheme in the place of the second item
+    auto database{DuplicateMockDatabase(wallet->GetDatabase())};
+    ReplaceCachedKey(*database, keys, 1);
+    auto loaded{TestLoadWallet(std::move(database), context)};
+    BOOST_REQUIRE(loaded->IsLocked());
+    BOOST_CHECK_EQUAL(CacheStates(*loaded).at(keys.receive_id), QuantumCacheState::UNVERIFIED);
+    const auto wrong_passphrase{loaded->Unlock("another")};
+    BOOST_CHECK(!wrong_passphrase);
+    BOOST_CHECK_EQUAL(CacheStates(*loaded).at(keys.receive_id), QuantumCacheState::UNVERIFIED);
+    for (int i{0}; i < 2; ++i) {
+        BOOST_CHECK_EXCEPTION(loaded->Unlock("passphrase"), std::runtime_error,
+                              HasReason("Error unlocking wallet: post-quantum keys kept in the wallet file are not the keys of its seed. Your wallet file may be corrupt."));
+        // Not unlocked, and the descriptor with the wrong key is known; the others were compared
+        BOOST_CHECK(loaded->IsLocked());
+        const auto states{CacheStates(*loaded)};
+        BOOST_CHECK_EQUAL(states.at(keys.receive_id), QuantumCacheState::INVALID);
+        BOOST_CHECK_EQUAL(states.at(keys.change_id), QuantumCacheState::VERIFIED);
+        BOOST_CHECK_EQUAL(CountStates(states, QuantumCacheState::INVALID), 1U);
+        BOOST_CHECK_EQUAL(CountStates(states, QuantumCacheState::UNVERIFIED), 0U);
+        // It gives no address and takes no keys; the other descriptors do
+        const auto refused{loaded->GetNewDestination(OutputType::QUANTUM, "")};
+        BOOST_REQUIRE(!refused);
+        BOOST_CHECK_EQUAL(util::ErrorString(refused).original, "Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.");
+        LOCK(loaded->cs_wallet);
+        auto* receive{Assert(dynamic_cast<DescriptorScriptPubKeyMan*>(loaded->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/false)))};
+        BOOST_CHECK(!receive->CanGetAddresses());
+        BOOST_CHECK(!receive->TopUp());
+        BOOST_CHECK(Assert(loaded->GetScriptPubKeyMan(OutputType::QUANTUM, /*internal=*/true))->CanGetAddresses());
+        BOOST_CHECK(Assert(loaded->GetScriptPubKeyMan(OutputType::BECH32, /*internal=*/false))->GetNewDestination(OutputType::BECH32));
+    }
+    TestUnloadWallet(std::move(loaded));
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_cache_without_the_seed, NewWalletSetup)
+{
+    // A descriptor with the keys and without the seed, as a wallet that only watches has it:
+    // nothing to compare with, and the keys are used as they are, also another one.
+    CachedKeys keys{GetCachedKeys(*wallet)};
+    for (const bool another_key : {false, true}) {
+        CWallet keystore(m_node.chain.get(), "", CreateMockableWalletDatabase());
+        keystore.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+        WalletDescriptor w_desc{keys.receive};
+        if (another_key) w_desc.cache.CacheDerivedQuantumPubKey(keys.key_exp, 1, keys.other_key);
+        const auto spkm{DescriptorScriptPubKeyMan::LoadFromStorage(keystore, keys.receive_id, w_desc, /*keypool_size=*/3, {}, {})};
+        BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), QuantumCacheState::UNVERIFIED);
+        BOOST_CHECK(spkm->VerifyQuantumCache());
+        BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), QuantumCacheState::UNVERIFIED);
+        BOOST_CHECK(spkm->GetNewDestination(OutputType::QUANTUM));
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_cache_wrong_key_stops_the_descriptor, NewWalletSetup)
+{
+    // A descriptor with its seed at hand in a wallet that is not locked: with a wrong key it
+    // gives no address and takes no keys, though it could make them.
+    const CachedKeys keys{GetCachedKeys(*wallet)};
+    QuantumSeedMap seeds;
+    {
+        LOCK(wallet->cs_wallet);
+        const uint256 seed_id{*wallet->GetQuantumSeedIDs(/*active_only=*/true).begin()};
+        seeds.emplace(seed_id, *Assert(wallet->GetQuantumSeed(seed_id)));
+    }
+    for (const bool another_key : {false, true}) {
+        CWallet keystore(m_node.chain.get(), "", CreateMockableWalletDatabase());
+        keystore.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+        WalletDescriptor w_desc{keys.receive};
+        if (another_key) w_desc.cache.CacheDerivedQuantumPubKey(keys.key_exp, 1, keys.other_key);
+        const auto spkm{DescriptorScriptPubKeyMan::LoadFromStorage(keystore, keys.receive_id, w_desc, /*keypool_size=*/3, {}, {})};
+        spkm->LoadQuantumSeeds(seeds, {});
+        BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), QuantumCacheState::UNVERIFIED);
+        const int32_t end{spkm->GetEndRange()};
+        BOOST_CHECK(spkm->CanGetAddresses());
+        for (int i{0}; i < 2; ++i) {
+            BOOST_CHECK_EQUAL(spkm->VerifyQuantumCache(), !another_key);
+            BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), another_key ? QuantumCacheState::INVALID : QuantumCacheState::VERIFIED);
+            BOOST_CHECK_EQUAL(spkm->CanGetAddresses(), !another_key);
+            // A pool of eight items after the next one (the first round takes one address)
+            BOOST_CHECK_EQUAL(spkm->TopUp(8), !another_key);
+            BOOST_CHECK_EQUAL(spkm->GetEndRange(), another_key ? end : keys.receive.GetNext() + i + 8);
+            const auto dest{spkm->GetNewDestination(OutputType::QUANTUM)};
+            BOOST_CHECK_EQUAL(bool{dest}, !another_key);
+            if (another_key) BOOST_CHECK_EQUAL(util::ErrorString(dest).original, "Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.");
+        }
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_cache_of_a_given_descriptor, NewWalletSetup)
+{
+    // A descriptor that comes with its seed and with keys in its cache
+    const CachedKeys keys{GetCachedKeys(*wallet)};
+    FlatSigningProvider seeds;
+    std::string error;
+    auto parsed{Parse(keys.receive_with_seed, seeds, error, /*require_checksum=*/true)};
+    BOOST_REQUIRE_MESSAGE(parsed.size() == 1, error);
+    BOOST_REQUIRE_EQUAL(seeds.quantum_seeds.size(), 1U);
+    const std::shared_ptr<Descriptor> desc{std::move(parsed.at(0))};
+    const auto given{[&](bool another_key) {
+        WalletDescriptor w_desc(desc, 1, keys.receive.GetStart(), keys.receive.GetEnd(), keys.receive.GetNext());
+        w_desc.cache = keys.receive.cache;
+        if (another_key) w_desc.cache.CacheDerivedQuantumPubKey(keys.key_exp, 2, keys.other_key);
+        return w_desc;
+    }};
+
+    auto database{std::make_unique<FaultInjectingDatabase>()};
+    FaultInjectingDatabase& db{*database};
+    CWallet keystore(m_node.chain.get(), "", std::move(database));
+    keystore.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+    keystore.m_keypool_size = 3;
+    LOCK(keystore.cs_wallet);
+
+    // With another key: not taken, and nothing of it is in the wallet file
+    {
+        WalletDescriptor w_desc{given(/*another_key=*/true)};
+        BOOST_CHECK_EXCEPTION(keystore.AddWalletDescriptor(w_desc, seeds, "", /*internal=*/false), std::runtime_error,
+                              HasReason("Post-quantum public keys of the descriptor are not the keys that its seed gives"));
+        BOOST_CHECK(keystore.GetAllScriptPubKeyMans().empty());
+        BOOST_CHECK(!db.HasRecordType(DBKeys::WALLETDESCRIPTOR));
+        BOOST_CHECK(!db.HasRecordType("walletdescriptorqcache"));
+        BOOST_CHECK(!db.HasRecordType("walletdescriptorqseed"));
+    }
+    // With its own keys: taken, and they count as compared
+    DescriptorScriptPubKeyMan* spkm;
+    {
+        WalletDescriptor w_desc{given(/*another_key=*/false)};
+        const auto added{keystore.AddWalletDescriptor(w_desc, seeds, "", /*internal=*/false)};
+        BOOST_REQUIRE(added);
+        spkm = &added->get();
+        BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), QuantumCacheState::VERIFIED);
+        BOOST_CHECK(db.HasRecordType("walletdescriptorqcache"));
+    }
+    // (in a set that is ordered: two of the other kind, each with its own salt, do not compare)
+    const auto scripts_of{[](const DescriptorScriptPubKeyMan& m) {
+        const auto all{m.GetScriptPubKeys()};
+        return std::set<CScript>{all.begin(), all.end()};
+    }};
+    const auto scripts{scripts_of(*spkm)};
+    BOOST_CHECK_EQUAL(scripts.size(), size_t(keys.receive.GetEnd()));
+    // Given again with another key: refused, and the descriptor of the wallet is as it was
+    {
+        WalletDescriptor w_desc{given(/*another_key=*/true)};
+        const auto updated{keystore.AddWalletDescriptor(w_desc, seeds, "", /*internal=*/false)};
+        BOOST_REQUIRE(!updated);
+        BOOST_CHECK_EQUAL(util::ErrorString(updated).original, "Post-quantum public keys of the descriptor are not the keys that its seed gives");
+        BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), QuantumCacheState::VERIFIED);
+        BOOST_CHECK(scripts_of(*spkm) == scripts);
+    }
+    // and again with its own
+    {
+        WalletDescriptor w_desc{given(/*another_key=*/false)};
+        BOOST_REQUIRE(keystore.AddWalletDescriptor(w_desc, seeds, "", /*internal=*/false));
+        BOOST_CHECK_EQUAL(spkm->GetQuantumCacheState(), QuantumCacheState::VERIFIED);
+        BOOST_CHECK(scripts_of(*spkm) == scripts);
+    }
+
+    // Given without the seed, to a wallet that only watches: nothing to compare with. The keys
+    // are taken as they are, also another one, and they do not count as compared.
+    for (const bool another_key : {false, true}) {
+        CWallet watching(m_node.chain.get(), "", CreateMockableWalletDatabase());
+        watching.SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
+        watching.SetWalletFlag(WALLET_FLAG_DISABLE_PRIVATE_KEYS);
+        watching.m_keypool_size = 3;
+        LOCK(watching.cs_wallet);
+        WalletDescriptor w_desc{keys.receive};
+        if (another_key) w_desc.cache.CacheDerivedQuantumPubKey(keys.key_exp, 1, keys.other_key);
+        const auto added{watching.AddWalletDescriptor(w_desc, FlatSigningProvider{}, "", /*internal=*/false)};
+        BOOST_REQUIRE_MESSAGE(added, util::ErrorString(added).original);
+        BOOST_CHECK_EQUAL(added->get().GetQuantumCacheState(), QuantumCacheState::UNVERIFIED);
+        BOOST_CHECK(added->get().GetNewDestination(OutputType::QUANTUM));
+    }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

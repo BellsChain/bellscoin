@@ -319,6 +319,7 @@ BASE_SCRIPTS = [
     'wallet_quantum_schemes.py',
     'wallet_quantum_activation.py',
     'wallet_quantum_locked_receive.py',
+    'wallet_quantum_cache_check.py',
     'wallet_quantum_change.py',
     'wallet_quantum_new_wallet.py',
     'wallet_quantum_existing_wallet.py',

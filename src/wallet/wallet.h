@@ -1141,6 +1141,14 @@ public:
     //! @param[in] internal Whether this ScriptPubKeyMan provides change addresses
     void LoadActiveScriptPubKeyMan(uint256 id, OutputType type, bool internal);
 
+    /**
+     * Bells: compares the post-quantum public keys that the wallet file keeps with the keys that
+     * the seeds give (DescriptorScriptPubKeyMan::VerifyQuantumCache), for every descriptor whose
+     * seed can be read now and that was not compared in this run. Called when a wallet is
+     * loaded and when it is unlocked. Returns false when a key is wrong.
+     */
+    bool VerifyQuantumCaches() EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+
     //! Bells: a descriptor that is to give the addresses of an address type, for receiving or for change
     struct ActiveScriptPubKeyMan {
         uint256 id;
