@@ -280,7 +280,12 @@ void OptionsDialog::setModel(OptionsModel *_model)
 
 void OptionsDialog::setWalletModel(WalletModel* wallet_model)
 {
+#ifdef ENABLE_WALLET
     m_wallet_model = wallet_model;
+#else
+    // WalletModel is not a complete type in a build without wallet.
+    Q_UNUSED(wallet_model);
+#endif // ENABLE_WALLET
     updateQuantumSchemeControls();
 }
 
