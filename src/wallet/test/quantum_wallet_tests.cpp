@@ -403,26 +403,31 @@ BOOST_FIXTURE_TEST_CASE(descriptor_of_another_scheme_locked, QuantumWalletSetup)
     }
     // A blank-free wallet gets a new seed at encryption: the descriptors of the test are made after it.
     BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
-    LOCK(wallet->cs_wallet);
-    BOOST_REQUIRE(wallet->IsLocked());
-    DescriptorScriptPubKeyMan* const active{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, false))};
-    BOOST_REQUIRE(active);
-    const std::set<uint256> new_ids{active->GetQuantumSeedIDs()};
-    BOOST_REQUIRE_EQUAL(new_ids.size(), 1U);
-    BOOST_CHECK(*new_ids.begin() != SeedID(seed));
-    // The descriptor of the other scheme of the old seed does not belong to the active one.
-    const size_t count{wallet->GetAllScriptPubKeyMans().size()};
-    BOOST_CHECK(*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/false)) == nullptr);
-    const auto locked{wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true)};
-    BOOST_REQUIRE(!locked);
-    BOOST_CHECK_EQUAL(util::ErrorString(locked).original, "The wallet is locked: the keys of a new PQ descriptor cannot be derived");
-    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
-    BOOST_REQUIRE(wallet->Unlock("passphrase"));
-    DescriptorScriptPubKeyMan* const new_falcon{*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true))};
-    BOOST_REQUIRE(new_falcon);
-    BOOST_CHECK(new_falcon != falcon);
-    BOOST_CHECK(new_falcon->GetQuantumSeedIDs() == new_ids);
+    DescriptorScriptPubKeyMan* new_falcon{nullptr};
+    {
+        LOCK(wallet->cs_wallet);
+        BOOST_REQUIRE(wallet->IsLocked());
+        DescriptorScriptPubKeyMan* const active{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(OutputType::QUANTUM, false))};
+        BOOST_REQUIRE(active);
+        const std::set<uint256> new_ids{active->GetQuantumSeedIDs()};
+        BOOST_REQUIRE_EQUAL(new_ids.size(), 1U);
+        BOOST_CHECK(*new_ids.begin() != SeedID(seed));
+        // The descriptor of the other scheme of the old seed does not belong to the active one.
+        const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+        BOOST_CHECK(*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/false)) == nullptr);
+        const auto locked{wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true)};
+        BOOST_REQUIRE(!locked);
+        BOOST_CHECK_EQUAL(util::ErrorString(locked).original, "The wallet is locked: the keys of a new PQ descriptor cannot be derived");
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+        BOOST_REQUIRE(wallet->Unlock("passphrase"));
+        new_falcon = *Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, /*create=*/true));
+        BOOST_REQUIRE(new_falcon);
+        BOOST_CHECK(new_falcon != falcon);
+        BOOST_CHECK(new_falcon->GetQuantumSeedIDs() == new_ids);
+    }
+    // Lock() takes the mutex of the relock before the mutex of the wallet.
     BOOST_REQUIRE(wallet->Lock());
+    LOCK(wallet->cs_wallet);
     // Locked, a descriptor that exists is found, with or without create, and gives the addresses it has keys for.
     for (const bool create : {false, true}) {
         BOOST_CHECK(*Assert(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, 7, create)) == new_falcon);

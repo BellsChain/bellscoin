@@ -964,8 +964,10 @@ static DescriptorScriptPubKeyMan& AddQuantumDescriptor(CWallet& wallet)
     return Assert(wallet.AddWalletDescriptor(w_desc, provider, "", false))->get();
 }
 
-static std::string PrivateString(const DescriptorScriptPubKeyMan& spkm, bool expect_private)
+static std::string PrivateString(CWallet& wallet, const DescriptorScriptPubKeyMan& spkm, bool expect_private)
 {
+    // The lock of the wallet comes before the lock of a descriptor, as in the RPCs.
+    LOCK(wallet.cs_wallet);
     std::string out;
     BOOST_CHECK_EQUAL(spkm.GetDescriptorString(out, /*priv=*/true), expect_private);
     return out;
@@ -986,7 +988,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_seed_records, EncryptionFailureSetup)
     BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORKEY));
     BOOST_CHECK(spkm.HavePrivateKeys());
     BOOST_CHECK(!spkm.HaveCryptedKeys());
-    BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+    BOOST_CHECK(PrivateString(*wallet, spkm, true).starts_with(with_seed + "#"));
     // The same seed again changes nothing.
     AddQuantumDescriptor(*wallet);
     BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORQSEED), 1U);
@@ -1002,7 +1004,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_seed_records, EncryptionFailureSetup)
     BOOST_CHECK( fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
     BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORCQSEED));
     BOOST_CHECK(!spkm.HaveCryptedKeys());
-    BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+    BOOST_CHECK(PrivateString(*wallet, spkm, true).starts_with(with_seed + "#"));
 
     // Encrypted: the plain record is gone, and the seed is given out to an unlocked wallet only.
     BOOST_CHECK(wallet->EncryptWallet("passphrase"));
@@ -1013,11 +1015,11 @@ BOOST_FIXTURE_TEST_CASE(quantum_seed_records, EncryptionFailureSetup)
     BOOST_CHECK(spkm.HavePrivateKeys());
     BOOST_CHECK(spkm.HaveCryptedKeys());
     BOOST_CHECK(wallet->IsLocked());
-    BOOST_CHECK(PrivateString(spkm, false).find("pqhdseed") == std::string::npos);
+    BOOST_CHECK(PrivateString(*wallet, spkm, false).find("pqhdseed") == std::string::npos);
     BOOST_CHECK(!wallet->Unlock("another passphrase"));
     BOOST_CHECK(wallet->IsLocked());
     BOOST_CHECK(wallet->Unlock("passphrase"));
-    BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+    BOOST_CHECK(PrivateString(*wallet, spkm, true).starts_with(with_seed + "#"));
 
     // The key of the wallet is checked against the seed: a record that decrypts, but not
     // to the seed of its id, does not pass, and neither does another key.
@@ -1035,11 +1037,11 @@ BOOST_FIXTURE_TEST_CASE(quantum_seed_records, EncryptionFailureSetup)
         BOOST_CHECK(spkm.CheckDecryptionKey(master_key));
         spkm.LoadQuantumSeeds({}, {{seed_id, crypted_other}});
         BOOST_CHECK(!spkm.CheckDecryptionKey(master_key));
-        BOOST_CHECK(PrivateString(spkm, false).find("pqhdseed") == std::string::npos);
+        BOOST_CHECK(PrivateString(*wallet, spkm, false).find("pqhdseed") == std::string::npos);
         spkm.LoadQuantumSeeds({}, {{seed_id, crypted}});
         BOOST_CHECK(spkm.CheckDecryptionKey(master_key));
         BOOST_CHECK(!spkm.CheckDecryptionKey(CKeyingMaterial(32, 0x66)));
-        BOOST_CHECK(PrivateString(spkm, true).starts_with(with_seed + "#"));
+        BOOST_CHECK(PrivateString(*wallet, spkm, true).starts_with(with_seed + "#"));
     }
 
     // A second descriptor of the seed, added to the unlocked wallet, stores it encrypted at once.
@@ -1055,7 +1057,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_seed_records, EncryptionFailureSetup)
     BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
     BOOST_CHECK_EQUAL(CountRecords(*fail_db, DBKeys::WALLETDESCRIPTORCQSEED), 2U);
     BOOST_CHECK(wallet->Lock());
-    BOOST_CHECK(PrivateString(spkm, false).find("pqhdseed") == std::string::npos);
+    BOOST_CHECK(PrivateString(*wallet, spkm, false).find("pqhdseed") == std::string::npos);
 }
 
 BOOST_FIXTURE_TEST_CASE(quantum_seed_with_wrong_id, EncryptionFailureSetup)

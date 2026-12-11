@@ -128,19 +128,23 @@ BOOST_AUTO_TEST_CASE(wallet_descriptor_range_rule)
     BOOST_CHECK(!valid(single, 0, 1, -1));
 
     // The next item does not leave the range
-    WalletDescriptor used_up(ranged.desc, 0, 2, 3, 2);
-    used_up.IncNext();
-    BOOST_CHECK_EQUAL(used_up.GetNext(), 3);
-    BOOST_CHECK_THROW(used_up.IncNext(), NonFatalCheckError);
-    BOOST_CHECK_EQUAL(used_up.GetNext(), 3);
-    used_up.DecNext();
-    BOOST_CHECK_EQUAL(used_up.GetNext(), 2);
-    BOOST_CHECK_THROW(used_up.DecNext(), NonFatalCheckError);
-    BOOST_CHECK_EQUAL(used_up.GetNext(), 2);
-    WalletDescriptor one(single.desc, 0, 0, 1, 0);
-    one.IncNext();
-    BOOST_CHECK_THROW(one.IncNext(), NonFatalCheckError);
-    BOOST_CHECK_EQUAL(one.GetNext(), 1);
+    {
+        // A debug build aborts at a failed check; here the check is what is tested.
+        test_only_CheckFailuresAreExceptionsNotAborts mock_checks{};
+        WalletDescriptor used_up(ranged.desc, 0, 2, 3, 2);
+        used_up.IncNext();
+        BOOST_CHECK_EQUAL(used_up.GetNext(), 3);
+        BOOST_CHECK_THROW(used_up.IncNext(), NonFatalCheckError);
+        BOOST_CHECK_EQUAL(used_up.GetNext(), 3);
+        used_up.DecNext();
+        BOOST_CHECK_EQUAL(used_up.GetNext(), 2);
+        BOOST_CHECK_THROW(used_up.DecNext(), NonFatalCheckError);
+        BOOST_CHECK_EQUAL(used_up.GetNext(), 2);
+        WalletDescriptor one(single.desc, 0, 0, 1, 0);
+        one.IncNext();
+        BOOST_CHECK_THROW(one.IncNext(), NonFatalCheckError);
+        BOOST_CHECK_EQUAL(one.GetNext(), 1);
+    }
 
     // A descriptor that breaks the rule is not taken into a wallet
     CWallet keystore(m_node.chain.get(), "", CreateMockableWalletDatabase());
