@@ -1,0 +1,27 @@
+name: 'Configure Docker'
+description: 'Name the Docker resources of the job and set up the image build'
+runs:
+  using: 'composite'
+  steps:
+    - name: Name the Docker resources of this job
+      shell: bash
+      run: |
+        # The CI script uses this name and removes what it created. The
+        # cleanup step of the workflow uses it again if the script was killed.
+        python3 ./ci/docker_resources.py init >> "$GITHUB_ENV"
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v4
+      with:
+        driver-opts: |
+          network=host
+
+    - name: Construct docker build args
+      shell: bash
+      run: |
+        # No layer cache of GitHub on a self-hosted runner: it is redundant
+        # there and was flaky for Tidecoin. The ccache and depends volumes
+        # still apply.
+        # `--load` puts the image into the Docker daemon (needed with the
+        # `docker-container` build driver).
+        echo "DOCKER_BUILD_CACHE_ARG=--load" >> "$GITHUB_ENV"

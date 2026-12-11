@@ -1,0 +1,22 @@
+name: 'Configure environment'
+description: 'Set the container name and the settings a job needs on the kind of runner it is on'
+runs:
+  using: 'composite'
+  steps:
+    - name: Get container name
+      shell: bash
+      run: |
+        source "$FILE_ENV"
+        echo "CONTAINER_NAME=$CONTAINER_NAME" >> "$GITHUB_ENV"
+
+    - name: Settings for a self-hosted runner
+      if: ${{ runner.environment == 'self-hosted' }}
+      shell: bash
+      run: |
+        # The runner is a throwaway container on a host that other jobs share.
+        # Its folders change with every job and the Docker daemon of the host
+        # may not see them, so the caches are the volumes of the host
+        # (bells_<container name>_<kind>) and every path inside the build
+        # container keeps its default. See ci/README.md.
+        # Nothing limits the processors of a job, so the job limits itself.
+        echo "MAKEJOBS=-j${SELF_HOSTED_JOBS:-16}" >> "$GITHUB_ENV"
