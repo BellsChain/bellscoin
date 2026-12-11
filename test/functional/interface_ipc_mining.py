@@ -17,6 +17,7 @@ from test_framework.blocktools import (
 from test_framework.messages import (
     CBlock,
     CBlockHeader,
+    CHAIN_ID,
     COIN,
     CTransaction,
     CTxIn,
@@ -26,6 +27,7 @@ from test_framework.messages import (
     MAX_BLOCK_SIGOPS_COST,
     MAX_BLOCK_WEIGHT,
     MAX_MONEY,
+    VERSION_CHAIN_START,
     from_hex,
     msg_headers,
     ser_uint256,
@@ -566,25 +568,32 @@ class IPCMiningTest(BitcoinTestFramework):
                     assert_capnp_failed(e, "remote exception: std::exception: SpanReader::read(): end of data:")
 
                 self.log.debug("Submit a block with a bad version")
-                block.nVersion = 0
+                # Bells has no rule against old block versions, so version 0 is
+                # accepted. A version with the chain ID of another chain is not:
+                # the bit that is not of the Bells chain ID stays in the base
+                # version (see feature_block.py).
+                bad_version = 4 | (CHAIN_ID + 1) * VERSION_CHAIN_START
+                bad_version_reason = f"bad-version(0x{4 | VERSION_CHAIN_START:08x})"
+                bad_version_debug = f"rejected nVersion=0x{bad_version:08x} block"
+                block.nVersion = bad_version
                 block.solve()
                 check = await mining.checkBlock(ctx, block.serialize(), check_opts)
                 assert_equal(check.result, False)
-                assert_equal(check.reason, "bad-version(0x00000000)")
-                assert_equal(check.debug, "rejected nVersion=0x00000000 block")
+                assert_equal(check.reason, bad_version_reason)
+                assert_equal(check.debug, bad_version_debug)
                 self.log.debug("submitSolution should reject a bad-version block")
                 result = await template.submitSolution(ctx, block.nVersion, block.nTime, block.nNonce, coinbase.serialize())
                 assert_equal(result.result, False)
-                assert_equal(result.reason, "bad-version(0x00000000)")
-                assert_equal(result.debug, "rejected nVersion=0x00000000 block")
+                assert_equal(result.reason, bad_version_reason)
+                assert_equal(result.debug, bad_version_debug)
                 self.log.debug("submitBlock should reject a bad-version block")
                 await self.assert_submit_block(
                     mining2,
                     ctx2,
                     block,
                     result=False,
-                    reason="bad-version(0x00000000)",
-                    debug="rejected nVersion=0x00000000 block",
+                    reason=bad_version_reason,
+                    debug=bad_version_debug,
                 )
                 self.log.debug("Submit a valid block")
                 block.nVersion = original_version
