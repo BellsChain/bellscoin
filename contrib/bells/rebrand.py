@@ -24,7 +24,9 @@ programs, files and the currency unit.
 Not done by this script, because it is not a matter of rules: the text of the
 documentation, the scripts in contrib/, the packaging (share/, the installer
 and bundle templates, cmake/), the name of the kernel library, and files that
-are renamed (doc/bells-conf.md, share/pixmaps/bells*, libbellskernel.pc.in).
+are renamed (doc/bells-conf.md, share/pixmaps/bells*, libbellskernel.pc.in,
+the icons src/qt/res/icons/bells*, the Qt resource files src/qt/bells*.qrc and
+the Windows resource files src/bells*-res.rc, src/qt/res/bells-qt-res.rc).
 These were changed by hand. test/lint/lint-bells-naming.py finds names of the
 upstream project that come back there, for instance with a merge.
 """
@@ -141,9 +143,9 @@ EXACT = [
     ("src/rpc/net.cpp", '"\\"1.2.3.4\\" 8333 true"', '"\\"1.2.3.4\\" 19919 true"', 1),
     ("src/rpc/net.cpp", '"\\"1.2.3.4\\", 8333, true"', '"\\"1.2.3.4\\", 19919, true"', 1),
     # --- Windows version resources of the programs
-    ("src/bitcoin-res.rc", '"InternalName",       "bitcoin"', '"InternalName",       "bells"', 1),
-    ("src/bitcoin-res.rc", '"OriginalFilename",   "bitcoin.exe"', '"OriginalFilename",   "bells.exe"', 1),
-    ("src/bitcoin-res.rc", '"ProductName",        "bitcoin"', '"ProductName",        "bells"', 1),
+    ("src/bells-res.rc", '"InternalName",       "bitcoin"', '"InternalName",       "bells"', 1),
+    ("src/bells-res.rc", '"OriginalFilename",   "bitcoin.exe"', '"OriginalFilename",   "bells.exe"', 1),
+    ("src/bells-res.rc", '"ProductName",        "bitcoin"', '"ProductName",        "bells"', 1),
     # --- GUI. Organization and application names decide where the GUI keeps its
     # settings; they are those of Bells 3.x, so an upgraded GUI finds them.
     ("src/qt/guiconstants.h", '#define QAPP_ORG_NAME "Bitcoin"', '#define QAPP_ORG_NAME "Bells"', 1),

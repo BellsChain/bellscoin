@@ -1087,7 +1087,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <string>S&amp;end</string>
        </property>
        <property name="icon">
-        <iconset resource="../bitcoin.qrc">
+        <iconset resource="../bells.qrc">
          <normaloff>:/icons/send</normaloff>:/icons/send</iconset>
        </property>
        <property name="autoDefault">
@@ -1113,7 +1113,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <string>Clear &amp;All</string>
        </property>
        <property name="icon">
-        <iconset resource="../bitcoin.qrc">
+        <iconset resource="../bells.qrc">
          <normaloff>:/icons/remove</normaloff>:/icons/remove</iconset>
        </property>
        <property name="autoDefault">
@@ -1130,7 +1130,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <string>Add &amp;Recipient</string>
        </property>
        <property name="icon">
-        <iconset resource="../bitcoin.qrc">
+        <iconset resource="../bells.qrc">
          <normaloff>:/icons/add</normaloff>:/icons/add</iconset>
        </property>
        <property name="autoDefault">
@@ -1208,7 +1208,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
   </customwidget>
  </customwidgets>
  <resources>
-  <include location="../bitcoin.qrc"/>
+  <include location="../bells.qrc"/>
  </resources>
  <connections/>
  <buttongroups>

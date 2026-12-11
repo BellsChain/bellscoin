@@ -172,7 +172,7 @@ if(ENABLE_WALLET)
   if(BUILD_WALLET_TOOL)
     add_executable(bitcoin-wallet
       bitcoin-wallet.cpp
-      bitcoin-wallet-res.rc
+      bells-wallet-res.rc
       init/bitcoin-wallet.cpp
       wallet/wallettool.cpp
     )
@@ -315,7 +315,7 @@ endif()
 if(BUILD_BITCOIN_BIN)
   add_executable(bitcoin
     bitcoin.cpp
-    bitcoin-res.rc
+    bells-res.rc
   )
   add_windows_application_manifest(bitcoin)
   target_link_libraries(bitcoin core_interface bitcoin_common bitcoin_util)
@@ -326,7 +326,7 @@ endif()
 if(BUILD_DAEMON)
   add_executable(bitcoind
     bitcoind.cpp
-    bitcoind-res.rc
+    bellsd-res.rc
     init/bitcoind.cpp
   )
   add_windows_application_manifest(bitcoind)
@@ -367,7 +367,7 @@ target_link_libraries(bitcoin_cli
 if(BUILD_CLI)
   add_executable(bitcoin-cli
     bitcoin-cli.cpp
-    bitcoin-cli-res.rc
+    bells-cli-res.rc
     init/basic.cpp
   )
   add_windows_application_manifest(bitcoin-cli)
@@ -385,7 +385,7 @@ endif()
 if(BUILD_TX)
   add_executable(bitcoin-tx
     bitcoin-tx.cpp
-    bitcoin-tx-res.rc
+    bells-tx-res.rc
   )
   add_windows_application_manifest(bitcoin-tx)
   target_link_libraries(bitcoin-tx
@@ -401,7 +401,7 @@ endif()
 if(BUILD_UTIL)
   add_executable(bitcoin-util
     bitcoin-util.cpp
-    bitcoin-util-res.rc
+    bells-util-res.rc
   )
   add_windows_application_manifest(bitcoin-util)
   target_link_libraries(bitcoin-util
