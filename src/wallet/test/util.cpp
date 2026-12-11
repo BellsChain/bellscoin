@@ -65,7 +65,7 @@ std::vector<fs::path> PreQuantumCopies()
 {
     std::vector<fs::path> copies;
     for (const auto& entry : fs::directory_iterator(GetWalletDir())) {
-        if (fs::PathToString(entry.path().filename()).ends_with(".pre-quantum.bak")) copies.push_back(entry.path());
+        if (fs::PathToString(entry.path().filename()).ends_with(".pre-quantum.bak")) copies.emplace_back(entry.path());
     }
     return copies;
 }

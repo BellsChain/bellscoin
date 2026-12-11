@@ -1454,6 +1454,8 @@ void DescriptorScriptPubKeyMan::UndoRefill(const RefillUndo& undo)
     SetRangeEnd(undo.range_end);
 }
 
+// Bells: calls itself once, inside the transaction that it begins for a caller that has none.
+// NOLINTNEXTLINE(misc-no-recursion)
 bool DescriptorScriptPubKeyMan::TopUpWithDB(WalletBatch& batch, unsigned int size)
 {
     LOCK(cs_desc_man);

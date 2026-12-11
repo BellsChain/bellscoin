@@ -1779,8 +1779,8 @@ BOOST_AUTO_TEST_CASE(cat_empty_stack)
 {
     // Ensures that OP_CAT successfully handles concatenating two empty stack elements
     std::vector<std::vector<unsigned char>> witData;
-    witData.push_back({});
-    witData.push_back({});
+    witData.emplace_back();
+    witData.emplace_back();
     std::vector<unsigned char> witVerifyScript = {OP_CAT, OP_PUSHDATA1, 0x00,OP_EQUAL};
     DoTapscriptTest(witVerifyScript, witData, "CAT empty stack", SCRIPT_ERR_OK);
 }
@@ -1799,7 +1799,7 @@ BOOST_AUTO_TEST_CASE(cat_dup_test)
     unsigned int checked_ok{0}, checked_error{0};
 
     std::vector<std::vector<unsigned char>> witData;
-    witData.push_back({});
+    witData.emplace_back();
     for (unsigned int elementSize = 1; elementSize <= maxElementSize; elementSize++) {
         std::vector<unsigned char> witVerifyScript;
         // increase the size of stack element by one byte

@@ -245,7 +245,7 @@ struct PrecomputedTransactionData
  *  SHA256 of the outputs and of the sequence numbers of tx. */
 template<typename TxType>
 uint256 GetDefaultCheckTemplateVerifyHash(const TxType& tx, const uint256& outputs_hash, const uint256& sequences_hash,
-                                          const uint32_t input_index);
+                                          uint32_t input_index);
 
 enum class SigVersion
 {

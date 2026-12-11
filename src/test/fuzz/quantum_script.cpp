@@ -291,7 +291,7 @@ FUZZ_TARGET(quantum_script, .init = initialize_quantum_script)
             [&] { stack.emplace_back(); },
             [&] { stack.push_back(Bytes{0x01}); },
             [&] { stack.push_back(PickValue(provider, g_keys).pubkey); },
-            [&] { stack.push_back(Bytes(provider.ConsumeIntegralInRange<size_t>(8188, 8195), 0x5a)); },
+            [&] { stack.emplace_back(provider.ConsumeIntegralInRange<size_t>(8188, 8195), uint8_t{0x5a}); },
             [&] {
                 // A signature of the transaction, for the whole script or for what follows an OP_CODESEPARATOR
                 if (signatures++ >= 6) return;

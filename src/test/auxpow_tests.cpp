@@ -119,7 +119,7 @@ public:
    * @param tx The base tx to use.
    * @return The constructed CAuxPow object.
    */
-  CAuxPow get (const CTransactionRef tx) const;
+  CAuxPow get (CTransactionRef tx) const;
 
   /**
    * Build the finished CAuxPow object from the parent block's coinbase.
@@ -466,6 +466,7 @@ BOOST_FIXTURE_TEST_CASE(header_with_auxpow_serialization, BasicTestingSetup)
     BOOST_CHECK(read.auxpow->getParentBlockHash() == header.auxpow->getParentBlockHash());
 
     // A copy shares the auxpow.
+    // NOLINTNEXTLINE(performance-unnecessary-copy-initialization)
     const CBlockHeader copy{header};
     BOOST_CHECK(copy.auxpow == header.auxpow);
 }

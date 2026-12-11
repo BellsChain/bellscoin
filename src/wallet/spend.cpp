@@ -1109,6 +1109,8 @@ static util::Result<std::optional<OutputType>> QuantumChangeType(const CWallet& 
     return util::Error{_("The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction")};
 }
 
+// Bells: calls itself once, with the post-quantum change type set (see below).
+// NOLINTNEXTLINE(misc-no-recursion)
 static util::Result<CreatedTransactionResult> CreateTransactionInternal(
         CWallet& wallet,
         const std::vector<CRecipient>& vecSend,

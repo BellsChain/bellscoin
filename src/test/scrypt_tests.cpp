@@ -103,6 +103,7 @@ BOOST_AUTO_TEST_CASE(scrypt_hash_threads)
     // Each thread has its own scratchpad.
     std::vector<std::string> results(8);
     std::vector<std::thread> threads;
+    threads.reserve(results.size());
     for (size_t i = 0; i < results.size(); ++i) {
         threads.emplace_back([&results, i] {
             const auto& vector{TEST_VECTORS[i % TEST_VECTORS.size()]};

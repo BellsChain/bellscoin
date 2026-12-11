@@ -1073,7 +1073,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_seed_with_wrong_id, EncryptionFailureSetup)
     seed.key() = uint256::ONE;
     provider.quantum_seeds.insert(std::move(seed));
     WalletDescriptor w_desc(std::move(descs.at(0)), 0, 0, 1, 0);
-    BOOST_CHECK_THROW(wallet->AddWalletDescriptor(w_desc, provider, "", false), std::runtime_error);
+    BOOST_CHECK_THROW((void)wallet->AddWalletDescriptor(w_desc, provider, "", false), std::runtime_error);
     BOOST_CHECK(!fail_db->HasRecordType(DBKeys::WALLETDESCRIPTORQSEED));
 }
 

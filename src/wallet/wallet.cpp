@@ -5302,7 +5302,7 @@ util::Result<std::vector<std::reference_wrapper<DescriptorScriptPubKeyMan>>> CWa
 
     for (const Made& item : made) {
         if (item.activate) LoadActiveScriptPubKeyMan(item.spkm->GetID(), item.kind.type, item.kind.internal);
-        created.push_back(*item.spkm);
+        created.emplace_back(*item.spkm);
     }
     // Outputs of transactions that the wallet knows may be its own now.
     MarkDirty();

@@ -843,6 +843,7 @@ static UniValue CreateQuantumWalletDescriptors(CWallet& wallet, OutputType type,
     // The first descriptor of an address type gives its addresses. A later one, of another
     // scheme, is used when its scheme is asked for.
     std::vector<CWallet::QuantumDescriptorKind> kinds;
+    kinds.reserve(internals.size());
     for (const bool internal : internals) kinds.push_back({type, internal, *scheme});
     const auto created{wallet.CreateQuantumScriptPubKeyMans(seed_id, seed, kinds, hdkey ? &*hdkey : nullptr, CWallet::QuantumActivation::IF_NONE)};
     if (!created) throw JSONRPCError(RPC_WALLET_ERROR, util::ErrorString(created).original);
@@ -929,6 +930,7 @@ static RPCMethod setquantumscheme()
 
             // All descriptors first, so that nothing is switched when one of them cannot be had.
             std::vector<DescriptorScriptPubKeyMan*> spkms;
+            spkms.reserve(sides.size());
             for (const auto& [type, internal] : sides) {
                 spkms.push_back(&EnsureQuantumScriptPubKeyMan(*pwallet, type, internal, scheme));
             }

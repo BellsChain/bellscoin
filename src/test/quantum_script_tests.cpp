@@ -1113,6 +1113,7 @@ BOOST_AUTO_TEST_CASE(one_of_many_keys)
 
     // A key is hashed twice, a pair of nodes once.
     std::vector<Bytes> leaves;
+    leaves.reserve(members.size());
     for (const TestKey& key : members) leaves.push_back(Sha256Of(Sha256Of(key.pubkey)));
     const KeyTree tree{leaves};
     BOOST_REQUIRE_EQUAL(tree.rows.size(), 4U);
@@ -1165,6 +1166,7 @@ BOOST_AUTO_TEST_CASE(one_of_many_keys)
     // script hashes a fixed number of levels: the item would need one level less than a key.
     for (const opcodetype leaf_hash : {OP_HASH256, OP_SHA256}) {
         std::vector<Bytes> hashed;
+        hashed.reserve(members.size());
         for (const TestKey& key : members) hashed.push_back(leaf_hash == OP_HASH256 ? Sha256Of(Sha256Of(key.pubkey)) : Sha256Of(key.pubkey));
         const KeyTree t{hashed};
         const Case fixed{KeyTreeScript(t.Root(), 3, leaf_hash)};
@@ -1663,11 +1665,13 @@ BOOST_FIXTURE_TEST_CASE(spend_through_mempool_and_block, TestChain100Setup)
 
     // One output for each key, and one more for a signature that is not valid.
     std::vector<CScript> scripts;
+    scripts.reserve(pq_keys.size() + 1);
     for (const TestKey& key : pq_keys) scripts.push_back(CScript() << key.pubkey << OP_CHECKSIG);
     scripts.push_back(scripts[0]);
     const CAmount fee{100'000};
     const CAmount value{(m_coinbase_txns[0]->vout[0].nValue - fee) / CAmount(scripts.size())};
     std::vector<CTxOut> outputs;
+    outputs.reserve(scripts.size());
     for (const CScript& script : scripts) outputs.emplace_back(value, OutputScript(script, OP_2));
     const CMutableTransaction funding{CreateValidMempoolTransaction({m_coinbase_txns[0]}, {COutPoint{m_coinbase_txns[0]->GetHash(), 0}}, /*input_height=*/1, {coinbaseKey}, outputs)};
     const CBlock funding_block{CreateAndProcessBlock({funding}, coinbase_script)};

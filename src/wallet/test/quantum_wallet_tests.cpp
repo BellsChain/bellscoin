@@ -559,6 +559,7 @@ BOOST_FIXTURE_TEST_CASE(encryption_renews_the_seed, QuantumWalletSetup)
     const uint256 seed_id{SeedID(seed)};
     const auto same{[](const std::vector<CWallet::QuantumDescriptorKind>& types, const std::vector<std::tuple<OutputType, bool, uint8_t>>& expected) {
         std::vector<std::tuple<OutputType, bool, uint8_t>> have;
+        have.reserve(types.size());
         for (const auto& t : types) have.emplace_back(t.type, t.internal, t.scheme);
         return have == expected;
     }};
@@ -1731,7 +1732,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_cache_compared_at_unlock, NewWalletSetup)
     BOOST_CHECK(!wrong_passphrase);
     BOOST_CHECK_EQUAL(CacheStates(*loaded).at(keys.receive_id), QuantumCacheState::UNVERIFIED);
     for (int i{0}; i < 2; ++i) {
-        BOOST_CHECK_EXCEPTION(loaded->Unlock("passphrase"), std::runtime_error,
+        BOOST_CHECK_EXCEPTION((void)loaded->Unlock("passphrase"), std::runtime_error,
                               HasReason("Error unlocking wallet: post-quantum keys kept in the wallet file are not the keys of its seed. Your wallet file may be corrupt."));
         // Not unlocked, and the descriptor with the wrong key is known; the others were compared
         BOOST_CHECK(loaded->IsLocked());
@@ -1834,7 +1835,7 @@ BOOST_FIXTURE_TEST_CASE(quantum_cache_of_a_given_descriptor, NewWalletSetup)
     // With another key: not taken, and nothing of it is in the wallet file
     {
         WalletDescriptor w_desc{given(/*another_key=*/true)};
-        BOOST_CHECK_EXCEPTION(keystore.AddWalletDescriptor(w_desc, seeds, "", /*internal=*/false), std::runtime_error,
+        BOOST_CHECK_EXCEPTION((void)keystore.AddWalletDescriptor(w_desc, seeds, "", /*internal=*/false), std::runtime_error,
                               HasReason("Post-quantum public keys of the descriptor are not the keys that its seed gives"));
         BOOST_CHECK(keystore.GetAllScriptPubKeyMans().empty());
         BOOST_CHECK(!db.HasRecordType(DBKeys::WALLETDESCRIPTOR));

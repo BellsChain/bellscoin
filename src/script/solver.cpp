@@ -123,24 +123,23 @@ static bool IsQuantumScriptKey(const valtype& data, opcodetype opcode)
 
 QuantumScriptTemplate SolveQuantumScript(const CScript& script)
 {
-    const QuantumScriptTemplate nonstandard;
     QuantumScriptTemplate result;
     opcodetype opcode;
     valtype data;
     CScript::const_iterator it = script.begin();
-    if (!script.GetOp(it, opcode, data)) return nonstandard;
+    if (!script.GetOp(it, opcode, data)) return {};
 
     if (IsQuantumScriptKey(data, opcode)) {
         // <key> OP_CHECKSIGVERIFY ... <key> OP_CHECKSIG
         while (true) {
             result.keys.push_back(std::move(data));
-            if (result.keys.size() > MAX_PUBKEYS_PER_MULTISIG) return nonstandard;
-            if (!script.GetOp(it, opcode, data)) return nonstandard;
+            if (result.keys.size() > MAX_PUBKEYS_PER_MULTISIG) return {};
+            if (!script.GetOp(it, opcode, data)) return {};
             if (opcode == OP_CHECKSIG) break;
-            if (opcode != OP_CHECKSIGVERIFY) return nonstandard;
-            if (!script.GetOp(it, opcode, data) || !IsQuantumScriptKey(data, opcode)) return nonstandard;
+            if (opcode != OP_CHECKSIGVERIFY) return {};
+            if (!script.GetOp(it, opcode, data) || !IsQuantumScriptKey(data, opcode)) return {};
         }
-        if (it != script.end()) return nonstandard;
+        if (it != script.end()) return {};
         result.type = QuantumScriptType::ALL_OF;
         result.required = result.keys.size();
         return result;
@@ -148,16 +147,16 @@ QuantumScriptTemplate SolveQuantumScript(const CScript& script)
 
     // m <key> ... <key> n OP_CHECKMULTISIG
     const auto required{GetScriptNumber(opcode, data, 1, MAX_PUBKEYS_PER_MULTISIG)};
-    if (!required) return nonstandard;
+    if (!required) return {};
     while (script.GetOp(it, opcode, data) && IsQuantumScriptKey(data, opcode)) {
         result.keys.push_back(std::move(data));
-        if (result.keys.size() > MAX_PUBKEYS_PER_MULTISIG) return nonstandard;
+        if (result.keys.size() > MAX_PUBKEYS_PER_MULTISIG) return {};
     }
     // The loop ended on the item that follows the keys, or on the end of the script.
-    if (result.keys.empty()) return nonstandard;
+    if (result.keys.empty()) return {};
     const auto num_keys{GetScriptNumber(opcode, data, *required, MAX_PUBKEYS_PER_MULTISIG)};
-    if (!num_keys || result.keys.size() != static_cast<size_t>(*num_keys)) return nonstandard;
-    if (!script.GetOp(it, opcode, data) || opcode != OP_CHECKMULTISIG || it != script.end()) return nonstandard;
+    if (!num_keys || result.keys.size() != static_cast<size_t>(*num_keys)) return {};
+    if (!script.GetOp(it, opcode, data) || opcode != OP_CHECKMULTISIG || it != script.end()) return {};
     result.type = QuantumScriptType::MULTISIG;
     result.required = *required;
     return result;

@@ -776,6 +776,7 @@ BOOST_AUTO_TEST_CASE(belk_block_header_auxpow_tests)
     check_equal(from_bytes.ToBytesWithAuxpow(), with_auxpow);
 
     // A copy keeps the auxpow
+    // NOLINTNEXTLINE(performance-unnecessary-copy-initialization)
     BlockHeader copy{from_bytes};
     BOOST_CHECK(copy.HasAuxpow());
     check_equal(copy.ToBytesWithAuxpow(), with_auxpow);
