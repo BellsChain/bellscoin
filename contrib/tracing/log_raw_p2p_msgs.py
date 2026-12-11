@@ -17,7 +17,7 @@
 
 # eBPF Limitations:
 #
-# Bitcoin P2P messages can be larger than 32kb (e.g. tx, block, ...). The eBPF
+# P2P messages can be larger than 32kb (e.g. tx, block, ...). The eBPF
 # VM's stack is limited to 512 bytes, and we can't allocate more than about 32kb
 # for a P2P message in the eBPF VM. The message data is cut off when the message
 # is larger than MAX_MSG_DATA_LENGTH (see definition below). This can be detected
@@ -145,7 +145,7 @@ def print_message(event, inbound):
 
 
 def main(pid):
-    print(f"Hooking into bitcoind with pid {pid}")
+    print(f"Hooking into bellsd with pid {pid}")
     bitcoind_with_usdts = USDT(pid=int(pid))
 
     # attaching the trace functions defined in the BPF program to the tracepoints
@@ -190,7 +190,7 @@ def main(pid):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("USAGE:", sys.argv[0], "<pid of bitcoind>")
+        print("USAGE:", sys.argv[0], "<pid of bellsd>")
         exit()
     pid = sys.argv[1]
     main(pid)

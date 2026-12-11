@@ -48,10 +48,10 @@ mkdir -p "$DISTSRC"
           -DREDUCE_EXPORTS=ON \
           -DWITH_CCACHE=OFF
 
-    # Build Bitcoin Core
+    # Build Bells Core
     cmake --build build -j "$JOBS"
 
-    # Install built Bitcoin Core
+    # Install built Bells Core
     cmake --install build --strip
 )
 

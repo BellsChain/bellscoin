@@ -59,10 +59,10 @@ mkdir -p "$DISTSRC"
           -DWITH_CCACHE=OFF \
           -Werror=dev
 
-    # Build Bitcoin Core
+    # Build Bells Core
     cmake --build build -j "$JOBS" --target bitcoin-qt
 
-    # Install built Bitcoin Core
+    # Install built Bells Core
     cmake --install build --component bitcoin-qt
 )
 
