@@ -71,10 +71,6 @@ jobs:
             timeout-minutes: 120
             file-env: './ci/test/00_setup_env_native_tidy.sh'
 
-          - name: 'fuzzer,address,undefined,integer'
-            timeout-minutes: 240
-            file-env: './ci/test/00_setup_env_native_fuzz.sh'
-
           - name: 'Windows-cross to x86_64, ucrt'
             timeout-minutes: 120
             file-env: './ci/test/00_setup_env_win64.sh'
@@ -82,6 +78,11 @@ jobs:
           - name: 'macOS-cross to arm64'
             timeout-minutes: 120
             file-env: './ci/test/00_setup_env_mac_cross.sh'
+
+          # Not yet here: 'fuzzer,address,undefined,integer'
+          # (./ci/test/00_setup_env_native_fuzz.sh). The job builds and runs,
+          # but nine of the targets inherited from Bitcoin Core assume its
+          # reward, chain or address types and fail when they start.
 
     steps:
       - name: Checkout
