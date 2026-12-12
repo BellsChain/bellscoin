@@ -38,6 +38,11 @@ QToolBar *toolbar = addToolBar(tr("Tabs toolbar"));
 A pull request that changes texts in the code does not have to touch
 `src/qt/locale/`. The files are brought in line before a release.
 
+A keyboard shortcut is not a text for translators. Give the key in the code
+(`QKeySequence(Qt::CTRL | Qt::Key_W)`), or with `notr="true"` in a form; Qt
+shows it in the words of the language. `contrib/translations/validate.py`
+refuses a text that is nothing but a key.
+
 ### Helping to translate
 
 Send a pull request that changes the catalog of your language. There are three
