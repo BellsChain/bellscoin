@@ -83,6 +83,10 @@
         <translation>收款地址 - %1</translation>
     </message>
     <message>
+        <source>Right-click to edit address or label</source>
+        <translation>右键单击以编辑地址或标签</translation>
+    </message>
+    <message>
         <source>Sending addresses - %1</source>
         <translation>付款地址 - %1</translation>
     </message>
@@ -94,12 +98,12 @@
     <message>
         <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation type="unfinished">这是您用来收款的比特币地址。使用“接收”标签页中的“创建新收款地址”按钮来创建新的收款地址。
-只有“传统（legacy）”类型的地址支持签名。</translation>
+        <translation>这些是您用来收款的 Bells 地址。使用“接收”标签页中的“新建收款地址”按钮来创建新地址。
+只有“旧式 (legacy)”类型的地址才能用于签名。</translation>
     </message>
     <message>
         <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished">您可以给这些比特币地址付款。在付款之前，务必要检查金额和收款地址是否正确。</translation>
+        <translation>这些是您的 Bells 付款地址。发币之前，请务必检查金额和收款地址。</translation>
     </message>
 </context>
 <context>
@@ -173,7 +177,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation type="unfinished">请注意，当您的计算机感染恶意软件时，加密钱包并不能完全规避您的比特币被偷窃的可能。</translation>
+        <translation type="unfinished">请记住，加密钱包并不能完全防止您的 Bells 币被感染您计算机的恶意软件偷走。</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -200,6 +204,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>钱包已加密</translation>
     </message>
     <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">钱包已加密，但没有新密钥</translation>
+    </message>
+    <message>
         <source>Wallet encryption failed</source>
         <translation>钱包加密失败</translation>
     </message>
@@ -220,8 +228,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>钱包解锁失败</translation>
     </message>
     <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">钱包已解锁</translation>
+    </message>
+    <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation type="unfinished">警告: 如果把钱包加密后又忘记密码，你就会从此&lt;b&gt;失去其中所有的比特币了&lt;/b&gt;！</translation>
+        <translation type="unfinished">警告: 如果您加密了钱包又丢失了密码，您将&lt;b&gt;失去您所有的 Bells 币&lt;/b&gt;！</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -279,6 +291,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 客户端</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n active connection(s) to Bells network.</source>
+        <extracomment>A substring of the tooltip.</extracomment>
+        <translation><numerusform>%n 条到 Bells 网络的活动连接。</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -375,6 +392,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </translation>
     </message>
     <message>
+        <source>All Files</source>
+        <translation>所有文件</translation>
+    </message>
+    <message>
         <source>Amount: %1
 </source>
         <translation>金额: %1
@@ -430,6 +451,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>创建一个新的钱包</translation>
     </message>
     <message>
+        <source>Ctrl+M</source>
+        <translation>Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Ctrl+Q</source>
+        <translation>Ctrl+Q</translation>
+    </message>
+    <message>
         <source>Date: %1
 </source>
         <translation>日期: %1
@@ -460,6 +489,22 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Error: %1</source>
         <translation>错误: %1</translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation>导出出错</translation>
+    </message>
+    <message>
+        <source>Export Successful</source>
+        <translation>导出成功</translation>
+    </message>
+    <message>
+        <source>Export a watch-only version of the current wallet that can be restored onto another node.</source>
+        <translation type="unfinished">导出当前钱包的仅观察版本，该版本可以恢复到另一个节点上。</translation>
+    </message>
+    <message>
+        <source>Export watch-only wallet</source>
+        <translation>导出仅观察钱包</translation>
     </message>
     <message>
         <source>HD key generation is &lt;b&gt;disabled&lt;/b&gt;</source>
@@ -501,11 +546,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
-        <translation type="unfinished">加载部分签名比特币交易（PSBT）</translation>
+        <translation>加载部分签名 Bells 交易</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction from clipboard</source>
-        <translation type="unfinished">从剪贴板中加载部分签名比特币交易（PSBT）</translation>
+        <translation>从剪贴板加载部分签名 Bells 交易</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -555,7 +600,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Open a bells: URI</source>
-        <translation type="unfinished">打开bitcoin:开头的URI</translation>
+        <translation>打开 bells: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -622,12 +667,20 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>恢復及遷移錢包備份</translation>
     </message>
     <message>
+        <source>Restore and Migrate Wallet File…</source>
+        <translation type="unfinished">恢复并迁移钱包文件…</translation>
+    </message>
+    <message>
         <source>S&amp;how</source>
         <translation>显示(&amp;H)</translation>
     </message>
     <message>
+        <source>Save Watch-only Wallet Export</source>
+        <translation>保存仅观察钱包导出文件</translation>
+    </message>
+    <message>
         <source>Send coins to a Bells address</source>
-        <translation type="unfinished">向一个比特币地址发币</translation>
+        <translation>向一个 Bells 地址发币</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -652,7 +705,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Show the %1 help message to get a list with possible Bells command-line options</source>
-        <translation type="unfinished">显示 %1 帮助信息，获取可用命令行选项列表</translation>
+        <translation>显示 %1 帮助信息，获取可用的 Bells 命令行选项列表</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -668,7 +721,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
-        <translation type="unfinished">用比特币地址关联的私钥为消息签名，以证明您拥有这个比特币地址</translation>
+        <translation>用您的 Bells 地址为消息签名，以证明您拥有这些地址</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -681,6 +734,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Tabs toolbar</source>
         <translation>标签页工具栏</translation>
+    </message>
+    <message>
+        <source>The wallet has been exported to </source>
+        <translation>钱包已导出到 </translation>
     </message>
     <message>
         <source>Transactions after this will not yet be visible.</source>
@@ -698,7 +755,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Verify messages to ensure they were signed with specified Bells addresses</source>
-        <translation type="unfinished">校验消息，确保该消息是由指定的比特币地址所有者签名的</translation>
+        <translation>验证消息，确保它们是用指定的 Bells 地址签名的</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -883,6 +940,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>CreateWalletActivity</name>
     <message>
+        <source>Can't list signers</source>
+        <translation>无法列出签名器</translation>
+    </message>
+    <message>
         <source>Create Wallet</source>
         <extracomment>Title of window indicating the progress of creation of a new wallet.</extracomment>
         <translation>创建钱包</translation>
@@ -947,6 +1008,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Make Blank Wallet</source>
         <translation>创建空白钱包</translation>
+    </message>
+    <message>
+        <source>Make a blank wallet. Blank wallets do not initially have private keys or scripts. Private keys and addresses can be imported using descriptors at a later time.</source>
+        <translation type="unfinished">创建一个空白钱包。空白钱包最初不含私钥或脚本。之后可以使用描述符导入私钥和地址。</translation>
     </message>
     <message>
         <source>Please provide a name and, if desired, enable any advanced options</source>
@@ -1017,7 +1082,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation type="unfinished">输入的地址 %1 并不是有效的比特币地址。</translation>
+        <translation type="unfinished">输入的地址“%1”不是有效的 Bells 地址。</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1065,8 +1130,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>Intro</name>
     <message>
+        <source> GB</source>
+        <translation> GB</translation>
+    </message>
+    <message>
         <source>%1 will download and store a copy of the Bells block chain.</source>
-        <translation type="unfinished">%1 将会下载并存储比特币区块链。</translation>
+        <translation>%1 将会下载并存储一份 Bells 区块链的副本。</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1079,6 +1148,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(需要 %n GB的空间)</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>(sufficient to restore backups %n day(s) old)</source>
+        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
+        <translation type="unfinished"><numerusform>(足以恢复 %n 天前的备份)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1094,7 +1168,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Bells</source>
-        <translation type="unfinished">比特币</translation>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1150,6 +1224,19 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
 </context>
 <context>
+    <name>LoadWalletsActivity</name>
+    <message>
+        <source>Load Wallets</source>
+        <extracomment>Title of progress window which is displayed when wallets are being loaded.</extracomment>
+        <translation>加载钱包</translation>
+    </message>
+    <message>
+        <source>Loading wallets…</source>
+        <extracomment>Descriptive text of the load wallets progress window which indicates to the user that wallets are currently being loaded.</extracomment>
+        <translation>正在加载钱包…</translation>
+    </message>
+</context>
+<context>
     <name>MigrateWalletActivity</name>
     <message>
         <source>Are you sure you wish to migrate the wallet &lt;i&gt;%1&lt;/i&gt;?</source>
@@ -1158,6 +1245,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Are you sure you wish to restore the wallet file &lt;i&gt;%1&lt;/i&gt; to &lt;i&gt;%2&lt;/i&gt; and migrate it?</source>
         <translation>您確定要恢復錢包檔案&lt;i&gt;%1&lt;/i&gt;到&lt;i&gt;%2&lt;/i&gt;及遷移它嗎？</translation>
+    </message>
+    <message>
+        <source>If the node is pruned and the wallet was created before the pruned height, the migration process may fail trying to load the migrated wallet.</source>
+        <translation type="unfinished">如果节点已修剪，且钱包创建于修剪高度之前，迁移过程可能会在尝试加载迁移后的钱包时失败。</translation>
+    </message>
+    <message>
+        <source>Load wallet after migration</source>
+        <translation type="unfinished">迁移后加载钱包</translation>
     </message>
     <message>
         <source>Migrate Wallet</source>
@@ -1206,12 +1301,32 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>恢复钱包&lt;b&gt;%1&lt;/b&gt;…</translation>
     </message>
     <message>
+        <source>Restoring the wallet will copy the backup file to the wallets directory and place it in the standard wallet directory layout. The original file will not be modified.
+
+Migrating the wallet will convert the restored wallet to one or more descriptor wallets. A new wallet backup will need to be made.
+If this wallet contains any watchonly scripts, a new wallet will be created which contains those watchonly scripts.
+If this wallet contains any solvable but not watched scripts, a different and new wallet will be created which contains those scripts.
+
+The migration process will create a backup of the wallet before migrating. This backup file will be named &lt;wallet name&gt;-&lt;timestamp&gt;.legacy.bak and can be found in the directory for this wallet. In the event of an incorrect migration, the backup can be restored with the "Restore Wallet" functionality.</source>
+        <translation type="unfinished">恢复钱包会把备份文件复制到钱包目录，并按标准的钱包目录结构放置。原始文件不会被修改。
+
+迁移钱包会把恢复后的钱包转换成一个或多个描述符钱包。之后需要创建一个新的钱包备份。
+如果这个钱包包含仅观察脚本，将会创建一个包含这些仅观察脚本的新钱包。
+如果这个钱包包含可解但未被观察的脚本，将会另外创建一个包含这些脚本的新钱包。
+
+迁移过程会在迁移前创建钱包的备份。该备份文件将被命名为 &lt;wallet name&gt;-&lt;timestamp&gt;.legacy.bak，可以在该钱包的目录中找到。如果迁移出错，可以使用“恢复钱包”功能恢复该备份。</translation>
+    </message>
+    <message>
         <source>Solvable but not watched scripts have been migrated to a new wallet named '%1'.</source>
         <translation>可解决但未被观察到的脚本已经被迁移到被命名为“%1”的新钱包。</translation>
     </message>
     <message>
         <source>The wallet '%1' was migrated successfully.</source>
         <translation>已成功迁移钱包 '%1' 。</translation>
+    </message>
+    <message>
+        <source>The wallet was not loaded after migration. You can open it from the "File &gt; Open wallet" menu.</source>
+        <translation type="unfinished">迁移后未加载该钱包。您可以从“文件 &gt; 打开钱包”菜单打开它。</translation>
     </message>
     <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
@@ -1226,7 +1341,11 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation type="unfinished">尝试使用受未可见交易影响的余额将不被网络接受。</translation>
+        <translation>尝试花费受尚未显示的交易影响的 Bells 币，将不会被网络接受。</translation>
+    </message>
+    <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -1258,7 +1377,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
-        <translation type="unfinished">近期交易可能尚未显示，因此当前余额可能不准确。以上信息将在与比特币网络完全同步后更正。详情如下</translation>
+        <translation>近期交易可能尚未显示，因此您钱包的余额可能不正确。在您的钱包与 Bells 网络完成同步后，这些信息就会是正确的，详情如下。</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1281,12 +1400,16 @@ The migration process will create a backup of the wallet before migrating. This 
     <name>OpenURIDialog</name>
     <message>
         <source>Open bells URI</source>
-        <translation type="unfinished">打开比特币URI</translation>
+        <translation>打开 Bells URI</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>从剪贴板粘贴地址</translation>
+    </message>
+    <message>
+        <source>URI:</source>
+        <translation>URI:</translation>
     </message>
 </context>
 <context>
@@ -1370,7 +1493,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>&amp;Unit to show amounts in:</source>
-        <translation type="unfinished">比特币金额单位(&amp;U):</translation>
+        <translation>金额显示单位(&amp;U):</translation>
     </message>
     <message>
         <source>&amp;Window</source>
@@ -1390,7 +1513,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
-        <translation type="unfinished">自动在路由器上打开比特币客户端端口。仅当您的路由器支持PCP或NAT-PMP并且已启用时才有效。外部端口可能是随机的。</translation>
+        <translation>自动在路由器上打开 Bells 客户端端口。仅当您的路由器支持 PCP 或 NAT-PMP 并且已启用时才有效。外部端口可能是随机的。</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
@@ -1402,7 +1525,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Choose the default subdivision unit to show in the interface and when sending coins.</source>
-        <translation type="unfinished">选择显示及发送比特币时使用的最小单位。</translation>
+        <translation>选择在界面中显示以及发币时使用的默认细分单位。</translation>
     </message>
     <message>
         <source>Client restart required to activate changes.</source>
@@ -1431,15 +1554,19 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Connect to the Bells network through a SOCKS5 proxy.</source>
-        <translation type="unfinished">通过 SOCKS5 代理连接比特币网络。</translation>
+        <translation>通过 SOCKS5 代理连接 Bells 网络。</translation>
     </message>
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation type="unfinished">连接比特币网络时专门为Tor onion服务使用另一个 SOCKS5 代理。</translation>
+        <translation>通过另一个专用于 Tor onion 服务的 SOCKS5 代理连接 Bells 网络。</translation>
     </message>
     <message>
         <source>Continue</source>
         <translation>继续</translation>
+    </message>
+    <message>
+        <source>Could not unlock wallet.</source>
+        <translation>无法解锁钱包。</translation>
     </message>
     <message>
         <source>Current settings will be backed up at "%1".</source>
@@ -1459,6 +1586,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Enable coin &amp;control features</source>
         <translation>启用手动选币功能(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Enabling pruning significantly reduces the disk space required to store transactions. All blocks are still fully validated. Wallets should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets that fall behind pruned data may require a reindex. Reverting this setting requires re-downloading the entire blockchain.</source>
+        <translation type="unfinished">启用修剪会显著减少存储交易所需的磁盘空间。所有区块仍会被完整验证。启用修剪期间，钱包应在启动时加载并保持活动状态，以便在旧区块数据被删除之前保持同步；落后于已修剪数据的钱包可能需要重建索引。还原此设置需要重新下载整个区块链。</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1481,8 +1612,20 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>与%1兼容的脚本文件路径（例如 C:\Downloads\hwi.exe 或者 /Users/you/Downloads/hwi.py ）。注意：恶意软件可以偷币！</translation>
     </message>
     <message>
+        <source>GB</source>
+        <translation>GB</translation>
+    </message>
+    <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
         <translation>代理服务器 IP 地址 (例如 IPv4: 127.0.0.1 / IPv6: ::1)</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1500,6 +1643,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Maximum database cache size. Make sure you have enough RAM. A larger cache can contribute to faster sync, after which the benefit is less pronounced for most use cases. Lowering the cache size will reduce memory usage. Unused mempool memory is shared for this cache.</source>
         <extracomment>Tooltip text for Options window setting that sets the size of the database cache. Explains the corresponding effects of increasing/decreasing this value.</extracomment>
         <translation>最大数据库缓存大小。确保您的系统有足够的RAM。较大的缓存可以帮助加快同步速度，但在大多数使用场景中，同步完成后其优势不再显著。减少缓存大小将降低内存使用。未使用的内存池内存将共享给此缓存。</translation>
+    </message>
+    <message>
+        <source>MiB</source>
+        <translation>MiB</translation>
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
@@ -1528,6 +1675,14 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
         <translation>代理服务器端口（例如 9050）</translation>
+    </message>
+    <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">后量子地址(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">后量子混合地址(&amp;H)</translation>
     </message>
     <message>
         <source>Proxy &amp;IP:</source>
@@ -1563,6 +1718,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>显示默认的SOCKS5代理是否被用于在该类型的网络下连接同伴。</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">签名方案</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">后量子地址的签名方案 (当前钱包)</translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation>数据库缓存大小(&amp;D)</translation>
     </message>
@@ -1581,12 +1744,24 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>配置文件可以用来设置高级选项。配置文件会覆盖设置界面窗口中的选项。此外，命令行会覆盖配置文件指定的选项。</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">当前钱包今后给出的混合地址 (用于收款和找零) 所使用的后量子签名方案。此前给出的地址仍然有效。一个方案的密钥在首次选择该方案时生成，这可能需要一些时间。</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">当前钱包今后给出的后量子地址 (用于收款和找零) 所使用的签名方案。此前给出的地址仍然有效。一个方案的密钥在首次选择该方案时生成，这可能需要一些时间。</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>提供的代理服务器地址无效。</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
         <translation>可以在这里设定用户界面的语言。这个设定在重启 %1 后才会生效。</translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>钱包正在生成密钥。请在完成后重试。</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1600,6 +1775,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>This change would require a client restart.</source>
         <translation>此更改需要重启客户端。</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1683,7 +1862,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
-        <translation type="unfinished">现在显示的消息可能是过期的。在连接上比特币网络节点后，您的钱包将自动与网络同步，但是这个过程还没有完成。</translation>
+        <translation>显示的信息可能已过时。连接建立后，您的钱包会自动与 Bells 网络同步，但这个过程尚未完成。</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1781,6 +1960,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Sign Tx</source>
         <translation>签名交易</translation>
     </message>
+    <message numerus="yes">
+        <source>Signed %n input(s), but more signatures are still required.</source>
+        <translation><numerusform>已签名 %n 个输入项，但仍需要更多签名。</numerusform></translation>
+    </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
         <translation>成功签名交易。交易已经可以广播。</translation>
@@ -1796,6 +1979,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>已成功广播交易！交易ID: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Transaction has %n unsigned input(s).</source>
+        <translation><numerusform>交易有 %n 个未签名的输入项。</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1858,7 +2045,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation type="unfinished">无法解析 URI 地址！可能是因为比特币地址无效，或是 URI 参数格式错误。</translation>
+        <translation type="unfinished">无法解析 URI！这可能是由无效的 Bells 地址或格式错误的 URI 参数导致的。</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1903,6 +2090,11 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>节点</translation>
     </message>
     <message>
+        <source>Ping</source>
+        <extracomment>Title of Peers Table column which indicates the current latency of the connection with the peer.</extracomment>
+        <translation>Ping</translation>
+    </message>
+    <message>
         <source>Received</source>
         <extracomment>Title of Peers Table column which indicates the total amount of network information we have received from the peer.</extracomment>
         <translation>已接收</translation>
@@ -1930,6 +2122,14 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>%1 字节</translation>
     </message>
     <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
         <source>%1 and %2</source>
         <translation>%1 和 %2</translation>
     </message>
@@ -1944,6 +2144,10 @@ If you are receiving this error you should request the merchant provide a BIP21 
     <message>
         <source>%1 h</source>
         <translation>%1 小时</translation>
+    </message>
+    <message>
+        <source>%1 kB</source>
+        <translation>%1 kB</translation>
     </message>
     <message>
         <source>%1 m</source>
@@ -2001,6 +2205,16 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>区块转发</translation>
     </message>
     <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
+    </message>
+    <message>
+        <source>Ctrl+W</source>
+        <translation>Ctrl+W</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>自定义...</translation>
     </message>
@@ -2019,7 +2233,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Enter a Bells address (e.g. %1)</source>
-        <translation type="unfinished">请输入一个比特币地址 (例如 %1)</translation>
+        <translation>请输入一个 Bells 地址 (例如 %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2034,6 +2248,24 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Full Relay</source>
         <extracomment>Peer connection type that relays all network information.</extracomment>
         <translation>完整转发</translation>
+    </message>
+    <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -2054,9 +2286,20 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>无</translation>
     </message>
     <message>
+        <source>Onion</source>
+        <comment>network name</comment>
+        <extracomment>Name of Tor network in peer info</extracomment>
+        <translation>Onion</translation>
+    </message>
+    <message>
         <source>Outbound</source>
         <extracomment>An outbound connection to a peer. An outbound connection is a connection initiated by us.</extracomment>
         <translation>传出</translation>
+    </message>
+    <message>
+        <source>Private Broadcast</source>
+        <extracomment>Short-lived peer connection type that is used for broadcasting privacy-sensitive data.</extracomment>
+        <translation>私密广播</translation>
     </message>
     <message>
         <source>Unroutable</source>
@@ -2215,6 +2458,46 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>连接时间</translation>
     </message>
     <message>
+        <source>Ctrl++</source>
+        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl++</translation>
+    </message>
+    <message>
+        <source>Ctrl+-</source>
+        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+-</translation>
+    </message>
+    <message>
+        <source>Ctrl+=</source>
+        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl+=</translation>
+    </message>
+    <message>
+        <source>Ctrl+I</source>
+        <translation>Ctrl+I</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Ctrl+P</source>
+        <translation>Ctrl+P</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation>Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+X</source>
+        <translation>Ctrl+X</translation>
+    </message>
+    <message>
+        <source>Ctrl+_</source>
+        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+_</translation>
+    </message>
+    <message>
         <source>Current block height</source>
         <translation>当前区块高度</translation>
     </message>
@@ -2351,7 +2634,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
-        <translation type="unfinished">您的比特币节点正在使用网络地址与其他节点联系。</translation>
+        <translation>您的 Bells 节点当前用于与其他节点通信的网络地址。</translation>
     </message>
     <message>
         <source>Never</source>
@@ -2368,6 +2651,10 @@ If you are receiving this error you should request the merchant provide a BIP21 
     <message>
         <source>Node window - [%1]</source>
         <translation>节点窗口 - [%1]</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>无</translation>
     </message>
     <message>
         <source>Number of connections</source>
@@ -2417,6 +2704,11 @@ If you are receiving this error you should request the merchant provide a BIP21 
     <message>
         <source>Ping Wait</source>
         <translation>Ping 等待</translation>
+    </message>
+    <message>
+        <source>Private broadcast: short-lived, for broadcasting privacy-sensitive transactions</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to broadcast privacy-sensitive data (like our transactions).</extracomment>
+        <translation>私密广播: 短暂，用于广播隐私敏感的交易</translation>
     </message>
     <message>
         <source>Received</source>
@@ -2630,15 +2922,27 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
-        <translation type="unfinished">可在支付请求上备注一条信息，在打开支付请求时可以看到。注意:该消息不是通过比特币网络传送。</translation>
+        <translation>可附加到付款请求上的一条可选消息，打开该请求时会显示。注意: 这条消息不会随付款通过 Bells 网络发送。</translation>
     </message>
     <message>
         <source>Base58 (Legacy)</source>
         <translation>Base58 (旧式)</translation>
     </message>
     <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-隔离见证)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (隔离见证)</translation>
+    </message>
+    <message>
         <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
         <translation>Bech32m (BIP-350) 是对 Bech32 的更新升级，支持它的钱包仍然比较有限。</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2681,8 +2985,24 @@ For more information on using this console, type %6.
         <translation>生成一个与旧版钱包兼容的地址。</translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">生成一个地址，该地址上的币用后量子签名花费。</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">生成一个地址，该地址上的币用 ECDSA 签名和后量子签名一起花费。</translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
         <translation>因手续费较高，而且打字错误防护较弱，故不推荐。</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">后量子</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">后量子混合</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2705,8 +3025,20 @@ For more information on using this console, type %6.
         <translation>显示选中的请求 (直接双击项目也可以显示)</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">新的后量子地址的签名方案。钱包所用方案以外的方案会有自己的一套密钥，生成这些密钥可能需要一些时间。</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>使用此表单请求付款。所有字段都是&lt;b&gt;可选&lt;/b&gt;的。</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>钱包默认值</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>钱包默认值 (%1)</translation>
     </message>
 </context>
 <context>
@@ -2754,6 +3086,10 @@ For more information on using this console, type %6.
     <message>
         <source>Request payment to …</source>
         <translation>请求支付至...</translation>
+    </message>
+    <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">签名方案:</translation>
     </message>
     <message>
         <source>Verify this address on e.g. a hardware wallet screen</source>
@@ -2834,12 +3170,22 @@ For more information on using this console, type %6.
         <translation>%1 来自钱包 “%2”</translation>
     </message>
     <message>
+        <source>%1 kvB</source>
+        <comment>PSBT transaction creation</comment>
+        <extracomment>When reviewing a newly created PSBT (via Send flow), the transaction fee is shown, with "virtual size" of the transaction displayed for context</extracomment>
+        <translation>%1 kvB</translation>
+    </message>
+    <message>
         <source>%1 to %2</source>
         <translation>%1 到 %2</translation>
     </message>
     <message>
         <source>%1 to '%2'</source>
         <translation>%1 到 '%2'</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
     </message>
     <message>
         <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
@@ -2947,7 +3293,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation type="unfinished">创建一个“部分签名比特币交易”（PSBT），以用于诸如离线%1钱包，或是兼容PSBT的硬件钱包这类用途。</translation>
+        <translation>创建一个部分签名 Bells 交易 (PSBT)，以配合例如离线的 %1 钱包或兼容 PSBT 的硬件钱包使用。</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3025,7 +3371,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation type="unfinished">请务必仔细检查您的交易请求。这会产生一个部分签名比特币交易(PSBT)，可以把保存下来或复制出去，然后就可以对它进行签名，比如用离线%1钱包，或是用兼容PSBT的硬件钱包。</translation>
+        <translation>请检查您的交易提案。这会生成一个部分签名 Bells 交易 (PSBT)，您可以保存或复制它，然后用例如离线的 %1 钱包或兼容 PSBT 的硬件钱包对它签名。</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3035,7 +3381,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation type="unfinished">请务必仔细检查您的交易。你可以创建并发送这笔交易；也可以创建一个“部分签名比特币交易(PSBT)”，它可以被保存下来或被复制出去，然后就可以对它进行签名，比如用离线%1钱包，或是用兼容PSBT的硬件钱包。</translation>
+        <translation>请检查您的交易。您可以创建并发送这笔交易，也可以创建一个部分签名 Bells 交易 (PSBT)，您可以保存或复制它，然后用例如离线的 %1 钱包或兼容 PSBT 的硬件钱包对它签名。</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3139,7 +3485,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation type="unfinished">警告: 比特币地址无效</translation>
+        <translation type="unfinished">警告: Bells 地址无效</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3147,7 +3493,11 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
-        <translation type="unfinished">当交易量小于可用区块空间时，矿工和中继节点可能会执行最低手续费率限制。按照这个最低费率来支付手续费也是可以的，但请注意，一旦交易需求超出比特币网络能处理的限度，你的交易可能永远也无法确认。</translation>
+        <translation>当交易量小于区块中的可用空间时，矿工和转发节点可能会强制要求最低手续费。只支付这个最低手续费也是可以的，但请注意，一旦对 Bells 交易的需求超出网络的处理能力，这可能导致交易永远无法确认。</translation>
+    </message>
+    <message>
+        <source>You can increase the fee later.</source>
+        <translation>您可以稍后再追加手续费。</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -3170,11 +3520,19 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
-        <translation type="unfinished">bells: URI 附带的备注信息，将会和交易一起存储，备查。 注意：该消息不会通过比特币网络传输。</translation>
+        <translation>bells: URI 附带的消息，会和交易一起保存，供您参考。注意: 这条消息不会通过 Bells 网络发送。</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
         <translation>金额(&amp;M)</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3206,7 +3564,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address to send the payment to</source>
-        <translation type="unfinished">付款目的地址</translation>
+        <translation>付款要发往的 Bells 地址</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
@@ -3214,7 +3572,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation type="unfinished">交易费将从发送金额中扣除。接收人收到的比特币将会比您在金额框中输入的更少。如果选中了多个收件人，交易费平分。</translation>
+        <translation type="unfinished">手续费将从发送金额中扣除。收款人收到的 Bells 币将少于您在金额栏中输入的数额。如果选择了多个收款人，手续费将平均分摊。</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -3252,6 +3610,14 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>&amp;Verify Message</source>
         <translation>消息验证(&amp;V)</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3327,7 +3693,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation type="unfinished">签名消息，以证明这个地址属于您</translation>
+        <translation>为消息签名，以证明您拥有这个 Bells 地址</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3339,11 +3705,15 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation type="unfinished">用来签名消息的地址</translation>
+        <translation>签名该消息时使用的 Bells 地址</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation type="unfinished">用来对消息签名的地址</translation>
+        <translation>用来为消息签名的 Bells 地址</translation>
+    </message>
+    <message>
+        <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
+        <translation>输入的地址不对应旧式 (P2PKH) 密钥。此版本的 %1 不支持为隔离见证及其他非 P2PKH 地址类型进行消息签名。请检查地址后重试。</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -3371,7 +3741,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation type="unfinished">验证消息，确保消息是由指定的比特币地址签名过的。</translation>
+        <translation>验证消息，确保它是用指定的 Bells 地址签名的</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -3379,7 +3749,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation type="unfinished">您可以与您的 (P2PKH)格式 地址签署消息 / 协议，以证明您可以接收发送给它们的比特币。钓鱼攻击可能试图欺骗您签署您的身份，所以请仔细分辨，不要签署任何含混不清的协议。只签署你完全认同并理解的协议 / 消息。</translation>
+        <translation>您可以用您的旧式 (P2PKH) 地址为消息/协议签名，以证明您可以接收发送到这些地址的 Bells 币。请小心，不要签署任何含糊或随意的内容，因为钓鱼攻击可能会试图诱骗您通过签名把自己的身份交给他们。只签署您同意的、内容详尽的声明。</translation>
     </message>
 </context>
 <context>
@@ -3391,6 +3761,13 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>press q to shutdown</source>
         <translation>按q键关闭并退出</translation>
+    </message>
+</context>
+<context>
+    <name>TrafficGraphWidget</name>
+    <message>
+        <source>kB/s</source>
+        <translation>kB/s</translation>
     </message>
 </context>
 <context>
@@ -3453,7 +3830,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Generated coins must mature %1 blocks before they can be spent. When you generated this block, it was broadcast to the network to be added to the block chain. If it fails to get into the chain, its state will change to "not accepted" and it won't be spendable. This may occasionally happen if another node generates a block within a few seconds of yours.</source>
-        <translation type="unfinished">新挖出的比特币在可以使用前必须经过 %1 个区块确认的成熟过程。当您挖出此区块后，它将被广播到网络中以加入区块链。如果它未成功进入区块链，其状态将变更为“不接受”并且不可使用。这可能偶尔会发生，在另一个节点比你早几秒钟成功挖出一个区块时就会这样。</translation>
+        <translation>新生成的币必须经过 %1 个区块成熟后才能花费。当您生成此区块时，它被广播到网络以加入区块链。如果它未能进入区块链，其状态将变为“未被接受”，并且无法花费。如果另一个节点在您生成区块的前后几秒内也生成了一个区块，这种情况偶尔会发生。</translation>
     </message>
     <message>
         <source>Inputs</source>
@@ -3728,6 +4105,10 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>导出成功</translation>
     </message>
     <message>
+        <source>ID</source>
+        <translation>ID</translation>
+    </message>
+    <message>
         <source>Increase transaction &amp;fee</source>
         <translation>增加矿工费(&amp;F)</translation>
     </message>
@@ -3910,6 +4291,10 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>追加手续费出错</translation>
     </message>
     <message>
+        <source>Fee-bump PSBT copied to clipboard</source>
+        <translation>追加手续费的 PSBT 已复制到剪贴板</translation>
+    </message>
+    <message>
         <source>Increase:</source>
         <translation>增加量:</translation>
     </message>
@@ -3928,6 +4313,14 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Send Coins</source>
         <translation>发币</translation>
+    </message>
+    <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">签名方案</translation>
+    </message>
+    <message>
+        <source>Signer error</source>
+        <translation>签名器错误</translation>
     </message>
     <message>
         <source>Warning: This may pay the additional fee by reducing change outputs or adding inputs, when necessary. It may add a new change output if one does not already exist. These changes may potentially leak privacy.</source>
@@ -3978,6 +4371,12 @@ Go to File &gt; Open Wallet to load a wallet.
     <name>bitcoin-core</name>
     <message>
         <source>
+Consider modifying %s (%s) or %s (%s).</source>
+        <translation>
+请考虑修改 %s (%s) 或 %s (%s)。</translation>
+    </message>
+    <message>
+        <source>
 Unable to cleanup failed migration</source>
         <translation>
 无法清理失败的迁移</translation>
@@ -4007,6 +4406,30 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>-maxmempool must be at least %d MB</source>
         <translation>-maxmempool 最小为%d MB</translation>
+    </message>
+    <message>
+        <source>-walletrbf is deprecated and will be fully removed in the next release.</source>
+        <translation>-walletrbf 已被弃用，将在下一个版本中完全移除。</translation>
+    </message>
+    <message>
+        <source>A %zu MiB dbcache may be too large for a system memory of only %zu MiB.</source>
+        <translation>%zu MiB 的 dbcache 对于仅有 %zu MiB 的系统内存来说可能过大。</translation>
+    </message>
+    <message>
+        <source>A fatal internal error occurred, see %s for details: %s</source>
+        <translation>发生了致命的内部错误，详情请见 %s：%s</translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">只能为后量子地址类型选择签名方案</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>请调整目录或文件权限后重试。</translation>
+    </message>
+    <message>
+        <source>Assumeutxo data not found for the given blockhash '%s'.</source>
+        <translation>找不到给定区块哈希 '%s' 对应的 assumeutxo 数据。</translation>
     </message>
     <message>
         <source>Block verification was interrupted</source>
@@ -4053,6 +4476,10 @@ Unable to restore backup of wallet.</source>
         <translation>版权所有 (C) %i-%i</translation>
     </message>
     <message>
+        <source>Corrupt block found indicating potential hardware failure.</source>
+        <translation>发现损坏的区块，这表明可能存在硬件故障。</translation>
+    </message>
+    <message>
         <source>Corrupted block database detected</source>
         <translation>检测到区块数据库损坏</translation>
     </message>
@@ -4067,6 +4494,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Could not parse asmap file %s</source>
         <translation>无法解析asmap文件%s</translation>
+    </message>
+    <message>
+        <source>Could not read embedded asmap data</source>
+        <translation>无法读取内嵌的 asmap 数据</translation>
     </message>
     <message>
         <source>Creating wallet…</source>
@@ -4095,6 +4526,22 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Dump file %s does not exist.</source>
         <translation>转储文件 %s 不存在</translation>
+    </message>
+    <message>
+        <source>Duplicate binding configuration for address %s. Please check your -bind, -bind=...=onion and -whitebind settings.</source>
+        <translation>地址 %s 的绑定配置重复。请检查您的 -bind、-bind=...=onion 和 -whitebind 设置。</translation>
+    </message>
+    <message>
+        <source>Elliptic curve cryptography sanity check failure. %s is shutting down.</source>
+        <translation>椭圆曲线密码学完整性检查失败。%s 即将关闭。</translation>
+    </message>
+    <message>
+        <source>Embedded asmap data not available</source>
+        <translation>内嵌的 asmap 数据不可用</translation>
+    </message>
+    <message>
+        <source>Error creating %s: Could not write version metadata.</source>
+        <translation>创建 %s 时出错：无法写入版本元数据。</translation>
     </message>
     <message>
         <source>Error initializing block database</source>
@@ -4173,8 +4620,16 @@ Unable to restore backup of wallet.</source>
         <translation>错误: 无法从生成的scriptpubkey提取目标</translation>
     </message>
     <message>
+        <source>Error: Could not add tx %s to watchonly wallet</source>
+        <translation>错误：无法将交易 %s 添加到仅观察钱包</translation>
+    </message>
+    <message>
         <source>Error: Could not add watchonly tx %s to watchonly wallet</source>
         <translation>错误：无法添加仅观察交易%s到仅观察钱包</translation>
+    </message>
+    <message>
+        <source>Error: Could not create file '%s'</source>
+        <translation>错误：无法创建文件 '%s'</translation>
     </message>
     <message>
         <source>Error: Could not delete watchonly transactions. </source>
@@ -4213,6 +4668,22 @@ Unable to restore backup of wallet.</source>
         <translation>错误：迁移过程中创建了重复的输出描述符。你的钱包可能已损坏。</translation>
     </message>
     <message>
+        <source>Error: Export destination '%s' already exists</source>
+        <translation>错误：导出目标 '%s' 已存在</translation>
+    </message>
+    <message>
+        <source>Error: Export destination cannot be empty</source>
+        <translation>错误：导出目标不能为空</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>错误：创建新钱包 '%s' 失败</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new watchonly wallet. %s</source>
+        <translation>错误：创建新的仅观察钱包失败。%s</translation>
+    </message>
+    <message>
         <source>Error: Got key that was not hex: %s</source>
         <translation>错误: 得到了不是十六进制的键:%s</translation>
     </message>
@@ -4241,6 +4712,38 @@ Unable to restore backup of wallet.</source>
         <translation>错误：并非所有交易记录都已迁移</translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">错误：在部署 quantum_bells 于区块链上激活之前，不会给出后量子地址。在此之前，任何人都能花费发送到这些地址的币</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">错误：钱包文件中保存的后量子密钥不是其种子对应的密钥。钱包文件可能已损坏。</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">错误：无法将该地址记录到钱包文件中</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">错误：在部署 quantum_bells 于区块链上激活之前，钱包不会向后量子地址付款。在此之前，任何人都能花费发送到这些地址的币</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">错误：无法写入钱包文件。未做任何更改。</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">错误：输入的钱包密码不正确。它包含一个空字符 (即一个零字节)。如果该密码是用本软件 25.0 之前的版本设置的，请只输入第一个空字符之前 (不含该空字符) 的字符再试一次。如果这样成功了，请设置一个新密码，以免今后再遇到这个问题。</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">错误：输入的钱包密码不正确。</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">错误：未提供钱包密码</translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation>错误：此钱包已经在使用SQLite</translation>
     </message>
@@ -4257,8 +4760,32 @@ Unable to restore backup of wallet.</source>
         <translation>错误：无法开始读取这个数据库中的所有记录</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>错误：无法为钱包 '%s' 创建新数据库。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>错误：无法为钱包 '%s' 创建新数据库。临时路径 '%s' 已存在。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>错误：无法创建钱包目录 %s：%s。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">错误：无法使用新密码对加密密钥进行加密</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>错误：无法为你的钱包创建备份</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">错误：无法将新的钱包数据库从 %s 移动到 %s：%s。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">错误：无法移动钱包数据库，在目标位置发现了意外的文件 %s。请将它移到别处后重试。</translation>
     </message>
     <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
@@ -4289,20 +4816,48 @@ Unable to restore backup of wallet.</source>
         <translation>错误: 无法写入记录到新钱包</translation>
     </message>
     <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>错误：无法将记录写入钱包 '%s' 的新数据库</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>错误：无法写入可解决钱包最佳区块定位器记录</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write the exported wallet</source>
+        <translation>错误：无法写入导出的钱包</translation>
     </message>
     <message>
         <source>Error: Unable to write watchonly wallet best block locator record</source>
         <translation>错误：无法写入仅观察钱包最佳区块定位器记录</translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">错误：无法修改钱包数据库文件。路径：%s，错误：%s。</translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation>错误：钱包不存在。</translation>
     </message>
     <message>
+        <source>Error: Wallet has no descriptors to export</source>
+        <translation>错误：钱包没有可导出的描述符</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">错误：将新的加密密钥写入钱包数据库失败</translation>
+    </message>
+    <message>
+        <source>Error: cannot commit db transaction for watchonly wallet export</source>
+        <translation>错误：无法提交用于导出仅观察钱包的数据库事务</translation>
+    </message>
+    <message>
         <source>Error: cannot remove legacy wallet records</source>
         <translation>错误：无法删除遗留钱包的记录。</translation>
+    </message>
+    <message>
+        <source>Error: database transaction cannot be executed for new watchonly wallet %s</source>
+        <translation>错误：无法为新的仅观察钱包 %s 执行数据库事务</translation>
     </message>
     <message>
         <source>Error: database transaction cannot be executed for wallet %s</source>
@@ -4325,12 +4880,26 @@ Unable to restore backup of wallet.</source>
         <translation>写入区块时关闭文件失败。</translation>
     </message>
     <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>创建新钱包 '%s' 失败。错误：%s</translation>
+    </message>
+    <message>
+        <source>Failed to disconnect block.</source>
+        <translation>断开区块失败。</translation>
+    </message>
+    <message>
         <source>Failed to listen on any port. Use -listen=0 if you want this.</source>
         <translation>监听端口失败。如果你愿意的话，请使用 -listen=0 参数。</translation>
     </message>
     <message>
         <source>Failed to read block.</source>
         <translation>讀取區塊失敗。</translation>
+    </message>
+    <message>
+        <source>Failed to remove snapshot chainstate dir (%s). Manually remove it before restarting.
+</source>
+        <translation>移除快照链状态目录 (%s) 失败。请在重启前手动将其移除。
+</translation>
     </message>
     <message>
         <source>Failed to rename invalid peers.dat file. Please move or delete it and try again.</source>
@@ -4353,6 +4922,10 @@ Unable to restore backup of wallet.</source>
         <translation>寫入區塊失敗。</translation>
     </message>
     <message>
+        <source>Failed to write undo data.</source>
+        <translation>写入撤销数据失败。</translation>
+    </message>
+    <message>
         <source>Failure removing transaction: %s</source>
         <translation>%s删除交易时失败: </translation>
     </message>
@@ -4361,8 +4934,24 @@ Unable to restore backup of wallet.</source>
         <translation>手续费估计失败。而且备用手续费估计（fallbackfee）已被禁用。请再等几个区块，或者启用%s。</translation>
     </message>
     <message>
+        <source>Fee rate (%s) is lower than the minimum fee rate setting (%s).</source>
+        <translation>手续费率 (%s) 低于最低手续费率设置 (%s)。</translation>
+    </message>
+    <message>
         <source>File %s already exists. If you are sure this is what you want, move it out of the way first.</source>
         <translation>文件%s已经存在。如果你确定这就是你想做的，先把这个文件挪开。</translation>
+    </message>
+    <message>
+        <source>Flushing block file to disk failed. This is likely the result of an I/O error.</source>
+        <translation>将区块文件刷写到磁盘失败。这很可能是 I/O 错误导致的。</translation>
+    </message>
+    <message>
+        <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
+        <translation>将撤销文件刷写到磁盘失败。这很可能是 I/O 错误导致的。</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">正在生成后量子密钥…</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
@@ -4461,6 +5050,18 @@ Unable to restore backup of wallet.</source>
         <translation>加载钱包...</translation>
     </message>
     <message>
+        <source>Maximum transaction weight is less than transaction weight without inputs</source>
+        <translation>最大交易重量小于不含输入的交易重量</translation>
+    </message>
+    <message>
+        <source>Maximum transaction weight is too low, can not accommodate change output</source>
+        <translation>最大交易重量过低，无法容纳找零输出</translation>
+    </message>
+    <message>
+        <source>Maximum transaction weight must be between %d and %d</source>
+        <translation>最大交易重量必须在 %d 和 %d 之间</translation>
+    </message>
+    <message>
         <source>Missing amount</source>
         <translation>找不到金额</translation>
     </message>
@@ -4493,6 +5094,10 @@ Unable to restore backup of wallet.</source>
         <translation>没有足够的文件描述符可用。%d可用，%d需要。</translation>
     </message>
     <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>没有足够的文件描述符可用。请尝试减小 -rpcmaxconnections，或使用默认值 %d</translation>
+    </message>
+    <message>
         <source>Not found pre-selected input %s</source>
         <translation>找不到预先选择输入%s</translation>
     </message>
@@ -4501,8 +5106,20 @@ Unable to restore backup of wallet.</source>
         <translation>无法求解的预先选择输入%s</translation>
     </message>
     <message>
+        <source>Only direction was set, no permissions: '%s'</source>
+        <translation>只设置了方向，没有设置权限：'%s'</translation>
+    </message>
+    <message>
         <source>Option '-checkpoints' is set but checkpoints were removed. This option has no effect.</source>
         <translation>选项“-checkpoints”已设置，但检查点已被移除。该选项不再生效。 </translation>
+    </message>
+    <message>
+        <source>Option '-limitancestorsize' is given but ancestor size limits have been replaced with cluster size limits (see -limitclustersize). This option has no effect.</source>
+        <translation>给出了选项 '-limitancestorsize'，但祖先大小限制已被集群大小限制取代 (参见 -limitclustersize)。此选项没有效果。</translation>
+    </message>
+    <message>
+        <source>Option '-limitdescendantsize' is given but descendant size limits have been replaced with cluster size limits (see -limitclustersize). This option has no effect.</source>
+        <translation>给出了选项 '-limitdescendantsize'，但后代大小限制已被集群大小限制取代 (参见 -limitclustersize)。此选项没有效果。</translation>
     </message>
     <message>
         <source>Outbound connections restricted to CJDNS (-onlynet=cjdns) but -cjdnsreachable is not provided</source>
@@ -4525,6 +5142,30 @@ Unable to restore backup of wallet.</source>
         <translation>如果你认为%s对你比较有用的话，请对我们进行一些自愿贡献。请访问%s网站来获取有关这个软件的更多信息。</translation>
     </message>
     <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">无法将后量子密钥添加到钱包“%s”(%s)。钱包未被更改。</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">后量子密钥已添加到钱包“%s”。请为它制作一份新的备份：之前的备份不包含这些密钥。版本 3 无法再打开该钱包；钱包文件此前状态的副本位于“%s”。</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">后量子密钥未添加到钱包“%s”，因为无法在“%s”创建钱包文件的副本。</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>已请求私密广播自己的交易 (-privatebroadcast)，而 -proxyrandomize 被禁用。用于私密广播连接的 Tor 线路可能会与其他经由 Tor 的连接被关联起来。要降低这一风险，请设置 -proxyrandomize=1。</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
+        <translation>已请求私密广播自己的交易 (-privatebroadcast)，但同时配置了 -connect。二者不兼容，因为私密广播需要向随机选择的 Tor 或 I2P 节点建立新连接。请考虑改用 -maxconnections=0 -addnode=...</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast), but none of Tor or I2P networks is reachable</source>
+        <translation>已请求私密广播自己的交易 (-privatebroadcast)，但 Tor 和 I2P 网络均不可达</translation>
+    </message>
+    <message>
         <source>Prune cannot be configured with a negative value.</source>
         <translation>不能把修剪配置成一个负数。</translation>
     </message>
@@ -4541,6 +5182,10 @@ Unable to restore backup of wallet.</source>
         <translation>修剪模式与 -txindex 不兼容。</translation>
     </message>
     <message>
+        <source>Prune mode is incompatible with -txospenderindex.</source>
+        <translation>修剪模式与 -txospenderindex 不兼容。</translation>
+    </message>
+    <message>
         <source>Prune: last wallet synchronisation goes beyond pruned data. You need to -reindex (download the whole blockchain again in case of a pruned node)</source>
         <translation>修剪：上次钱包同步超出了已修剪的数据范围。您需要执行“-reindex”（对于已修剪节点，需要重新下载整个区块链）。 </translation>
     </message>
@@ -4551,6 +5196,14 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
         <translation>因为系统的限制，将 -maxconnections 参数从 %d 降到了 %d</translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>将 -maxconnections 从 %d 减少到 %d。</translation>
+    </message>
+    <message>
+        <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
+        <translation>重命名 '%s' -&gt; '%s' 失败。无法清理后台链状态的 leveldb 目录。</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. You should resolve this by manually moving or deleting the invalid snapshot directory %s, otherwise you will encounter the same error again on the next startup.</source>
@@ -4597,6 +5250,18 @@ Unable to restore backup of wallet.</source>
         <translation>无法写入设置文件</translation>
     </message>
     <message>
+        <source>Signer did not echo address</source>
+        <translation>签名器没有回显地址</translation>
+    </message>
+    <message>
+        <source>Signer echoed unexpected address %s</source>
+        <translation>签名器回显了意外的地址 %s</translation>
+    </message>
+    <message>
+        <source>Signer returned error: %s</source>
+        <translation>签名器返回了错误：%s</translation>
+    </message>
+    <message>
         <source>Signing transaction failed</source>
         <translation>签名交易失败</translation>
     </message>
@@ -4625,6 +5290,18 @@ Unable to restore backup of wallet.</source>
         <translation>启动网络线程...</translation>
     </message>
     <message>
+        <source>System error while flushing: %s</source>
+        <translation>刷写时发生系统错误：%s</translation>
+    </message>
+    <message>
+        <source>System error while loading external block file: %s</source>
+        <translation>加载外部区块文件时发生系统错误：%s</translation>
+    </message>
+    <message>
+        <source>System error while saving block to disk: %s</source>
+        <translation>将区块保存到磁盘时发生系统错误：%s</translation>
+    </message>
+    <message>
         <source>The %s developers</source>
         <translation>%s 开发者</translation>
     </message>
@@ -4633,8 +5310,20 @@ Unable to restore backup of wallet.</source>
         <translation>%s路径使用exFAT，该格式在macOS上已知会出现间歇性损坏问题。请将此目录移动到其他文件系统以避免数据丢失。</translation>
     </message>
     <message>
+        <source>The -testactivationheight option may not be used on mainnet.</source>
+        <translation>-testactivationheight 选项不得在主网上使用。</translation>
+    </message>
+    <message>
+        <source>The -vbparams option may not be used on mainnet.</source>
+        <translation>-vbparams 选项不得在主网上使用。</translation>
+    </message>
+    <message>
         <source>The block database contains a block which appears to be from the future. This may be due to your computer's date and time being set incorrectly. Only rebuild the block database if you are sure that your computer's date and time are correct</source>
         <translation>区块数据库包含未来的交易，这可能是由本机错误的日期时间引起。若确认本机日期时间正确，请重新建立区块数据库。</translation>
+    </message>
+    <message>
+        <source>The combination of the pre-selected inputs and the wallet automatic inputs selection exceeds the transaction maximum weight. Please try sending a smaller amount or manually consolidating your wallet's UTXOs</source>
+        <translation>预先选择的输入与钱包自动选择的输入合计超出了交易最大重量。请尝试减少发出的金额，或者手动整合您钱包的 UTXO</translation>
     </message>
     <message>
         <source>The inputs size exceeds the maximum weight. Please try sending a smaller amount or manually consolidating your wallet's UTXOs</source>
@@ -4645,12 +5334,24 @@ Unable to restore backup of wallet.</source>
         <translation>预先选择的币总金额不能覆盖交易目标。请允许自动选择其他输入，或者手动加入更多的币</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">签名方案未知</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>可以从 %s 获取源代码。</translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
         <translation>指定的配置文件%s不存在</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>无法移除位于 %s 的临时数据库。</translation>
+    </message>
+    <message>
+        <source>The total exceeds your balance when the %s transaction fee is included.</source>
+        <translation type="unfinished">计入 %s 的交易手续费后，总额超出了您的余额。</translation>
     </message>
     <message>
         <source>The transaction amount is too small to pay the fee</source>
@@ -4661,12 +5362,20 @@ Unable to restore backup of wallet.</source>
         <translation>这笔交易在扣除手续费后的金额太小，以至于无法送出</translation>
     </message>
     <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">该交易花费了后量子地址上的币，而钱包没有可用于接收这些币剩余部分的后量子找零地址。请用 createwalletdescriptor 创建一个，或者为该交易选择找零地址或找零类型</translation>
+    </message>
+    <message>
         <source>The transactions removal process can only be executed within a db txn</source>
         <translation>交易移除过程只能在数据库事务内执行。</translation>
     </message>
     <message>
         <source>The wallet will avoid paying less than the minimum relay fee.</source>
         <translation>钱包会避免让手续费低于最小转发费率(minrelay fee)。</translation>
+    </message>
+    <message>
+        <source>There is no ScriptPubKeyManager for this address</source>
+        <translation>此地址没有对应的 ScriptPubKeyManager</translation>
     </message>
     <message>
         <source>This is a pre-release test build - use at your own risk - do not use for mining or merchant applications</source>
@@ -4717,6 +5426,10 @@ Unable to restore backup of wallet.</source>
         <translation>交易需要一个找零地址，但是我们无法生成它。</translation>
     </message>
     <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>交易输出金额必须有效</translation>
+    </message>
+    <message>
         <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
         <translation>交易需要至少满足以下之一：一个非零金额的收款地址、非零费率，或预先选择的输入。</translation>
     </message>
@@ -4761,6 +5474,14 @@ Unable to restore backup of wallet.</source>
         <translation>无法启动HTTP服务，查看日志获取更多信息</translation>
     </message>
     <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>无法写入完整的转储文件 %s。</translation>
+    </message>
+    <message>
+        <source>Unable to write descriptor cache</source>
+        <translation>无法写入描述符缓存</translation>
+    </message>
+    <message>
         <source>Unconfirmed UTXOs are available, but spending them creates a chain of transactions that will be rejected by the mempool</source>
         <translation>未确认UTXO可用，但花掉它们会创建出一条会被内存池拒绝的交易链</translation>
     </message>
@@ -4793,6 +5514,10 @@ The wallet might have been tampered with or created with malicious intent.
     <message>
         <source>Unknown new rules activated (versionbit %i)</source>
         <translation>不明的交易规则已经激活 (versionbit %i)</translation>
+    </message>
+    <message>
+        <source>Unrecognised option "%s" provided in -test=&lt;option&gt;.</source>
+        <translation>-test=&lt;option&gt; 中提供了无法识别的选项“%s”。</translation>
     </message>
     <message>
         <source>Unrecognized descriptor found. Loading wallet %s
@@ -4843,6 +5568,10 @@ Please try running the latest software version.
         <translation>钱包文件创建失败：1%s</translation>
     </message>
     <message>
+        <source>Warning: Found invalid chain more than 6 blocks longer than our best chain. This could be due to database corruption or consensus incompatibility with peers.</source>
+        <translation>警告：发现了比我们的最佳链长 6 个区块以上的无效链。这可能是由于数据库损坏，或与其他节点的共识不兼容。</translation>
+    </message>
+    <message>
         <source>Warning: Private keys detected in wallet {%s} with disabled private keys</source>
         <translation>警告：在已经禁用私钥的钱包 {%s} 中仍然检测到私钥</translation>
     </message>
@@ -4855,12 +5584,20 @@ Please try running the latest software version.
         <translation>您需要使用 -reindex 重新构建数据库以回到未修剪模式。这将重新下载整个区块链</translation>
     </message>
     <message>
+        <source>Your computer's date and time appear to be more than %d minutes out of sync with the network, this may lead to consensus failure. After you've confirmed your computer's clock, this message should no longer appear when you restart your node. Without a restart, it should stop showing automatically after you've connected to a sufficient number of new outbound peers, which may take some time. You can inspect the `timeoffset` field of the `getpeerinfo` and `getnetworkinfo` RPC methods to get more info.</source>
+        <translation>您计算机的日期和时间似乎与网络相差超过 %d 分钟，这可能导致共识失败。在您确认过计算机的时钟后，重启节点时这条消息应该不会再出现。如果不重启，在您连接到足够数量的新出站节点后，它应该会自动停止显示，这可能需要一些时间。您可以查看 RPC 方法 `getpeerinfo` 和 `getnetworkinfo` 的 `timeoffset` 字段来获取更多信息。</translation>
+    </message>
+    <message>
         <source>acceptstalefeeestimates is not supported on %s chain.</source>
         <translation>%s链上 acceptstalefeeestimates 不受支持。</translation>
     </message>
     <message>
         <source>default wallet</source>
         <translation>默认钱包</translation>
+    </message>
+    <message>
+        <source>whitebind may only be used for incoming connections ("out" was passed)</source>
+        <translation>whitebind 只能用于传入连接 (却给出了 "out")</translation>
     </message>
 </context>
 </TS>
