@@ -282,7 +282,7 @@ Ní féidir síniú ach le seoltaí 'oidhreachta'.</translation>
     <message numerus="yes">
         <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n nasc gníomhach le líonra Bells.</numerusform><numerusform>%n naisc gníomhach le líonra Bells.</numerusform><numerusform>%n naisc gníomhach le líonra Bells.</numerusform><numerusform>%n naisc gníomhach le líonra Bells.</numerusform><numerusform>%n naisc gníomhach le líonra Bells.</numerusform></translation>
+        <translation><numerusform>%n nasc gníomhach le líonra Bells.</numerusform><numerusform>%n naisc gníomhach le líonra Bells.</numerusform><numerusform>%n naisc gníomhach le líonra Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -599,7 +599,7 @@ Ní féidir síniú ach le seoltaí 'oidhreachta'.</translation>
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>Próiseáladh %n bhloc de stair idirbhirt.</numerusform><numerusform>Próiseáladh %n bhloc de stair idirbhirt.</numerusform><numerusform>Próiseáladh %n mbloic de stair idirbhirt.</numerusform><numerusform>Próiseáladh %n mbloic de stair idirbhirt.</numerusform><numerusform>Próiseáladh %n mbloic de stair idirbhirt.</numerusform></translation>
+        <translation><numerusform>Próiseáladh %n bhloc de stair idirbhirt.</numerusform><numerusform>Próiseáladh %n bhloc de stair idirbhirt.</numerusform><numerusform>Próiseáladh %n mbloic de stair idirbhirt.</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -1102,20 +1102,20 @@ Ní féidir síniú ach le seoltaí 'oidhreachta'.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB de spás ar fáil</numerusform><numerusform>%n GB de spás ar fáil</numerusform><numerusform>%n GB de spás ar fáil</numerusform><numerusform>%n GB de spás ar fáil</numerusform><numerusform>%n GB de spás ar fáil</numerusform></translation>
+        <translation><numerusform>%n GB de spás ar fáil</numerusform><numerusform>%n GB de spás ar fáil</numerusform><numerusform>%n GB de spás ar fáil</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform></translation>
+        <translation><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform><numerusform>(%n GB teastáil do slabhra iomlán)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(de %n GB teastáil)</numerusform><numerusform>(de %n GB teastáil)</numerusform><numerusform>(de %n GB teastáil)</numerusform><numerusform>(de %n GB teastáil)</numerusform><numerusform>(de %n GB teastáil)</numerusform></translation>
+        <translation><numerusform>(de %n GB teastáil)</numerusform><numerusform>(de %n GB teastáil)</numerusform><numerusform>(de %n GB teastáil)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(sufficient to restore backups %n day(s) old)</source>
         <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation><numerusform>(leordhóthanach chun cúltacaí %n lá d'aois a athchóiriú)</numerusform><numerusform>(leordhóthanach chun cúltacaí %n laethanta d'aois a athchóiriú)</numerusform><numerusform>(leordhóthanach chun cúltacaí %n laethanta d'aois a athchóiriú)</numerusform><numerusform>(leordhóthanach chun cúltacaí %n laethanta d'aois a athchóiriú)</numerusform><numerusform>(leordhóthanach chun cúltacaí %n laethanta d'aois a athchóiriú)</numerusform></translation>
+        <translation><numerusform>(leordhóthanach chun cúltacaí %n lá d'aois a athchóiriú)</numerusform><numerusform>(leordhóthanach chun cúltacaí %n laethanta d'aois a athchóiriú)</numerusform><numerusform>(leordhóthanach chun cúltacaí %n laethanta d'aois a athchóiriú)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1824,11 +1824,11 @@ Cruthófar cúltaca den sparán le linn an phróisis imirce sula ndéantar an t-
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
-        <translation>Cóipeáladh IBSP chuig an gearrthaisce.</translation>
+        <translation type="unfinished">Cóipeáladh IBSP chuig an gearrthaisce.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
-        <translation>IBSP sábháilte ar dhiosca.</translation>
+        <translation type="unfinished">IBSP sábháilte ar dhiosca.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -1857,7 +1857,7 @@ Cruthófar cúltaca den sparán le linn an phróisis imirce sula ndéantar an t-
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>Ionchur sínithe %n, ach tá níos mó sínithe fós ag teastáil.</numerusform><numerusform>%n ionchur sínithe, ach tá níos mó sínithe fós ag teastáil.</numerusform><numerusform>%n ionchur sínithe, ach tá níos mó sínithe fós ag teastáil.</numerusform><numerusform>%n ionchur sínithe, ach tá níos mó sínithe fós ag teastáil.</numerusform><numerusform>%n ionchur sínithe, ach tá níos mó sínithe fós ag teastáil.</numerusform></translation>
+        <translation><numerusform>Ionchur sínithe %n, ach tá níos mó sínithe fós ag teastáil.</numerusform><numerusform>%n ionchur sínithe, ach tá níos mó sínithe fós ag teastáil.</numerusform><numerusform>%n ionchur sínithe, ach tá níos mó sínithe fós ag teastáil.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1877,7 +1877,7 @@ Cruthófar cúltaca den sparán le linn an phróisis imirce sula ndéantar an t-
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>Tá %n ionchur gan síniú san idirbheart.</numerusform><numerusform>Tá %n ionchur neamhshínithe san idirbheart.</numerusform><numerusform>Tá %n ionchur neamhshínithe san idirbheart.</numerusform><numerusform>Tá %n ionchur neamhshínithe san idirbheart.</numerusform><numerusform>Tá %n ionchur neamhshínithe san idirbheart.</numerusform></translation>
+        <translation><numerusform>Tá %n ionchur gan síniú san idirbheart.</numerusform><numerusform>Tá %n ionchur neamhshínithe san idirbheart.</numerusform><numerusform>Tá %n ionchur neamhshínithe san idirbheart.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -2029,27 +2029,27 @@ Má tá an earráid seo á fáil agat ba cheart duit iarraidh ar an díoltóir U
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n lá</numerusform><numerusform>%n lá</numerusform><numerusform>%n lá</numerusform><numerusform>%n lá</numerusform><numerusform>%n lá</numerusform></translation>
+        <translation><numerusform>%n lá</numerusform><numerusform>%n lá</numerusform><numerusform>%n lá</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>%n uair</numerusform><numerusform>%n uair</numerusform><numerusform>%n uair</numerusform><numerusform>%n uair</numerusform><numerusform>%n uair</numerusform></translation>
+        <translation><numerusform>%n uair</numerusform><numerusform>%n uair</numerusform><numerusform>%n uair</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n nóiméad</numerusform><numerusform>%n nóiméad</numerusform><numerusform>%n nóiméad</numerusform><numerusform>%n nóiméad</numerusform><numerusform>%n nóiméad</numerusform></translation>
+        <translation><numerusform>%n nóiméad</numerusform><numerusform>%n nóiméad</numerusform><numerusform>%n nóiméad</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n soicind</numerusform><numerusform>%n shoicind</numerusform><numerusform>%n soicind</numerusform><numerusform>%n soicind</numerusform><numerusform>%n soicind</numerusform></translation>
+        <translation><numerusform>%n soicind</numerusform><numerusform>%n shoicind</numerusform><numerusform>%n soicind</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%n seachtain</numerusform><numerusform>%n sheachtain</numerusform><numerusform>%n seachtaine</numerusform><numerusform>%n seachtaine</numerusform><numerusform>%n seachtaine</numerusform></translation>
+        <translation><numerusform>%n seachtain</numerusform><numerusform>%n sheachtain</numerusform><numerusform>%n seachtaine</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n bhliain</numerusform><numerusform>%n bhliain</numerusform><numerusform>%n bliain</numerusform><numerusform>%n bliain</numerusform><numerusform>%n bliain</numerusform></translation>
+        <translation><numerusform>%n bhliain</numerusform><numerusform>%n bhliain</numerusform><numerusform>%n bliain</numerusform></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -3041,7 +3041,7 @@ Chun tuilleadh eolais a fháil faoin gconsól seo a úsáid, clóscríobh %6.
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Cruthaíonn Idirbheart Bells Sínithe go Páirteach (IBSP) le húsáid le e.g. sparán as líne %1, nó sparán crua-earraí atá comhoiriúnach le IBSP.</translation>
+        <translation type="unfinished">Cruthaíonn Idirbheart Bells Sínithe go Páirteach (IBSP) le húsáid le e.g. sparán as líne %1, nó sparán crua-earraí atá comhoiriúnach le IBSP.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3062,7 +3062,7 @@ Chun tuilleadh eolais a fháil faoin gconsól seo a úsáid, clóscríobh %6.
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bloc.</numerusform><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bhloc.</numerusform><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bloic.</numerusform><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bloic.</numerusform><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bloic.</numerusform></translation>
+        <translation><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bloc.</numerusform><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bhloc.</numerusform><numerusform>Meastar go dtosóidh deimhniú laistigh de %n bloic.</numerusform></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -3105,7 +3105,7 @@ Chun tuilleadh eolais a fháil faoin gconsól seo a úsáid, clóscríobh %6.
     <message>
         <source>PSBT saved</source>
         <extracomment>Popup message when a PSBT has been saved to a file</extracomment>
-        <translation>IBSP sábháilte</translation>
+        <translation type="unfinished">IBSP sábháilte</translation>
     </message>
     <message>
         <source>PSBT saved to disk</source>
@@ -3119,7 +3119,7 @@ Chun tuilleadh eolais a fháil faoin gconsól seo a úsáid, clóscríobh %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Le do thoil, déan athbhreithniú ar do thogra idirbhirt. Tabharfaidh sé seo Idirbheart Bells Sínithe go Páirteach (IBSP) ar féidir leat a shábháil nó a chóipeáil agus a shíniú ansin le m.sh. sparán as líne %1, nó sparán crua-earraí atá comhoiriúnach le IBSP.</translation>
+        <translation type="unfinished">Le do thoil, déan athbhreithniú ar do thogra idirbhirt. Tabharfaidh sé seo Idirbheart Bells Sínithe go Páirteach (IBSP) ar féidir leat a shábháil nó a chóipeáil agus a shíniú ansin le m.sh. sparán as líne %1, nó sparán crua-earraí atá comhoiriúnach le IBSP.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3637,7 +3637,7 @@ Nóta: Ós rud é go ríomhtar an táille ar bhonn in aghaidh an bheart, ní tha
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>Aibíocht i gceann %n bhloc eile</numerusform><numerusform>Aibíocht i gceann %n bhloc eile</numerusform><numerusform>Aibíocht i gceann %n bloic eile</numerusform><numerusform>Aibíocht i gceann %n bloic eile</numerusform><numerusform>Aibíocht i gceann %n bloic eile</numerusform></translation>
+        <translation><numerusform>Aibíocht i gceann %n bhloc eile</numerusform><numerusform>Aibíocht i gceann %n bhloc eile</numerusform><numerusform>Aibíocht i gceann %n bloic eile</numerusform></translation>
     </message>
     <message>
         <source>not accepted</source>
@@ -3957,7 +3957,7 @@ Téigh go Comhad &gt; Oscail Sparán chun sparán a lódáil.
     </message>
     <message>
         <source>PSBT file must be smaller than 100 MiB</source>
-        <translation>Caithfidh comhad IBSP a bheith níos lú ná 100 MiB</translation>
+        <translation type="unfinished">Caithfidh comhad IBSP a bheith níos lú ná 100 MiB</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
@@ -3965,11 +3965,11 @@ Téigh go Comhad &gt; Oscail Sparán chun sparán a lódáil.
     </message>
     <message>
         <source>Unable to decode PSBT</source>
-        <translation>Ní féidir díchódú IBSP</translation>
+        <translation type="unfinished">Ní féidir díchódú IBSP</translation>
     </message>
     <message>
         <source>Unable to decode PSBT from clipboard (invalid base64)</source>
-        <translation>Ní féidir IBSP a dhíchódú ón ghearrthaisce (Bun64 neamhbhailí)</translation>
+        <translation type="unfinished">Ní féidir IBSP a dhíchódú ón ghearrthaisce (Bun64 neamhbhailí)</translation>
     </message>
 </context>
 <context>
@@ -4025,7 +4025,7 @@ Téigh go Comhad &gt; Oscail Sparán chun sparán a lódáil.
     </message>
     <message>
         <source>PSBT copied</source>
-        <translation>IBSP cóipeáilte</translation>
+        <translation type="unfinished">IBSP cóipeáilte</translation>
     </message>
     <message>
         <source>Send Coins</source>

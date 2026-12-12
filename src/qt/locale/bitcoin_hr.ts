@@ -1286,7 +1286,7 @@ Potpisivanje je moguće samo sa 'legacy' adresama. </translation>
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation>Uključi  &amp;PBST opcije za upravljanje</translation>
+        <translation type="unfinished">Uključi  &amp;PBST opcije za upravljanje</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>
@@ -1563,11 +1563,11 @@ Potpisivanje je moguće samo sa 'legacy' adresama. </translation>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
-        <translation>PBST kopiran u meduspremnik.</translation>
+        <translation type="unfinished">PBST kopiran u meduspremnik.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
-        <translation>PBST spremljen na disk.</translation>
+        <translation type="unfinished">PBST spremljen na disk.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>

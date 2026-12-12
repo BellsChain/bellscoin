@@ -14,9 +14,10 @@ has an error nothing is written, unless --skip-invalid is given: then the
 others go in.
 
 A translation of a sensitive message (wallet encryption, backups, irreversible
-actions, post-quantum keys) is shipped only with --reviewed-by, or with
-"reviewed_by" filled in in the batch. Without that it is kept in the catalog
-as a draft: users see the English text, and the draft waits for a reviewer.
+actions, post-quantum keys) is shipped only with --reviewed-by. The name is
+given on the command line by the person who runs the tool; nothing in a file
+stands for it. Without it the translation is kept in the catalog as a draft:
+users see the English text, and the draft waits for a reviewer.
 
 The language is the one that the file declares. If -l is given as well, it
 must be the same: a file of one language does not go into the catalog of
@@ -44,7 +45,9 @@ def main():
 
     project = tslib.Project()
     sources = tslib.load_source(project.source_path)
-    reviewed_by = args.reviewed_by
+    reviewed_by = tslib.reviewer(args.reviewed_by)
+    if args.reviewed_by.strip() and not reviewed_by:
+        parser.error("--reviewed-by needs the name of a person")
     items = []
     if args.ts:
         try:
@@ -59,7 +62,10 @@ def main():
     else:
         batch = tslib.load_json(args.batch)
         language = batch.get("language", "")
-        reviewed_by = reviewed_by.strip() or str(batch.get("reviewed_by") or "")
+        if not isinstance(language, str):
+            sys.exit("error: \"language\" of the batch is not a text")
+        if batch.get("reviewed_by"):
+            print("note: \"reviewed_by\" in the batch is not read: the reviewer is named with --reviewed-by")
         for message in batch["messages"]:
             translation = message.get("translation")
             forms = translation if isinstance(translation, list) else [translation]
@@ -70,7 +76,6 @@ def main():
         sys.exit(f"error: the file declares the language '{language}', not '{args.language}'")
     if language not in project.languages or language == project.source_language:
         sys.exit(f"error: '{language}' is not a language of languages.json")
-    reviewed_by = reviewed_by.strip()
 
     path = project.catalog_path(language)
     entries = tslib.load_catalog(path)[0] if path.exists() else {}

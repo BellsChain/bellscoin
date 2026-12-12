@@ -1717,7 +1717,7 @@ Trygdaravritið verður kallað &lt;wallet name&gt;-&lt;timestamp&gt;.legacy.bak
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation>Um møgulleikar, fyri at partvís undirritað flytingar, eru sjónligir ella ikki.</translation>
+        <translation type="unfinished">Um møgulleikar, fyri at partvís undirritað flytingar, eru sjónligir ella ikki.</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>

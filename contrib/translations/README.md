@@ -67,13 +67,18 @@ Qt has for the language: with fewer, Qt shows the English text for the
 others. And a form may leave out `%n` only if Qt uses it for one number
 ("One day"); a form for 21, 31 and 41 without the number is a wrong text.
 
-The catalogs of 27 languages have more forms than Qt in their inherited
-entries (`inherited_plural_forms`), because the service they came from had
-other rules. `lrelease` ships the first forms of such an entry, as it always
-did, and the entries are as they were in the upstream project. Whether the
-first forms are the right ones in each of these languages has not been
-checked: the rules of the service are not those of Qt. New translations must
-have the number of Qt.
+Every entry of a catalog has the number of forms that Qt has for the
+language, and no other number is accepted. The service that the inherited
+catalogs came from had plural rules of its own (those of CLDR): for 27
+languages more forms than Qt, and not always in the same meaning. For these,
+`languages.json` says which of the inherited forms are the forms of Qt
+(`inherited_plural_forms`: the `count` of the service and `qt_forms`, the
+places of Qt's forms among them), and `update-source.py` and
+`import-catalogs.py` rewrite such an entry when they meet it. Examples:
+Czech has "one, few, many, other" there and Qt has "1; 2 to 4; the rest", so
+the forms 1, 2 and 4 are taken, since "many" is for fractions; French has
+"one, many, other", and the forms 1 and 3 are taken. A language that Qt has
+one form for takes the form for the most numbers ("other").
 
 The test in the program
 -----------------------

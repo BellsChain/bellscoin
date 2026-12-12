@@ -11,6 +11,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 #include <QTranslator>
@@ -46,12 +47,18 @@ void TranslationTests::catalogs()
     expected.sort();
     QCOMPARE(shipped, expected);
 
+    // A percent sign that Qt does not read (Arabic, fullwidth, small), or one with a space after it.
+    const QRegularExpression not_an_argument{QStringLiteral("[\\x{066a}\\x{ff05}\\x{fe6a}]\\s*L?n|%\\s+L?n\\b")};
+    QVERIFY(not_an_argument.isValid());
+
     int checked{0};
     for (const auto& item : languages) {
         const QJsonObject data = item.toObject();
         const QString language{data.value("language").toString()};
         const QByteArray name{language.toUtf8()};
         const QJsonArray examples = data.value("examples").toArray();
+        // An English text that is not in the program is shown as it is in the code: "%n block(s)".
+        if (language == "en") QVERIFY2(data.value("drafts").toArray().isEmpty(), "a draft in the English catalog");
 
         // As in initTranslations() of the program.
         QTranslator translator;
@@ -71,13 +78,17 @@ void TranslationTests::catalogs()
                 for (const auto& number : numbers) {
                     const int n{number.toInt()};
                     const QString shown{QCoreApplication::translate(context.constData(), source.constData(), Disambiguation(comment), n)};
+                    // As Qt does it: %Ln is the number as the locale writes it.
+                    const QString localized{QStringLiteral("%L1").arg(n)};
                     QString form{forms.at(index).toString()};
+                    form.replace("%Ln", localized);
                     form.replace("%n", QString::number(n));
                     const QByteArray detail{where + " for " + QByteArray::number(n) + ": " + shown.toUtf8()};
                     QVERIFY2(shown == form, detail.constData());
                     // A form for several numbers that does not show the number is a wrong text for most of them.
-                    if (numbers.size() > 1) QVERIFY2(shown.contains(QString::number(n)), detail.constData());
+                    if (numbers.size() > 1) QVERIFY2(shown.contains(QString::number(n)) || shown.contains(localized), detail.constData());
                     QVERIFY2(!shown.contains("%n"), detail.constData());
+                    QVERIFY2(!shown.contains(not_an_argument), detail.constData());
                     ++checked;
                 }
             }

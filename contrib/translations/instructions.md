@@ -29,8 +29,8 @@ The batch
 `examples_by_context` has translations of neighbouring texts: use their words.
 `glossary` has the terms of the batch and how to treat them.
 
-Change nothing but `translation` (and `reviewed_by`, see below). Then
-`apply.py batch.json` checks every translation and says what it refused.
+Change nothing but `translation`. Then `apply.py batch.json` checks every
+translation and says what it refused.
 
 Rules that are checked
 ----------------------
@@ -81,9 +81,9 @@ them and is named (a name, not spaces):
 
     apply.py batch.json --reviewed-by "Name"
 
-or with `"reviewed_by": "Name"` in the batch. Without that they are kept as
-drafts and the English text is shown. An assistant never fills in
-`reviewed_by` itself.
+Without that they are kept as drafts and the English text is shown. The name
+is given on the command line by the person who runs the tool: nothing in a
+batch stands for it, and an assistant never passes `--reviewed-by` itself.
 
 If you are not sure
 -------------------

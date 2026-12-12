@@ -314,7 +314,7 @@ Podpisovanje je možno le s podedovanimi ("legacy") naslovi.</translation>
     </message>
     <message>
         <source>&amp;Load PSBT from file…</source>
-        <translation>&amp;Naloži DPBT iz datoteke...</translation>
+        <translation type="unfinished">&amp;Naloži DPBT iz datoteke...</translation>
     </message>
     <message>
         <source>&amp;Mask values</source>
@@ -493,7 +493,7 @@ Podpisovanje je možno le s podedovanimi ("legacy") naslovi.</translation>
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation>Naloži DPBT z &amp;odložišča...</translation>
+        <translation type="unfinished">Naloži DPBT z &amp;odložišča...</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
@@ -1417,7 +1417,7 @@ Podpisovanje je možno le s podedovanimi ("legacy") naslovi.</translation>
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation>Omogoči nastavitve &amp;DPBT</translation>
+        <translation type="unfinished">Omogoči nastavitve &amp;DPBT</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>
@@ -1589,7 +1589,7 @@ Podpisovanje je možno le s podedovanimi ("legacy") naslovi.</translation>
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation>Ali naj se prikaže upravljanje z DPBT</translation>
+        <translation type="unfinished">Ali naj se prikaže upravljanje z DPBT</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1714,11 +1714,11 @@ Podpisovanje je možno le s podedovanimi ("legacy") naslovi.</translation>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
-        <translation>DPBT kopirana v odložišče.</translation>
+        <translation type="unfinished">DPBT kopirana v odložišče.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
-        <translation>DPBT shranjena na disk.</translation>
+        <translation type="unfinished">DPBT shranjena na disk.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -2917,11 +2917,11 @@ Za več informacij glede uporabe konzole uporabite ukaz %6.
     <message>
         <source>PSBT saved</source>
         <extracomment>Popup message when a PSBT has been saved to a file</extracomment>
-        <translation>DPBT shranjena</translation>
+        <translation type="unfinished">DPBT shranjena</translation>
     </message>
     <message>
         <source>PSBT saved to disk</source>
-        <translation>DPBT shranjena na disk</translation>
+        <translation type="unfinished">DPBT shranjena na disk</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -2991,7 +2991,7 @@ Opomba: Ker se provizija izračuna na bajt, bi provizija "100 satoshijev na kvB"
     </message>
     <message>
         <source>The PSBT has been copied to the clipboard. You can also save it.</source>
-        <translation>DPBT je bila skopirana na odložišče. Lahko jo tudi shranite.</translation>
+        <translation type="unfinished">DPBT je bila skopirana na odložišče. Lahko jo tudi shranite.</translation>
     </message>
     <message>
         <source>The address you selected for change is not part of this wallet. Any or all funds in your wallet may be sent to this address. Are you sure?</source>
@@ -3745,7 +3745,7 @@ Za odpiranje denarnice kliknite Datoteka &gt; Odpri denarnico
     </message>
     <message>
         <source>PSBT file must be smaller than 100 MiB</source>
-        <translation>Velikost DPBT ne sme presegati 100 MiB.</translation>
+        <translation type="unfinished">Velikost DPBT ne sme presegati 100 MiB.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
@@ -3753,11 +3753,11 @@ Za odpiranje denarnice kliknite Datoteka &gt; Odpri denarnico
     </message>
     <message>
         <source>Unable to decode PSBT</source>
-        <translation>Ne morem dekodirati DPBT</translation>
+        <translation type="unfinished">Ne morem dekodirati DPBT</translation>
     </message>
     <message>
         <source>Unable to decode PSBT from clipboard (invalid base64)</source>
-        <translation>Ne morem dekodirati DPBT z odložišča (neveljaven format base64)</translation>
+        <translation type="unfinished">Ne morem dekodirati DPBT z odložišča (neveljaven format base64)</translation>
     </message>
 </context>
 <context>
@@ -3793,7 +3793,7 @@ Za odpiranje denarnice kliknite Datoteka &gt; Odpri denarnico
     </message>
     <message>
         <source>Fee-bump PSBT copied to clipboard</source>
-        <translation>DPBT z višjo provizijo kopirana v odložišče.</translation>
+        <translation type="unfinished">DPBT z višjo provizijo kopirana v odložišče.</translation>
     </message>
     <message>
         <source>Increase:</source>
@@ -3809,7 +3809,7 @@ Za odpiranje denarnice kliknite Datoteka &gt; Odpri denarnico
     </message>
     <message>
         <source>PSBT copied</source>
-        <translation>DPBT skopirana</translation>
+        <translation type="unfinished">DPBT skopirana</translation>
     </message>
     <message>
         <source>Send Coins</source>

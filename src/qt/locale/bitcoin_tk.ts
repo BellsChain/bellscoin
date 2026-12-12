@@ -298,7 +298,7 @@ Diňe "miras" görnüşli salgylar bilen gol çekmek mümkin.</translation>
     </message>
     <message>
         <source>&amp;Load PSBT from file…</source>
-        <translation>Faýldan BGÇBA &amp;ýükle…</translation>
+        <translation type="unfinished">Faýldan BGÇBA &amp;ýükle…</translation>
     </message>
     <message>
         <source>&amp;Mask values</source>
@@ -477,7 +477,7 @@ Diňe "miras" görnüşli salgylar bilen gol çekmek mümkin.</translation>
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation>&amp;alyş-çalyş panelinden BGÇBA ýükle…</translation>
+        <translation type="unfinished">&amp;alyş-çalyş panelinden BGÇBA ýükle…</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>

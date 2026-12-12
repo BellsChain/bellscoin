@@ -99,12 +99,10 @@ def main():
         entry = entries.get(src.key)
         if entry is not None and entry.finished and not src.numerus and len(examples.setdefault(src.context, [])) < 4:
             examples[src.context].append({"source": src.source, "translation": entry.forms[0]})
-    # An inherited catalog can hold more plural forms than Qt has for the language.
-    # lrelease ships the first ones, so these are the example.
     count = project.plural_forms(language)
-    plural_example = next(({"source": src.source, "translation": entries[src.key].forms[:count]} for src in sources
+    plural_example = next(({"source": src.source, "translation": entries[src.key].forms} for src in sources
                            if src.numerus and src.key in entries and entries[src.key].finished
-                           and len(entries[src.key].forms) >= count), None)
+                           and len(entries[src.key].forms) == count), None)
 
     messages = []
     for src in sources:
@@ -169,7 +167,6 @@ def main():
         "examples_by_context": {context: items for context, items in examples.items()
                                 if any(item["context"] == context for item in messages)},
         "plural_example": plural_example,
-        "reviewed_by": "",
         "messages": messages,
     }
     with open(args.output, "w", encoding="utf8", newline="\n") as f:

@@ -39,6 +39,8 @@ def main():
     parser.add_argument("--reviewed-by", default="", help="person who knows the language and has read the sensitive translations")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if args.reviewed_by.strip() and not tslib.reviewer(args.reviewed_by):
+        parser.error("--reviewed-by needs the name of a person")
     if args.reviewed_by.strip() and not args.language:
         parser.error("--reviewed-by needs --language: a person vouches for the languages they know")
 

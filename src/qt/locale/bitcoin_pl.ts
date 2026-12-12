@@ -278,7 +278,7 @@ Podpisywanie jest możliwe tylko z adresami typu „legacy”.</translation>
     <message numerus="yes">
         <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n aktywne połączenie z siecią Bells.</numerusform><numerusform>%n aktywne połączenia z siecią Bells.</numerusform><numerusform>%n aktywnych połączeń z siecią Bells.</numerusform><numerusform>%n aktywnego połączenia z siecią Bells.</numerusform></translation>
+        <translation><numerusform>%n aktywne połączenie z siecią Bells.</numerusform><numerusform>%n aktywne połączenia z siecią Bells.</numerusform><numerusform>%n aktywnych połączeń z siecią Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -599,7 +599,7 @@ Podpisywanie jest możliwe tylko z adresami typu „legacy”.</translation>
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>Przetworzono %n bloków historii transakcji.</numerusform><numerusform>Przetworzono %n bloków historii transakcji.</numerusform><numerusform>Przetworzono %n bloków historii transakcji.</numerusform><numerusform>Przetworzono %n bloków historii transakcji.</numerusform></translation>
+        <translation><numerusform>Przetworzono %n bloków historii transakcji.</numerusform><numerusform>Przetworzono %n bloków historii transakcji.</numerusform><numerusform>Przetworzono %n bloków historii transakcji.</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -1110,20 +1110,20 @@ Podpisywanie jest możliwe tylko z adresami typu „legacy”.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform></translation>
+        <translation><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform><numerusform>%n GB dostępnej przestrzeni dyskowej</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(%n GB potrzebny na pełny łańcuch)</numerusform><numerusform>(%n GB potrzebne na pełny łańcuch)</numerusform><numerusform>(%n GB potrzebnych na pełny łańcuch)</numerusform><numerusform>(%n GB potrzebnych na pełny łańcuch)</numerusform></translation>
+        <translation><numerusform>(%n GB potrzebny na pełny łańcuch)</numerusform><numerusform>(%n GB potrzebne na pełny łańcuch)</numerusform><numerusform>(%n GB potrzebnych na pełny łańcuch)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(z %n GB potrzebnych)</numerusform><numerusform>(z %n GB potrzebnych)</numerusform><numerusform>(z %n GB potrzebnych)</numerusform><numerusform>(z %n GB potrzebnych)</numerusform></translation>
+        <translation><numerusform>(z %n GB potrzebnych)</numerusform><numerusform>(z %n GB potrzebnych)</numerusform><numerusform>(z %n GB potrzebnych)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(sufficient to restore backups %n day(s) old)</source>
         <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dnia)</numerusform><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dni)</numerusform><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dni)</numerusform><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dnia)</numerusform></translation>
+        <translation><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dnia)</numerusform><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dni)</numerusform><numerusform>(wystarczające do przywrócenia kopii zapasowych sprzed %n dni)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1865,7 +1865,7 @@ Proces migracji utworzy kopię zapasową portfela przed rozpoczęciem migracji. 
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>Podpisano %n wejście, ale nadal wymagane są dodatkowe podpisy.</numerusform><numerusform>Podpisano %n wejścia, ale nadal wymagane są dodatkowe podpisy.</numerusform><numerusform>Podpisano %n wejść, ale nadal wymagane są dodatkowe podpisy.</numerusform><numerusform>Podpisano %n wejścia, ale nadal wymagane są dodatkowe podpisy.</numerusform></translation>
+        <translation><numerusform>Podpisano %n wejście, ale nadal wymagane są dodatkowe podpisy.</numerusform><numerusform>Podpisano %n wejścia, ale nadal wymagane są dodatkowe podpisy.</numerusform><numerusform>Podpisano %n wejść, ale nadal wymagane są dodatkowe podpisy.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1881,7 +1881,7 @@ Proces migracji utworzy kopię zapasową portfela przed rozpoczęciem migracji. 
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>Transakcja ma %n niepodpisane wejście.</numerusform><numerusform>Transakcja ma %n niepodpisane wejścia.</numerusform><numerusform>Transakcja ma %n niepodpisanych wejść.</numerusform><numerusform>Transakcja ma %n niepodpisanego wejścia.</numerusform></translation>
+        <translation><numerusform>Transakcja ma %n niepodpisane wejście.</numerusform><numerusform>Transakcja ma %n niepodpisane wejścia.</numerusform><numerusform>Transakcja ma %n niepodpisanych wejść.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -2021,27 +2021,27 @@ Jeśli otrzymujesz ten błąd, poproś sprzedawcę o udostępnienie URI zgodnego
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n dzień</numerusform><numerusform>%n dni</numerusform><numerusform>%n dni</numerusform><numerusform>%n dni</numerusform></translation>
+        <translation><numerusform>%n dzień</numerusform><numerusform>%n dni</numerusform><numerusform>%n dni</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>%n godzina</numerusform><numerusform>%n godziny</numerusform><numerusform>%n godzin</numerusform><numerusform>%n godzin</numerusform></translation>
+        <translation><numerusform>%n godzina</numerusform><numerusform>%n godziny</numerusform><numerusform>%n godzin</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n minuta</numerusform><numerusform>%n minut</numerusform><numerusform>%n minut</numerusform><numerusform>%n minut</numerusform></translation>
+        <translation><numerusform>%n minuta</numerusform><numerusform>%n minut</numerusform><numerusform>%n minut</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n sekunda</numerusform><numerusform>%n sekund</numerusform><numerusform>%n sekund</numerusform><numerusform>%n sekund</numerusform></translation>
+        <translation><numerusform>%n sekunda</numerusform><numerusform>%n sekund</numerusform><numerusform>%n sekund</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%n tydzień</numerusform><numerusform>%n tygodnie</numerusform><numerusform>%n tygodni</numerusform><numerusform>%n tygodni</numerusform></translation>
+        <translation><numerusform>%n tydzień</numerusform><numerusform>%n tygodnie</numerusform><numerusform>%n tygodni</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n rok</numerusform><numerusform>%n lata</numerusform><numerusform>%n lat</numerusform><numerusform>%n lat</numerusform></translation>
+        <translation><numerusform>%n rok</numerusform><numerusform>%n lata</numerusform><numerusform>%n lat</numerusform></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -3028,7 +3028,7 @@ Aby uzyskać więcej informacji na temat używania tej konsoli wpisz %6.
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n blok.</numerusform><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n bloki.</numerusform><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n bloków.</numerusform><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n bloków.</numerusform></translation>
+        <translation><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n blok.</numerusform><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n bloki.</numerusform><numerusform>Przybliżony czas rozpoczęcia zatwierdzenia: %n bloków.</numerusform></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -3600,7 +3600,7 @@ Zwróć uwagę, że poprawnie zweryfikowana wiadomość potwierdza to, że nadaw
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>dojrzeje po %n kolejnym bloku</numerusform><numerusform>dojrzeje po %n kolejnych blokach</numerusform><numerusform>dojrzeje po %n kolejnych blokach</numerusform><numerusform>dojrzeje po %n kolejnych blokach</numerusform></translation>
+        <translation><numerusform>dojrzeje po %n kolejnym bloku</numerusform><numerusform>dojrzeje po %n kolejnych blokach</numerusform><numerusform>dojrzeje po %n kolejnych blokach</numerusform></translation>
     </message>
     <message>
         <source>not accepted</source>

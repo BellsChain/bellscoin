@@ -1271,7 +1271,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation>‫تفعيل التحكم ب &amp;المعاملات الموقعة جزئيا‬</translation>
+        <translation type="unfinished">‫تفعيل التحكم ب &amp;المعاملات الموقعة جزئيا‬</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>

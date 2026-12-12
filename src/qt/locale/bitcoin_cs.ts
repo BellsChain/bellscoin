@@ -286,7 +286,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform>%n aktivní spojení do bitcoinové sítě.</numerusform><numerusform>%n aktivních spojení do bitcoinové sítě.</numerusform><numerusform>%n aktivních spojení do bitcoinové sítě.</numerusform><numerusform>%n aktivních spojení do bitcoinové sítě.</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n aktivní spojení do bitcoinové sítě.</numerusform><numerusform>%n aktivních spojení do bitcoinové sítě.</numerusform><numerusform>%n aktivních spojení do bitcoinové sítě.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -603,7 +603,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>Zpracován %n blok transakční historie.</numerusform><numerusform>Zpracovány %n bloky transakční historie.</numerusform><numerusform>Zpracováno %n bloků transakční historie.</numerusform><numerusform>Zpracováno %n bloků transakční historie.</numerusform></translation>
+        <translation><numerusform>Zpracován %n blok transakční historie.</numerusform><numerusform>Zpracovány %n bloky transakční historie.</numerusform><numerusform>Zpracováno %n bloků transakční historie.</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -1118,20 +1118,20 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB místa k dispozici</numerusform></translation>
+        <translation><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB místa k dispozici</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(%n GB potřeba pre plný řetězec)</numerusform><numerusform>(%n GB potřeba pre plný řetězec) </numerusform><numerusform>(%n GB potřeba pre plný řetězec) </numerusform><numerusform>(%n GB potřeba pre plný řetězec) </numerusform></translation>
+        <translation><numerusform>(%n GB potřeba pre plný řetězec)</numerusform><numerusform>(%n GB potřeba pre plný řetězec) </numerusform><numerusform>(%n GB potřeba pre plný řetězec) </numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(z potřebného %n GB)</numerusform><numerusform>(z potřebných %n GB)</numerusform><numerusform>(z potřebných %n GB)</numerusform><numerusform>(z potřebných %n GB)</numerusform></translation>
+        <translation><numerusform>(z potřebného %n GB)</numerusform><numerusform>(z potřebných %n GB)</numerusform><numerusform>(z potřebných %n GB)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(sufficient to restore backups %n day(s) old)</source>
         <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation><numerusform>(dostačující k obnovení %n dne starých záloh)</numerusform><numerusform>(dostačující k obnovení %n dnů starých záloh)</numerusform><numerusform>(dostačující k obnovení %n dnů starých záloh)</numerusform><numerusform>(dostačující k obnovení %n dnů starých záloh)</numerusform></translation>
+        <translation><numerusform>(dostačující k obnovení %n dne starých záloh)</numerusform><numerusform>(dostačující k obnovení %n dnů starých záloh)</numerusform><numerusform>(dostačující k obnovení %n dnů starých záloh)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1856,7 +1856,7 @@ Proces migrace vytvoří zálohu peněženky před samotnou migrací. Tento zál
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>Podepsán %n vstup, ale jsou ještě potřeba další podpisy.</numerusform><numerusform>Podepsáno %n vstupů, ale jsou ještě potřeba další podpisy.</numerusform><numerusform>Podepsáno %n vstupů, ale jsou ještě potřeba další podpisy.</numerusform><numerusform>Podepsáno %n vstupů, ale jsou ještě potřeba další podpisy.</numerusform></translation>
+        <translation><numerusform>Podepsán %n vstup, ale jsou ještě potřeba další podpisy.</numerusform><numerusform>Podepsáno %n vstupů, ale jsou ještě potřeba další podpisy.</numerusform><numerusform>Podepsáno %n vstupů, ale jsou ještě potřeba další podpisy.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1876,7 +1876,7 @@ Proces migrace vytvoří zálohu peněženky před samotnou migrací. Tento zál
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>Transakce má %n nepodepsaný vstup.</numerusform><numerusform>Transakce má %n nepodepsaných vstupů.</numerusform><numerusform>Transakce má %n nepodepsaných vstupů.</numerusform><numerusform>Transakce má %n nepodepsaných vstupů.</numerusform></translation>
+        <translation><numerusform>Transakce má %n nepodepsaný vstup.</numerusform><numerusform>Transakce má %n nepodepsaných vstupů.</numerusform><numerusform>Transakce má %n nepodepsaných vstupů.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1988,27 +1988,27 @@ Proces migrace vytvoří zálohu peněženky před samotnou migrací. Tento zál
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n den</numerusform><numerusform>%n dny</numerusform><numerusform>%n dnů</numerusform><numerusform>%n dnů</numerusform></translation>
+        <translation><numerusform>%n den</numerusform><numerusform>%n dny</numerusform><numerusform>%n dnů</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>%n hodinu</numerusform><numerusform>%n hodiny</numerusform><numerusform>%n hodin</numerusform><numerusform>%n hodin</numerusform></translation>
+        <translation><numerusform>%n hodinu</numerusform><numerusform>%n hodiny</numerusform><numerusform>%n hodin</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n minutu</numerusform><numerusform>%n minuty</numerusform><numerusform>%n minut</numerusform><numerusform>%n minut</numerusform></translation>
+        <translation><numerusform>%n minutu</numerusform><numerusform>%n minuty</numerusform><numerusform>%n minut</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n vteřinu</numerusform><numerusform>%n vteřiny</numerusform><numerusform>%n vteřin</numerusform><numerusform>%n vteřin</numerusform></translation>
+        <translation><numerusform>%n vteřinu</numerusform><numerusform>%n vteřiny</numerusform><numerusform>%n vteřin</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%n týden</numerusform><numerusform>%n týdny</numerusform><numerusform>%n týdnů</numerusform><numerusform>%n týdnů</numerusform></translation>
+        <translation><numerusform>%n týden</numerusform><numerusform>%n týdny</numerusform><numerusform>%n týdnů</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n rok</numerusform><numerusform>%n roky</numerusform><numerusform>%n roků</numerusform><numerusform>%n roků</numerusform></translation>
+        <translation><numerusform>%n rok</numerusform><numerusform>%n roky</numerusform><numerusform>%n roků</numerusform></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -2843,7 +2843,7 @@ For more information on using this console, type %6.
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>Potvrzování by podle odhadu mělo začít během %n bloku.</numerusform><numerusform>Potvrzování by podle odhadu mělo začít během %n bloků.</numerusform><numerusform>Potvrzování by podle odhadu mělo začít během %n bloků.</numerusform><numerusform>Potvrzování by podle odhadu mělo začít během %n bloků.</numerusform></translation>
+        <translation><numerusform>Potvrzování by podle odhadu mělo začít během %n bloku.</numerusform><numerusform>Potvrzování by podle odhadu mělo začít během %n bloků.</numerusform><numerusform>Potvrzování by podle odhadu mělo začít během %n bloků.</numerusform></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -3365,7 +3365,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>dozraje po %n bloku</numerusform><numerusform>dozraje po %n blocích</numerusform><numerusform>dozraje po %n blocích</numerusform><numerusform>dozraje po %n blocích</numerusform></translation>
+        <translation><numerusform>dozraje po %n bloku</numerusform><numerusform>dozraje po %n blocích</numerusform><numerusform>dozraje po %n blocích</numerusform></translation>
     </message>
     <message>
         <source>not accepted</source>

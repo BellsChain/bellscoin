@@ -1607,11 +1607,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
-        <translation>ПСБТ је копиран у међуспремник.</translation>
+        <translation type="unfinished">ПСБТ је копиран у међуспремник.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
-        <translation>ПСБТ је сачуван на диску.</translation>
+        <translation type="unfinished">ПСБТ је сачуван на диску.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>

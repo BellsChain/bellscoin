@@ -307,7 +307,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Load PSBT from file…</source>
-        <translation> തുറന്ന് URL</translation>
+        <translation type="unfinished"> തുറന്ന് URL</translation>
     </message>
     <message>
         <source>&amp;Mask values</source>

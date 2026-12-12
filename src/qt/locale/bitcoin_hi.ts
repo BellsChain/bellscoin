@@ -281,7 +281,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <name>PSBTOperationsDialog</name>
     <message>
         <source>PSBT Operations</source>
-        <translation>पीएसबीटी संचालन</translation>
+        <translation type="unfinished">पीएसबीटी संचालन</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -662,7 +662,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>PSBT saved to disk</source>
-        <translation>पीएसबीटी को डिस्क में सहेजा गया है</translation>
+        <translation type="unfinished">पीएसबीटी को डिस्क में सहेजा गया है</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>

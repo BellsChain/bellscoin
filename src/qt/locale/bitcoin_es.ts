@@ -279,7 +279,7 @@ Firmar solo es posible con correos del tipo Legacy.</translation>
     <message numerus="yes">
         <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n active connection to Bells network.</numerusform><numerusform>%n active connections to Bells network.</numerusform><numerusform>%n active connections to Bells network.</numerusform></translation>
+        <translation><numerusform>%n active connection to Bells network.</numerusform><numerusform>%n active connections to Bells network.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -456,7 +456,7 @@ Firmar solo es posible con correos del tipo Legacy.</translation>
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>Processed %n block of transaction history.</numerusform><numerusform>Processed %n blocks of transaction history.</numerusform><numerusform>Processed %n blocks of transaction history.</numerusform></translation>
+        <translation><numerusform>Processed %n block of transaction history.</numerusform><numerusform>Processed %n blocks of transaction history.</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -671,20 +671,20 @@ Firmar solo es posible con correos del tipo Legacy.</translation>
     <name>Intro</name>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB de espacio disponible</numerusform><numerusform>%n GB de espacio disponible</numerusform><numerusform>%n GB de espacio disponible</numerusform></translation>
+        <translation><numerusform>%n GB de espacio disponible</numerusform><numerusform>%n GB de espacio disponible</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform></translation>
+        <translation><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform></translation>
+        <translation><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(sufficient to restore backups %n day(s) old)</source>
         <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation><numerusform>(sufficient to restore backups %n day old)</numerusform><numerusform>(sufficient to restore backups %n days old)</numerusform><numerusform>(sufficient to restore backups %n days old)</numerusform></translation>
+        <translation><numerusform>(sufficient to restore backups %n day old)</numerusform><numerusform>(sufficient to restore backups %n days old)</numerusform></translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -980,7 +980,7 @@ El proceso de migración creará una copia de seguridad del monedero antes de mi
     </message>
     <message>
         <source>PSBT Operations</source>
-        <translation>Operaciones de TBPF</translation>
+        <translation type="unfinished">Operaciones de TBPF</translation>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
@@ -1017,7 +1017,7 @@ El proceso de migración creará una copia de seguridad del monedero antes de mi
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>Signed %n input, but more signatures are still required.</numerusform><numerusform>Signed %n inputs, but more signatures are still required.</numerusform><numerusform>Signed %n inputs, but more signatures are still required.</numerusform></translation>
+        <translation><numerusform>Signed %n input, but more signatures are still required.</numerusform><numerusform>Signed %n inputs, but more signatures are still required.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1037,7 +1037,7 @@ El proceso de migración creará una copia de seguridad del monedero antes de mi
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>Transaction has %n unsigned input.</numerusform><numerusform>Transaction has %n unsigned inputs.</numerusform><numerusform>Transaction has %n unsigned inputs.</numerusform></translation>
+        <translation><numerusform>Transaction has %n unsigned input.</numerusform><numerusform>Transaction has %n unsigned inputs.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1125,27 +1125,27 @@ Si recibes este error, debes solicitar al comerciante que te proporcione un URI 
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n day</numerusform><numerusform>%n days</numerusform><numerusform>%n days</numerusform></translation>
+        <translation><numerusform>%n day</numerusform><numerusform>%n days</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>%n hour</numerusform><numerusform>%n hours</numerusform><numerusform>%n hours</numerusform></translation>
+        <translation><numerusform>%n hour</numerusform><numerusform>%n hours</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n minute</numerusform><numerusform>%n minutes</numerusform><numerusform>%n minutes</numerusform></translation>
+        <translation><numerusform>%n minute</numerusform><numerusform>%n minutes</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n second</numerusform><numerusform>%n seconds</numerusform><numerusform>%n seconds</numerusform></translation>
+        <translation><numerusform>%n second</numerusform><numerusform>%n seconds</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%n week</numerusform><numerusform>%n weeks</numerusform><numerusform>%n weeks</numerusform></translation>
+        <translation><numerusform>%n week</numerusform><numerusform>%n weeks</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n year</numerusform><numerusform>%n years</numerusform><numerusform>%n years</numerusform></translation>
+        <translation><numerusform>%n year</numerusform><numerusform>%n years</numerusform></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -1623,7 +1623,7 @@ Para obtener más información sobre cómo usar esta consola, escribe %6.
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>Estimated to begin confirmation within %n block.</numerusform><numerusform>Estimated to begin confirmation within %n blocks.</numerusform><numerusform>Estimated to begin confirmation within %n blocks.</numerusform></translation>
+        <translation><numerusform>Estimated to begin confirmation within %n block.</numerusform><numerusform>Estimated to begin confirmation within %n blocks.</numerusform></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -1784,7 +1784,7 @@ Nota: Dado que la comisión se calcula por byte, una tasa de "100 satoshis por k
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>matures in %n more block</numerusform><numerusform>matures in %n more blocks</numerusform><numerusform>matures in %n more blocks</numerusform></translation>
+        <translation><numerusform>matures in %n more block</numerusform><numerusform>matures in %n more blocks</numerusform></translation>
     </message>
 </context>
 <context>
@@ -1906,7 +1906,7 @@ Vaya a Archivo&gt; Abrir monedero para cargar un monedero.
     </message>
     <message>
         <source>PSBT file must be smaller than 100 MiB</source>
-        <translation>El archivo de la TBPF debe ser inferior a 100 MiB</translation>
+        <translation type="unfinished">El archivo de la TBPF debe ser inferior a 100 MiB</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
@@ -1914,11 +1914,11 @@ Vaya a Archivo&gt; Abrir monedero para cargar un monedero.
     </message>
     <message>
         <source>Unable to decode PSBT</source>
-        <translation>No es posible descodificar la TBPF</translation>
+        <translation type="unfinished">No es posible descodificar la TBPF</translation>
     </message>
     <message>
         <source>Unable to decode PSBT from clipboard (invalid base64)</source>
-        <translation>No se puede decodificar la TBPF desde el portapapeles (Base64 inválida)</translation>
+        <translation type="unfinished">No se puede decodificar la TBPF desde el portapapeles (Base64 inválida)</translation>
     </message>
 </context>
 <context>

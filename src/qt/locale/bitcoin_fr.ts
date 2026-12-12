@@ -287,7 +287,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message numerus="yes">
         <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n connexion active avec le réseau Bells.</numerusform><numerusform>%n connexions actives avec le réseau Bells.</numerusform><numerusform>%n connexions actives avec le réseau Bells.</numerusform></translation>
+        <translation><numerusform>%n connexion active avec le réseau Bells.</numerusform><numerusform>%n connexions actives avec le réseau Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -323,7 +323,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     </message>
     <message>
         <source>&amp;Load PSBT from file…</source>
-        <translation>&amp;Charger la TBSP d’un fichier…</translation>
+        <translation type="unfinished">&amp;Charger la TBSP d’un fichier…</translation>
     </message>
     <message>
         <source>&amp;Mask values</source>
@@ -518,7 +518,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation>Charger la TBSP du &amp;presse-papiers…</translation>
+        <translation type="unfinished">Charger la TBSP du &amp;presse-papiers…</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
@@ -600,7 +600,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>%n blocs d’historique transactionnel ont été traités.</numerusform><numerusform>%n blocs d’historique transactionnel ont été traités.</numerusform><numerusform>%n blocs d’historique transactionnel ont été traités.</numerusform></translation>
+        <translation><numerusform>%n blocs d’historique transactionnel ont été traités.</numerusform><numerusform>%n blocs d’historique transactionnel ont été traités.</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -1103,20 +1103,20 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n Go d’espace libre</numerusform><numerusform>%n Go d’espace libre</numerusform><numerusform>%n Go d’espace libre</numerusform></translation>
+        <translation><numerusform>%n Go d’espace libre</numerusform><numerusform>%n Go d’espace libre</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(sur %n Go nécessaire pour la chaîne entière)</numerusform><numerusform>(sur %n Go nécessaires pour la chaîne entière)</numerusform><numerusform>(sur %n Go nécessaires pour la chaîne entière)</numerusform></translation>
+        <translation><numerusform>(sur %n Go nécessaire pour la chaîne entière)</numerusform><numerusform>(sur %n Go nécessaires pour la chaîne entière)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(sur %n Go nécessaire)</numerusform><numerusform>(sur %n Go nécessaires)</numerusform><numerusform>(sur %n Go nécessaires)</numerusform></translation>
+        <translation><numerusform>(sur %n Go nécessaire)</numerusform><numerusform>(sur %n Go nécessaires)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(sufficient to restore backups %n day(s) old)</source>
         <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation><numerusform>(suffisant pour restaurer les sauvegardes âgées de %n jour)</numerusform><numerusform>(suffisant pour restaurer les sauvegardes âgées de %n jours)</numerusform><numerusform>(suffisant pour restaurer les sauvegardes âgées de %n  jours)</numerusform></translation>
+        <translation><numerusform>(suffisant pour restaurer les sauvegardes âgées de %n jour)</numerusform><numerusform>(suffisant pour restaurer les sauvegardes âgées de %n  jours)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1532,7 +1532,7 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation>Activer les contrôles &amp;TBSP</translation>
+        <translation type="unfinished">Activer les contrôles &amp;TBSP</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>
@@ -1712,7 +1712,7 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation>Afficher ou non les contrôles TBSP.</translation>
+        <translation type="unfinished">Afficher ou non les contrôles TBSP.</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1833,15 +1833,15 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     </message>
     <message>
         <source>PSBT Operations</source>
-        <translation>Opérations TBSP</translation>
+        <translation type="unfinished">Opérations TBSP</translation>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
-        <translation>La TBSP a été copiée dans le presse-papiers.</translation>
+        <translation type="unfinished">La TBSP a été copiée dans le presse-papiers.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
-        <translation>La TBSP a été enregistrée sur le disque.</translation>
+        <translation type="unfinished">La TBSP a été enregistrée sur le disque.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -1870,7 +1870,7 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>%n entrée a été signée, mais d'autres signatures sont encore nécessaires.</numerusform><numerusform>%n entrées ont été signées, mais d'autres signatures sont encore nécessaires.</numerusform><numerusform>%n entrées ont été signées, mais d'autres signatures sont encore nécessaires.</numerusform></translation>
+        <translation><numerusform>%n entrée a été signée, mais d'autres signatures sont encore nécessaires.</numerusform><numerusform>%n entrées ont été signées, mais d'autres signatures sont encore nécessaires.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1890,7 +1890,7 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>La transaction a %n entrée non signée.</numerusform><numerusform>La transaction a %n entrées non signées.</numerusform><numerusform>La transaction a %n entrées non signées.</numerusform></translation>
+        <translation><numerusform>La transaction a %n entrée non signée.</numerusform><numerusform>La transaction a %n entrées non signées.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -2042,27 +2042,27 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n jour</numerusform><numerusform>%n jours</numerusform><numerusform>%n jours</numerusform></translation>
+        <translation><numerusform>%n jour</numerusform><numerusform>%n jours</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>%n heure</numerusform><numerusform>%n heures</numerusform><numerusform>%n heures</numerusform></translation>
+        <translation><numerusform>%n heure</numerusform><numerusform>%n heures</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n minute</numerusform><numerusform>%n minutes</numerusform><numerusform>%n minutes</numerusform></translation>
+        <translation><numerusform>%n minute</numerusform><numerusform>%n minutes</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n seconde</numerusform><numerusform>%n secondes</numerusform><numerusform>%n secondes</numerusform></translation>
+        <translation><numerusform>%n seconde</numerusform><numerusform>%n secondes</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%n semaine</numerusform><numerusform>%n semaines</numerusform><numerusform>%n semaines</numerusform></translation>
+        <translation><numerusform>%n semaine</numerusform><numerusform>%n semaines</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n an</numerusform><numerusform>%n ans</numerusform><numerusform>%n ans</numerusform></translation>
+        <translation><numerusform>%n an</numerusform><numerusform>%n ans</numerusform></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -3031,7 +3031,7 @@ Pour plus de précisions sur cette console, tapez %6.
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Crée une transaction Bells signée partiellement (TBSP) à utiliser, par exemple, avec un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Crée une transaction Bells signée partiellement (TBSP) à utiliser, par exemple, avec un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3052,7 +3052,7 @@ Pour plus de précisions sur cette console, tapez %6.
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>Début de confirmation estimé à %n blocs.</numerusform><numerusform>Début de confirmation estimé à %n blocs.</numerusform><numerusform>Début de confirmation estimé à %n blocs.</numerusform></translation>
+        <translation><numerusform>Début de confirmation estimé à %n blocs.</numerusform><numerusform>Début de confirmation estimé à %n blocs.</numerusform></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -3091,11 +3091,11 @@ Pour plus de précisions sur cette console, tapez %6.
     <message>
         <source>PSBT saved</source>
         <extracomment>Popup message when a PSBT has been saved to a file</extracomment>
-        <translation>La TBSP a été enregistrée</translation>
+        <translation type="unfinished">La TBSP a été enregistrée</translation>
     </message>
     <message>
         <source>PSBT saved to disk</source>
-        <translation>La TBSP a été enregistrée sur le disque</translation>
+        <translation type="unfinished">La TBSP a été enregistrée sur le disque</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -3105,7 +3105,7 @@ Pour plus de précisions sur cette console, tapez %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Vérifiez votre proposition de transaction. Une transaction Bells partiellement signée (TBSP) sera produite, que vous pourrez enregistrer ou copier puis signer avec, par exemple, un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Vérifiez votre proposition de transaction. Une transaction Bells partiellement signée (TBSP) sera produite, que vous pourrez enregistrer ou copier puis signer avec, par exemple, un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3115,7 +3115,7 @@ Pour plus de précisions sur cette console, tapez %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>Révisez votre transaction. Vous pouvez créer et envoyer cette transaction ou créer une transaction Bells partiellement signée (TBSP), que vous pouvez enregistrer ou copier, et ensuite avec laquelle signer, par ex., un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Révisez votre transaction. Vous pouvez créer et envoyer cette transaction ou créer une transaction Bells partiellement signée (TBSP), que vous pouvez enregistrer ou copier, et ensuite avec laquelle signer, par ex., un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3165,7 +3165,7 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     </message>
     <message>
         <source>The PSBT has been copied to the clipboard. You can also save it.</source>
-        <translation>La TBSP a été copiée dans le presse-papiers. Vous pouvez aussi l’enregistrer.</translation>
+        <translation type="unfinished">La TBSP a été copiée dans le presse-papiers. Vous pouvez aussi l’enregistrer.</translation>
     </message>
     <message>
         <source>The address you selected for change is not part of this wallet. Any or all funds in your wallet may be sent to this address. Are you sure?</source>
@@ -3605,7 +3605,7 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>arrivera à maturité dans %n blocs</numerusform><numerusform>arrivera à maturité dans %n blocs</numerusform><numerusform>arrivera à maturité dans %n blocs</numerusform></translation>
+        <translation><numerusform>arrivera à maturité dans %n blocs</numerusform><numerusform>arrivera à maturité dans %n blocs</numerusform></translation>
     </message>
     <message>
         <source>not accepted</source>
@@ -3913,7 +3913,7 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>PSBT file must be smaller than 100 MiB</source>
-        <translation>Le fichier TBSP doit être inférieur à 100 Mio</translation>
+        <translation type="unfinished">Le fichier TBSP doit être inférieur à 100 Mio</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
@@ -3921,11 +3921,11 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>Unable to decode PSBT</source>
-        <translation>Impossible de décoder la TBSP</translation>
+        <translation type="unfinished">Impossible de décoder la TBSP</translation>
     </message>
     <message>
         <source>Unable to decode PSBT from clipboard (invalid base64)</source>
-        <translation>Impossible de décoder la TBSP du presse-papiers (le Base64 est invalide)</translation>
+        <translation type="unfinished">Impossible de décoder la TBSP du presse-papiers (le Base64 est invalide)</translation>
     </message>
 </context>
 <context>
@@ -3965,7 +3965,7 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>Fee-bump PSBT copied to clipboard</source>
-        <translation>La TBSP des augmentations de frais a été copiée dans le presse-papiers.</translation>
+        <translation type="unfinished">La TBSP des augmentations de frais a été copiée dans le presse-papiers.</translation>
     </message>
     <message>
         <source>Increase:</source>
@@ -3981,7 +3981,7 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>PSBT copied</source>
-        <translation>La TBSP a été copiée</translation>
+        <translation type="unfinished">La TBSP a été copiée</translation>
     </message>
     <message>
         <source>Send Coins</source>

@@ -69,6 +69,8 @@ def main():
     for name in ("carried", "carried as draft", "dropped"):
         if total[name]:
             print(f"  translations {name}: {total[name]}")
+    if total["plural forms fitted to Qt"]:
+        print(f"  inherited entries with other plural forms, fitted to Qt: {total['plural forms fitted to Qt']}")
     print(f"  files {'that would change' if args.check else 'changed'}: {len(changed)}")
     for src in without_plural:
         print(f"  no English plural forms in {path.name} for: {src.context}: {src.source!r}")

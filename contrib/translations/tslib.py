@@ -39,7 +39,7 @@ PERCENT_QT = re.compile(r"%(?:(?P<literal>%)|(?P<printf>\d+\$" + _CONVERSION + r
 # A format string: %02d is a conversion with a width, %1$s one with a position.
 PERCENT_PRINTF = re.compile(r"%(?:(?P<literal>%)|(?P<printf>(?:\d+\$)?" + _CONVERSION + r")|L?(?P<qt>\d{1,2}|n))")
 # A percent sign of another script, or one that is split from its argument: Qt does not replace these.
-NOT_A_PLACEHOLDER = re.compile(r"[\u066a\uff05\ufe6a]\s*(?:L?\d|n)|%\s+(?:L?\d|n\b)")
+NOT_A_PLACEHOLDER = re.compile(r"[\u066a\uff05\ufe6a]\s*L?(?P<a>\d{1,2}|n)|%\s+L?(?P<b>\d{1,2}\b|n\b)")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 
@@ -119,14 +119,18 @@ class Project:
     def plural_forms(self, language):
         return len(self.plural_examples(language))
 
-    def accepted_plural_forms(self, language):
-        """Numbers of plural forms that a catalog may hold for a numerus message.
+    def fit_plural(self, language, forms):
+        """The forms of an inherited entry as Qt has them for the language.
 
-        The second one is the larger number that the inherited catalogs of
-        some languages use. lrelease ships the first forms of such a message.
+        The service that the inherited catalogs came from had its own plural
+        rules: for some languages more forms than Qt, in another meaning.
+        languages.json says for these which of them are the forms of Qt
+        ("qt_forms"), in the order of Qt. Other entries come back as they are.
         """
-        count = self.plural_forms(language)
-        return {count, self.languages[language].get("inherited_plural_forms", count)}
+        inherited = self.languages[language].get("inherited_plural_forms")
+        if inherited is None or len(forms) != inherited["count"] or len(forms) == self.plural_forms(language):
+            return forms
+        return [forms[index] for index in inherited["qt_forms"]]
 
     def wrong_script(self, language, text):
         """Whether a text of some length has no letter of a script that the language is written in.
@@ -352,8 +356,10 @@ def check(project, language, src, forms):
     warnings = []
 
     if src.numerus:
-        if len(forms) not in project.accepted_plural_forms(language):
-            errors.append(("plural", f"{len(forms)} plural forms, Qt has {project.plural_forms(language)} for the language"))
+        if len(forms) != project.plural_forms(language):
+            inherited = project.languages[language].get("inherited_plural_forms", {}).get("count")
+            hint = ": an inherited entry, run update-source.py" if len(forms) == inherited else ""
+            errors.append(("plural", f"{len(forms)} plural forms, Qt has {project.plural_forms(language)} for the language{hint}"))
     elif len(forms) != 1:
         errors.append(("plural", "plural forms for a message that has none"))
 
@@ -375,10 +381,15 @@ def check(project, language, src, forms):
         if project.wrong_script(language, form):
             errors.append(("script", f"not written in the script of the language ({', '.join(project.languages[language]['scripts']).lower()})"))
         qt, printf, lone = _percent(form, printf_style)
-        hint = "; a percent sign of another script or a space after % makes it text" if NOT_A_PLACEHOLDER.search(form) else ""
-        if printf_style:
+        # An argument of the source behind a percent sign that Qt does not read: the
+        # reader sees it as it is. Also in a form that may leave the argument out.
+        broken = [match.group(0) for match in NOT_A_PLACEHOLDER.finditer(form)
+                  if (match.group("a") or match.group("b")) in src_qt]
+        if broken:
+            errors.append(("placeholder", f"'{broken[0]}' is text for Qt, not an argument: a percent sign of another script, or a space after %"))
+        elif printf_style:
             if not _same_conversions(printf, src_printf) or qt != src_qt:
-                errors.append(("placeholder", f"format {' '.join(printf) or '(none)'}, the source has {' '.join(src_printf) or '(none)'}{hint}"))
+                errors.append(("placeholder", f"format {' '.join(printf) or '(none)'}, the source has {' '.join(src_printf) or '(none)'}"))
             elif lone:
                 errors.append(("placeholder", "a single % in a text that is a format string: write %%"))
         else:
@@ -390,10 +401,10 @@ def check(project, language, src, forms):
             if got != expected or ("n" in qt and "n" not in src_qt):
                 def show(items):
                     return " ".join("%" + item for item in sorted(items)) or "(none)"
-                errors.append(("placeholder", f"arguments {show(qt)}, the source has {show(src_qt)}{hint}"))
+                errors.append(("placeholder", f"arguments {show(qt)}, the source has {show(src_qt)}"))
             elif needs_n and "n" not in qt:
                 numbers = ", ".join(str(n) for n in examples[index][:4]) if src.numerus else "every number"
-                errors.append(("placeholder", f"plural form {index + 1} is used for {numbers}, … and has no %n{hint}"))
+                errors.append(("placeholder", f"plural form {index + 1} is used for {numbers}, … and has no %n"))
         tags = _tags(form)
         names = {name for _, name in tags}
         if any(tags[tag] > src_tags[tag] for tag in tags):
@@ -468,7 +479,12 @@ def sync(project, language, sources, old):
     used = set()
     for src in sources:
         if src.key in old:
-            entries[src.key] = old[src.key]
+            entry = old[src.key]
+            fitted = project.fit_plural(language, entry.forms) if src.numerus else entry.forms
+            if fitted != entry.forms:
+                entry = Entry(fitted, entry.finished)
+                counts["plural forms fitted to Qt"] += 1
+            entries[src.key] = entry
             continue
         for key, entry in orphans.get(src.context, ()):
             if key[2] != src.comment or key in used:
@@ -477,6 +493,8 @@ def sync(project, language, sources, old):
             if carried is None:
                 continue
             forms, finished = carried
+            if src.numerus:
+                forms = project.fit_plural(language, forms)
             finished = finished and entry.finished
             if finished and language != project.source_language:
                 # A rule changed the text: nobody has read the result. That is
@@ -491,6 +509,13 @@ def sync(project, language, sources, old):
     return entries, counts
 
 
+def reviewer(name):
+    """The name of a reviewer as given on a command line, or "" if it is not a name."""
+    if not isinstance(name, str) or not any(char.isalpha() for char in name):
+        return ""
+    return " ".join(name.split())
+
+
 def merge(project, language, sources, entries, items, reviewed_by=""):
     """Put translations into the entries of a catalog. This is the only way in.
 
@@ -503,7 +528,7 @@ def merge(project, language, sources, entries, items, reviewed_by=""):
     by_id = {src.id: src for src in sources}
     result = dict(entries)
     report = collections.defaultdict(list)
-    reviewed_by = reviewed_by.strip()
+    reviewed_by = reviewer(reviewed_by)
     for ident, source_text, forms in items:
         src = by_id.get(ident)
         if src is None or src.source != source_text:

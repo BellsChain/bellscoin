@@ -2,7 +2,8 @@
   "preserve": [
     "Bells",
     "BEL",
-    "bells:"
+    "bells:",
+    "PSBT"
   ],
   "upstream_names": [
     "bitcoin",

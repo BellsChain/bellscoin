@@ -749,11 +749,11 @@
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n ГБ орын бар</numerusform><numerusform>%n ГБ орын бар</numerusform></translation>
+        <translation><numerusform>%n ГБ орын бар</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(қажетті %n ГБ-тан)</numerusform><numerusform>(қажетті %n ГБ-тан)</numerusform></translation>
+        <translation><numerusform>(қажетті %n ГБ-тан)</numerusform></translation>
     </message>
     <message>
         <source>Bells</source>
@@ -1071,27 +1071,27 @@
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n күн</numerusform><numerusform>%n күн</numerusform></translation>
+        <translation><numerusform>%n күн</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>%n сағат</numerusform><numerusform>%n сағат</numerusform></translation>
+        <translation><numerusform>%n сағат</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n минут</numerusform><numerusform>%n минут</numerusform></translation>
+        <translation><numerusform>%n минут</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n секунд</numerusform><numerusform>%n секунд</numerusform></translation>
+        <translation><numerusform>%n секунд</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%n жеті</numerusform><numerusform>%n жеті</numerusform></translation>
+        <translation><numerusform>%n жеті</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n жыл</numerusform><numerusform>%n жыл</numerusform></translation>
+        <translation><numerusform>%n жыл</numerusform></translation>
     </message>
     <message>
         <source>Amount</source>

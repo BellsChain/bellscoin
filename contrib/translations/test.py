@@ -24,10 +24,16 @@ PROJECT = {
 LANGUAGES = {
     "en": {"name": "English", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["LATIN"]},
     "de": {"name": "German", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["LATIN"]},
-    "ru": {"name": "Russian", "plural_examples": [[1, 21, 31], [2, 3, 4, 22], [0, 5, 6, 11]], "inherited_plural_forms": 4,
+    "ru": {"name": "Russian", "plural_examples": [[1, 21, 31], [2, 3, 4, 22], [0, 5, 6, 11]], "inherited_plural_forms": {"count": 4, "qt_forms": [0, 1, 2]},
            "scripts": ["CYRILLIC"]},
     "ar": {"name": "Arabic", "plural_examples": [[0], [1], [2], [3, 4, 5], [11, 12, 13], [100, 101, 102]], "scripts": ["ARABIC"]},
     "km": {"name": "Khmer", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["KHMER"]},
+    "cs": {"name": "Czech", "plural_examples": [[1], [2, 3, 4], [0, 5, 6, 100]], "inherited_plural_forms": {"count": 4, "qt_forms": [0, 1, 3]},
+           "scripts": ["LATIN"]},
+    "fr": {"name": "French", "plural_examples": [[0, 1], [2, 3, 4, 100]], "inherited_plural_forms": {"count": 3, "qt_forms": [0, 2]},
+           "scripts": ["LATIN"]},
+    "tr": {"name": "Turkish", "plural_examples": [[0, 1, 2, 100]], "inherited_plural_forms": {"count": 2, "qt_forms": [1]},
+           "scripts": ["LATIN"]},
 }
 GLOSSARY = {"preserve": ["Bells", "BEL", "bells:"], "upstream_names": ["bitcoin", "биткоин"], "terms": []}
 
@@ -85,7 +91,10 @@ class Checks(Base):
         self.assertEqual(self.errors(src, "Ein Block", "%n Blöcke"), [])  # a form may leave %n out
         self.assertEqual(self.errors(src, "%n Blöcke"), ["plural"])
         self.assertEqual(self.errors(src, "%n блок", "%n блока", "%n блоков", language="ru"), [])
-        self.assertEqual(self.errors(src, "%n блок", "%n блока", "%n блоков", "%n блока", language="ru"), [])  # inherited
+        # The number of Qt and no other, also not the one of the inherited catalogs.
+        self.assertEqual(self.errors(src, "%n блок", "%n блока", "%n блоков", "%n блока", language="ru"), ["plural"])
+        self.assertEqual(self.errors(src, "%n bloc", "%n blocs", "%n autres blocs", language="fr"), ["plural"])
+        self.assertEqual(self.errors(src, "%n bloc", "%n blocs", language="fr"), [])
         self.assertEqual(self.errors(src, "%n блок", "%n блока", language="ru"), ["plural"])
         self.assertEqual(self.errors(src, "%n Block", ""), ["empty"])
         self.assertEqual(self.errors(source("Gui", "Blocks"), "%n Blöcke"), ["placeholder"])
@@ -102,8 +111,8 @@ class Checks(Base):
         # The first form of Russian is used for 1, 21, 31, ...
         self.assertEqual(self.errors(src, "Один день", "%n дня", "%n дней", language="ru"), ["placeholder"])
         self.assertEqual(self.errors(src, "%n день", "%n дня", "%n дней", language="ru"), [])
-        # A form that lrelease cuts off is not shown and needs no number.
-        self.assertEqual(self.errors(src, "%n день", "%n дня", "%n дней", "дня", language="ru"), [])
+        # %Ln is the number as the locale writes it.
+        self.assertEqual(self.errors(src, "%Ln Tag", "%Ln Tage"), [])
         arabic = ["لا أيام", "يوم واحد", "يومان", "%n أيام", "%n يوماً", "%n يوم"]
         self.assertEqual(self.errors(src, *arabic, language="ar"), [])
         # A percent sign of another script, or a space after it: Qt shows it as it is.
@@ -112,6 +121,26 @@ class Checks(Base):
             self.assertEqual([code for code, _ in found], ["placeholder"])
             self.assertIn("percent sign of another script", found[0][1])
         self.assertEqual(self.errors(source("Gui", "Copy %1"), "نسخ \u066a1 من العناصر", language="ar"), ["placeholder"])
+        # Also in a form that may leave the number out: the reader would see the sign and the letter.
+        self.assertEqual(self.errors(src, "\uff05n Tag", "%n Tage"), ["placeholder"])
+        self.assertEqual(self.errors(src, "% n Tag", "%n Tage"), ["placeholder"])
+        # A percent sign in a text without that argument is a percent sign.
+        self.assertEqual(self.errors(source("Gui", "Done: %1"), "Fertig: %1 von 100 % n. Chr."), [])
+
+    def test_inherited_plural_forms(self):
+        # The forms of the service that the catalogs came from, and which of them Qt has.
+        fit = self.project.fit_plural
+        self.assertEqual(fit("ru", ["one", "few", "many", "other"]), ["one", "few", "many"])
+        self.assertEqual(fit("cs", ["one", "few", "many", "other"]), ["one", "few", "other"])
+        self.assertEqual(fit("fr", ["one", "many", "other"]), ["one", "other"])
+        self.assertEqual(fit("tr", ["one", "other"]), ["other"])
+        self.assertEqual(fit("cs", ["one", "few", "other"]), ["one", "few", "other"])  # as Qt has it: stays
+        self.assertEqual(fit("de", ["one", "other"]), ["one", "other"])
+        src = source("A", "%n block(s)", numerus=True)
+        entries, counts = tslib.sync(self.project, "cs", [src], {src.key: tslib.Entry(["%n blok", "%n bloky", "%n bloku", "%n bloků"], True)})
+        self.assertEqual(entries, {src.key: tslib.Entry(["%n blok", "%n bloky", "%n bloků"], True)})
+        self.assertEqual(counts["plural forms fitted to Qt"], 1)
+        self.assertEqual(tslib.sync(self.project, "cs", [src], entries)[0], entries)
 
     def test_script(self):
         src = source("Gui", "Send coins to the address")
@@ -305,8 +334,10 @@ class Workflow(Base):
         self.assertEqual(report, {"draft": 1, "kept": 1})
         self.assertEqual(result[sensitive.key], tslib.Entry(["Wallet verschlüsseln"], False))
         self.assertEqual(result[asked.key], tslib.Entry(["Wiederholen"], True))
-        # Spaces are not the name of a reviewer.
-        self.assertEqual(merge([(sensitive.id, sensitive.source, ["Wallet verschlüsseln"])], reviewed_by="   ")[1], {"draft": 1})
+        # Spaces are not the name of a reviewer, and neither is a value that is not a text.
+        for no_name in ("   ", True, 1, ["A. Person"], "123", None):
+            self.assertEqual(merge([(sensitive.id, sensitive.source, ["Wallet verschlüsseln"])], reviewed_by=no_name)[1], {"draft": 1})
+        self.assertEqual(tslib.reviewer("  A.  Person "), "A. Person")
 
         result, report = merge([(sensitive.id, sensitive.source, ["Wallet verschlüsseln"]), (asked.id, asked.source, ["Nochmal"])],
                                reviewed_by="A. Person")

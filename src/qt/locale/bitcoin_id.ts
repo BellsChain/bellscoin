@@ -1578,7 +1578,7 @@ Proses migrasi akan mencadangkan dompet sebelum melakukan pemindahan. Fail cadan
     </message>
     <message>
         <source>PSBT Operations</source>
-        <translation>Operasi PBST</translation>
+        <translation type="unfinished">Operasi PBST</translation>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>

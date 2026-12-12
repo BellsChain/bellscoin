@@ -1264,7 +1264,7 @@
     </message>
     <message>
         <source>PSBT Operations</source>
-        <translation>การดำเนินงาน</translation>
+        <translation type="unfinished">การดำเนินงาน</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>

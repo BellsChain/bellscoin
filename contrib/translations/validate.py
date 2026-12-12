@@ -98,6 +98,9 @@ def main():
             if src.numerus:
                 errors.append(f"{project.source_path.name}: no English plural forms for {short(src)}")
             continue
+        if not entry.finished:
+            # lrelease leaves it out: the reader would see the text of the code, "%n block(s)".
+            errors.append(f"{project.source_path.name}: the English entry is marked as unfinished: {short(src)}: run update-source.py")
         for code, text in tslib.check(project, project.source_language, src, entry.forms)[0]:
             by_code[code] += 1
             errors.append(f"{project.source_path.name}: [{code}] {short(src)}: {text}")
