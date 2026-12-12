@@ -180,7 +180,8 @@ class Workflow(Base):
         # Not the same text after the renames, or no rename at all.
         self.assertIsNone(tslib.carry(self.project, "A Bitcoin address", ["x"], "The Bells address"))
         self.assertIsNone(tslib.carry(self.project, "An address", ["x"], "An address"))
-        self.assertIsNone(tslib.carry(self.project, "Bitcoin Core", ["x"], "Bells Core"))
+        upstream = "Bitcoin Core"  # the rules leave the name of the upstream project alone
+        self.assertIsNone(tslib.carry(self.project, upstream, ["x"], "Bells Core"))
 
     def test_sync(self):
         sources = [source("A", "A Bells address"), source("A", "Kept"), source("A", "New"), source("B", "Your bells")]
