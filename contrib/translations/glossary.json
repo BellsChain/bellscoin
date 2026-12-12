@@ -53,25 +53,49 @@
       "term": "post-quantum",
       "policy": "consistent",
       "note": "Cryptography that is expected to stay secure against a quantum computer. Use the established term of the language (as in its texts on post-quantum cryptography), and the same one everywhere.",
-      "translations": {}
+      "translations": {
+        "de": "Post-Quanten-",
+        "ja": "耐量子",
+        "ko": "양자내성",
+        "ru": "постквантовый",
+        "zh_CN": "后量子"
+      }
     },
     {
       "term": "post-quantum address",
       "policy": "consistent",
       "note": "An address whose coins are spent with a post-quantum signature only.",
-      "translations": {}
+      "translations": {
+        "de": "Post-Quanten-Adresse",
+        "ja": "耐量子アドレス",
+        "ko": "양자내성 주소",
+        "ru": "постквантовый адрес",
+        "zh_CN": "后量子地址"
+      }
     },
     {
       "term": "hybrid address",
       "policy": "consistent",
       "note": "An address whose coins are spent with an ECDSA signature and a post-quantum signature together. 'Hybrid' refers to the two signatures, not to a mix of networks or currencies.",
-      "translations": {}
+      "translations": {
+        "de": "Hybrid-Adresse",
+        "ja": "ハイブリッドアドレス",
+        "ko": "하이브리드 주소",
+        "ru": "гибридный адрес",
+        "zh_CN": "混合地址"
+      }
     },
     {
       "term": "signature scheme",
       "policy": "consistent",
       "note": "The algorithm that makes and checks a signature, with its parameter set (for instance Falcon-512, ML-DSA-65). Not 'signature schema' in the sense of a data layout.",
-      "translations": {}
+      "translations": {
+        "de": "Signaturverfahren",
+        "ja": "署名方式",
+        "ko": "서명 방식",
+        "ru": "схема подписи",
+        "zh_CN": "签名方案"
+      }
     },
     {
       "term": "Falcon-512, Falcon-1024, ML-DSA-44, ML-DSA-65, ML-DSA-87, ECDSA",
@@ -87,19 +111,37 @@
       "term": "descriptor",
       "policy": "consistent",
       "note": "Output descriptor: a text that says which scripts a wallet has. Use the term that wallet software in the language uses; if there is none, keep the English word.",
-      "translations": {}
+      "translations": {
+        "de": "Deskriptor",
+        "ja": "ディスクリプター",
+        "ko": "디스크립터",
+        "ru": "дескриптор",
+        "zh_CN": "描述符"
+      }
     },
     {
       "term": "passphrase",
       "policy": "consistent",
       "note": "The secret that encrypts the wallet. Keep it distinct from 'password' if the language can, and use one word for it everywhere: the warnings about losing it refer to each other.",
-      "translations": {}
+      "translations": {
+        "de": "Passphrase",
+        "ja": "パスフレーズ",
+        "ko": "암호",
+        "ru": "парольная фраза",
+        "zh_CN": "密码"
+      }
     },
     {
       "term": "seed",
       "policy": "consistent",
       "note": "The secret from which a wallet derives all its keys, the post-quantum ones included.",
-      "translations": {}
+      "translations": {
+        "de": "Seed",
+        "ja": "シード",
+        "ko": "시드",
+        "ru": "сид",
+        "zh_CN": "种子"
+      }
     }
   ]
 }
