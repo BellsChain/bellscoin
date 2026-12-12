@@ -98,12 +98,12 @@
     <message>
         <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation type="unfinished">비트코인을 받는 계좌 주소입니다. 신규 주소를 만들려면 수신 탭의 '새 수신 주소를 생성하기' 버튼을 사용하십시오.
-서명은 '레거시' 타입의 주소만 가능합니다.</translation>
+        <translation>결제를 받기 위한 Bells 주소입니다. 새 주소를 만들려면 받기 탭의 '새로운 수신 주소 생성' 버튼을 사용하십시오.
+서명은 '레거시' 유형의 주소로만 가능합니다.</translation>
     </message>
     <message>
         <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished">비트코인을 보내는 계좌 주소입니다. 코인을 보내기 전에 금액과 받는 주소를 항상 확인하십시오.</translation>
+        <translation>결제를 보내기 위한 Bells 주소입니다. 코인을 보내기 전에 금액과 받는 주소를 항상 확인하십시오.</translation>
     </message>
 </context>
 <context>
@@ -177,7 +177,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation type="unfinished">지갑을 암호화 해도 컴퓨터에 바이러스가 있을시 안전하지 않다는 것을 참고하세요.</translation>
+        <translation type="unfinished">지갑을 암호화해도 컴퓨터를 감염시킨 멀웨어가 코인을 훔쳐 가는 것을 완전히 막을 수는 없다는 점을 기억하십시오.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -204,6 +204,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>지갑 암호화 완료</translation>
     </message>
     <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">새 키 없이 지갑이 암호화됨</translation>
+    </message>
+    <message>
         <source>Wallet encryption failed</source>
         <translation>지갑 암호화 실패</translation>
     </message>
@@ -224,8 +228,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>지갑 잠금해제 실패</translation>
     </message>
     <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">지갑 잠금 해제됨</translation>
+    </message>
+    <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation type="unfinished">경고: 만약 암호화 된 지갑의 비밀번호를 잃어버릴 경우, &lt;b&gt;모든 비트코인들을 잃어버릴 수 있습니다&lt;/b&gt;!</translation>
+        <translation type="unfinished">경고: 지갑을 암호화한 뒤 암호를 잃어버리면 &lt;b&gt;모든 코인을 잃게 됩니다&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -287,7 +295,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform>비트코인 네트워크에 활성 연결이 %n개 있습니다.</numerusform></translation>
+        <translation><numerusform>Bells 네트워크에 활성 연결이 %n개 있습니다.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -384,6 +392,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </translation>
     </message>
     <message>
+        <source>All Files</source>
+        <translation>모든 파일</translation>
+    </message>
+    <message>
         <source>Amount: %1
 </source>
         <translation>금액: %1
@@ -439,6 +451,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>새로운 지갑 생성하기</translation>
     </message>
     <message>
+        <source>Ctrl+M</source>
+        <translation>Ctrl+M</translation>
+    </message>
+    <message>
         <source>Ctrl+Q</source>
         <translation>Crtl + Q</translation>
     </message>
@@ -473,6 +489,22 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Error: %1</source>
         <translation>오류: %1</translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation>내보내기 오류</translation>
+    </message>
+    <message>
+        <source>Export Successful</source>
+        <translation>내보내기 성공</translation>
+    </message>
+    <message>
+        <source>Export a watch-only version of the current wallet that can be restored onto another node.</source>
+        <translation type="unfinished">다른 노드에서 복원할 수 있는, 현재 지갑의 조회 전용 버전을 내보냅니다.</translation>
+    </message>
+    <message>
+        <source>Export watch-only wallet</source>
+        <translation>조회 전용 지갑 내보내기</translation>
     </message>
     <message>
         <source>HD key generation is &lt;b&gt;disabled&lt;/b&gt;</source>
@@ -514,11 +546,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
-        <translation type="unfinished">부분적으로 서명된 비트코인 트랜잭션 불러오기</translation>
+        <translation>부분적으로 서명된 Bells 트랜잭션 불러오기</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction from clipboard</source>
-        <translation type="unfinished">클립보드로부터 부분적으로 서명된 비트코인 트랜잭션 불러오기</translation>
+        <translation>클립보드에서 부분적으로 서명된 Bells 트랜잭션 불러오기</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -568,7 +600,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Open a bells: URI</source>
-        <translation type="unfinished">bells 열기: URI</translation>
+        <translation>bells: URI 열기</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -608,7 +640,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Request payments (generates QR codes and bells: URIs)</source>
-        <translation type="unfinished">지불 요청하기 (QR 코드와 bitcoin을 생성합니다: URIs)</translation>
+        <translation>지불 요청하기 (QR 코드와 bells: URI를 생성합니다)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -643,8 +675,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>보기(&amp;H)</translation>
     </message>
     <message>
+        <source>Save Watch-only Wallet Export</source>
+        <translation>조회 전용 지갑 내보내기 저장</translation>
+    </message>
+    <message>
         <source>Send coins to a Bells address</source>
-        <translation type="unfinished">코인을 비트코인 주소로 전송합니다.</translation>
+        <translation>Bells 주소로 코인을 전송합니다</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -669,7 +705,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Show the %1 help message to get a list with possible Bells command-line options</source>
-        <translation type="unfinished">사용할 수 있는 비트코인 명령줄 옵션 목록을 가져오기 위해 %1 도움말 메시지를 표시합니다.</translation>
+        <translation>사용할 수 있는 Bells 명령줄 옵션 목록을 볼 수 있도록 %1 도움말 메시지를 표시합니다</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -685,7 +721,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
-        <translation type="unfinished">지갑 주소가 본인 소유인지 증명하기 위해 메시지를 서명합니다.</translation>
+        <translation>Bells 주소가 본인 소유임을 증명하기 위해 해당 주소로 메시지에 서명합니다</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -698,6 +734,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Tabs toolbar</source>
         <translation>툴바 색인표</translation>
+    </message>
+    <message>
+        <source>The wallet has been exported to </source>
+        <translation>지갑을 다음 위치로 내보냈습니다: </translation>
     </message>
     <message>
         <source>Transactions after this will not yet be visible.</source>
@@ -715,7 +755,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Verify messages to ensure they were signed with specified Bells addresses</source>
-        <translation type="unfinished">해당 비트코인 주소로 서명되었는지 확인하기 위해 메시지를 검증합니다.</translation>
+        <translation>메시지가 지정된 Bells 주소로 서명되었는지 확인하기 위해 메시지를 검증합니다</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -933,6 +973,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>고급 옵션</translation>
     </message>
     <message>
+        <source>Compiled without external signing support (required for external signing)</source>
+        <extracomment>"External signing" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">외부 서명 지원 없이 컴파일됨 (외부 서명에 필요)</translation>
+    </message>
+    <message>
         <source>Create</source>
         <translation>생성</translation>
     </message>
@@ -1037,7 +1082,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation type="unfinished">입력한 "%1" 주소는 올바른 비트코인 주소가 아닙니다.</translation>
+        <translation type="unfinished">입력한 "%1" 주소는 올바른 Bells 주소가 아닙니다.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1086,11 +1131,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <name>Intro</name>
     <message>
         <source> GB</source>
-        <translation>GB</translation>
+        <translation> GB</translation>
     </message>
     <message>
         <source>%1 will download and store a copy of the Bells block chain.</source>
-        <translation type="unfinished">%1은 비트코인 블록체인의 사본을 다운로드하여 저장합니다.</translation>
+        <translation>%1가 Bells 블록체인의 사본을 다운로드하여 저장합니다.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1123,7 +1168,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Bells</source>
-        <translation type="unfinished">비트코인</translation>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1202,6 +1247,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>지갑 파일 &lt;i&gt;%1&lt;/i&gt;을 &lt;i&gt;%2&lt;/i&gt;로 복원하고 마이그레이션하시겠습니까?</translation>
     </message>
     <message>
+        <source>If the node is pruned and the wallet was created before the pruned height, the migration process may fail trying to load the migrated wallet.</source>
+        <translation type="unfinished">노드에 블록 축소가 적용되어 있고 지갑이 축소된 높이 이전에 생성된 경우, 마이그레이션 과정에서 마이그레이션된 지갑을 불러오려다 실패할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Load wallet after migration</source>
+        <translation type="unfinished">마이그레이션 후 지갑 불러오기</translation>
+    </message>
+    <message>
         <source>Migrate Wallet</source>
         <translation>지갑 이동</translation>
     </message>
@@ -1270,6 +1323,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>'%1'지갑은 성공적으로 마이그레이션이 되었습니다. </translation>
     </message>
     <message>
+        <source>The wallet was not loaded after migration. You can open it from the "File &gt; Open wallet" menu.</source>
+        <translation type="unfinished">마이그레이션 후 지갑을 불러오지 않았습니다. "파일 &gt; 지갑 열기" 메뉴에서 열 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
         <translation>Watch-only 스크립트가 새 지갑 '%1'으로 마이그레이션 되었습니다:</translation>
     </message>
@@ -1282,7 +1339,11 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation type="unfinished">아직 표시되지 않은 거래의 영향을 받는 비트코인을 사용하려고 하는 것은 네트워크에서 허가되지 않습니다.</translation>
+        <translation>아직 표시되지 않은 거래의 영향을 받는 코인을 사용하려는 시도는 네트워크에서 받아들여지지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -1314,7 +1375,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
-        <translation type="unfinished">최근 거래는 아직 보이지 않을 수 있습니다. 따라서 당신의 지갑의 잔액이 틀릴 수도 있습니다. 이 정보는 당신의 지갑이 비트코인 네트워크와 완전한 동기화를 완료하면, 아래의 설명과 같이 정확해집니다.</translation>
+        <translation>최근 거래는 아직 보이지 않을 수 있으며, 따라서 지갑의 잔액이 정확하지 않을 수 있습니다. 이 정보는 아래 설명과 같이 지갑이 Bells 네트워크와 동기화를 마치면 정확해집니다.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1337,12 +1398,16 @@ The migration process will create a backup of the wallet before migrating. This 
     <name>OpenURIDialog</name>
     <message>
         <source>Open bells URI</source>
-        <translation type="unfinished">비트코인 URI 열기</translation>
+        <translation>bells URI 열기</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>클립보드로 부터 주소 붙여넣기</translation>
+    </message>
+    <message>
+        <source>URI:</source>
+        <translation>URI:</translation>
     </message>
 </context>
 <context>
@@ -1447,7 +1512,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
-        <translation type="unfinished">비트코인 클라이언트 포트를 라우터에서 자동으로 열기. 이 기능은 라우터가 PCP(Port Control Protocol) 또는 NAT-PMP(NAT Port Mapping Protocol) 를 지원하고 해당 기능이 활성화되어 있을 때만 작동합니다. 외부 포트는 임의(random)로 지정될 수 있습니다.</translation>
+        <translation>라우터에서 Bells 클라이언트 포트를 자동으로 엽니다. 이 기능은 라우터가 PCP 또는 NAT-PMP를 지원하고 해당 기능이 활성화되어 있을 때만 작동합니다. 외부 포트는 임의로 지정될 수 있습니다.</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
@@ -1472,6 +1537,11 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>클라이언트가 종료됩니다, 계속 진행하시겠습니까?</translation>
     </message>
     <message>
+        <source>Compiled without external signing support (required for external signing)</source>
+        <extracomment>"External signing" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">외부 서명 지원 없이 컴파일됨 (외부 서명에 필요)</translation>
+    </message>
+    <message>
         <source>Configuration options</source>
         <extracomment>Window title text of pop-up box that allows opening up of configuration file.</extracomment>
         <translation>설정 옵션</translation>
@@ -1483,7 +1553,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Connect to the Bells network through a SOCKS5 proxy.</source>
-        <translation type="unfinished">SOCKS5 프록시를 통해 비트코인 네트워크에 연결합니다.</translation>
+        <translation>SOCKS5 프록시를 통해 Bells 네트워크에 연결합니다.</translation>
     </message>
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
@@ -1492,6 +1562,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Continue</source>
         <translation>계속하기</translation>
+    </message>
+    <message>
+        <source>Could not unlock wallet.</source>
+        <translation>지갑을 잠금해제 할 수 없습니다.</translation>
     </message>
     <message>
         <source>Current settings will be backed up at "%1".</source>
@@ -1511,6 +1585,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Enable coin &amp;control features</source>
         <translation>코인 상세 제어기능을 활성화합니다 (&amp;C)</translation>
+    </message>
+    <message>
+        <source>Enabling pruning significantly reduces the disk space required to store transactions. All blocks are still fully validated. Wallets should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets that fall behind pruned data may require a reindex. Reverting this setting requires re-downloading the entire blockchain.</source>
+        <translation type="unfinished">블록 축소를 활성화하면 거래를 저장하는 데 필요한 디스크 공간이 크게 줄어듭니다. 모든 블록은 여전히 완전히 검증됩니다. 블록 축소가 활성화된 동안에는 오래된 블록 데이터가 삭제되기 전에 지갑이 동기화된 상태를 유지하도록, 지갑을 시작 시 불러와 활성 상태로 유지해야 합니다. 축소된 데이터보다 뒤처진 지갑은 재색인(reindex)이 필요할 수 있습니다. 이 설정을 되돌리려면 전체 블록체인을 다시 다운로드해야 합니다.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1533,8 +1611,20 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>%1가 호환되는 스크립트가 있는 전체 경로 (예시 - C:\Downloads\hwi.exe or /Users/you/Downloads/hwi.py). 주의: 멀웨어가 당신의 코인들을 훔쳐갈 수도 있습니다!</translation>
     </message>
     <message>
+        <source>GB</source>
+        <translation>GB</translation>
+    </message>
+    <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
         <translation>프록시 아이피 주소 (예: IPv4:127.0.0.1 / IPv6: ::1)</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1553,6 +1643,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>Tooltip text for Options window setting that sets the size of the database cache. Explains the corresponding effects of increasing/decreasing this value.</extracomment>
         <translation> 
 최대 데이터베이스 캐시 크기. 충분한 RAM이 있는지 확인하세요. 캐시 크기를 크게 설정하면 초기 동기화 속도가 빨라질 수 있지만 대부분의 사용 사례에서는 동기화가 끝난 뒤에는 효과가 크지 않습니다. 캐시 크기를 줄이면 메모리 사용량이 감소합니다. 사용되지 않은 멤풀 메모리는 이 캐시와 공유됩니다.</translation>
+    </message>
+    <message>
+        <source>MiB</source>
+        <translation>MiB</translation>
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
@@ -1581,6 +1675,14 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
         <translation>프록시의 포트번호 (예: 9050)</translation>
+    </message>
+    <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">양자내성 주소(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">양자내성 하이브리드 주소(&amp;H)</translation>
     </message>
     <message>
         <source>Proxy &amp;IP:</source>
@@ -1616,6 +1718,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>제공된 기본 SOCKS5 프록시가 이 네트워크 유형을 통해 피어에 도달하는 경우 표시됩니다.</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">서명 방식</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">양자내성 주소의 서명 방식 (현재 지갑)</translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation>데이터베이스 캐시 크기(&amp;D)</translation>
     </message>
@@ -1634,12 +1744,24 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>GUI 설정을 우선하는 고급 사용자 옵션을 지정하는 데 사용되는 설정파일 입니다. 추가로 모든 명령 줄 옵션도 이 설정 파일보다 우선시 됩니다.</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">현재 지갑이 지금부터 수신용 및 거스름돈용으로 발급하는 하이브리드 주소의 양자내성 서명 방식입니다. 이전에 발급된 주소는 계속 유효합니다. 서명 방식의 키는 그 방식을 처음 선택할 때 생성되며, 시간이 걸릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">현재 지갑이 지금부터 수신용 및 거스름돈용으로 발급하는 양자내성 주소의 서명 방식입니다. 이전에 발급된 주소는 계속 유효합니다. 서명 방식의 키는 그 방식을 처음 선택할 때 생성되며, 시간이 걸릴 수 있습니다.</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>지정한 프록시 주소가 잘못되었습니다.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
         <translation>사용자 인터페이스 언어를 여기서 설정할 수 있습니다. 이 설정은 %1을 다시 시작할 때 적용됩니다.</translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>지갑이 키를 생성하는 중입니다. 완료된 후 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1653,6 +1775,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>This change would require a client restart.</source>
         <translation>이 변경 사항 적용은 프로그램 재시작을 요구합니다.</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1736,7 +1862,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
-        <translation type="unfinished">표시된 정보가 오래된 것 같습니다. 당신의 지갑은 비트코인 네트워크에 연결된 뒤 자동으로 동기화 하지만, 아직 과정이 끝나지 않았습니다.</translation>
+        <translation>표시된 정보가 최신이 아닐 수 있습니다. 지갑은 연결이 이루어진 후 Bells 네트워크와 자동으로 동기화되지만, 이 과정이 아직 완료되지 않았습니다.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1907,7 +2033,7 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
-        <translation type="unfinished">비트코인을 시작할 수 없습니다: 지급을 위한 클릭 핸들러</translation>
+        <translation>bells: 클릭 결제(click-to-pay) 핸들러를 시작할 수 없습니다</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1919,7 +2045,7 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation type="unfinished">URI의 파싱에 문제가 발생했습니다. 잘못된 비트코인 주소나 URI 파라미터 구성에 오류가 존재할 수 있습니다.</translation>
+        <translation type="unfinished">URI를 분석할 수 없습니다! 잘못된 Bells 주소 또는 형식이 잘못된 URI 매개변수가 원인일 수 있습니다.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2020,8 +2146,16 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
         <translation>%1 시간</translation>
     </message>
     <message>
+        <source>%1 kB</source>
+        <translation>%1 킬로바이트</translation>
+    </message>
+    <message>
         <source>%1 m</source>
         <translation>%1 분</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <translation>%1 밀리초</translation>
     </message>
     <message>
         <source>%1 s</source>
@@ -2071,6 +2205,16 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
         <translation>블록 릴레이</translation>
     </message>
     <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
+    </message>
+    <message>
+        <source>Ctrl+W</source>
+        <translation>Ctrl+W</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>사용자정의</translation>
     </message>
@@ -2089,7 +2233,7 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     </message>
     <message>
         <source>Enter a Bells address (e.g. %1)</source>
-        <translation type="unfinished">비트코인 주소를 입력하세요 (예: %1)</translation>
+        <translation>Bells 주소를 입력하십시오 (예: %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2104,6 +2248,24 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
         <source>Full Relay</source>
         <extracomment>Peer connection type that relays all network information.</extracomment>
         <translation>전체 릴레이</translation>
+    </message>
+    <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -2122,6 +2284,12 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     <message>
         <source>None</source>
         <translation>없음</translation>
+    </message>
+    <message>
+        <source>Onion</source>
+        <comment>network name</comment>
+        <extracomment>Name of Tor network in peer info</extracomment>
+        <translation>Onion</translation>
     </message>
     <message>
         <source>Outbound</source>
@@ -2274,6 +2442,10 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
         <translation>블록 체인</translation>
     </message>
     <message>
+        <source>Blocksdir</source>
+        <translation>블록 폴더</translation>
+    </message>
+    <message>
         <source>Clear console</source>
         <translation>콘솔 초기화</translation>
     </message>
@@ -2284,6 +2456,46 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     <message>
         <source>Connection Time</source>
         <translation>접속 시간</translation>
+    </message>
+    <message>
+        <source>Ctrl++</source>
+        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl++</translation>
+    </message>
+    <message>
+        <source>Ctrl+-</source>
+        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+-</translation>
+    </message>
+    <message>
+        <source>Ctrl+=</source>
+        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl+=</translation>
+    </message>
+    <message>
+        <source>Ctrl+I</source>
+        <translation>Ctrl+I</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Ctrl+P</source>
+        <translation>Ctrl+P</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation>Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+X</source>
+        <translation>Ctrl+X</translation>
+    </message>
+    <message>
+        <source>Ctrl+_</source>
+        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+_</translation>
     </message>
     <message>
         <source>Current block height</source>
@@ -2304,6 +2516,10 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     <message>
         <source>Decrease font size</source>
         <translation>글자 크기 축소</translation>
+    </message>
+    <message>
+        <source>Direction/Type</source>
+        <translation>방향/유형</translation>
     </message>
     <message>
         <source>Elapsed time since a novel block passing initial validity checks was received from this peer.</source>
@@ -2401,6 +2617,10 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
         <translation>최소 핑</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>없음</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>이름</translation>
     </message>
@@ -2414,7 +2634,7 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     </message>
     <message>
         <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
-        <translation type="unfinished">당신의 비트코인 노드가 현재 다른 노드들과 통신하기 위해 사용 중인 네트워크 주소입니다.</translation>
+        <translation>Bells 노드가 현재 다른 노드들과 통신하기 위해 사용 중인 네트워크 주소입니다.</translation>
     </message>
     <message>
         <source>Never</source>
@@ -2702,11 +2922,27 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
-        <translation type="unfinished">지불 요청에 첨부되는 선택가능한 메시지 입니다. 이 메세지는 요청이 열릴 때 표시될 것 입니다. 메모: 이 메시지는 비트코인 네트워크로 전송되지 않습니다.</translation>
+        <translation>지불 요청에 첨부할 선택 사항 메시지이며, 요청을 열 때 표시됩니다. 참고: 이 메시지는 결제와 함께 Bells 네트워크로 전송되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Base58 (Legacy)</source>
+        <translation>Base58 (레거시)</translation>
+    </message>
+    <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (SegWit)</translation>
     </message>
     <message>
         <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
         <translation>Bech32m(BIP-350)은 Bech32의 업그레이드며, 지갑 지원은 아직 제한적입니다.</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2749,8 +2985,24 @@ For more information on using this console, type %6.
         <translation>구형 지갑과 호환되는 주소를 생성합니다.</translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">코인을 사용할 때 양자내성 서명을 쓰는 주소를 생성합니다.</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">코인을 사용할 때 ECDSA 서명과 양자내성 서명을 함께 쓰는 주소를 생성합니다.</translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
         <translation>높은 수수료와 낮은 오타 방지 보호 기능 때문에 권장되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">양자내성</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">양자내성 하이브리드</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2773,8 +3025,20 @@ For more information on using this console, type %6.
         <translation>선택된 요청을 표시하기 (더블 클릭으로도 항목을 표시할 수 있습니다)</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">새 양자내성 주소의 서명 방식입니다. 지갑이 사용하는 방식과 다른 방식은 자체 키를 따로 갖게 되며, 이 키를 생성하는 데 시간이 걸릴 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>지급을 요청하기 위해 아래 형식을 사용하세요. 입력값은 &lt;b&gt;선택 사항&lt;/b&gt; 입니다.</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>지갑 기본값</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>지갑 기본값 (%1)</translation>
     </message>
 </context>
 <context>
@@ -2822,6 +3086,10 @@ For more information on using this console, type %6.
     <message>
         <source>Request payment to …</source>
         <translation>에게 지불을 요청</translation>
+    </message>
+    <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">서명 방식:</translation>
     </message>
     <message>
         <source>Verify this address on e.g. a hardware wallet screen</source>
@@ -2902,12 +3170,22 @@ For more information on using this console, type %6.
         <translation>지갑 '%2'에서 %1</translation>
     </message>
     <message>
+        <source>%1 kvB</source>
+        <comment>PSBT transaction creation</comment>
+        <extracomment>When reviewing a newly created PSBT (via Send flow), the transaction fee is shown, with "virtual size" of the transaction displayed for context</extracomment>
+        <translation>%1 kvB</translation>
+    </message>
+    <message>
         <source>%1 to %2</source>
         <translation>%1을 %2로</translation>
     </message>
     <message>
         <source>%1 to '%2'</source>
         <translation>%1을 '%2'로</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
     </message>
     <message>
         <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
@@ -3015,7 +3293,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation type="unfinished">오프라인 %1 지갑 또는 PSBT가 호환되는 하드웨어 지갑과의 사용을 위한 '부분적으로 서명 된 비트 코인 트랜잭션(PSBT)'를 생성합니다.</translation>
+        <translation>예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑과 함께 사용할 수 있는 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성합니다.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3083,8 +3361,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>PSBT saved to disk</source>
-        <translation type="unfinished">부분 서명된 비트코인 트랜잭션(PSBT)이 디스크에 저장되었습니다.
- </translation>
+        <translation>PSBT가 디스크에 저장됨</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -3094,7 +3371,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation type="unfinished">거래 제안을 검토해 주십시오. 이것은 당신이 저장하거나 복사한 뒤 e.g. 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있는 PSBT (부분적으로 서명된 비트코인 트랜잭션)를 생성할 것입니다.</translation>
+        <translation>거래 제안을 검토해 주십시오. 이 작업은 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성하며, 이를 저장하거나 복사한 뒤 예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있습니다.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3104,7 +3381,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation type="unfinished">당신의 트랜잭션을 검토하세요. 당신은 트랜잭션을 생성하고 보낼 수 있습니다. 혹은 부분적으로 서명된 비트코인 트랜잭션 (PSBT, Partially Signed Bells Transaction)을 생성하고, 저장하거나 복사하여 오프라인 %1지갑으로 서명할수도 있습니다. PSBT가 적용되는 하드월렛으로 서명할 수도 있습니다. </translation>
+        <translation>거래를 검토해 주십시오. 이 거래를 생성하여 보내거나, 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성할 수 있습니다. PSBT는 저장하거나 복사한 뒤 예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있습니다.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3208,7 +3485,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation type="unfinished">경고: 잘못된 비트코인 주소입니다</translation>
+        <translation type="unfinished">경고: 잘못된 Bells 주소입니다</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3216,7 +3493,11 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
-        <translation type="unfinished">거래량이 블록에 남은 공간보다 적은 경우, 채굴자나 중계 노드들이 최소 수수료를 허용할 수 있습니다. 최소 수수료만 지불하는건 괜찮지만, 네트워크가 처리할 수 있는 용량을 넘는 비트코인 거래가 있을 경우에는 이 거래가 승인이 안될 수 있다는 점을 유의하세요.</translation>
+        <translation>거래량이 블록의 공간보다 적을 때에는 채굴자와 중계 노드가 최소 수수료를 강제할 수 있습니다. 이 최소 수수료만 지불해도 괜찮지만, Bells 거래 수요가 네트워크가 처리할 수 있는 양보다 많아지면 거래가 영영 승인되지 않을 수 있다는 점에 유의하십시오.</translation>
+    </message>
+    <message>
+        <source>You can increase the fee later.</source>
+        <translation>나중에 수수료를 올릴 수 있습니다.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -3239,11 +3520,19 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
-        <translation type="unfinished">bells: URI에 추가된 메시지는 참고를 위해 거래내역과 함께 저장될 것입니다. Note: 이 메시지는 비트코인 네트워크로 전송되지 않습니다.</translation>
+        <translation>bells: URI에 첨부된 메시지로, 참고용으로 거래와 함께 저장됩니다. 참고: 이 메시지는 Bells 네트워크로 전송되지 않습니다.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
         <translation>금액(&amp;M):</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3275,7 +3564,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address to send the payment to</source>
-        <translation type="unfinished">이 비트코인 주소로 송금됩니다</translation>
+        <translation>결제를 보낼 Bells 주소</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
@@ -3283,7 +3572,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation type="unfinished">수수료가 송금되는 금액에서 공제됩니다. 수령자는 금액 필드에서 입력한 금액보다 적은 금액을 전송받게 됩니다. 받는 사람이 여러 명인 경우 수수료는 균등하게 나누어집니다.</translation>
+        <translation type="unfinished">수수료가 보내는 금액에서 차감됩니다. 수령인은 금액 필드에 입력한 것보다 적은 코인을 받게 됩니다. 수령인을 여러 명 선택한 경우 수수료는 균등하게 나누어집니다.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -3321,6 +3610,14 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>&amp;Verify Message</source>
         <translation>메시지 검증(&amp;V)</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3396,7 +3693,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation type="unfinished">당신이 이 비트코인 주소를 소유한다는 증명을 위해 메시지를 서명합니다</translation>
+        <translation>이 Bells 주소를 소유하고 있음을 증명하기 위해 메시지에 서명합니다</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3408,11 +3705,11 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation type="unfinished">메세지의 서명에 사용된 비트코인 주소</translation>
+        <translation>메시지의 서명에 사용된 Bells 주소</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation type="unfinished">메세지를 서명할 비트코인 주소</translation>
+        <translation>메시지에 서명할 Bells 주소</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -3444,7 +3741,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation type="unfinished">입력된 비트코인 주소로 메시지가 서명되었는지 검증합니다</translation>
+        <translation>메시지가 지정된 Bells 주소로 서명되었는지 확인하기 위해 메시지를 검증합니다</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -3452,7 +3749,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation type="unfinished">레거시(P2PKH) 주소를 사용하여 메시지 혹은 동의서에 서명하면 해당 주소로 비트코인을 받을 수 있다는 사실을 증명할 수 있습니다. 다만, 모호하거나 무작위적인 내용에는 피싱 공격자가 사용자의 신원을 넘겨받도록 속이려 할 수 있기 때문에 서명을 하는것에 주의하세요. 반드시 당신이 동의하는 완전한 문구에만 서명하세요.</translation>
+        <translation>레거시(P2PKH) 주소로 메시지/계약서에 서명하여 해당 주소로 보내진 코인을 받을 수 있음을 증명할 수 있습니다. 피싱 공격이 당신을 속여 신원을 넘겨주는 서명을 하게 만들 수 있으므로, 모호하거나 임의적인 내용에는 서명하지 않도록 주의하십시오. 본인이 동의하는, 내용이 완전히 구체적인 진술에만 서명하십시오.</translation>
     </message>
 </context>
 <context>
@@ -3464,6 +3761,13 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>press q to shutdown</source>
         <translation>q를 눌러 종료하세요</translation>
+    </message>
+</context>
+<context>
+    <name>TrafficGraphWidget</name>
+    <message>
+        <source>kB/s</source>
+        <translation>kB/s</translation>
     </message>
 </context>
 <context>
@@ -3526,7 +3830,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Generated coins must mature %1 blocks before they can be spent. When you generated this block, it was broadcast to the network to be added to the block chain. If it fails to get into the chain, its state will change to "not accepted" and it won't be spendable. This may occasionally happen if another node generates a block within a few seconds of yours.</source>
-        <translation type="unfinished">신규 채굴된 코인이 사용되기 위해서는 %1 개의 블록이 경과되어야 합니다. 블록을 생성할 때 블록체인에 추가되도록 네트워크에 전파되는 과정을 거치는데, 블록체인에 포함되지 못하고 실패한다면 해당 블록의 상태는 '미승인'으로 표현되고 비트코인 또한 사용될 수 없습니다. 이 현상은 다른 노드가 비슷한 시간대에 동시에 블록을 생성할 때 종종 발생할 수 있습니다.</translation>
+        <translation>생성된 코인은 %1개의 블록이 지나 성숙해야 사용할 수 있습니다. 이 블록을 생성했을 때, 블록은 블록체인에 추가되도록 네트워크에 전파되었습니다. 블록이 체인에 포함되지 못하면 상태가 "승인되지 않음"으로 바뀌고 코인을 사용할 수 없게 됩니다. 다른 노드가 당신의 블록과 몇 초 이내의 차이로 블록을 생성하면 가끔 이런 일이 발생할 수 있습니다.</translation>
     </message>
     <message>
         <source>Inputs</source>
@@ -3940,7 +4244,7 @@ Go to File &gt; Open Wallet to load a wallet.
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
-        <translation type="unfinished">부분적으로 서명된 비트코인 트랜잭션 (* .psbt)</translation>
+        <translation>부분 서명 트랜잭션 (*.psbt)</translation>
     </message>
     <message>
         <source>Unable to decode PSBT</source>
@@ -4011,6 +4315,10 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>코인 보내기</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">서명 방식</translation>
+    </message>
+    <message>
         <source>Signer error</source>
         <translation>서명기 오류</translation>
     </message>
@@ -4063,6 +4371,12 @@ Go to File &gt; Open Wallet to load a wallet.
     <name>bitcoin-core</name>
     <message>
         <source>
+Consider modifying %s (%s) or %s (%s).</source>
+        <translation>
+%s (%s) 또는 %s (%s)의 수정을 고려하십시오.</translation>
+    </message>
+    <message>
+        <source>
 Unable to cleanup failed migration</source>
         <translation>
 실패한 마이그레이션을 정리하지 못했습니다.</translation>
@@ -4094,8 +4408,24 @@ Unable to restore backup of wallet.</source>
         <translation>-maxmempool은 최소한 %d MB 이어야 합니다</translation>
     </message>
     <message>
+        <source>-walletrbf is deprecated and will be fully removed in the next release.</source>
+        <translation>-walletrbf는 더 이상 사용이 권장되지 않으며 다음 릴리스에서 완전히 제거됩니다.</translation>
+    </message>
+    <message>
         <source>A %zu MiB dbcache may be too large for a system memory of only %zu MiB.</source>
         <translation>%zu MiB의 DB 캐시(dbcache)는 시스템 메모리가 %zu MiB에 불과한 환경에서는 너무 클 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>A fatal internal error occurred, see %s for details: %s</source>
+        <translation>치명적인 내부 오류가 발생했습니다. 자세한 내용은 %s 참조: %s</translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">서명 방식은 양자내성 주소 유형에 대해서만 선택할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>디렉터리 또는 파일 권한을 조정한 후 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>Assumeutxo data not found for the given blockhash '%s'.</source>
@@ -4126,6 +4456,10 @@ Unable to restore backup of wallet.</source>
         <translation>%s 주소를 확인할 수 없습니다: '%s'</translation>
     </message>
     <message>
+        <source>Cannot set -forcednsseed to true when setting -dnsseed to false.</source>
+        <translation>-dnsseed를 false로 설정한 경우 -forcednsseed를 true로 설정할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Cannot set -peerblockfilters without -blockfilterindex.</source>
         <translation>-blockfilterindex는 -peerblockfilters 없이 사용할 수 없습니다.</translation>
     </message>
@@ -4136,6 +4470,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Config setting for %s only applied on %s network when in [%s] section.</source>
         <translation>%s의 설정은 %s 네트워크에만 적용되는 데, 이는 [%s] 항목에 있을 경우 뿐 입니다.</translation>
+    </message>
+    <message>
+        <source>Copyright (C) %i-%i</source>
+        <translation>저작권 (C) %i-%i</translation>
     </message>
     <message>
         <source>Corrupt block found indicating potential hardware failure.</source>
@@ -4284,8 +4622,16 @@ Unable to restore backup of wallet.</source>
         <translation>오류: 생성된 scriptPubKey에서 목적 주소(destination)를 추출할 수 없습니다.</translation>
     </message>
     <message>
+        <source>Error: Could not add tx %s to watchonly wallet</source>
+        <translation>오류: 트랜잭션 %s을(를) 조회 전용 지갑에 추가할 수 없습니다</translation>
+    </message>
+    <message>
         <source>Error: Could not add watchonly tx %s to watchonly wallet</source>
         <translation>오류: 보기 전용 트랜잭션%s을 보기 전용 지갑에 추가할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Error: Could not create file '%s'</source>
+        <translation>오류: '%s' 파일을 생성할 수 없습니다</translation>
     </message>
     <message>
         <source>Error: Could not delete watchonly transactions. </source>
@@ -4317,11 +4663,27 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
-        <translation type="unfinished">오류 : 덤프파일 버젼이 지원되지 않습니다. 이 비트코인 지갑 버젼은 오직 버젼1의 덤프파일을 지원합니다. %s버젼의 덤프파일을 얻었습니다.</translation>
+        <translation>오류: 덤프파일 버전이 지원되지 않습니다. 이 버전의 bells-wallet은 버전 1 덤프파일만 지원합니다. 받은 덤프파일의 버전: %s</translation>
     </message>
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
         <translation>오류: 마이그레이션을 하는 동안 중복된 디스크립터가 생성이 되었습니다. 당신의 지갑에 손상이 되었을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Error: Export destination '%s' already exists</source>
+        <translation>오류: 내보내기 대상 '%s'이(가) 이미 존재합니다</translation>
+    </message>
+    <message>
+        <source>Error: Export destination cannot be empty</source>
+        <translation>오류: 내보내기 대상은 비워 둘 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>오류: 새 지갑 '%s' 생성에 실패했습니다</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new watchonly wallet. %s</source>
+        <translation>오류: 새 조회 전용 지갑 생성에 실패했습니다. %s</translation>
     </message>
     <message>
         <source>Error: Got key that was not hex: %s</source>
@@ -4352,6 +4714,38 @@ Unable to restore backup of wallet.</source>
         <translation>오류: 모든 트랜잭션 기록이 마이그레이션되지 않았습니다.</translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">오류: quantum_bells 배포가 블록체인에서 활성화되기 전에는 양자내성 주소가 발급되지 않습니다. 그때까지는 해당 주소로 보낸 코인을 누구나 사용할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">오류: 지갑 파일에 보관된 양자내성 키가 지갑 시드의 키가 아닙니다. 지갑 파일이 손상되었을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">오류: 주소를 지갑 파일에 기록하지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">오류: quantum_bells 배포가 블록체인에서 활성화되기 전에는 지갑이 양자내성 주소로 지불하지 않습니다. 그때까지는 해당 주소로 보낸 코인을 누구나 사용할 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">오류: 지갑 파일에 쓰지 못했습니다. 아무것도 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">오류: 입력한 지갑 암호가 올바르지 않습니다. 암호에 널 문자(즉, 0 바이트)가 포함되어 있습니다. 이 소프트웨어의 25.0 이전 버전에서 암호를 설정했다면, 첫 번째 널 문자 앞까지의 문자만으로(널 문자는 제외) 다시 시도하십시오. 이 방법이 성공하면, 앞으로 이 문제가 생기지 않도록 새 암호를 설정하십시오.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">오류: 입력한 지갑 암호가 올바르지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">오류: 지갑 암호가 제공되지 않았습니다</translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation>오류: 이 지갑은 이미 SQLite를 사용하고 있음</translation>
     </message>
@@ -4368,8 +4762,32 @@ Unable to restore backup of wallet.</source>
         <translation>오류: 데이터베이스에서의 모든 레코드 읽기를 시작할 수 없습니다.</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>오류: 지갑 '%s'의 새 데이터베이스를 생성할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>오류: 지갑 '%s'의 새 데이터베이스를 생성할 수 없습니다. 임시 경로 '%s'이(가) 이미 존재합니다.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>오류: 지갑 디렉터리 %s을(를) 생성할 수 없습니다: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">오류: 새 암호로 암호화 키를 암호화할 수 없습니다</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>오류: 지갑의 백업을 만들 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">오류: 새 지갑 db를 %s에서 %s(으)로 이동할 수 없습니다: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">오류: 지갑 db를 이동할 수 없습니다. 대상 위치에서 예기치 않은 파일 %s이(가) 발견되었습니다. 해당 파일을 다른 곳으로 옮긴 후 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
@@ -4400,20 +4818,48 @@ Unable to restore backup of wallet.</source>
         <translation>오류: 새로운 지갑에 기록하지 못했습니다.</translation>
     </message>
     <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>오류: 지갑 '%s'의 새 데이터베이스에 레코드를 쓸 수 없습니다</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>오류: solvable 지갑의 최신 블록 위치 (best block locator) 기록을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write the exported wallet</source>
+        <translation>오류: 내보낸 지갑을 쓸 수 없습니다</translation>
     </message>
     <message>
         <source>Error: Unable to write watchonly wallet best block locator record</source>
         <translation>오류: watch-only 지갑의 최신 블록 위치(best block locator) 기록을 저장할 수 없습니다.</translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">오류: 지갑 db 파일을 수정할 수 없습니다. 경로: %s, 오류: %s.</translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation>오류: 지갑이 존재하지 않습니다</translation>
     </message>
     <message>
+        <source>Error: Wallet has no descriptors to export</source>
+        <translation>오류: 지갑에 내보낼 디스크립터가 없습니다</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">오류: 새 암호화 키를 지갑 데이터베이스에 쓰지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Error: cannot commit db transaction for watchonly wallet export</source>
+        <translation>오류: 조회 전용 지갑 내보내기를 위한 db 트랜잭션을 커밋할 수 없습니다</translation>
+    </message>
+    <message>
         <source>Error: cannot remove legacy wallet records</source>
         <translation>오류: 기존 지갑 기록을 삭제할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Error: database transaction cannot be executed for new watchonly wallet %s</source>
+        <translation>오류: 새 조회 전용 지갑 %s에 대해 데이터베이스 트랜잭션을 실행할 수 없습니다</translation>
     </message>
     <message>
         <source>Error: database transaction cannot be executed for wallet %s</source>
@@ -4434,6 +4880,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Failed to close file when writing block.</source>
         <translation>블록을 기록하는 중 파일을 닫는 데 실패했습니다.</translation>
+    </message>
+    <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>새 지갑 '%s' 생성에 실패했습니다. 오류: %s</translation>
     </message>
     <message>
         <source>Failed to disconnect block.</source>
@@ -4486,6 +4936,10 @@ Unable to restore backup of wallet.</source>
         <translation>수수료 추정에 실패했습니다. 폴백 수수료(Fallbackfee)가 비활성화되어 있습니다. 몇 블록 기다리거나 %s을 활성화하세요.</translation>
     </message>
     <message>
+        <source>Fee rate (%s) is lower than the minimum fee rate setting (%s).</source>
+        <translation>수수료율(%s)이 최소 수수료율 설정(%s)보다 낮습니다.</translation>
+    </message>
+    <message>
         <source>File %s already exists. If you are sure this is what you want, move it out of the way first.</source>
         <translation>%s 파일이 이미 존재합니다. 무엇을 하고자 하는지 확실하시다면, 파일을 먼저 다른 곳으로 옮기십시오.</translation>
     </message>
@@ -4496,6 +4950,14 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
         <translation>Undo 파일을 디스크에 기록하는 데 실패했습니다. 이는 I/O 오류로 인한 것일 가능성이 높습니다.</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">양자내성 키 생성 중…</translation>
+    </message>
+    <message>
+        <source>Ignoring duplicate -wallet %s.</source>
+        <translation>중복된 -wallet %s 항목을 무시합니다.</translation>
     </message>
     <message>
         <source>Incompatible options: -dnsseed=1 was explicitly specified, but -onlynet forbids connections to IPv4/IPv6</source>
@@ -4634,6 +5096,10 @@ Unable to restore backup of wallet.</source>
         <translation>사용 가능한 파일 디스크립터가 충분하지 않습니다. %d개가 사용가능하고 필요한 개수는%d입니다.</translation>
     </message>
     <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>사용 가능한 파일 디스크립터가 충분하지 않습니다. -rpcmaxconnections를 줄이거나 기본값(%d)을 사용해 보십시오</translation>
+    </message>
+    <message>
         <source>Not found pre-selected input %s</source>
         <translation>사전 선택된 입력 %s을 찾을 수 없습니다.</translation>
     </message>
@@ -4667,8 +5133,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Outbound connections restricted to Tor (-onlynet=onion) but the proxy for reaching the Tor network is not provided: none of -proxy, -onion or -listenonion is given</source>
-        <translation> Tor 전용(-onlynet=onion) 네트워크 모드로 아웃바운드 연결이 제한되어 있지만,
-Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았습니다. -proxy, -onion, 또는 -listenonion 중 어느 옵션도 지정되지 않았습니다.</translation>
+        <translation>아웃바운드 연결이 Tor로 제한되어 있지만(-onlynet=onion) Tor 네트워크에 연결하기 위한 프록시가 제공되지 않았습니다: -proxy, -onion, -listenonion 중 어느 것도 지정되지 않았습니다</translation>
     </message>
     <message>
         <source>Outbound connections restricted to i2p (-onlynet=i2p) but -i2psam is not provided</source>
@@ -4677,6 +5142,22 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
     <message>
         <source>Please contribute if you find %s useful. Visit %s for further information about the software.</source>
         <translation>%s가 유용하다고 생각한다면 프로젝트에 공헌해주세요. 이 소프트웨어에 대한 보다 자세한 정보는 %s를 방문해 주십시오.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">양자내성 키를 지갑 "%s"에 추가하지 못했습니다 (%s). 지갑은 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">양자내성 키가 지갑 "%s"에 추가되었습니다. 지갑을 새로 백업하십시오. 이전 백업에는 이 키들이 들어 있지 않습니다. 버전 3에서는 이 지갑을 더 이상 열 수 없습니다. 변경 전 상태의 지갑 파일 사본은 "%s"에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">지갑 "%s"에는, "%s"에 지갑 파일의 사본을 만들 수 없었기 때문에 양자내성 키가 추가되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>자신의 트랜잭션을 비공개 전파하도록 요청되었고(-privatebroadcast) -proxyrandomize가 비활성화되어 있습니다. 비공개 전파 연결에 사용되는 Tor 회선이 Tor를 통한 다른 연결과 연관 지어질 수 있습니다. 이 위험을 줄이려면 -proxyrandomize=1로 설정하십시오.</translation>
     </message>
     <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
@@ -4719,12 +5200,16 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
         <translation>시스템 한계로 인하여 -maxconnections를 %d 에서 %d로 줄였습니다.</translation>
     </message>
     <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>-maxconnections를 %d에서 %d(으)로 줄입니다.</translation>
+    </message>
+    <message>
         <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
         <translation>‘%s’ → ‘%s’ 로 이름을 변경하는 데 실패했습니다. 백그라운드 체인스테이트(chainstate) LevelDB 디렉터리를 정리 할 수 없습니다.</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. You should resolve this by manually moving or deleting the invalid snapshot directory %s, otherwise you will encounter the same error again on the next startup.</source>
-        <translation type="unfinished">디렉터리 이름 변경 '%s' -&gt; '%s' 에 실패했습니다. 잘못된 스냅샷 디렉터리 %s를 직접 이동하거나 삭제하여 문제를 해결해야 합니다. 그렇지 않으면 비트코인 코어를 시작할 때 동일한 오류가 다시 발생할 것입니다.</translation>
+        <translation>'%s' -&gt; '%s' 이름 변경에 실패했습니다. 잘못된 스냅샷 디렉터리 %s을(를) 직접 이동하거나 삭제하여 문제를 해결해야 합니다. 그렇지 않으면 다음 시작 시 동일한 오류가 다시 발생합니다.</translation>
     </message>
     <message>
         <source>Replaying blocks…</source>
@@ -4741,6 +5226,10 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
     <message>
         <source>SQLiteDatabase: Failed to prepare statement to verify database: %s</source>
         <translation>에스큐엘라이트 데이터베이스 : 데이터베이스를 확인하는 실행문 준비에 실패하였습니다 : %s.</translation>
+    </message>
+    <message>
+        <source>SQLiteDatabase: Failed to read database verification error: %s</source>
+        <translation>SQLiteDatabase: 데이터베이스 검증 오류를 읽지 못했습니다: %s</translation>
     </message>
     <message>
         <source>SQLiteDatabase: Unexpected application id. Expected %u, got %u</source>
@@ -4823,6 +5312,14 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
         <translation>%s 경로는 exFAT 파일 시스템을 사용하고 있이며 이 파일 시스템은 macOS에서 간헐적으로 데이터 손상 문제가 발생하는 것으로 알려져 있습니다. 데이터 손실을 방지하려면 이 디렉터리를 다른 파일 시스템으로 옮기세요.</translation>
     </message>
     <message>
+        <source>The -testactivationheight option may not be used on mainnet.</source>
+        <translation>-testactivationheight 옵션은 메인넷에서 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The -vbparams option may not be used on mainnet.</source>
+        <translation>-vbparams 옵션은 메인넷에서 사용할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>The block database contains a block which appears to be from the future. This may be due to your computer's date and time being set incorrectly. Only rebuild the block database if you are sure that your computer's date and time are correct</source>
         <translation>블록 데이터베이스에 미래의 블록이 포함되어 있습니다. 이것은 사용자의 컴퓨터의 날짜와 시간이 올바르게 설정되어 있지 않을때 나타날 수 있습니다. 블록 데이터 베이스의 재구성은 사용자의 컴퓨터의 날짜와 시간이 올바르다고 확신할 때에만 하십시오.</translation>
     </message>
@@ -4839,12 +5336,20 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
         <translation>미리 선택된 코인 총액이 트랜잭션의 목표 금액을 충족하지 못합니다. 다른 입력을 자동으로 선택하도록 허용하거나 더 많은 코인을 수동으로 포함해 주세요.</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">알 수 없는 서명 방식입니다</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>소스코드는 %s 에서 확인하실 수 있습니다.</translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
         <translation>특정 구성파일 %s은 존재하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>%s에 있는 임시 데이터베이스를 제거하지 못했습니다.</translation>
     </message>
     <message>
         <source>The total exceeds your balance when the %s transaction fee is included.</source>
@@ -4857,6 +5362,10 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
     <message>
         <source>The transaction amount is too small to send after the fee has been deducted</source>
         <translation>거래액이 수수료를 지불하기엔 너무 작습니다</translation>
+    </message>
+    <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">이 트랜잭션은 양자내성 코인을 사용하는데, 지갑에 그 남은 금액을 받을 양자내성 거스름돈 주소가 없습니다. createwalletdescriptor로 하나 생성하거나, 이 트랜잭션의 거스름돈 주소 또는 거스름돈 유형을 선택하십시오</translation>
     </message>
     <message>
         <source>The transactions removal process can only be executed within a db txn</source>
@@ -4919,6 +5428,10 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
         <translation>트랜잭션에 거스름돈 주소가 필요하지만 이를 생성할 수 없습니다.</translation>
     </message>
     <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>트랜잭션 출력 금액이 유효해야 합니다</translation>
+    </message>
+    <message>
         <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
         <translation>트랜잭션에는 0이 아닌 값의 하나 이상의 목적지 주소, 0이 아닌 수수료율, 또는 사전에 선택된 입력이 필요합니다.</translation>
     </message>
@@ -4944,7 +5457,7 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
     </message>
     <message>
         <source>Unable to find UTXO for external input</source>
-        <translation> 외부 입력에 대한 UTXO를 찾을 수 없습니다</translation>
+        <translation>외부 입력에 대한 UTXO를 찾을 수 없습니다</translation>
     </message>
     <message>
         <source>Unable to open %s for writing</source>
@@ -4963,6 +5476,14 @@ Tor 네트워크에 연결하기 위한 프록시 설정이 제공되지 않았�
         <translation>HTTP 서버를 시작할 수 없습니다. 자세한 사항은 디버그 로그를 확인 하세요.</translation>
     </message>
     <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>덤프파일 %s 전체를 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Unable to write descriptor cache</source>
+        <translation>디스크립터 캐시를 쓸 수 없습니다</translation>
+    </message>
+    <message>
         <source>Unconfirmed UTXOs are available, but spending them creates a chain of transactions that will be rejected by the mempool</source>
         <translation>미확인 UTXOs의 사용이 가능하지만 , 그러한 UTXOs를 사용하여 소비하면 트랜잭션 체인이 형성되고 메모풀에 의해 거부될 것입니다.</translation>
     </message>
@@ -4979,6 +5500,10 @@ The wallet might have been tampered with or created with malicious intent.
     <message>
         <source>Unknown -blockfilterindex value %s.</source>
         <translation>알 수 없는 -blockfileterindex 값 %s.</translation>
+    </message>
+    <message>
+        <source>Unknown address type '%s'</source>
+        <translation>알 수 없는 주소 유형 '%s'</translation>
     </message>
     <message>
         <source>Unknown change type '%s'</source>
