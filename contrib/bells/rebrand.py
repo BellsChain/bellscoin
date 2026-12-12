@@ -157,6 +157,8 @@ EXACT = [
     ("src/common/args.cpp", '"Library/Application Support/Bitcoin"', '"Library/Application Support/Bells"', 1),
     ("src/common/signmessage.cpp", '"Bitcoin Signed Message:\\n"', '"Bells Signed Message:\\n"', 1),
     ("test/functional/test_framework/util.py", '"bitcoin": "BITCOIN_BIN",', '"bells": "BITCOIN_BIN",', 1),
+    ("test/functional/test_framework/util.py", 'datadir = temp_dir / "Bitcoin"', 'datadir = temp_dir / "Bells"', 1),
+    ("test/functional/test_framework/util.py", 'datadir = temp_dir / "Library/Application Support/Bitcoin"', 'datadir = temp_dir / "Library/Application Support/Bells"', 1),
     # --- Port of the examples in the help of addnode, addconnection, disconnectnode and addpeeraddress
     ("src/rpc/mempool.cpp", "Ensure you're running Bitcoin Core with", "Ensure you're running Bells Core with", 2),
     ("test/functional/p2p_private_broadcast.py", "Ensure you're running Bitcoin Core with", "Ensure you're running Bells Core with", 2),
