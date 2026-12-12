@@ -177,7 +177,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation type="unfinished">ウォレットを暗号化しても、コンピュータに感染したマルウェアなどによる Bells の盗難を完全に防ぐことはできないことにご注意ください。</translation>
+        <translation type="unfinished">ウォレットを暗号化しても、コンピュータに感染したマルウェアによる Bells の盗難を完全に防ぐことはできないことにご注意ください。</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -204,6 +204,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>ウォレットの暗号化の完了</translation>
     </message>
     <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">新しい鍵なしでウォレットを暗号化しました</translation>
+    </message>
+    <message>
         <source>Wallet encryption failed</source>
         <translation>ウォレットの暗号化に失敗</translation>
     </message>
@@ -224,8 +228,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>ウォレットのアンロックに失敗</translation>
     </message>
     <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">ウォレットをアンロックしました</translation>
+    </message>
+    <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation type="unfinished">警告: ウォレットの暗号化後にパスフレーズを忘れてしまった場合、&lt;b&gt;あなたの Bells はすべて失われます&lt;/b&gt;！</translation>
+        <translation type="unfinished">警告: ウォレットを暗号化した後でパスフレーズを紛失した場合、&lt;b&gt;あなたの Bells はすべて失われます&lt;/b&gt;！</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -384,6 +392,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </translation>
     </message>
     <message>
+        <source>All Files</source>
+        <translation>すべてのファイル</translation>
+    </message>
+    <message>
         <source>Amount: %1
 </source>
         <translation>金額: %1
@@ -437,6 +449,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Create a new wallet</source>
         <translation>新しいウォレットを作成</translation>
+    </message>
+    <message>
+        <source>Ctrl+M</source>
+        <translation>Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Ctrl+Q</source>
+        <translation>Ctrl+Q</translation>
     </message>
     <message>
         <source>Date: %1
@@ -526,11 +546,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
-        <translation type="unfinished">部分的に署名されたビットコインのトランザクションを読み込み</translation>
+        <translation>部分的に署名された Bells トランザクションを読み込み</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction from clipboard</source>
-        <translation type="unfinished">部分的に署名されたビットコインのトランザクションをクリップボードから読み込み</translation>
+        <translation>部分的に署名された Bells トランザクションをクリップボードから読み込み</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -1062,7 +1082,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation type="unfinished">入力されたアドレス "%1" は無効な Bells アドレスです。</translation>
+        <translation type="unfinished">入力されたアドレス "%1" は有効な Bells アドレスではありません。</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1110,6 +1130,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>Intro</name>
     <message>
+        <source> GB</source>
+        <translation> GB</translation>
+    </message>
+    <message>
         <source>%1 will download and store a copy of the Bells block chain.</source>
         <translation>%1 は Bells ブロックチェーンのコピーをダウンロードし保存します。</translation>
     </message>
@@ -1141,6 +1165,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>At least %1 GB of data will be stored in this directory, and it will grow over time.</source>
         <translation>最低でも%1 GBのデータをこのディレクトリに保存する必要があります。またこのデータは時間とともに増加していきます。</translation>
+    </message>
+    <message>
+        <source>Bells</source>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1316,6 +1344,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>まだ表示されていない取引が関係する Bells の使用を試みた場合、ネットワークから認証を受けられません。</translation>
     </message>
     <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
+    </message>
+    <message>
         <source>Estimated time left until synced</source>
         <translation>同期完了までの推定時間</translation>
     </message>
@@ -1375,6 +1407,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>クリップボードからアドレスを貼り付け</translation>
     </message>
+    <message>
+        <source>URI:</source>
+        <translation>URI:</translation>
+    </message>
 </context>
 <context>
     <name>OpenWalletActivity</name>
@@ -1426,6 +1462,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>&amp;Network</source>
         <translation>ネットワーク(&amp;N)</translation>
+    </message>
+    <message>
+        <source>&amp;OK</source>
+        <translation>OK(&amp;O)</translation>
     </message>
     <message>
         <source>&amp;Port:</source>
@@ -1518,11 +1558,15 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation type="unfinished">Tor onion service用の別のSOCKS5プロキシを介してBitcoinネットワークに接続します。</translation>
+        <translation>Tor onion service用の別のSOCKS5プロキシを介して Bells ネットワークに接続します。</translation>
     </message>
     <message>
         <source>Continue</source>
         <translation>続ける</translation>
+    </message>
+    <message>
+        <source>Could not unlock wallet.</source>
+        <translation>ウォレットをアンロックできませんでした。</translation>
     </message>
     <message>
         <source>Current settings will be backed up at "%1".</source>
@@ -1568,8 +1612,20 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>%1 対応スクリプトのフルパス（例：C:\Downloads\hwi.exe や /Users/you/Downloads/hwi.py）。マルウェアにコインを盗まれないようご注意ください。</translation>
     </message>
     <message>
+        <source>GB</source>
+        <translation>GB</translation>
+    </message>
+    <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
         <translation>プロキシのIPアドレス (例 IPv4: 127.0.0.1 / IPv6: ::1)</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1587,6 +1643,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Maximum database cache size. Make sure you have enough RAM. A larger cache can contribute to faster sync, after which the benefit is less pronounced for most use cases. Lowering the cache size will reduce memory usage. Unused mempool memory is shared for this cache.</source>
         <extracomment>Tooltip text for Options window setting that sets the size of the database cache. Explains the corresponding effects of increasing/decreasing this value.</extracomment>
         <translation>データベースのキャッシュの最大値です。 十分なRAMがあることを確認してください。キャッシュを大きくすると同期が速くなりますが、その後はほとんどのユースケースでメリットが目立たなくなります。 キャッシュサイズを小さくすると、メモリ使用量が減少します。 未使用のメモリプールメモリは、このキャッシュと共有されます。</translation>
+    </message>
+    <message>
+        <source>MiB</source>
+        <translation>MiB</translation>
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
@@ -1615,6 +1675,14 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
         <translation>プロキシのポート番号（例: 9050）</translation>
+    </message>
+    <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">耐量子アドレス(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">耐量子ハイブリッドアドレス(&amp;H)</translation>
     </message>
     <message>
         <source>Proxy &amp;IP:</source>
@@ -1650,6 +1718,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>指定されたデフォルト SOCKS5 プロキシが、このネットワークタイプ経由でピアに接続しているかどうか。</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">署名方式</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">耐量子アドレスの署名方式（現在のウォレット）</translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation>データベースキャッシュのサイズ(&amp;D)</translation>
     </message>
@@ -1668,12 +1744,24 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>設定ファイルは、GUIでの設定を上書きする高度なユーザーオプションを指定するためのものです。また、コマンドラインオプションはこの設定ファイルの内容も上書きします</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">現在のウォレットが今後、受取用およびお釣り用に発行するハイブリッドアドレスの耐量子署名方式です。これまでに発行されたアドレスは引き続き有効です。署名方式の鍵は、その方式が初めて選択されたときに作成され、これには時間がかかることがあります。</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">現在のウォレットが今後、受取用およびお釣り用に発行する耐量子アドレスの署名方式です。これまでに発行されたアドレスは引き続き有効です。署名方式の鍵は、その方式が初めて選択されたときに作成され、これには時間がかかることがあります。</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>プロキシアドレスが無効です。</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
         <translation>ユーザーインターフェイスの言語を設定できます。設定を反映するには %1 の再起動が必要です。</translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>ウォレットが鍵を作成中です。完了してからもう一度お試しください。</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1687,6 +1775,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>This change would require a client restart.</source>
         <translation>この変更はクライアントの再起動が必要です。</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1941,7 +2033,7 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
-        <translation type="unfinished">Bells を起動できません: click-to-pay handler</translation>
+        <translation>bells: click-to-pay ハンドラーを起動できません</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1953,7 +2045,7 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation type="unfinished">URIを解析できませんでした！ Bells アドレスが無効であるか、URIパラメーターが不正な形式である可能性があります。</translation>
+        <translation type="unfinished">URIを解析できません！ 無効な Bells アドレスまたは不正な形式のURIパラメーターが原因である可能性があります。</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1998,6 +2090,11 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
         <translation>ピア</translation>
     </message>
     <message>
+        <source>Ping</source>
+        <extracomment>Title of Peers Table column which indicates the current latency of the connection with the peer.</extracomment>
+        <translation>Ping</translation>
+    </message>
+    <message>
         <source>Received</source>
         <extracomment>Title of Peers Table column which indicates the total amount of network information we have received from the peer.</extracomment>
         <translation>受信</translation>
@@ -2020,6 +2117,18 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
 </context>
 <context>
     <name>QObject</name>
+    <message>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
     <message>
         <source>%1 and %2</source>
         <translation>%1 %2</translation>
@@ -2096,6 +2205,16 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
         <translation>ブロックリレー</translation>
     </message>
     <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
+    </message>
+    <message>
+        <source>Ctrl+W</source>
+        <translation>Ctrl+W</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>カスタム…</translation>
     </message>
@@ -2131,6 +2250,24 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
         <translation>フルリレー</translation>
     </message>
     <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
+    </message>
+    <message>
         <source>Inbound</source>
         <extracomment>An inbound connection from a peer. An inbound connection is a connection initiated by a peer.</extracomment>
         <translation>内向き</translation>
@@ -2141,8 +2278,18 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
         <translation>マニュアル</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>なし</translation>
+    </message>
+    <message>
+        <source>Onion</source>
+        <comment>network name</comment>
+        <extracomment>Name of Tor network in peer info</extracomment>
+        <translation>Onion</translation>
     </message>
     <message>
         <source>Outbound</source>
@@ -2311,6 +2458,46 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
         <translation>接続時間</translation>
     </message>
     <message>
+        <source>Ctrl++</source>
+        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl++</translation>
+    </message>
+    <message>
+        <source>Ctrl+-</source>
+        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+-</translation>
+    </message>
+    <message>
+        <source>Ctrl+=</source>
+        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl+=</translation>
+    </message>
+    <message>
+        <source>Ctrl+I</source>
+        <translation>Ctrl+I</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Ctrl+P</source>
+        <translation>Ctrl+P</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation>Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+X</source>
+        <translation>Ctrl+X</translation>
+    </message>
+    <message>
+        <source>Ctrl+_</source>
+        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+_</translation>
+    </message>
+    <message>
         <source>Current block height</source>
         <translation>現在のブロック高</translation>
     </message>
@@ -2430,6 +2617,10 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
         <translation>最小 Ping</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>名前</translation>
     </message>
@@ -2443,7 +2634,7 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
     </message>
     <message>
         <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
-        <translation type="unfinished">Bitcoinノードが現在他のノード通信するために使用しているネットワークアドレス</translation>
+        <translation>あなたの Bells ノードが現在、他のノードとの通信に使用しているネットワークアドレスです。</translation>
     </message>
     <message>
         <source>Never</source>
@@ -2734,8 +2925,24 @@ For more information on using this console, type %6.
         <translation>支払いリクエストに添付するメッセージ（任意）。支払リクエスト開始時に表示されます。注意: メッセージは Bells ネットワーク上へ送信されません。</translation>
     </message>
     <message>
+        <source>Base58 (Legacy)</source>
+        <translation>Base58 (レガシー)</translation>
+    </message>
+    <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (SegWit)</translation>
+    </message>
+    <message>
         <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
         <translation>Bech32m (BIP-350) はBech32のアップグレード版です。サポートしているウォレットはまだ限定的です。</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2778,8 +2985,24 @@ For more information on using this console, type %6.
         <translation>古いウォレットでも使用可能なアドレスを生成します。</translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">コインの使用に耐量子署名を用いるアドレスを生成します。</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">コインの使用に ECDSA 署名と耐量子署名の両方を合わせて用いるアドレスを生成します。</translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
         <translation>料金が高く、タイプミスに対する保護が弱いため、お勧めできません。</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">耐量子</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">耐量子ハイブリッド</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2802,8 +3025,20 @@ For more information on using this console, type %6.
         <translation>選択されたリクエストを表示（項目をダブルクリックすることでも表示できます）</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">新しい耐量子アドレスの署名方式です。ウォレットが使用している方式以外の方式には専用の鍵が作成され、その作成には時間がかかることがあります。</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>このフォームで支払いをリクエストしましょう。全ての入力欄は&lt;b&gt;任意入力&lt;/b&gt;です。</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>ウォレットのデフォルト</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>ウォレットのデフォルト (%1)</translation>
     </message>
 </context>
 <context>
@@ -2851,6 +3086,10 @@ For more information on using this console, type %6.
     <message>
         <source>Request payment to …</source>
         <translation>支払いリクエスト先…</translation>
+    </message>
+    <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">署名方式:</translation>
     </message>
     <message>
         <source>Verify this address on e.g. a hardware wallet screen</source>
@@ -2928,7 +3167,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>%1 from wallet '%2'</source>
-        <translation> ウォレット '%2' の%1</translation>
+        <translation>ウォレット '%2' から %1</translation>
     </message>
     <message>
         <source>%1 kvB</source>
@@ -2943,6 +3182,10 @@ For more information on using this console, type %6.
     <message>
         <source>%1 to '%2'</source>
         <translation>%1 から '%2'</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
     </message>
     <message>
         <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
@@ -3050,7 +3293,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation type="unfinished">オフライン%1ウォレットまたはPSBTに対応したハードウェアウォレットと合わせて使用するためのPSBT(部分的に署名されたトランザクション)を作成します。</translation>
+        <translation>オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで使用するための、部分的に署名された Bells トランザクション（PSBT）を作成します。</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3128,7 +3371,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation type="unfinished">トランザクション提案を確認してください。これにより、部分的に署名されたビットコイン・トランザクション（PSBT）が作成されます。これを保存するかコピーして例えばオフラインの %1 ウォレットやPSBTを扱えるハードウェアウォレットで残りの署名が出来ます。</translation>
+        <translation>トランザクションの提案を確認してください。これにより、部分的に署名された Bells トランザクション（PSBT）が作成されます。これを保存またはコピーして、オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで署名できます。</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3138,7 +3381,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation type="unfinished">取引を確認してください。 この取引を作成して送信するか、部分的に署名されたBitcoin取引（Partially Signed Bells Transaction: PSBT）を作成できます。これを保存またはコピーして、オフラインの %1 ウォレットやPSBT互換のハードウェアウォレットなどで署名できます。</translation>
+        <translation>トランザクションを確認してください。このトランザクションを作成して送信するか、部分的に署名された Bells トランザクション（PSBT）を作成することができます。PSBT は保存またはコピーして、オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで署名できます。</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3250,7 +3493,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
-        <translation type="unfinished">ブロック内の空きよりトランザクション流量が少ない場合、マイナーや中継ノードは最低限の手数料でも処理することがあります。この最低限の手数料だけを支払っても問題ありませんが、一度トランザクションの需要がネットワークの処理能力を超えてしまった場合には、トランザクションが永久に承認されなくなってしまう可能性があることにご注意ください。</translation>
+        <translation>ブロック内の空きよりトランザクション流量が少ない場合、マイナーや中継ノードが最低手数料を課すことがあります。この最低手数料だけを支払っても問題ありませんが、Bells トランザクションの需要がネットワークの処理能力を超えると、トランザクションが永久に承認されなくなる可能性があることにご注意ください。</translation>
     </message>
     <message>
         <source>You can increase the fee later.</source>
@@ -3282,6 +3525,14 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>A&amp;mount:</source>
         <translation>金額(&amp;A):</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3321,7 +3572,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation type="unfinished">手数料は送金する金額から差し引かれます。送金先には金額欄で指定した額よりも少ない Bells が送られます。送金先が複数ある場合は、手数料は均等に分けられます。</translation>
+        <translation type="unfinished">手数料は送金する金額から差し引かれます。送金先が受け取る Bells は、金額欄に入力した額よりも少なくなります。送金先が複数選択されている場合、手数料は均等に分割されます。</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -3359,6 +3610,14 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>&amp;Verify Message</source>
         <translation>メッセージの検証(&amp;V)</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3490,7 +3749,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation type="unfinished">あなたの所有しているレガシー（P2PKH）アドレスによりメッセージや合意書に署名をすることで、それらアドレスに対して送られたビットコインを受け取ることができることを証明できます。フィッシング攻撃により不正にあなたの識別情報を署名させられてしまうことを防ぐために、不明確なものやランダムなものに対して署名しないよう注意してください。あなたが同意した、よく詳細の記された文言にのみ署名するようにしてください。</translation>
+        <translation>あなたのレガシー（P2PKH）アドレスでメッセージや合意書に署名することで、それらのアドレスに送られた Bells を受け取れることを証明できます。フィッシング攻撃では、あなたをだまして、身元を攻撃者に譲り渡すような署名をさせようとする場合があるため、曖昧なものやランダムなものには署名しないよう注意してください。あなたが同意する、詳細が完全に記された文言にのみ署名してください。</translation>
     </message>
 </context>
 <context>
@@ -3686,6 +3945,10 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
 <context>
     <name>TransactionTableModel</name>
     <message>
+        <source>(n/a)</source>
+        <translation>(n/a)</translation>
+    </message>
+    <message>
         <source>(no label)</source>
         <translation>(ラベル無し)</translation>
     </message>
@@ -3840,6 +4103,10 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>Exporting Successful</source>
         <translation>エクスポートに成功しました</translation>
+    </message>
+    <message>
+        <source>ID</source>
+        <translation>ID</translation>
     </message>
     <message>
         <source>Increase transaction &amp;fee</source>
@@ -4048,6 +4315,10 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>コインの送金</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">署名方式</translation>
+    </message>
+    <message>
         <source>Signer error</source>
         <translation>サイナーエラー</translation>
     </message>
@@ -4149,6 +4420,14 @@ Unable to restore backup of wallet.</source>
         <translation>致命的な内部エラーが発生しました。詳細は%sを参照してください: %s</translation>
     </message>
     <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">署名方式を選択できるのは耐量子のアドレス形式のみです</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>ディレクトリまたはファイルのアクセス権を変更して、もう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Assumeutxo data not found for the given blockhash '%s'.</source>
         <translation>指定されたブロックハッシュ「%s」に対するassumeutxoデータが見つかりません。</translation>
     </message>
@@ -4191,6 +4470,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Config setting for %s only applied on %s network when in [%s] section.</source>
         <translation>%s の設定は、 [%s] セクションに書かれた場合のみ %s ネットワークへ適用されます。</translation>
+    </message>
+    <message>
+        <source>Copyright (C) %i-%i</source>
+        <translation>Copyright (C) %i-%i</translation>
     </message>
     <message>
         <source>Corrupt block found indicating potential hardware failure.</source>
@@ -4393,6 +4676,10 @@ Unable to restore backup of wallet.</source>
         <translation>エラー: エクスポート先を空にはできません</translation>
     </message>
     <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>エラー: 新しいウォレット '%s' の作成に失敗しました</translation>
+    </message>
+    <message>
         <source>Error: Failed to create new watchonly wallet. %s</source>
         <translation>エラー: 新しい監視専用ウォレット%sの作成に失敗しました。</translation>
     </message>
@@ -4425,6 +4712,38 @@ Unable to restore backup of wallet.</source>
         <translation>エラー: すべての取引記録が移行されませんでした</translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">エラー: デプロイメント quantum_bells がブロックチェーン上で有効になるまで、耐量子アドレスは発行されません。それまでは、耐量子アドレスに送られたコインを誰でも使用できてしまいます</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">エラー: ウォレットファイルに保存されている耐量子鍵は、そのシードの鍵ではありません。ウォレットファイルが破損している可能性があります。</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">エラー: アドレスをウォレットファイルに記録できませんでした</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">エラー: デプロイメント quantum_bells がブロックチェーン上で有効になるまで、ウォレットは耐量子アドレスへの支払いを行いません。それまでは、耐量子アドレスに送られたコインを誰でも使用できてしまいます</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">エラー: ウォレットファイルに書き込めませんでした。何も変更されていません。</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">エラー: 入力されたウォレットのパスフレーズが正しくありません。パスフレーズにヌル文字（つまりゼロバイト）が含まれています。パスフレーズがこのソフトウェアの 25.0 より前のバージョンで設定された場合は、最初のヌル文字の手前まで（ヌル文字自体は含めない）の文字だけでもう一度お試しください。これで成功した場合は、今後この問題を回避するために新しいパスフレーズを設定してください。</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">エラー: 入力されたウォレットのパスフレーズが正しくありませんでした。</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">エラー: ウォレットのパスフレーズが指定されていません</translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation>エラー: このウォレットはすでに SQLite を使用しています</translation>
     </message>
@@ -4441,8 +4760,32 @@ Unable to restore backup of wallet.</source>
         <translation>エラー: データベース内のすべてのレコードの読み取りを開始できません</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>エラー: ウォレット '%s' の新しいデータベースを作成できません。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>エラー: ウォレット '%s' の新しいデータベースを作成できません。一時パス '%s' は既に存在します。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>エラー: ウォレットディレクトリ %s を作成できません: %s。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">エラー: 新しいパスフレーズで暗号化鍵を暗号化できません</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>エラー: ウォレットのバックアップを作成できません</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">エラー: 新しいウォレットデータベースを %s から %s に移動できません: %s。</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">エラー: ウォレットデータベースを移動できません。移動先に予期しないファイル %s が見つかりました。そのファイルを別の場所に移動して、もう一度お試しください。</translation>
     </message>
     <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
@@ -4473,6 +4816,10 @@ Unable to restore backup of wallet.</source>
         <translation>エラー: 新しいウォレットにレコードを書き込めません</translation>
     </message>
     <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>エラー: ウォレット '%s' の新しいデータベースにレコードを書き込めません</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>エラー：解決可能なウォレットのベストブロックロケーターレコードを書き込めません</translation>
     </message>
@@ -4485,12 +4832,20 @@ Unable to restore backup of wallet.</source>
         <translation>エラー：監視専用ウォレットのベストブロックロケーターレコードを書き込めません</translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">エラー: ウォレットデータベースファイルを変更できません。パス: %s、エラー: %s。</translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation>エラー: ウォレットが存在しません</translation>
     </message>
     <message>
         <source>Error: Wallet has no descriptors to export</source>
         <translation>エラー: ウォレットにエクスポートするディスクリプターがありません</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">エラー: 新しい暗号化鍵のウォレットデータベースへの書き込みに失敗しました</translation>
     </message>
     <message>
         <source>Error: cannot commit db transaction for watchonly wallet export</source>
@@ -4523,6 +4878,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Failed to close file when writing block.</source>
         <translation>ブロックの書き込み時にファイルを閉じることができませんでした。</translation>
+    </message>
+    <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>新しいウォレット '%s' の作成に失敗しました。エラー: %s</translation>
     </message>
     <message>
         <source>Failed to disconnect block.</source>
@@ -4589,6 +4948,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
         <translation>元へ戻すファイルのディスクへのフラッシュに失敗しました。これはI/Oエラーの結果である可能性があります。</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">耐量子鍵を生成中…</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
@@ -4731,6 +5094,10 @@ Unable to restore backup of wallet.</source>
         <translation>使用可能なファイルディスクリプターが不足しています。使用可能なのは%dで、必要なのは%dです。</translation>
     </message>
     <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>使用可能なファイルディスクリプターが不足しています。-rpcmaxconnections を減らすか、デフォルト値の %d を使用してみてください</translation>
+    </message>
+    <message>
         <source>Not found pre-selected input %s</source>
         <translation>事前選択されたインプット%sが見つかりません</translation>
     </message>
@@ -4775,6 +5142,22 @@ Unable to restore backup of wallet.</source>
         <translation>%s が有用だと感じられた方はぜひプロジェクトへの貢献をお願いします。ソフトウェアのより詳細な情報については %s をご覧ください。</translation>
     </message>
     <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">耐量子鍵をウォレット "%s" に追加できませんでした (%s)。ウォレットは変更されていません。</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">耐量子鍵がウォレット "%s" に追加されました。このウォレットの新しいバックアップを作成してください。以前のバックアップにはこれらの鍵が含まれていません。バージョン 3 ではこのウォレットを開けなくなりました。変更前のウォレットファイルのコピーは "%s" にあります。</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">耐量子鍵がウォレット "%s" に追加されなかったのは、ウォレットファイルのコピーを "%s" に作成できなかったためです。</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>自身のトランザクションのプライベートブロードキャスト（-privatebroadcast）が要求されており、かつ -proxyrandomize が無効になっています。プライベートブロードキャスト接続用のTor回線が、Tor経由の他の接続と関連付けられる可能性があります。このリスクを軽減するには、-proxyrandomize=1 を設定してください。</translation>
+    </message>
+    <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
         <translation>自身のトランザクションのプライベートブロードキャスト（-privatebroadcast）が要求されていますが、-connect も設定されています。プライベートブロードキャストはランダムに選択されたTorまたはI2Pピアへの新しい接続を開く必要があるため、これらは互換性がありません。代わりに -maxconnections=0 -addnode=... の使用を検討してください。</translation>
     </message>
@@ -4813,6 +5196,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
         <translation>システム上の制約から、-maxconnections を %d から %d に削減しました。</translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>-maxconnections を %d から %d に削減しました。</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
@@ -4947,12 +5334,20 @@ Unable to restore backup of wallet.</source>
         <translation>あらかじめ選択されたコインの合計額が、取引対象額に達していません。他のインプットを自動選択させるか、手動でコインを追加してください。</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">署名方式が不明です</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>ソースコードは %s から入手できます。</translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
         <translation>指定された設定ファイル %s は存在しません</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>%s にある一時データベースを削除できませんでした。</translation>
     </message>
     <message>
         <source>The total exceeds your balance when the %s transaction fee is included.</source>
@@ -4965,6 +5360,10 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>The transaction amount is too small to send after the fee has been deducted</source>
         <translation>取引の手数料差引後金額が小さすぎるため、送金できません。</translation>
+    </message>
+    <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">この取引は耐量子コインを使用しますが、ウォレットにはその残りを受け取るための耐量子お釣りアドレスがありません。createwalletdescriptor で作成するか、この取引のお釣りアドレスまたはお釣り用アドレス形式を選択してください</translation>
     </message>
     <message>
         <source>The transactions removal process can only be executed within a db txn</source>
@@ -5027,6 +5426,10 @@ Unable to restore backup of wallet.</source>
         <translation>取引にはお釣りのアドレスが必要ですが、生成することができません。</translation>
     </message>
     <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>取引の出力金額は有効な値でなければなりません</translation>
+    </message>
+    <message>
         <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
         <translation>取引には、0 でない送金額の宛先、0 でない手数料率、あるいは事前に選択された入力が必要です</translation>
     </message>
@@ -5071,6 +5474,10 @@ Unable to restore backup of wallet.</source>
         <translation>HTTPサーバを開始できませんでした。詳細は debug.log を参照してください。</translation>
     </message>
     <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>ダンプファイル %s を完全には書き込めませんでした。</translation>
+    </message>
+    <message>
         <source>Unable to write descriptor cache</source>
         <translation>ディスクリプターキャッシュへに書き込めません</translation>
     </message>
@@ -5110,7 +5517,7 @@ The wallet might have been tampered with or created with malicious intent.
     </message>
     <message>
         <source>Unrecognised option "%s" provided in -test=&lt;option&gt;.</source>
-        <translation> -test=&lt;option&gt;で提供されたオプション「%s」が認識されません。</translation>
+        <translation>-test=&lt;option&gt;で提供されたオプション「%s」が認識されません。</translation>
     </message>
     <message>
         <source>Unrecognized descriptor found. Loading wallet %s
