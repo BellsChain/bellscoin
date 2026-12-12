@@ -549,11 +549,14 @@ public:
         m_assumeutxo_data = {
             {
                 // For use by fuzz target src/test/fuzz/utxo_snapshot.cpp
-                // (a chain of 2 * COINBASE_MATURITY blocks)
+                // (a chain of 2 * COINBASE_MATURITY blocks). The block hash
+                // is the one of a build with BUILD_FOR_FUZZING: such a build
+                // replaces the proof-of-work check, so its blocks get other
+                // nonces than the blocks of a normal build.
                 .height = 60,
                 .hash_serialized = AssumeutxoHash{uint256{"02a6f2cc7ad32f548e22272588dfbda173b096632a4baac325a1d5cca8c25301"}},
                 .m_chain_tx_count = 61,
-                .blockhash = uint256{"d1e8be0fa1a4b8461b281f7c9f000b96df37fae0bbec1a775603c261bc40357a"},
+                .blockhash = uint256{"52efba25f8d79fa4169362fde74a9161b2663b76b0cb03defcf841291ada1949"},
             },
             {   // For use by unit tests
                 .height = 110,
