@@ -67,13 +67,13 @@
         <translation>ঠিকানাগুলো পাঠানো হচ্ছে -%1</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>পেমেন্ট পাওয়ার জন্য এটি আপনার বিটকয়েন ঠিকানা। নতুন ঠিকানা তৈরী করতে "নতুন গ্রহণের ঠিকানা তৈরী করুন" বোতাম ব্যবহার করুন। সাইন ইন করা শুধুমাত্র "উত্তরাধিকার" ঠিকানার মাধ্যমেই সম্ভব।</translation>
+        <translation type="unfinished">পেমেন্ট পাওয়ার জন্য এটি আপনার বিটকয়েন ঠিকানা। নতুন ঠিকানা তৈরী করতে "নতুন গ্রহণের ঠিকানা তৈরী করুন" বোতাম ব্যবহার করুন। সাইন ইন করা শুধুমাত্র "উত্তরাধিকার" ঠিকানার মাধ্যমেই সম্ভব।</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>বিটকয়েন পেমেন্ট পাঠানোর জন্য এগুলি আপনার ঠিকানা। কয়েন পাঠানোর আগে সর্বদা পরিমাণ এবং প্রাপ্তির ঠিকানা চেক  করে নিন।</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">বিটকয়েন পেমেন্ট পাঠানোর জন্য এগুলি আপনার ঠিকানা। কয়েন পাঠানোর আগে সর্বদা পরিমাণ এবং প্রাপ্তির ঠিকানা চেক  করে নিন।</translation>
     </message>
 </context>
 <context>
@@ -90,15 +90,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Passphrase change failed</source>
         <translation>পাসফ্রেজ পরিবর্তন ব্যর্থ হয়েছে৷</translation>
     </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>ওয়ালেট ডিক্রিপশনের জন্য পুরানো পাসফ্রেজটি ভুল। এটিতে একটি শূন্য অক্ষর রয়েছে (যেমন - একটি শূন্য বাইট)। যদি পাসফ্রেজটি 25.0 এর আগে এই সফ্টওয়্যারটির একটি সংস্করণের সাথে সেট করা থাকে, অনুগ্রহ করে শুধুমাত্র প্রথম শূন্য অক্ষর পর্যন্ত — কিন্তু অন্তর্ভুক্ত নয় — পর্যন্ত অক্ষর দিয়ে আবার চেষ্টা করুন।</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>ওয়ালেট ডিক্রিপশনের জন্য প্রবেশ করা পাসফ্রেজটি ভুল। এটিতে একটি শূন্য অক্ষর রয়েছে (যেমন - একটি শূন্য বাইট)। যদি পাসফ্রেজটি 25.0 এর আগে এই সফ্টওয়্যারটির একটি সংস্করণের সাথে সেট করা থাকে, অনুগ্রহ করে শুধুমাত্র প্রথম শূন্য অক্ষর পর্যন্ত — কিন্তু অন্তর্ভুক্ত নয় — পর্যন্ত অক্ষর দিয়ে আবার চেষ্টা করুন। এটি সফল হলে, ভবিষ্যতে এই সমস্যাটি এড়াতে অনুগ্রহ করে একটি নতুন পাসফ্রেজ সেট করুন৷</translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>BitcoinApplication</name>
     <message>
@@ -124,11 +116,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </context>
 <context>
     <name>BitcoinGUI</name>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>&amp;Backup Wallet…</source>
         <translation>ব্যাকআপ ওয়ালেট…</translation>
@@ -210,15 +197,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation>&amp;ক্লিপবোর্ড থেকে আংশিক স্বাক্ষরিত বিটকয়েন লেনদেন আনুন</translation>
+        <translation type="unfinished">&amp;ক্লিপবোর্ড থেকে আংশিক স্বাক্ষরিত বিটকয়েন লেনদেন আনুন</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>আংশিক স্বাক্ষরিত বিটকয়েন লেনদেন লোড করুন</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation type="unfinished">আংশিক স্বাক্ষরিত বিটকয়েন লেনদেন লোড করুন</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>ক্লিপবোর্ড থেকে আংশিক স্বাক্ষরিত বিটকয়েন লেনদেন লোড করুন</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation type="unfinished">ক্লিপবোর্ড থেকে আংশিক স্বাক্ষরিত বিটকয়েন লেনদেন লোড করুন</translation>
     </message>
     <message>
         <source>Mask the values in the Overview tab</source>
@@ -235,10 +222,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Pre-syncing Headers (%1%)…</source>
         <translation>শিরোনাম সিঙ্ক করা হচ্ছে (%1%)...</translation>
-    </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -265,7 +248,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Syncing Headers (%1%)…</source>
         <translation>শিরোনাম সিঙ্ক করা হচ্ছে (%1%)...</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
@@ -292,7 +275,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>L&amp;ock unspent</source>
         <translation>L&amp;ock অব্যয়</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -319,26 +302,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>আপনি আপনার নতুন ওয়ালেট তৈরি থেকে এক ধাপ দূরে!</translation>
     </message>
 </context>
-<context>
-    <name>Intro</name>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
 <context>
     <name>LoadWalletsActivity</name>
     <message>
@@ -374,7 +337,7 @@ The migration process will create a backup of the wallet before migrating. This 
 
 মাইগ্রেশন প্রক্রিয়া মাইগ্রেশন করার আগে ওয়ালেটের একটি ব্যাকআপ তৈরি করবে। এই ব্যাকআপ ফাইলটির নাম হবে -.legacy.bak এবং এই ওয়ালেটের জন্য ডিরেক্টরিতে পাওয়া যাবে। একটি ভুল মাইগ্রেশনের ক্ষেত্রে, "ওয়ালেট পুনরুদ্ধার করুন" কার্যকারিতা দিয়ে ব্যাকআপ পুনরুদ্ধার করা যেতে পারে।</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -382,7 +345,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>ওয়ালেট খুলুন </translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -402,18 +365,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
         <translation>দেখাতে হবে কিনা PSBT কন্ট্রোল </translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -431,36 +383,12 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>An Outbound Connection to a Peer.</extracomment>
         <translation>বহির্গামী</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 এখনো নিরাপদে বের হয়নি</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -482,7 +410,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>An outbound connection to a peer. An outbound connection is a connection initiated by us.</extracomment>
         <translation>বহির্গামী</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -516,7 +444,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>via %1</source>
         <translation>এর মাধ্যমে %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -543,21 +471,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Copy &amp;label</source>
         <translation>কপি লেবেল</translation>
     </message>
-    </context>
-<context>
-    <name>SendCoinsDialog</name>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
-<context>
-    <name>TransactionDesc</name>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -658,7 +572,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Create a new wallet</source>
         <translation>একটি নতুন ওয়ালেট তৈরি করুন</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -693,5 +607,5 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Verifying wallet(s)…</source>
         <translation>ওয়ালেট(স) যাচাই করা হচ্ছে...</translation>
     </message>
-    </context>
+</context>
 </TS>

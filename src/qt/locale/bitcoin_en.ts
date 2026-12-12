@@ -98,12 +98,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the &apos;Create new receiving address&apos; button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the &apos;Create new receiving address&apos; button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -177,7 +177,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -186,18 +186,6 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>Show passphrase</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -214,6 +202,10 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>Wallet encrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wallet encrypted without new keys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -237,7 +229,11 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -298,11 +294,11 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
+        <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished">
-            <numerusform>%n active connection to Bitcoin network.</numerusform>
-            <numerusform>%n active connections to Bitcoin network.</numerusform>
+        <translation>
+            <numerusform>%n active connection to Bells network.</numerusform>
+            <numerusform>%n active connections to Bells network.</numerusform>
         </translation>
     </message>
     <message>
@@ -387,7 +383,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>&amp;Window</source>
-        <translation type="unfinished">&amp;Window</translation>
+        <translation>&amp;Window</translation>
     </message>
     <message>
         <source>About &amp;Qt</source>
@@ -549,11 +545,11 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
+        <source>Load Partially Signed Bells Transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -603,7 +599,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
+        <source>Open a bells: URI</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -646,7 +642,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation>Quit application</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -686,8 +682,8 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Send coins to a Bitcoin address</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Send coins to a Bells address</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -711,7 +707,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation>Show information about Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -727,8 +723,8 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Sign messages with your Bitcoin addresses to prove you own them</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Sign messages with your Bells addresses to prove you own them</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -760,8 +756,8 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation>Up to date</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Verify messages to ensure they were signed with specified Bitcoin addresses</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Verify messages to ensure they were signed with specified Bells addresses</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -839,7 +835,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>Amount</source>
-        <translation type="unfinished">Amount</translation>
+        <translation>Amount</translation>
     </message>
     <message>
         <source>Amount:</source>
@@ -867,7 +863,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>Confirmed</source>
-        <translation type="unfinished">Confirmed</translation>
+        <translation>Confirmed</translation>
     </message>
     <message>
         <source>Copy &amp;amount</source>
@@ -907,7 +903,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Date</translation>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Fee:</source>
@@ -1086,7 +1082,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The entered address &quot;%1&quot; is not a valid Bitcoin address.</source>
+        <source>The entered address &quot;%1&quot; is not a valid Bells address.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1129,7 +1125,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     </message>
     <message>
         <source>version</source>
-        <translation type="unfinished">version</translation>
+        <translation>version</translation>
     </message>
 </context>
 <context>
@@ -1139,26 +1135,26 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n GB of space available</numerusform>
             <numerusform>%n GB of space available</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(%n GB needed for full chain)</numerusform>
             <numerusform>(%n GB needed for full chain)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(of %n GB needed)</numerusform>
             <numerusform>(of %n GB needed)</numerusform>
         </translation>
@@ -1166,7 +1162,7 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
     <message numerus="yes">
         <source>(sufficient to restore backups %n day(s) old)</source>
         <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(sufficient to restore backups %n day old)</numerusform>
             <numerusform>(sufficient to restore backups %n days old)</numerusform>
         </translation>
@@ -1184,8 +1180,8 @@ Signing is only possible with addresses of the type &apos;legacy&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Bitcoin</source>
-        <translation type="unfinished">Bitcoin</translation>
+        <source>Bells</source>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1347,7 +1343,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1360,7 +1356,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Form</source>
-        <translation type="unfinished">Form</translation>
+        <translation>Form</translation>
     </message>
     <message>
         <source>Hide</source>
@@ -1368,7 +1364,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Last block time</source>
-        <translation type="unfinished">Last block time</translation>
+        <translation>Last block time</translation>
     </message>
     <message>
         <source>Number of blocks left</source>
@@ -1383,7 +1379,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet&apos;s balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
+        <source>Recent transactions may not yet be visible, and therefore your wallet&apos;s balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1406,13 +1402,13 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
+        <source>Open bells URI</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
-        <translation type="unfinished">Paste address from clipboard</translation>
+        <translation>Paste address from clipboard</translation>
     </message>
     <message>
         <source>URI:</source>
@@ -1519,7 +1515,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Automatically open the Bitcoin client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
+        <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1560,15 +1556,19 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Confirm options reset</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not unlock wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1596,7 +1596,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished">Error</translation>
+        <translation>Error</translation>
     </message>
     <message>
         <source>Expert</source>
@@ -1680,6 +1680,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Port of the proxy (e.g. 9050)</translation>
     </message>
     <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Proxy &amp;IP:</source>
         <translation>Proxy &amp;IP:</translation>
     </message>
@@ -1713,6 +1721,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1731,11 +1747,23 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>The supplied proxy address is invalid.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1836,8 +1864,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1937,7 +1965,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Signed %n input, but more signatures are still required.</numerusform>
             <numerusform>Signed %n inputs, but more signatures are still required.</numerusform>
         </translation>
@@ -1960,7 +1988,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>Transaction has %n unsigned input.</numerusform>
             <numerusform>Transaction has %n unsigned inputs.</numerusform>
         </translation>
@@ -2001,7 +2029,7 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>&apos;bitcoin://&apos; is not a valid URI. Use &apos;bitcoin:&apos; instead.</source>
+        <source>&apos;bells://&apos; is not a valid URI. Use &apos;bells:&apos; instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2011,7 +2039,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
+        <source>Cannot start bells: click-to-pay handler</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2023,7 +2051,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2056,7 +2084,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     <message>
         <source>Network</source>
         <extracomment>Title of Peers Table column which states the network the peer connected through.</extracomment>
-        <translation type="unfinished">Network</translation>
+        <translation>Network</translation>
     </message>
     <message>
         <source>Outbound</source>
@@ -2142,14 +2170,14 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n day</numerusform>
             <numerusform>%n days</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n hour</numerusform>
             <numerusform>%n hours</numerusform>
         </translation>
@@ -2170,14 +2198,14 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n week</numerusform>
             <numerusform>%n weeks</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%n year</numerusform>
             <numerusform>%n years</numerusform>
         </translation>
@@ -2194,7 +2222,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Amount</source>
-        <translation type="unfinished">Amount</translation>
+        <translation>Amount</translation>
     </message>
     <message>
         <source>Block Relay</source>
@@ -2229,7 +2257,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
+        <source>Enter a Bells address (e.g. %1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2276,7 +2304,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>N/A</source>
-        <translation type="unfinished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>None</source>
@@ -2630,7 +2658,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Network addresses that your Bitcoin node is currently using to communicate with other nodes.</source>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2889,7 +2917,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>&amp;Label:</source>
-        <translation type="unfinished">&amp;Label:</translation>
+        <translation>&amp;Label:</translation>
     </message>
     <message>
         <source>&amp;Message:</source>
@@ -2912,7 +2940,7 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2976,7 +3004,23 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3000,7 +3044,19 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3051,6 +3107,10 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Verify this address on e.g. a hardware wallet screen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3075,7 +3135,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Date</translation>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Label</source>
@@ -3251,7 +3311,7 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Creates a Partially Signed Bitcoin Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3331,7 +3391,7 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Please, review your transaction proposal. This will produce a Partially Signed Bitcoin Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -3341,7 +3401,7 @@ For more information on using this console, type %6.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bitcoin Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -3444,7 +3504,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
+        <source>Warning: Invalid Bells address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3452,7 +3512,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3479,7 +3539,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation>&amp;Label:</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3523,7 +3583,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
+        <source>The Bells address to send the payment to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3531,7 +3591,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3652,8 +3712,8 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation>Sign &amp;Message</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Sign the message to prove you own this Bitcoin address</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation>Sign the message to prove you own this Bells address</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3664,11 +3724,11 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation>Signatures - Sign / Verify a Message</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
+        <source>The Bells address the message was signed with</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
+        <source>The Bells address to sign the message with</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3700,15 +3760,15 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
         <translation>Verify &amp;Message</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Verify the message to ensure it was signed with the specified Bitcoin address</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Verify the message to ensure it was signed with the specified Bells address</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bitcoins sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
+        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3758,7 +3818,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
     </message>
     <message>
         <source>Amount</source>
-        <translation type="unfinished">Amount</translation>
+        <translation>Amount</translation>
     </message>
     <message>
         <source>Comment</source>
@@ -3770,7 +3830,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Date</translation>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Debit</source>
@@ -3937,7 +3997,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Date</translation>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Date and time that the transaction was received.</source>
@@ -4025,7 +4085,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
     </message>
     <message>
         <source>Confirmed</source>
-        <translation type="unfinished">Confirmed</translation>
+        <translation>Confirmed</translation>
     </message>
     <message>
         <source>Copy &amp;amount</source>
@@ -4049,7 +4109,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Date</translation>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Enter address, transaction id, or label to search</source>
@@ -4187,7 +4247,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of &quot;100 
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished">Error</translation>
+        <translation>Error</translation>
     </message>
     <message>
         <source>Load Transaction Data</source>
@@ -4273,7 +4333,11 @@ Go to File &gt; Open Wallet to load a wallet.
     </message>
     <message>
         <source>Send Coins</source>
-        <translation type="unfinished">Send Coins</translation>
+        <translation>Send Coins</translation>
+    </message>
+    <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Signer error</source>
@@ -4288,7 +4352,7 @@ Go to File &gt; Open Wallet to load a wallet.
     <name>WalletView</name>
     <message>
         <source>&amp;Export</source>
-        <translation type="unfinished">&amp;Export</translation>
+        <translation>&amp;Export</translation>
     </message>
     <message>
         <source>Backup Failed</source>
@@ -4308,7 +4372,7 @@ Go to File &gt; Open Wallet to load a wallet.
     </message>
     <message>
         <source>Export the data in the current tab to a file</source>
-        <translation type="unfinished">Export the data in the current tab to a file</translation>
+        <translation>Export the data in the current tab to a file</translation>
     </message>
     <message>
         <source>The wallet data was successfully saved to %1.</source>
@@ -4371,6 +4435,14 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>A fatal internal error occurred, see %s for details: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4606,7 +4678,7 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Error: Dumpfile version is not supported. This version of bitcoin-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
+        <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4622,7 +4694,7 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Error: Failed to create new watchonly wallet</source>
+        <source>Error: Failed to create new wallet &apos;%s&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4658,6 +4730,38 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4674,7 +4778,31 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet &apos;%s&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet &apos;%s&apos;. Temporary path &apos;%s&apos; already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4706,6 +4834,10 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Error: Unable to write records into the new database for wallet &apos;%s&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4718,11 +4850,19 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Error: Wallet has no descriptors to export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4755,6 +4895,10 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Failed to close file when writing block.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to create new wallet &apos;%s&apos;. Error: %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4820,6 +4964,10 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4963,6 +5111,10 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not found pre-selected input %s</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5007,7 +5159,19 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. For maximum privacy set -proxyrandomize=1.</source>
+        <source>Post-quantum keys could not be added to the wallet &quot;%s&quot; (%s). The wallet is unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet &quot;%s&quot;. Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at &quot;%s&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet &quot;%s&quot;, because a copy of the wallet file could not be made at &quot;%s&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5048,6 +5212,10 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5183,11 +5351,19 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5200,6 +5376,10 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>The transaction amount is too small to send after the fee has been deducted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5251,10 +5431,6 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Transaction change output index out of range</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5264,6 +5440,10 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Transaction needs a change address, but we can&apos;t generate it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transaction output amount must be valid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5308,6 +5488,10 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unable to write complete dump file %s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

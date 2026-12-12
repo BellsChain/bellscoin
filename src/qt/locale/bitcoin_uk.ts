@@ -96,14 +96,14 @@
         <translation>Виникла помилка при спробі зберігання адрес до %1. Будь ласка спробуйте ще.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Це ваші Біткойн адреси для отримання платежів. Використовуйте кнопку "Створити нову адресу для отримання" на вкладці отримання, щоб створити нові адреси.
+        <translation type="unfinished">Це ваші Біткойн адреси для отримання платежів. Використовуйте кнопку "Створити нову адресу для отримання" на вкладці отримання, щоб створити нові адреси.
 Підпис можливий лише з адресами типу "legacy".</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Це ваші адреси Bitcoin для надсилання платежів. Завжди перевіряйте суму та адресу отримувача, перш ніж надіслати монети.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Це ваші адреси Bells для надсилання платежів. Завжди перевіряйте суму та адресу отримувача, перш ніж надіслати монети.</translation>
     </message>
 </context>
 <context>
@@ -176,8 +176,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Не вдалося змінити парольну фразу</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Пам’ятайте, що шифрування гаманця не може повністю захистити ваші біткоіни від кражі, у випадку якщо ваш комп’ютер буде інфіковано шкідливими програмами.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">Пам’ятайте, що шифрування гаманця не може повністю захистити ваші біткоіни від кражі, у випадку якщо ваш комп’ютер буде інфіковано шкідливими програмами.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -186,18 +186,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>Показати парольну фразу</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Стара парольна фраза, введена для розшифрування гаманця, неправильна. Вона містить null-символ (тобто нульовий байт). Якщо парольну фразу було встановлено у версії цієї програми, старішій за 25.0, спробуйте ще раз, ввівши лише символи до, але не включаючи, першого нульового символу.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Парольна фраза, введена для розшифрування гаманця, неправильна. Вона містить null-символ (тобто нульовий байт). Якщо парольну фразу було встановлено у версії цієї програми, старішій за 25.0, спробуйте ще раз, ввівши лише символи до, але не включаючи, першого нульового символу. У разі успіху встановіть нову парольну фразу, щоб уникнути цієї проблеми в майбутньому.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Введено невірний пароль.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -236,8 +224,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Не вдалося розблокувати гаманець</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Увага: Якщо ви зашифруєте гаманець і забудете пароль, ви &lt;b&gt;ВТРАТИТЕ ВСІ СВОЇ БІТКОІНИ&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Увага: Якщо ви зашифруєте гаманець і забудете пароль, ви &lt;b&gt;ВТРАТИТЕ ВСІ СВОЇ БІТКОІНИ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -297,9 +285,9 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>%1 клієнт</translation>
     </message>
     <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
+        <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n активне з'єднання з мережею Bitcoin.</numerusform><numerusform>%n активні з'єднання з мережею Bitcoin.</numerusform><numerusform>%n активних з'єднань з мережею Bitcoin.</numerusform><numerusform>%n активних з'єднань з мережею Bitcoin.</numerusform></translation>
+        <translation><numerusform>%n активне з'єднання з мережею Bells.</numerusform><numerusform>%n активні з'єднання з мережею Bells.</numerusform><numerusform>%n активних з'єднань з мережею Bells.</numerusform><numerusform>%n активних з'єднань з мережею Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -541,12 +529,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Завантажити PSBT-транзакцію з &amp;буфера обміну…</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Завантажити частково підписану транзакцію Bitcoin (PSBT)</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Завантажити частково підписану транзакцію Bells (PSBT)</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Завантажити частково підписану транзакцію Bitcoin (PSBT) з буфера обміну</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Завантажити частково підписану транзакцію Bells (PSBT) з буфера обміну</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -595,8 +583,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Відкрити гаманець</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Відкрити біткоін URI</translation>
+        <source>Open a bells: URI</source>
+        <translation type="unfinished">Відкрити біткоін URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -635,8 +623,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Вийти</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Створити запит платежу (генерує QR-код та bitcoin: URI)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Створити запит платежу (генерує QR-код та bells: URI)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -675,8 +663,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Зберегти експорт гаманця для спостереження</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Відправити монети на вказану адресу</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">Відправити монети на вказану адресу</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -700,8 +688,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Показати інформацію про Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Показати довідку %1 для отримання переліку можливих параметрів командного рядка.</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation type="unfinished">Показати довідку %1 для отримання переліку можливих параметрів командного рядка.</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -716,8 +704,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>&amp;Підписати повідомлення…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Підписати повідомлення своїми адресами Bitcoin, щоб довести, що вони належать вам</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Підписати повідомлення своїми адресами Bells, щоб довести, що вони належать вам</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -750,8 +738,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Синхронізовано</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Перевірити повідомлення, щоб пересвідчитися, що їх підписано вказаними адресами Bitcoin</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Перевірити повідомлення, щоб пересвідчитися, що їх підписано вказаними адресами Bells</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -1077,8 +1065,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Введена адреса "%1" вже присутня в адресній книзі з міткою "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Введена адреса "%1" не є дійсною адресою Bitcoin.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Введена адреса "%1" не є дійсною адресою Bells.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1130,8 +1118,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>ГБ</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 буде завантажувати та зберігати копію блокчейна.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation type="unfinished">%1 буде завантажувати та зберігати копію блокчейна.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1331,8 +1319,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>%1 синхронізується. Буде завантажено заголовки та блоки та перевірено їх до досягнення кінця ланцюга блоків.</translation>
     </message>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Спроба відправити біткоїни, які ще не відображаються, не буде прийнята мережею.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation type="unfinished">Спроба відправити біткоїни, які ще не відображаються, не буде прийнята мережею.</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -1363,8 +1351,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Прогрес за годину</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Нещодавні транзакції ще не відображаються, тому баланс вашого гаманця може бути неточним. Ця інформація буде вірною після того, як ваш гаманець завершить синхронізацію з мережею біткойн, враховуйте показники нижче.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation type="unfinished">Нещодавні транзакції ще не відображаються, тому баланс вашого гаманця може бути неточним. Ця інформація буде вірною після того, як ваш гаманець завершить синхронізацію з мережею біткойн, враховуйте показники нижче.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1386,15 +1374,15 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Відкрити біткоін URI</translation>
+        <source>Open bells URI</source>
+        <translation type="unfinished">Відкрити біткоін URI</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Вставити адресу</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1495,8 +1483,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Дозволити вхідні з'єднання</translation>
     </message>
     <message>
-        <source>Automatically open the Bitcoin client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
-        <translation>Автоматично відкривати порт клієнта Bitcoin в маршрутизаторі. Це працює лише за умови, що ваш маршрутизатор підтримує PCP або NAT-PMP, і ця функція ввімкнена. Зовнішній порт може бути випадковим.</translation>
+        <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
+        <translation>Автоматично відкривати порт клієнта Bells в маршрутизаторі. Це працює лише за умови, що ваш маршрутизатор підтримує PCP або NAT-PMP, і ця функція ввімкнена. Зовнішній порт може бути випадковим.</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
@@ -1536,12 +1524,12 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Підтвердження скидання параметрів</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Підключення до мережі Bitcoin через SOCKS5 проксі.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Підключення до мережі Bells через SOCKS5 проксі.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Підключитися до мережі Біткойн через окремий проксі-сервер SOCKS5 для сервісів Tor.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation type="unfinished">Підключитися до мережі Біткойн через окремий проксі-сервер SOCKS5 для сервісів Tor.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1555,7 +1543,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation>Увімкнути функції &amp;частково підписаних транзакцій Bitcoin (PSBT)</translation>
+        <translation type="unfinished">Увімкнути функції &amp;частково підписаних транзакцій Bitcoin (PSBT)</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>
@@ -1796,8 +1784,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Останні транзакції</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Показана інформація вже може бути застарілою. Ваш гаманець буде автоматично синхронізовано з мережею Bitcoin після встановлення підключення, але цей процес ще не завершено.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>Показана інформація вже може бути застарілою. Ваш гаманець буде автоматично синхронізовано з мережею Bells після встановлення підключення, але цей процес ще не завершено.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1873,7 +1861,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Partially Signed Transaction (Binary)</source>
         <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
-        <translation>Частково підписана транзакція Bitcoin (бінарний файл)</translation>
+        <translation type="unfinished">Частково підписана транзакція Bitcoin (бінарний файл)</translation>
     </message>
     <message>
         <source>Pays transaction fee: </source>
@@ -1955,8 +1943,8 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>'bitcoin://' не вірний URI. Використовуйте 'bitcoin:'.</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>'bells://' не вірний URI. Використовуйте 'bells:'.</translation>
     </message>
     <message>
         <source>Cannot process payment request because BIP70 is not supported.
@@ -1967,8 +1955,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
 Якщо ви отримуєте цю помилку, вам слід вимагати у продавця надати URI, який сумісний з BIP21.</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Не вдається запустити біткойн: обробник клацни-плати</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation type="unfinished">Не вдається запустити біткойн: обробник клацни-плати</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1979,8 +1967,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Обробка файлу запиту платежу</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>Неможливо обробити URI! Причиною цього може бути некоректна Біткойн-адреса або неправильні параметри URI.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation type="unfinished">Неможливо обробити URI! Причиною цього може бути некоректна Біткойн-адреса або неправильні параметри URI.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2157,8 +2145,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Вбудований "%1"</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Введіть адресу Bitcoin (наприклад %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation>Введіть адресу Bells (наприклад %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2490,8 +2478,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Мережева активність вимкнена.</translation>
     </message>
     <message>
-        <source>Network addresses that your Bitcoin node is currently using to communicate with other nodes.</source>
-        <translation>Мережеві адреси, які ваш вузол Bitcoin використовує для зв'язку з іншими вузлами.</translation>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
+        <translation>Мережеві адреси, які ваш вузол Bells використовує для зв'язку з іншими вузлами.</translation>
     </message>
     <message>
         <source>Never</source>
@@ -2778,8 +2766,8 @@ For more information on using this console, type %6.
         <translation>Необов’язкове повідомлення, яке додається до запиту на оплату і може відображати відправника.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Необов'язкове повідомлення на додаток до запиту платежу, котре буде показане під час відкриття запиту. Примітка: Це повідомлення не буде відправлено з платежем через мережу Bitcoin.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation>Необов'язкове повідомлення на додаток до запиту платежу, котре буде показане під час відкриття запиту. Примітка: Це повідомлення не буде відправлено з платежем через мережу Bells.</translation>
     </message>
     <message>
         <source>Base58 (Legacy)</source>
@@ -3105,8 +3093,8 @@ For more information on using this console, type %6.
         <translation>С&amp;творити непідписану</translation>
     </message>
     <message>
-        <source>Creates a Partially Signed Bitcoin Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Створює частково підписану транзакцію Bitcoin (PSBT) для використання, наприклад, офлайн-гаманець %1 або гаманця, сумісного з PSBT.</translation>
+        <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <translation>Створює частково підписану транзакцію Bells (PSBT) для використання, наприклад, офлайн-гаманець %1 або гаманця, сумісного з PSBT.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3179,12 +3167,12 @@ For more information on using this console, type %6.
     <message>
         <source>Partially Signed Transaction (Binary)</source>
         <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
-        <translation>Частково підписана транзакція Bitcoin (бінарний файл)</translation>
+        <translation type="unfinished">Частково підписана транзакція Bitcoin (бінарний файл)</translation>
     </message>
     <message>
-        <source>Please, review your transaction proposal. This will produce a Partially Signed Bitcoin Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Перегляньте свою пропозицію щодо транзакції. Це призведе до частково Підписаної Транзакції Біткойна (PSBT), яку ви можете зберегти або скопіювати, а потім підписати, наприклад, офлайн-гаманцем %1 або апаратним гаманецем, сумісний з PSBT.</translation>
+        <translation type="unfinished">Перегляньте свою пропозицію щодо транзакції. Це призведе до частково Підписаної Транзакції Біткойна (PSBT), яку ви можете зберегти або скопіювати, а потім підписати, наприклад, офлайн-гаманцем %1 або апаратним гаманецем, сумісний з PSBT.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3192,9 +3180,9 @@ For more information on using this console, type %6.
         <translation>Будь-ласка, перевірте вашу транзакцію.</translation>
     </message>
     <message>
-        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bitcoin Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>Перевірте транзакцію. Можливо створити та надіслати цю транзакцію або створити частково підписану транзакцію Bitcoin (PSBT), яку можна зберегти або скопіювати, а потім підписати з використанням, наприклад, офлайн гаманця %1 або апаратного PSBT-сумісного гаманця.</translation>
+        <translation>Перевірте транзакцію. Можливо створити та надіслати цю транзакцію або створити частково підписану транзакцію Bells (PSBT), яку можна зберегти або скопіювати, а потім підписати з використанням, наприклад, офлайн гаманця %1 або апаратного PSBT-сумісного гаманця.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3297,16 +3285,16 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>Попередження: оцінка розміру комісії наразі неможлива.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Увага: Неприпустима Біткойн-адреса.</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation type="unfinished">Увага: Неприпустима Біткойн-адреса.</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>Увага: Невідома адреса для решти</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>Якщо обсяг транзакцій менше, ніж простір у блоках, майнери, а також вузли ретрансляції можуть стягувати мінімальну плату. Сплата лише цієї мінімальної суми може призвести до ніколи не підтверджуваної транзакції, коли буде більше попиту на біткойн-транзакції, ніж мережа може обробити.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation type="unfinished">Якщо обсяг транзакцій менше, ніж простір у блоках, майнери, а також вузли ретрансляції можуть стягувати мінімальну плату. Сплата лише цієї мінімальної суми може призвести до ніколи не підтверджуваної транзакції, коли буде більше попиту на біткойн-транзакції, ніж мережа може обробити.</translation>
     </message>
     <message>
         <source>You can increase the fee later.</source>
@@ -3332,8 +3320,8 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>&amp;Мітка:</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>Повідомлення, що було додане до bitcoin:URI та буде збережено разом з транзакцією для довідки. Примітка: Це повідомлення не буде відправлено в мережу Bitcoin.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation>Повідомлення, що було додане до bells:URI та буде збережено разом з транзакцією для довідки. Примітка: Це повідомлення не буде відправлено в мережу Bells.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -3368,16 +3356,16 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>В&amp;ідняти комісію від суми</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>Адреса Bitcoin, на яку надіслати платіж</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation>Адреса Bells, на яку надіслати платіж</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>Сума у вибраній одиниці, яку потрібно надіслати</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Комісію буде знято зі вказаної суми. До отримувача надійде менше біткоінів, ніж було вказано в полі кількості. Якщо ж отримувачів декілька - комісію буде розподілено між ними.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation type="unfinished">Комісію буде знято зі вказаної суми. До отримувача надійде менше біткоінів, ніж було вказано в полі кількості. Якщо ж отримувачів декілька - комісію буде розподілено між ними.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -3489,8 +3477,8 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>&amp;Підписати повідомлення</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Підпишіть повідомлення щоб довести, що ви є власником цієї адреси</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation type="unfinished">Підпишіть повідомлення щоб довести, що ви є власником цієї адреси</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3501,12 +3489,12 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>Підписи - Підпис / Перевірка повідомлення</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>Адреса Bitcoin, якою підписано повідомлення</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation>Адреса Bells, якою підписано повідомлення</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>Адреса Bitcoin, якою підписати повідомлення</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation>Адреса Bells, якою підписати повідомлення</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -3537,16 +3525,16 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>Пере&amp;вірити повідомлення</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Перевірити повідомлення, щоб пересвідчитися, що його підписано вказаною адресою Bitcoin</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Перевірити повідомлення, щоб пересвідчитися, що його підписано вказаною адресою Bells</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Розблокування гаманця було скасоване.</translation>
     </message>
     <message>
-        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bitcoins sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>Ви можете підписувати повідомлення/угоди своїми старими (P2PKH) адресами, щоб підтвердити, що можете отримувати біткоїни, надіслані на них. Будьте обережні і не підписуйте нічого розпливчастого або випадкового, оскільки фішингові атаки можуть спробувати обдурити вас, щоб ви передали їм свої особисті дані. Підписуйте лише повністю деталізовані заяви, з якими ви згодні.</translation>
+        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
+        <translation type="unfinished">Ви можете підписувати повідомлення/угоди своїми старими (P2PKH) адресами, щоб підтвердити, що можете отримувати біткоїни, надіслані на них. Будьте обережні і не підписуйте нічого розпливчастого або випадкового, оскільки фішингові атаки можуть спробувати обдурити вас, щоб ви передали їм свої особисті дані. Підписуйте лише повністю деталізовані заяви, з якими ви згодні.</translation>
     </message>
 </context>
 <context>
@@ -4039,7 +4027,7 @@ Go to File &gt; Open Wallet to load a wallet.
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
-        <translation>Частково підписана транзакція Bitcoin (*.psbt)</translation>
+        <translation type="unfinished">Частково підписана транзакція Bitcoin (*.psbt)</translation>
     </message>
     <message>
         <source>Unable to decode PSBT</source>
@@ -4443,8 +4431,8 @@ Unable to restore backup of wallet.</source>
         <translation>Помилка: Файл дампа вказує на непідтримуваний формат бази даних (%s). Підтримуються лише дампи бази даних SQLite</translation>
     </message>
     <message>
-        <source>Error: Dumpfile version is not supported. This version of bitcoin-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
-        <translation>Помилка: Версія файлу дампа не підтримується. Ця версія bitcoin-wallet підтримує лише файли дампа версії 1. Отримано файл дампа версії %s</translation>
+        <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
+        <translation>Помилка: Версія файлу дампа не підтримується. Ця версія bells-wallet підтримує лише файли дампа версії 1. Отримано файл дампа версії %s</translation>
     </message>
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
@@ -4457,10 +4445,6 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Error: Export destination cannot be empty</source>
         <translation>Помилка: Місце призначення експорту не може бути порожнім</translation>
-    </message>
-    <message>
-        <source>Error: Failed to create new watchonly wallet</source>
-        <translation>Помилка: Не вдалося створити новий гаманець для спостереження</translation>
     </message>
     <message>
         <source>Error: Failed to create new watchonly wallet. %s</source>
@@ -4845,10 +4829,6 @@ Unable to restore backup of wallet.</source>
         <translation>Будь ласка, зробіть внесок, якщо ви знаходите %s корисним. Відвідайте %s для отримання додаткової інформації про програмне забезпечення.</translation>
     </message>
     <message>
-        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. For maximum privacy set -proxyrandomize=1.</source>
-        <translation>Запитано приватне розповсюдження власних транзакцій (-privatebroadcast), а параметр -proxyrandomize вимкнено. Ланцюжки Tor для з'єднань приватного розповсюдження можуть бути пов'язані з іншими з'єднаннями через Tor. Для максимальної конфіденційності встановіть -proxyrandomize=1.</translation>
-    </message>
-    <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
         <translation>Запитано приватне розповсюдження власних транзакцій (-privatebroadcast), але також налаштовано -connect. Вони несумісні, оскільки приватне розповсюдження потребує відкриття нових з'єднань із випадково обраними учасниками через Tor або I2P. Замість цього розгляньте можливість використання -maxconnections=0 -addnode=...</translation>
     </message>
@@ -5087,10 +5067,6 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Transaction amount too small</source>
         <translation>Сума транзакції занадто мала</translation>
-    </message>
-    <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Сума транзакції не повинна бути від'ємною</translation>
     </message>
     <message>
         <source>Transaction change output index out of range</source>

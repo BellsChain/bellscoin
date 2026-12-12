@@ -92,8 +92,8 @@
         <translation>Мекенжай тізімін %1 дегенге сақтағанда, қате пайда болды. Қайталап көріңіз. </translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Бұл сіздің төлем жіберетін Bitcoin мекенжайларыңыз. Тиын жібермес бұрын, әрқашан сома мен алушы мекенжайын тексеріңіз.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Бұл сіздің төлем жіберетін Bells мекенжайларыңыз. Тиын жібермес бұрын, әрқашан сома мен алушы мекенжайын тексеріңіз.</translation>
     </message>
 </context>
 <context>
@@ -166,8 +166,8 @@
         <translation>Парольді ауыстыру іске аспады</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Шифрлау биткоиніңізді компьютер жұқтырған зиянды БЖ-дан толығымен қорғай алмайтынын есіңізде сақтаңыз.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">Шифрлау биткоиніңізді компьютер жұқтырған зиянды БЖ-дан толығымен қорғай алмайтынын есіңізде сақтаңыз.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -176,10 +176,6 @@
     <message>
         <source>Show passphrase</source>
         <translation>Құпиясөйлемді көрсету</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Әмиянды шифрсыздау үшін енгізілген құпиясөйлем бұрыс болды.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -218,8 +214,8 @@
         <translation>Әмиян бұғатсызданбады</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Ескерту: әмияныңызды шифрлап, құпиясөйлеміңізден айырылып қалсаңыз, &lt;b&gt;БАРЛЫҚ БИТКОИНІҢІЗДЕН ДЕ АЙЫРЫЛАСЫЗ&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Ескерту: әмияныңызды шифрлап, құпиясөйлеміңізден айырылып қалсаңыз, &lt;b&gt;БАРЛЫҚ БИТКОИНІҢІЗДЕН ДЕ АЙЫРЫЛАСЫЗ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -251,7 +247,7 @@
         <source>Internal error</source>
         <translation>Ішкі қате</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinGUI</name>
     <message>
@@ -261,11 +257,6 @@
     <message>
         <source>%1 client</source>
         <translation>%1 клиент</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -489,10 +480,6 @@
         <source>Original message:</source>
         <translation>Бастапқы хабарлама: </translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Proxy is &lt;b&gt;enabled&lt;/b&gt;: %1</source>
         <translation>Прокси &lt;b&gt;қосулы&lt;/b&gt;: %1</translation>
@@ -502,8 +489,8 @@
         <translation>Қосымшадан шығу</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Төлем талап ету (QR  кодтары мен биткоин құрады: URI)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation type="unfinished">Төлем талап ету (QR  кодтары мен биткоин құрады: URI)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -520,8 +507,8 @@
         <translation>&amp;Көрсету</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Bitcoin мекенжайына тиын жіберу</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Bells мекенжайына тиын жіберу</translation>
     </message>
     <message>
         <source>Show general overview of wallet</source>
@@ -548,8 +535,8 @@
         <translation>Хатқа &amp;қол қою…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Хатқа Bitcoin мекенжайларыныңызды қосып, олар сізге тиесілі екенін дәлелдейді</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Хатқа Bells мекенжайларыныңызды қосып, олар сізге тиесілі екенін дәлелдейді</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -574,8 +561,8 @@
         <translation>Жаңартылған</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Хат тексеріп, берілген Bitcoin мекенжайлары қосылғанына көз жеткізеді</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Хат тексеріп, берілген Bells мекенжайлары қосылғанына көз жеткізеді</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -672,7 +659,7 @@
         <source>Tree mode</source>
         <translation>Ағаш режимі</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -685,7 +672,7 @@
         <extracomment>Descriptive text of the create wallet progress window which indicates to the user which wallet is currently being created.</extracomment>
         <translation>&lt;b&gt;%1&lt;/b&gt; әмияны құрылып жатыр…</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -716,7 +703,7 @@
         <source>Wallet Name</source>
         <translation>Әмиян атауы</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -727,7 +714,7 @@
         <source>&amp;Label</source>
         <translation>&amp;Белгі</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>FreespaceChecker</name>
     <message>
@@ -757,29 +744,20 @@
         <translation> ГБ</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 Bitcoin блокчейнінің көшірмесін жүктеп сақтайды.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1 Bells блокчейнінің көшірмесін жүктеп сақтайды.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
         <translation><numerusform>%n ГБ орын бар</numerusform><numerusform>%n ГБ орын бар</numerusform></translation>
     </message>
     <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(қажетті %n ГБ-тан)</numerusform><numerusform>(қажетті %n ГБ-тан)</numerusform></translation>
     </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
-        <source>Bitcoin</source>
-        <translation>Биткоин</translation>
+        <source>Bells</source>
+        <translation type="unfinished">Биткоин</translation>
     </message>
     <message>
         <source>Error</source>
@@ -797,7 +775,7 @@
         <source>Welcome to %1.</source>
         <translation>%1 дегенге қош келдіңіз.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>LoadWalletsActivity</name>
     <message>
@@ -834,7 +812,7 @@
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Әмиянды қалпына келтіру</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -865,10 +843,10 @@
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Биткоин URI ашу</translation>
+        <source>Open bells URI</source>
+        <translation type="unfinished">Биткоин URI ашу</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -880,7 +858,7 @@
         <source>Open wallet failed</source>
         <translation>Әмиянды ашу мүмкін болмады</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -979,7 +957,7 @@
         <source>Total:</source>
         <translation>Барлығы:</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PSBTOperationsDialog</name>
     <message>
@@ -994,17 +972,9 @@
         <source>Sign Tx</source>
         <translation>Транзакцияға қол қою</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Total Amount</source>
         <translation>Қорытынды сома</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>or</source>
@@ -1168,7 +1138,7 @@
         <extracomment>Expanded name of the PNG file format. See: https://en.wikipedia.org/wiki/Portable_Network_Graphics.</extracomment>
         <translation>PNG сурет</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -1343,7 +1313,7 @@
         <source>via %1</source>
         <translation>%1 арқылы</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1370,7 +1340,7 @@
         <source>Show</source>
         <translation>Көрсету</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1400,7 +1370,7 @@
         <source>Label</source>
         <translation>Белгі</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -1408,7 +1378,7 @@
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Әмиянды қалпына келтіру</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1435,10 +1405,6 @@
         <source>Copy fee</source>
         <translation>Комиссияны көшіру</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Fee:</source>
         <translation>Комиссия:</translation>
@@ -1459,14 +1425,14 @@
         <source>or</source>
         <translation>немесе</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
         <source>A&amp;mount:</source>
         <translation>Саны</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
@@ -1477,7 +1443,7 @@
         <source>Verify &amp;Message</source>
         <translation>Хат &amp;тексеру</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1487,10 +1453,6 @@
     <message>
         <source>Date</source>
         <translation>Күні</translation>
-    </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>own address</source>
@@ -1519,7 +1481,7 @@
         <source>Type</source>
         <translation>Түрі</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1555,7 +1517,7 @@
         <source>Type</source>
         <translation>Түрі</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletController</name>
     <message>
@@ -1566,7 +1528,7 @@
         <source>Close wallet</source>
         <translation>Әмиянды жабу</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -1577,7 +1539,7 @@
         <source>Error</source>
         <translation>Қате</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -1620,5 +1582,5 @@
         <source>default wallet</source>
         <translation>әдепкі әмиян</translation>
     </message>
-    </context>
+</context>
 </TS>

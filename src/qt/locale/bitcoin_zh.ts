@@ -88,14 +88,14 @@
         <translation>试图将地址列表保存为%1时出错。请再试一次。</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>你将使用以下的地址接受付款。按在收款选项卡中 “产生新收款地址” 按钮来生成新地址。
+        <translation type="unfinished">你将使用以下的地址接受付款。按在收款选项卡中 “产生新收款地址” 按钮来生成新地址。
 签名只能使用“传统”类型的地址。</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>这些是你的比特币支付地址。在发送之前，一定要核对金额和接收地址。</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">这些是你的比特币支付地址。在发送之前，一定要核对金额和接收地址。</translation>
     </message>
 </context>
 <context>
@@ -156,8 +156,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>密码对话框</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>记住，加密您的钱包并不能完全保护您的比特币不被您电脑中的恶意软件窃取。</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">记住，加密您的钱包并不能完全保护您的比特币不被您电脑中的恶意软件窃取。</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -166,10 +166,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>显示密码</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>输入的钱包密码不正确。</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -208,8 +204,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>钱包解锁失败</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>注意：如果你加密了钱包，丢失了密码，您将&lt;b&gt;丢失所有的比特币。</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">注意：如果你加密了钱包，丢失了密码，您将&lt;b&gt;丢失所有的比特币。</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -244,11 +240,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 客户端</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -413,8 +404,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>打开钱包</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>打开比特币: URI</translation>
+        <source>Open a bells: URI</source>
+        <translation type="unfinished">打开比特币: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -441,8 +432,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>退出应用</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>请求支付(生成二维码和比特币链接)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation type="unfinished">请求支付(生成二维码和比特币链接)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -459,8 +450,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>恢復及遷移錢包備份</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>发送比特币到一个比特币地址</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">发送比特币到一个比特币地址</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -479,8 +470,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>显示关于 Qt 的信息</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>显示%1帮助消息以获得可能包含Bitcoin命令行选项的列表</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation type="unfinished">显示%1帮助消息以获得可能包含Bitcoin命令行选项的列表</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -491,8 +482,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>显示使用过的发送地址或标签的列表</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>用您的比特币地址签名信息，以证明拥有它们</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation type="unfinished">用您的比特币地址签名信息，以证明拥有它们</translation>
     </message>
     <message>
         <source>Tabs toolbar</source>
@@ -513,8 +504,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>最新的</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>验证消息，确保它们是用指定的比特币地址签名的</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation type="unfinished">验证消息，确保它们是用指定的比特币地址签名的</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -683,7 +674,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Tree mode</source>
         <translation>树模式</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -691,7 +682,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Title of window indicating the progress of creation of a new wallet.</extracomment>
         <translation>创建钱包</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -727,7 +718,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Wallet Name</source>
         <translation>钱包名称</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -775,8 +766,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>输入的地址“%1”在标签为“%2”的地址簿中已存在</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>输入的地址"%1"不是有效的比特币地址。</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation type="unfinished">输入的地址"%1"不是有效的比特币地址。</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -835,14 +826,9 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>(of %n GB needed)</source>
         <translation><numerusform>(需要 %n GB)</numerusform></translation>
     </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
-        <source>Bitcoin</source>
-        <translation>比特币</translation>
+        <source>Bells</source>
+        <translation type="unfinished">比特币</translation>
     </message>
     <message>
         <source>Error</source>
@@ -864,7 +850,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Welcome to %1.</source>
         <translation>欢迎到 %1。</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
@@ -880,7 +866,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Restore and Migrate wallet</source>
         <translation>恢復及遷移錢包</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -899,7 +885,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Last block time</source>
         <translation>最后的区块时间</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenURIDialog</name>
     <message>
@@ -934,8 +920,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>&amp;窗口</translation>
     </message>
     <message>
-        <source>Automatically open the Bitcoin client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
-        <translation>自动在路由器上打开比特币客户端端口。仅当您的路由器支持PCP或NAT-PMP并且已启用时才有效。外部端口可能是随机的。</translation>
+        <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
+        <translation type="unfinished">自动在路由器上打开比特币客户端端口。仅当您的路由器支持PCP或NAT-PMP并且已启用时才有效。外部端口可能是随机的。</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
@@ -991,25 +977,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>W&amp;allet</source>
         <translation>钱&amp;包</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
         <source>Form</source>
         <translation>表格</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -1022,7 +997,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Title of Peers Table column which states the network the peer connected through.</extracomment>
         <translation>网络</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message numerus="yes">
@@ -1053,7 +1028,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Amount</source>
         <translation>总计</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QRImageWidget</name>
     <message>
@@ -1065,7 +1040,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Expanded name of the PNG file format. See: https://en.wikipedia.org/wiki/Portable_Network_Graphics.</extracomment>
         <translation>PNG 圖</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -1101,7 +1076,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Node window</source>
         <translation>结点窗口</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1132,7 +1107,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Could not unlock wallet.</source>
         <translation>不能解锁钱包</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1158,7 +1133,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Label</source>
         <translation>标签</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -1166,7 +1141,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>恢復錢包</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1287,14 +1262,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>警告:目前无法估算费用。</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>警告：比特币地址无效</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation type="unfinished">警告：比特币地址无效</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>当交易量小于块的空间时，矿工和中继节点可以强制执行最低费用。只付最低费用就可以了，但注意，一旦比特币交易的需求超出网络的处理能力，就可能导致交易无法确认。</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation type="unfinished">当交易量小于块的空间时，矿工和中继节点可以强制执行最低费用。只付最低费用就可以了，但注意，一旦比特币交易的需求超出网络的处理能力，就可能导致交易无法确认。</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
@@ -1302,8 +1277,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>&amp;标签：</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>附在比特币上的消息:URI将与交易一起存储，供参考。注意：此信息不会通过比特币网络发送。</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation type="unfinished">附在比特币上的消息:URI将与交易一起存储，供参考。注意：此信息不会通过比特币网络发送。</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -1314,14 +1289,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>输入此地址的标签，将其添加到使用的地址列表中</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>支付到的比特币地址</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation type="unfinished">支付到的比特币地址</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>手续费将从发出的总额中扣除。接受者收到的比特币将少于你输入的金额字段。如果选择了多个接受者，手续费将平均分配。</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation type="unfinished">手续费将从发出的总额中扣除。接受者收到的比特币将少于你输入的金额字段。如果选择了多个接受者，手续费将平均分配。</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
@@ -1332,7 +1307,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Copy the current signature to the clipboard</source>
         <translation>复制当前签名至剪贴板</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1355,7 +1330,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>matures in %n more block(s)</source>
         <translation><numerusform>再等 %n 個區塊生出來後成熟</numerusform></translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -1370,7 +1345,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Label</source>
         <translation>标签</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1447,14 +1422,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Transactions table context menu action to show the selected transaction in a third-party block explorer. %1 is a stand-in argument for the URL of the explorer.</extracomment>
         <translation>在 %1中显示</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletController</name>
     <message>
         <source>Close wallet</source>
         <translation>关闭钱包</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -1634,8 +1609,8 @@ Unable to restore backup of wallet.</source>
         <translation>错误：转储文件指定了不受支持的数据库格式 %s。仅支持 sqlite 数据库转储。</translation>
     </message>
     <message>
-        <source>Error: Dumpfile version is not supported. This version of bitcoin-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
-        <translation>錯誤: 轉儲文件版本不支援。 這個版本的 bitcoin-wallet 只支援版本為 1 的轉儲檔案。 得到的轉儲文件版本是%s</translation>
+        <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
+        <translation>錯誤: 轉儲文件版本不支援。 這個版本的 bells-wallet 只支援版本為 1 的轉儲檔案。 得到的轉儲文件版本是%s</translation>
     </message>
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
@@ -1815,5 +1790,5 @@ Please try running the latest software version.
         <source>acceptstalefeeestimates is not supported on %s chain.</source>
         <translation>%s链上acceptstalefeeestimates 不受支持。</translation>
     </message>
-    </context>
+</context>
 </TS>

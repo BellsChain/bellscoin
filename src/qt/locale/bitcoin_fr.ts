@@ -96,14 +96,14 @@
         <translation>Une erreur est survenue lors de l’enregistrement de la liste d’adresses dans %1. Réessayez plus tard.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Ce sont vos adresses Bitcoin pour recevoir des paiements. Utilisez le bouton « Créer une nouvelle adresse de réception » dans l’onglet Recevoir afin de créer de nouvelles adresses.
+        <translation>Ce sont vos adresses Bells pour recevoir des paiements. Utilisez le bouton « Créer une nouvelle adresse de réception » dans l’onglet Recevoir afin de créer de nouvelles adresses.
 Il n’est possible de signer qu’avec les adresses de type « legacy ».</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Ce sont vos adresses Bitcoin pour envoyer des paiements. Vérifiez toujours le montant et l’adresse du destinataire avant d’envoyer des pièces.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Ce sont vos adresses Bells pour envoyer des paiements. Vérifiez toujours le montant et l’adresse du destinataire avant d’envoyer des pièces.</translation>
     </message>
 </context>
 <context>
@@ -176,8 +176,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Échec de changement de la phrase de passe</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>N’oubliez pas que le chiffrement de votre portefeuille ne peut pas protéger entièrement vos bitcoins contre le vol par des programmes malveillants qui infecteraient votre ordinateur.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>N’oubliez pas que le chiffrement de votre portefeuille ne peut pas protéger entièrement vos bells contre le vol par des programmes malveillants qui infecteraient votre ordinateur.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -186,18 +186,6 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message>
         <source>Show passphrase</source>
         <translation>Afficher la phrase de passe</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>L’ancienne phrase de passe saisie pour le déchiffrement du portefeuille est erronée. Elle comporte un caractère nul (c.-à.-d. un octet de zéro). Si la phrase de passe a été définie avec une version de ce logiciel antérieure à 25.0, réessayez en ne saisissant que les caractères jusqu’au premier caractère nul, sans saisir ce dernier..</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>La phrase de passe saisie pour le déchiffrement du portefeuille est erronée. Elle comporte un caractère nul (c.-à.-d. un octet de zéro). Si la phrase de passe a été définie avec une version de ce logiciel antérieure à 25.0, réessayez en ne saisissant que les caractères jusqu’au premier caractère nul, sans saisir ce dernier. En cas de réussite, définissez une nouvelle phrase de passe afin d’éviter ce problème à l’avenir.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>La phrase de passe saisie pour déchiffrer le portefeuille était erronée.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -236,8 +224,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Échec de déverrouillage du portefeuille</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Avertissement : Si vous chiffrez votre portefeuille et perdez votre phrase de passe, vous &lt;b&gt;PERDREZ TOUS VOS BITCOINS&lt;/b&gt; !</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Avertissement : Si vous chiffrez votre portefeuille et perdez votre phrase de passe, vous &lt;b&gt;PERDREZ TOUS VOS BELLS&lt;/b&gt; !</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -297,9 +285,9 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Client %1</translation>
     </message>
     <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
+        <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n connexion active avec le réseau Bitcoin.</numerusform><numerusform>%n connexions actives avec le réseau Bitcoin.</numerusform><numerusform>%n connexions actives avec le réseau Bitcoin.</numerusform></translation>
+        <translation><numerusform>%n connexion active avec le réseau Bells.</numerusform><numerusform>%n connexions actives avec le réseau Bells.</numerusform><numerusform>%n connexions actives avec le réseau Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -533,12 +521,12 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Charger la TBSP du &amp;presse-papiers…</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Charger une transaction Bitcoin signée partiellement</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Charger une transaction Bells signée partiellement</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Charger du presse-papiers une transaction Bitcoin signée partiellement</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Charger du presse-papiers une transaction Bells signée partiellement</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -587,8 +575,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Ouvrir un portefeuille</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Ouvrir une URI bitcoin:</translation>
+        <source>Open a bells: URI</source>
+        <translation>Ouvrir une URI bells:</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -627,8 +615,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Fermer l’application</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Demander des paiements (génère des codes QR et des URI bitcoin:)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Demander des paiements (génère des codes QR et des URI bells:)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -667,8 +655,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Exporter un portefeuille juste-regarder</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Envoyer des pièces à une adresse Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Envoyer des pièces à une adresse Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -692,8 +680,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Afficher des renseignements sur Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Afficher le message d’aide de %1 pour obtenir la liste des options possibles en ligne de commande Bitcoin</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Afficher le message d’aide de %1 pour obtenir la liste des options possibles en ligne de commande Bells</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -708,8 +696,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Signer un &amp;message…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Signer les messages avec vos adresses Bitcoin pour prouver que vous les détenez</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Signer les messages avec vos adresses Bells pour prouver que vous les détenez</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -742,8 +730,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>À jour</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Vérifier les messages pour s’assurer qu’ils ont été signés avec les adresses Bitcoin indiquées</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Vérifier les messages pour s’assurer qu’ils ont été signés avec les adresses Bells indiquées</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -1061,8 +1049,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>L’adresse saisie « %1 » est déjà présente dans le carnet d’adresses avec l’étiquette « %2 ».</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>L’adresse saisie « %1 » n’est pas une adresse Bitcoin valide.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>L’adresse saisie « %1 » n’est pas une adresse Bells valide.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1102,7 +1090,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <source>Command-line options</source>
         <translation>Options de ligne de commande</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>Intro</name>
     <message>
@@ -1110,8 +1098,8 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation> Go</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 téléchargera et stockera une copie de la chaîne de blocs Bitcoin.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1 téléchargera et stockera une copie de la chaîne de blocs Bells.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1312,8 +1300,8 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>%1 est en cours de synchronisation. Il téléchargera les en-têtes et les blocs des pairs, et les validera jusqu’à ce qu’il atteigne la fin de la chaîne de blocs.</translation>
     </message>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Toute tentative de dépense de bitcoins affectés par des transactions qui ne sont pas encore affichées ne sera pas acceptée par le réseau.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation>Toute tentative de dépense de bells affectés par des transactions qui ne sont pas encore affichées ne sera pas acceptée par le réseau.</translation>
     </message>
     <message>
         <source>Esc</source>
@@ -1348,8 +1336,8 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Avancement de la progression par heure</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Les transactions récentes ne sont peut-être pas encore visibles et par conséquent le solde de votre portefeuille est peut-être erroné. Ces renseignements seront justes quand votre portefeuille aura fini de se synchroniser avec le réseau Bitcoin, comme décrit ci-dessous.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation>Les transactions récentes ne sont peut-être pas encore visibles et par conséquent le solde de votre portefeuille est peut-être erroné. Ces renseignements seront justes quand votre portefeuille aura fini de se synchroniser avec le réseau Bells, comme décrit ci-dessous.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1371,8 +1359,8 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Ouvrir une URI bitcoin</translation>
+        <source>Open bells URI</source>
+        <translation>Ouvrir une URI bells</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
@@ -1484,8 +1472,8 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Permettre les connexions e&amp;ntrantes</translation>
     </message>
     <message>
-        <source>Automatically open the Bitcoin client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
-        <translation>Ouvrir automatiquement le port du client Bitcoin sur le routeur. Cela ne fonctionne que si votre routeur prend en charge PCP ou NAT-PMP. Le port externe peut être aléatoire.</translation>
+        <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
+        <translation>Ouvrir automatiquement le port du client Bells sur le routeur. Cela ne fonctionne que si votre routeur prend en charge PCP ou NAT-PMP. Le port externe peut être aléatoire.</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
@@ -1525,12 +1513,12 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Confirmer la réinitialisation des options</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Se connecter au réseau Bitcoin par un mandataire SOCKS5.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Se connecter au réseau Bells par un mandataire SOCKS5.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Se connecter au réseau Bitcoin par un mandataire SOCKS5 séparé pour les services oignon de Tor.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation>Se connecter au réseau Bells par un mandataire SOCKS5 séparé pour les services oignon de Tor.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1781,8 +1769,8 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Transactions récentes</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Les renseignements affichés peuvent être obsolètes. Votre portefeuille se synchronise automatiquement avec le réseau Bitcoin dès qu’une connexion est établie, mais ce processus n’est pas encore achevé.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>Les renseignements affichés peuvent être obsolètes. Votre portefeuille se synchronise automatiquement avec le réseau Bells dès qu’une connexion est établie, mais ce processus n’est pas encore achevé.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1940,8 +1928,8 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>'bitcoin://' n’est pas une URI valide. Utilisez plutôt 'bitcoin:'.</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>'bells://' n’est pas une URI valide. Utilisez plutôt 'bells:'.</translation>
     </message>
     <message>
         <source>Cannot process payment request because BIP70 is not supported.
@@ -1950,8 +1938,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Impossible de traiter la demande de paiement, car BIP70 n’est pas pris en charge. En raison des failles de sécurité généralisées de BIP70, il est fortement recommandé d’ignorer toute demande de marchand de changer de portefeuille. Si vous recevez cette erreur, vous devriez demander au marchand de vous fournir une URI compatible BIP21.</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Impossible de démarrer un gestionnaire bitcoin: cliquer-pour-payer</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation>Impossible de démarrer un gestionnaire bells: cliquer-pour-payer</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1962,8 +1950,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Gestion des fichiers de demande de paiement</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>L’URI ne peut pas être analysée. Cela peut être causé par une adresse Bitcoin invalide ou par des paramètres d’URI mal formés.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation>L’URI ne peut pas être analysée. Cela peut être causé par une adresse Bells invalide ou par des paramètres d’URI mal formés.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2113,8 +2101,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Intégrée « %1 »</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Saisissez une adresse Bitcoin (p. ex. %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation>Saisissez une adresse Bells (p. ex. %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2452,8 +2440,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>L’activité réseau est désactivée</translation>
     </message>
     <message>
-        <source>Network addresses that your Bitcoin node is currently using to communicate with other nodes.</source>
-        <translation>Adresses réseau que votre nœud Bitcoin utilise actuellement pour communiquer avec d’autres nœuds.</translation>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
+        <translation>Adresses réseau que votre nœud Bells utilise actuellement pour communiquer avec d’autres nœuds.</translation>
     </message>
     <message>
         <source>Never</source>
@@ -2727,8 +2715,8 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Un message facultatif joint à la demande de paiement et qui peut être présenté à l’expéditeur.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Un message facultatif à joindre à la demande de paiement et qui sera affiché à l’ouverture de celle-ci. Note : Le message ne sera pas envoyé avec le paiement par le réseau Bitcoin.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation>Un message facultatif à joindre à la demande de paiement et qui sera affiché à l’ouverture de celle-ci. Note : Le message ne sera pas envoyé avec le paiement par le réseau Bells.</translation>
     </message>
     <message>
         <source>Base58 (Legacy)</source>
@@ -3042,8 +3030,8 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Cr&amp;éer une transaction non signée</translation>
     </message>
     <message>
-        <source>Creates a Partially Signed Bitcoin Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Crée une transaction Bitcoin signée partiellement (TBSP) à utiliser, par exemple, avec un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <translation type="unfinished">Crée une transaction Bells signée partiellement (TBSP) à utiliser, par exemple, avec un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3115,9 +3103,9 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Transaction signée partiellement (fichier binaire)</translation>
     </message>
     <message>
-        <source>Please, review your transaction proposal. This will produce a Partially Signed Bitcoin Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Vérifiez votre proposition de transaction. Une transaction Bitcoin partiellement signée (TBSP) sera produite, que vous pourrez enregistrer ou copier puis signer avec, par exemple, un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Vérifiez votre proposition de transaction. Une transaction Bells partiellement signée (TBSP) sera produite, que vous pourrez enregistrer ou copier puis signer avec, par exemple, un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3125,9 +3113,9 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Vérifiez votre transaction.</translation>
     </message>
     <message>
-        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bitcoin Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>Révisez votre transaction. Vous pouvez créer et envoyer cette transaction ou créer une transaction Bitcoin partiellement signée (TBSP), que vous pouvez enregistrer ou copier, et ensuite avec laquelle signer, par ex., un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Révisez votre transaction. Vous pouvez créer et envoyer cette transaction ou créer une transaction Bells partiellement signée (TBSP), que vous pouvez enregistrer ou copier, et ensuite avec laquelle signer, par ex., un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3230,16 +3218,16 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Avertissement : L’estimation des frais n’est actuellement pas possible.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Avertissement : L’adresse Bitcoin est invalide</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation>Avertissement : L’adresse Bells est invalide</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>Avertissement : L’adresse de monnaie est inconnue</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>Quand le volume des transactions est inférieur à l’espace dans les blocs, les mineurs et les nœuds de relais peuvent imposer des frais minimaux. Il est correct de payer ces frais minimaux, mais soyez conscient que cette transaction pourrait n’être jamais confirmée si la demande en transactions de bitcoins dépassait la capacité de traitement du réseau.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation>Quand le volume des transactions est inférieur à l’espace dans les blocs, les mineurs et les nœuds de relais peuvent imposer des frais minimaux. Il est correct de payer ces frais minimaux, mais soyez conscient que cette transaction pourrait n’être jamais confirmée si la demande en transactions de bells dépassait la capacité de traitement du réseau.</translation>
     </message>
     <message>
         <source>You can increase the fee later.</source>
@@ -3265,8 +3253,8 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>&amp;Étiquette :</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>Un message qui était joint à l’URI bitcoin: et qui sera stocké avec la transaction pour référence. Note : Ce message ne sera pas envoyé par le réseau Bitcoin.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation>Un message qui était joint à l’URI bells: et qui sera stocké avec la transaction pour référence. Note : Ce message ne sera pas envoyé par le réseau Bells.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -3301,16 +3289,16 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>S&amp;oustraire les frais du montant</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>L’adresse Bitcoin à laquelle envoyer le paiement</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation>L’adresse Bells à laquelle envoyer le paiement</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>Le montant à envoyer dans l’unité choisie</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Les frais seront déduits du montant envoyé. Le destinataire recevra moins de bitcoins que le montant saisi dans le champ de montant. Si plusieurs destinataires sont choisis, les frais seront partagés également.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation>Les frais seront déduits du montant envoyé. Le destinataire recevra moins de bells que le montant saisi dans le champ de montant. Si plusieurs destinataires sont choisis, les frais seront partagés également.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -3422,20 +3410,20 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Signer le &amp;message</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Signer le message afin de prouver que vous détenez cette adresse Bitcoin</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation>Signer le message afin de prouver que vous détenez cette adresse Bells</translation>
     </message>
     <message>
         <source>Signatures - Sign / Verify a Message</source>
         <translation>Signatures – Signer ou vérifier un message</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>L’adresse Bitcoin avec laquelle le message a été signé</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation>L’adresse Bells avec laquelle le message a été signé</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>L’adresse Bitcoin avec laquelle signer le message</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation>L’adresse Bells avec laquelle signer le message</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -3466,16 +3454,16 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Vérifier le &amp;message</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Vérifier le message pour s’assurer qu’il a été signé avec l’adresse Bitcoin indiquée</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Vérifier le message pour s’assurer qu’il a été signé avec l’adresse Bells indiquée</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Le déverrouillage du portefeuille a été annulé.</translation>
     </message>
     <message>
-        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bitcoins sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>Vous pouvez signer des messages ou des accords avec vos anciennes adresses (P2PKH) pour prouver que vous pouvez recevoir des bitcoins à ces dernières. Ne signer rien de vague ou au hasard, car des attaques d’hameçonnage pourraient essayer de vous faire signer avec votre identité afin de l’usurper. Ne signez que des déclarations entièrement détaillées et que vous acceptez.</translation>
+        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
+        <translation>Vous pouvez signer des messages ou des accords avec vos anciennes adresses (P2PKH) pour prouver que vous pouvez recevoir des bells à ces dernières. Ne signer rien de vague ou au hasard, car des attaques d’hameçonnage pourraient essayer de vous faire signer avec votre identité afin de l’usurper. Ne signez que des déclarations entièrement détaillées et que vous acceptez.</translation>
     </message>
 </context>
 <context>
@@ -4333,8 +4321,8 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Erreur : Le fichier de vidage indique un format de base de données non pris en charge (%s). Seuls les vidages de base de données sqlite sont pris en charge</translation>
     </message>
     <message>
-        <source>Error: Dumpfile version is not supported. This version of bitcoin-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
-        <translation>Erreur : La version du fichier de vidage n’est pas prise en charge. Cette version de bitcoin-wallet ne prend en charge que les fichiers de vidage version 1. Le fichier de vidage obtenu est de la version %s.</translation>
+        <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
+        <translation>Erreur : La version du fichier de vidage n’est pas prise en charge. Cette version de bells-wallet ne prend en charge que les fichiers de vidage version 1. Le fichier de vidage obtenu est de la version %s.</translation>
     </message>
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
@@ -4347,10 +4335,6 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>Error: Export destination cannot be empty</source>
         <translation>Erreur : La destination d’exportation ne peut pas être vide</translation>
-    </message>
-    <message>
-        <source>Error: Failed to create new watchonly wallet</source>
-        <translation>Erreur : Échec de création d’un nouveau portefeuille juste-regarder</translation>
     </message>
     <message>
         <source>Error: Failed to create new watchonly wallet. %s</source>
@@ -4735,10 +4719,6 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Si vous trouvez %s utile, vous pouvez y contribuer. Pour de plus de précisions sur le logiciel, rendez-vous sur %s.</translation>
     </message>
     <message>
-        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. For maximum privacy set -proxyrandomize=1.</source>
-        <translation>La diffusion privée de vos propres transactions est demandée (-privatebroadcast) et -proxyrandomize est désactivé. Les circuits Tor pour les connexions de diffusion privée peuvent être mis en corrélation à d’autres connexions sur le réseau Tor. Pour une confidentialité maximale, définissez -proxyrandomize=1.</translation>
-    </message>
-    <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
         <translation>Une diffusion privée des vos propres transactions a été demandée (-privatebroadcast), mais -connect est aussi configuré. Ces arguments sont incompatibles, car la diffusion privée nécessite d’ouvrir de nouvelles connexions vers des pairs Tor ou I2P choisis au hasard. Envisagez de plutôt utiliser -maxconnections=0 -addnode=...</translation>
     </message>
@@ -4977,10 +4957,6 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>Transaction amount too small</source>
         <translation>Le montant de la transaction est trop petit</translation>
-    </message>
-    <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Les montants des transactions ne doivent pas être négatifs</translation>
     </message>
     <message>
         <source>Transaction change output index out of range</source>

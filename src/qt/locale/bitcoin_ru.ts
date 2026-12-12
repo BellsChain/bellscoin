@@ -83,14 +83,14 @@
         <translation>Произошла ошибка сохранения списка адресов в %1. Пожалуйста, повторите попытку.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Это ваши биткоин-адреса для получения платежей. Используйте кнопку «Создать новый адрес для получения» на вкладке Получить, чтобы создать новые адреса.
+        <translation type="unfinished">Это ваши биткоин-адреса для получения платежей. Используйте кнопку «Создать новый адрес для получения» на вкладке Получить, чтобы создать новые адреса.
 Подписание возможно только с адресами типа "legacy".</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Это ваши биткоин-адреса для отправки платежей. Всегда проверяйте сумму и адрес получателя перед отправкой перевода.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">Это ваши биткоин-адреса для отправки платежей. Всегда проверяйте сумму и адрес получателя перед отправкой перевода.</translation>
     </message>
 </context>
 <context>
@@ -159,8 +159,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Не удалось сменить пароль</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Помните, что шифрование кошелька не может полностью защитить ваши биткоины от кражи вредоносными программами, заражающими ваш компьютер.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">Помните, что шифрование кошелька не может полностью защитить ваши биткоины от кражи вредоносными программами, заражающими ваш компьютер.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -169,18 +169,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>Показать парольную фразу</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Текущий пароль, введенный для расшифрования кошелька, не подходит. Он содержит нулевой байт. Если пароль была задан в программе версии ниже 25.0, пожалуйста, попробуйте ввести только символы до первого нулевого байта, не включая его.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Парольная фраза, введенная для расшифрования кошелька, не подходит. Она содержит нулевой байт. Если парольная фраза была задана в программе версии ниже 25.0, пожалуйста, попробуйте ввести только символы до первого нулевого байта, не включая его. Если это сработает, смените парольную фразу, чтобы избежать этого в будущем.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Парольная фраза, введённая для расшифровки кошелька, неверна.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -219,8 +207,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Не удалось разблокировать кошелёк</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Предупреждение: если вы зашифруете кошелёк и потеряете парольную фразу, вы &lt;b&gt;ПОТЕРЯЕТЕ ВСЕ ВАШИ БИТКОИНЫ&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Предупреждение: если вы зашифруете кошелёк и потеряете парольную фразу, вы &lt;b&gt;ПОТЕРЯЕТЕ ВСЕ ВАШИ БИТКОИНЫ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -278,11 +266,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 клиент</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -504,12 +487,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Загрузить PSBT из &amp;буфера обмена…</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Загрузить частично подписанные биткоин-транзакции (PSBT)</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation type="unfinished">Загрузить частично подписанные биткоин-транзакции (PSBT)</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Загрузить частично подписанную биткоин-транзакцию из буфера обмена</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation type="unfinished">Загрузить частично подписанную биткоин-транзакцию из буфера обмена</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -558,8 +541,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Открыть кошелёк</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Открыть URI протокола bitcoin:</translation>
+        <source>Open a bells: URI</source>
+        <translation>Открыть URI протокола bells:</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -598,8 +581,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Закрыть приложение</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Запросить платёж (генерирует QR-коды и URI протокола bitcoin:)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Запросить платёж (генерирует QR-коды и URI протокола bells:)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -630,8 +613,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>&amp;Показать</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Отправить средства на биткоин-адрес</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">Отправить средства на биткоин-адрес</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -655,8 +638,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Показать информацию о Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Показать помощь по %1, чтобы получить список доступных параметров командной строки</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation type="unfinished">Показать помощь по %1, чтобы получить список доступных параметров командной строки</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -671,8 +654,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Подписать &amp;сообщение...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Подписывайте сообщения вашими биткоин-адресами, чтобы доказать, что вы ими владеете</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation type="unfinished">Подписывайте сообщения вашими биткоин-адресами, чтобы доказать, что вы ими владеете</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -701,8 +684,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Синхронизировано</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Проверяйте сообщения, чтобы убедиться, что они подписаны конкретными биткоин-адресами</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation type="unfinished">Проверяйте сообщения, чтобы убедиться, что они подписаны конкретными биткоин-адресами</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -1012,8 +995,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Введённый адрес "%1" уже существует в адресной книге с меткой "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Введенный адрес "%1" не является действительным биткоин-адресом.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation type="unfinished">Введенный адрес "%1" не является действительным биткоин-адресом.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1065,8 +1048,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation> ГБ</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 скачает и сохранит копию цепочки блоков биткоина.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation type="unfinished">%1 скачает и сохранит копию цепочки блоков биткоина.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1079,11 +1062,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(требуется %n ГБ)</numerusform><numerusform>(%n ГБ требуется)</numerusform><numerusform>(%n ГБ требуется)</numerusform><numerusform>(из требуемых %n ГБ)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1098,8 +1076,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>В эту директорию будет сохранено не менее %1 ГБ данных, и со временем их объём будет увеличиваться.</translation>
     </message>
     <message>
-        <source>Bitcoin</source>
-        <translation>биткоин</translation>
+        <source>Bells</source>
+        <translation type="unfinished">биткоин</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1239,8 +1217,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>%1 в настоящий момент синхронизируется. Заголовки и блоки будут скачиваться с узлов сети и проверяться до тех пор, пока не будет достигнут конец цепочки блоков.</translation>
     </message>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Попытка потратить средства, затронутые не видными пока транзакциями, будет отклонена сетью.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation type="unfinished">Попытка потратить средства, затронутые не видными пока транзакциями, будет отклонена сетью.</translation>
     </message>
     <message>
         <source>Esc</source>
@@ -1275,8 +1253,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Прирост прогресса за час</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Недавние транзакции могут быть пока не видны, и поэтому отображаемый баланс вашего кошелька может быть неверным. Информация станет верной после завершения синхронизации с сетью биткоина, прогресс которой вы можете видеть ниже.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation type="unfinished">Недавние транзакции могут быть пока не видны, и поэтому отображаемый баланс вашего кошелька может быть неверным. Информация станет верной после завершения синхронизации с сетью биткоина, прогресс которой вы можете видеть ниже.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1298,15 +1276,15 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Открыть URI биткоина</translation>
+        <source>Open bells URI</source>
+        <translation type="unfinished">Открыть URI биткоина</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Вставить адрес из буфера обмена</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1444,12 +1422,12 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Подтвердить сброс опций</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Подключиться к сети биткоина через прокси SOCKS5.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation type="unfinished">Подключиться к сети биткоина через прокси SOCKS5.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Подключаться к сети биткоина через отдельный прокси SOCKS5 для скрытых сервисов Tor.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation type="unfinished">Подключаться к сети биткоина через отдельный прокси SOCKS5 для скрытых сервисов Tor.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1633,7 +1611,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation>Показать элементы управления частично подписанными биткоин-транзакциями (PSBT)</translation>
+        <translation type="unfinished">Показать элементы управления частично подписанными биткоин-транзакциями (PSBT)</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1690,8 +1668,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Последние транзакции</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Показанная информация может быть устаревшей. Ваш кошелёк автоматически синхронизируется с сетью биткоина после подключения, но этот процесс пока не завершён.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation type="unfinished">Показанная информация может быть устаревшей. Ваш кошелёк автоматически синхронизируется с сетью биткоина после подключения, но этот процесс пока не завершён.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1772,10 +1750,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Sign Tx</source>
         <translation>Подписать транзакцию</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
         <translation>Транзакция успешно подписана. Транзакция готова к отправке.</translation>
@@ -1791,10 +1765,6 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>Транзакция успешно отправлена! Идентификатор транзакции: %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1832,12 +1802,12 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>«bitcoin://» — это неверный URI. Используйте вместо него «bitcoin:».</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>«bells://» — это неверный URI. Используйте вместо него «bells:».</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Не удаётся запустить обработчик click-to-pay для протокола bitcoin:</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation>Не удаётся запустить обработчик click-to-pay для протокола bells:</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1848,8 +1818,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Обработка файла с запросом платежа</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>Не удалось обработать URI! Это может быть вызвано тем, что биткоин-адрес неверен или параметры URI неправильно сформированы.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation type="unfinished">Не удалось обработать URI! Это может быть вызвано тем, что биткоин-адрес неверен или параметры URI неправильно сформированы.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1986,8 +1956,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Встроенный "%1"</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Введите биткоин-адрес (напр. %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation type="unfinished">Введите биткоин-адрес (напр. %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2214,8 +2184,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Сетевая активность отключена</translation>
     </message>
     <message>
-        <source>Network addresses that your Bitcoin node is currently using to communicate with other nodes.</source>
-        <translation>Сетевые адреса, которые ваш Bitcoin-узел использует сейчас для связи с другими узлами.</translation>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
+        <translation>Сетевые адреса, которые ваш Bells-узел использует сейчас для связи с другими узлами.</translation>
     </message>
     <message>
         <source>No</source>
@@ -2342,7 +2312,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>via %1</source>
         <translation>с помощью %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -2378,8 +2348,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Необязательное сообщение, которое присоединяется к запросу платежа и может быть показано отправителю.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Необязательное сообщение для запроса платежа, которое будет показано при открытии запроса. Внимание: это сообщение не будет отправлено вместе с платежом через сеть биткоина.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation type="unfinished">Необязательное сообщение для запроса платежа, которое будет показано при открытии запроса. Внимание: это сообщение не будет отправлено вместе с платежом через сеть биткоина.</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2630,8 +2600,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Создать без подписи</translation>
     </message>
     <message>
-        <source>Creates a Partially Signed Bitcoin Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Создает частично подписанную биткоин-транзакцию (PSBT), чтобы использовать её, например, с офлайновым кошельком %1, или PSBT-совместимым аппаратным кошельком.</translation>
+        <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <translation type="unfinished">Создает частично подписанную биткоин-транзакцию (PSBT), чтобы использовать её, например, с офлайновым кошельком %1, или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -2675,9 +2645,9 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>PSBT сохранён</translation>
     </message>
     <message>
-        <source>Please, review your transaction proposal. This will produce a Partially Signed Bitcoin Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Пожалуйста, ещё раз просмотрите черновик вашей транзакции. Будет создана частично подписанная биткойн-транзакцию (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1, или PSBT-совместимым аппаратным кошельком.</translation>
+        <translation type="unfinished">Пожалуйста, ещё раз просмотрите черновик вашей транзакции. Будет создана частично подписанная биткойн-транзакцию (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1, или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -2749,16 +2719,16 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Предупреждение: оценка комиссии в данный момент невозможна.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Предупреждение: неверный биткоин-адрес</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation type="unfinished">Предупреждение: неверный биткоин-адрес</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>Предупреждение: неизвестный адрес сдачи</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>Когда объём транзакций меньше, чем пространство в блоках, майнеры и ретранслирующие узлы могут устанавливать минимальную плату. Платить только эту минимальную комиссию вполне допустимо, но примите во внимание, что это может привести к тому, что ваша транзакция никогда не подтвердится, если транзакций окажется больше, чем может обработать сеть.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation type="unfinished">Когда объём транзакций меньше, чем пространство в блоках, майнеры и ретранслирующие узлы могут устанавливать минимальную плату. Платить только эту минимальную комиссию вполне допустимо, но примите во внимание, что это может привести к тому, что ваша транзакция никогда не подтвердится, если транзакций окажется больше, чем может обработать сеть.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2780,8 +2750,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>&amp;Метка:</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>Сообщение, которое было прикреплено к URI и которое будет сохранено вместе с транзакцией для вашего сведения. Обратите внимание: сообщение не будет отправлено через сеть биткоина.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation type="unfinished">Сообщение, которое было прикреплено к URI и которое будет сохранено вместе с транзакцией для вашего сведения. Обратите внимание: сообщение не будет отправлено через сеть биткоина.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -2816,16 +2786,16 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>В&amp;ычесть комиссию с суммы</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>Биткоин-адрес, на который нужно отправить платёж</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation type="unfinished">Биткоин-адрес, на который нужно отправить платёж</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>Сумма к отправке в выбранных единицах</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Комиссия будет вычтена из отправляемой суммы. Получателю придёт меньше биткоинов, чем вы ввели в поле «Сумма». Если выбрано несколько получателей, комиссия распределяется поровну.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation type="unfinished">Комиссия будет вычтена из отправляемой суммы. Получателю придёт меньше биткоинов, чем вы ввели в поле «Сумма». Если выбрано несколько получателей, комиссия распределяется поровну.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -2875,7 +2845,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Enter the receiver's address, message (ensure you copy line breaks, spaces, tabs, etc. exactly) and signature below to verify the message. Be careful not to read more into the signature than what is in the signed message itself, to avoid being tricked by a man-in-the-middle attack. Note that this only proves the signing party receives with the address, it cannot prove sendership of any transaction!</source>
-        <translation>Введите ниже адрес получателя, сообщение (убедитесь, что переводы строк, пробелы, знаки табуляции и т. п. скопированы в точности) и подпись, чтобы проверить сообщение. Убедитесь, что вы не придаёте сообщению большего смысла, чем оно на самом деле несёт, чтобы не стать жертвой атаки "человек посередине". Обратите внимание, что подпись доказывает лишь то, что подписавший может получать биткоины на этот адрес, но никак не то, что он отправил какую-либо транзакцию!</translation>
+        <translation type="unfinished">Введите ниже адрес получателя, сообщение (убедитесь, что переводы строк, пробелы, знаки табуляции и т. п. скопированы в точности) и подпись, чтобы проверить сообщение. Убедитесь, что вы не придаёте сообщению большего смысла, чем оно на самом деле несёт, чтобы не стать жертвой атаки "человек посередине". Обратите внимание, что подпись доказывает лишь то, что подписавший может получать биткоины на этот адрес, но никак не то, что он отправил какую-либо транзакцию!</translation>
     </message>
     <message>
         <source>Message signed.</source>
@@ -2926,8 +2896,8 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Подписать &amp;сообщение</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Подписать сообщение, чтобы доказать владение биткоин-адресом</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation type="unfinished">Подписать сообщение, чтобы доказать владение биткоин-адресом</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2938,12 +2908,12 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Подписи - подписать / проверить сообщение</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>Биткоин-адрес, которым было подписано сообщение</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation type="unfinished">Биткоин-адрес, которым было подписано сообщение</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>Биткоин-адрес, которым подписать сообщение</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation type="unfinished">Биткоин-адрес, которым подписать сообщение</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -2974,16 +2944,16 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Проверить &amp;сообщение</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Проверить сообщение, чтобы убедиться, что оно действительно подписано указанным биткоин-адресом</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation type="unfinished">Проверить сообщение, чтобы убедиться, что оно действительно подписано указанным биткоин-адресом</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Разблокирование кошелька было отменено.</translation>
     </message>
     <message>
-        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bitcoins sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>Вы можете подписывать сообщения/соглашения своими устаревшими (P2PKH) адресами, чтобы доказать, что вы можете получать биткоины на них. Будьте осторожны и не подписывайте непонятные или случайные сообщения, так как мошенники могут таким образом пытаться присвоить вашу личность. Подписывайте только такие сообщения, с которыми вы согласны вплоть до мелочей.</translation>
+        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
+        <translation type="unfinished">Вы можете подписывать сообщения/соглашения своими устаревшими (P2PKH) адресами, чтобы доказать, что вы можете получать биткоины на них. Будьте осторожны и не подписывайте непонятные или случайные сообщения, так как мошенники могут таким образом пытаться присвоить вашу личность. Подписывайте только такие сообщения, с которыми вы согласны вплоть до мелочей.</translation>
     </message>
 </context>
 <context>
@@ -3386,7 +3356,7 @@ Go to File &gt; Open Wallet to load a wallet.
 Выберите в меню Файл -&gt; Открыть кошелёк, чтобы загрузить кошелёк.
 - ИЛИ -</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -3446,7 +3416,7 @@ Go to File &gt; Open Wallet to load a wallet.
         <source>Signer error</source>
         <translation>Ошибка подписи</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -3680,10 +3650,6 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
         <translation>Ошибка: при миграции были созданы дублирующиеся дескрипторы. Возможно, ваш кошелёк повреждён.</translation>
-    </message>
-    <message>
-        <source>Error: Failed to create new watchonly wallet</source>
-        <translation>Ошибка: не удалось создать кошелёк только на просмотр</translation>
     </message>
     <message>
         <source>Error: Got key that was not hex: %s</source>
@@ -3928,10 +3894,6 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Пожалуйста, внесите свой вклад, если вы считаете %s полезным. Посетите %s для получения дополнительной информации о программном обеспечении.</translation>
     </message>
     <message>
-        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. For maximum privacy set -proxyrandomize=1.</source>
-        <translation>Приватное вещание своих транзакций требует (-privatebroadcast) ,а -proxyrandomize отключен. Цепочка сети Tor для приватного вещания может коррелировать с другими соединениями через Tor. Для большей приватности установите -proxyrandomize=1.</translation>
-    </message>
-    <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
         <translation>Приватное вещание своих транзакций запрошено (-privatebroadcast), но также настроено -connect. Вместе они не совместимы потому что при приватной рассылке необходимо открывать новые соединения к случайно выбираемым узлам Tor или I2P. Предлагается исползовать -maxconnections=0 -addnode=... взамен</translation>
     </message>
@@ -4118,10 +4080,6 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Transaction amount too small</source>
         <translation>Размер транзакции слишком мал</translation>
-    </message>
-    <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Сумма транзакции не должна быть отрицательной</translation>
     </message>
     <message>
         <source>Transaction must have at least one recipient</source>

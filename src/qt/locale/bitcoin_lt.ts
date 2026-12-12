@@ -92,14 +92,14 @@
         <translation>Bandant išsaugoti adresų sąrašą - įvyko klaida keliant į %1. Prašome bandyti dar kartą.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Tai jūsų Bitcoin mokėjimų gavimo adresai. Naudokite 'Sukurti naują gavimo adresą' mygtuką gavimų skirtuke kad sukurtumėte naujus adresus.
+        <translation>Tai jūsų Bells mokėjimų gavimo adresai. Naudokite 'Sukurti naują gavimo adresą' mygtuką gavimų skirtuke kad sukurtumėte naujus adresus.
 Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Tai yra jūsų Bitcoin adresai išeinantiems mokėjimams. Visada pasitikrinkite sumą ir gavėjo adresą prieš siunčiant lėšas.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Tai yra jūsų Bells adresai išeinantiems mokėjimams. Visada pasitikrinkite sumą ir gavėjo adresą prieš siunčiant lėšas.</translation>
     </message>
 </context>
 <context>
@@ -160,8 +160,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Slaptafrazės dialogas</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Atminkite kad piniginės užšifravimas neužtrikrina kad jūsų bitkoinai negali būti pavogti dėl kenkėjiškų programų užkrėtusių jūsų kompiuterį.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">Atminkite kad piniginės užšifravimas neužtrikrina kad jūsų bitkoinai negali būti pavogti dėl kenkėjiškų programų užkrėtusių jūsų kompiuterį.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -170,10 +170,6 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     <message>
         <source>Show passphrase</source>
         <translation>Rodyti slaptafrazę</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Neteisingai įvestas slaptažodis piniginės iššifravimui.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -212,8 +208,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Nepavyko atrakinti piniginę</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Dėmesio: jei užšifruosite savo piniginę ir pamesite slaptafrazę, jūs&lt;b&gt;PRARASITE VISUS SAVO BITCOINUS&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Dėmesio: jei užšifruosite savo piniginę ir pamesite slaptafrazę, jūs&lt;b&gt;PRARASITE VISUS SAVO BITCOINUS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -259,11 +255,6 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     <message>
         <source>%1 client</source>
         <translation>%1 klientas</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -424,12 +415,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Paskutinis gautas blokas buvo sukurtas prieš %1.</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Užkraukite dalinai pasirašytą Bitcoin transakciją</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Užkraukite dalinai pasirašytą Bells transakciją</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Užkraukite dalinai pasirašytas Bitcoin transakcijas iš iškarpinės...</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Užkraukite dalinai pasirašytas Bells transakcijas iš iškarpinės...</translation>
     </message>
     <message>
         <source>Main Window</source>
@@ -481,12 +472,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Išjungti programą</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Reikalauti mokėjimų (sukuria QR kodus ir bitcoin: URI)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Reikalauti mokėjimų (sukuria QR kodus ir bells: URI)</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Siųsti monetas Bitcoin adresui</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Siųsti monetas Bells adresui</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -505,8 +496,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Rodyti informaciją apie Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Rodyti %1 pagalbos žinutę su Bitcoin pasirinkimo komandomis</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Rodyti %1 pagalbos žinutę su Bells pasirinkimo komandomis</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -517,8 +508,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Rodyti sąrašą panaudotų siuntimo adresų ir žymių</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Pasirašydami žinutes su savo Bitcoin adresais įrodysite jog esate jų savininkas</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Pasirašydami žinutes su savo Bells adresais įrodysite jog esate jų savininkas</translation>
     </message>
     <message>
         <source>Tabs toolbar</source>
@@ -539,8 +530,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Atnaujinta</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Patikrinkite žinutę, jog įsitikintumėte, kad ją pasirašė nurodytas Bitcoin adresas</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Patikrinkite žinutę, jog įsitikintumėte, kad ją pasirašė nurodytas Bells adresas</translation>
     </message>
     <message>
         <source>Wallet Name</source>
@@ -709,7 +700,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <extracomment>Descriptive text of the create wallet progress window which indicates to the user which wallet is currently being created.</extracomment>
         <translation>Kuriama Piniginė &lt;b&gt;%1&lt;/b&gt;...</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -748,7 +739,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Wallet Name</source>
         <translation>Piniginės Pavadinimas</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -796,8 +787,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Įvestas adresas „%1“ jau yra adresų knygoje su etikete „%2“.</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Įvestas adresas „%1“ nėra galiojantis Bitcoin adresas.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Įvestas adresas „%1“ nėra galiojantis Bells adresas.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -849,25 +840,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>GB</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 bus atsisiųsta ir išsaugota Bitcoin blokų grandinės kopiją.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1 bus atsisiųsta ir išsaugota Bells blokų grandinės kopiją.</translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(reikalinga %n GB)</numerusform><numerusform>(reikalinga %n GB)</numerusform><numerusform>(reikalinga %n GB)</numerusform><numerusform>(reikalinga %n GB)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -917,12 +895,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Welcome to %1.</source>
         <translation>Sveiki atvykę į %1.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Tinklas nepriims bandymų išleisti bitcoinus, kurie yra vis dar nematomi.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation type="unfinished">Tinklas nepriims bandymų išleisti bitcoinus, kurie yra vis dar nematomi.</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -953,8 +931,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Pažangos didėjimas per valandą</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Naujausi sandoriai gali būti dar nematomi, todėl jūsų piniginės likutis gali būti neteisingas. Ši informacija bus teisinga, kai jūsų piniginė bus baigta sinchronizuoti su bitcoin tinklu, kaip nurodyta žemiau.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation>Naujausi sandoriai gali būti dar nematomi, todėl jūsų piniginės likutis gali būti neteisingas. Ši informacija bus teisinga, kai jūsų piniginė bus baigta sinchronizuoti su bells tinklu, kaip nurodyta žemiau.</translation>
     </message>
     <message>
         <source>Unknown…</source>
@@ -972,7 +950,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Įvesti adresą iš mainų atminties</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1093,8 +1071,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Patvirtinti nustatymų atstatymą</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Prisijunkite prie „Bitcoin“ tinklo per SOCKS5 proxy.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Prisijunkite prie „Bells“ tinklo per SOCKS5 proxy.</translation>
     </message>
     <message>
         <source>Enable coin &amp;control features</source>
@@ -1249,8 +1227,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Naujausi sandoriai</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Rodoma informacija gali būti pasenusi. Piniginė automatiškai sinchronizuojasi su „Bitcoin“ tinklu po ryšio užmezgimo, tačiau šis procesas dar nebaigtas.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>Rodoma informacija gali būti pasenusi. Piniginė automatiškai sinchronizuojasi su „Bells“ tinklu po ryšio užmezgimo, tačiau šis procesas dar nebaigtas.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1279,17 +1257,9 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Save…</source>
         <translation>Išsaugoti...</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Total Amount</source>
         <translation>Visas kiekis</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>or</source>
@@ -1303,12 +1273,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>„bitcoin: //“ nėra galiojantis URI. Vietoj to naudokite „bitcoin:“.</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>„bells: //“ nėra galiojantis URI. Vietoj to naudokite „bells:“.</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Negalima paleisti bitcoin: paspauskite sumokėti tvarkytojui</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation>Negalima paleisti bells: paspauskite sumokėti tvarkytojui</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1319,8 +1289,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Mokėjimo užklausos failų tvarkymas</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>URI negalima perskaityti! Tai gali sukelti negaliojantys „Bitcoin“ adresas arba netinkami URI parametrai.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation>URI negalima perskaityti! Tai gali sukelti negaliojantys „Bells“ adresas arba netinkami URI parametrai.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1414,8 +1384,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Suma</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Įveskite Bitcoin adresą (pvz., %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation>Įveskite Bells adresą (pvz., %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -1739,7 +1709,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>via %1</source>
         <translation>per %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1763,8 +1733,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Nebūtina etiketė, skirta susieti su nauju priimančiu adresu.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Neprivalomas pranešimas, pridedamas prie mokėjimo prašymo, kuris bus rodomas atidarius užklausą. Pastaba: pranešimas nebus išsiųstas su mokėjimu per „Bitcoin“ tinklą.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation>Neprivalomas pranešimas, pridedamas prie mokėjimo prašymo, kuris bus rodomas atidarius užklausą. Pastaba: pranešimas nebus išsiųstas su mokėjimu per „Bells“ tinklą.</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2077,16 +2047,16 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Įspėjimas: šiuo metu neįmanoma apskaičiuoti mokesčio.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Įspėjimas: neteisingas Bitcoin adresas</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation>Įspėjimas: neteisingas Bells adresas</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>Įspėjimas: nežinomas keitimo adresas</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>Kai sandorių apimtis yra mažesnė nei erdvės blokuose, kasėjai ir perduodantys mazgai gali užtikrinti minimalų mokestį. Mokėti tik šį minimalų mokestį yra galima, tačiau atkreipkite dėmesį, kad dėl to gali atsirasti niekada nepatvirtinamas sandoris, kai bus daugiau paklausos bitcoin operacijoms, nei tinklas gali apdoroti.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation>Kai sandorių apimtis yra mažesnė nei erdvės blokuose, kasėjai ir perduodantys mazgai gali užtikrinti minimalų mokestį. Mokėti tik šį minimalų mokestį yra galima, tačiau atkreipkite dėmesį, kad dėl to gali atsirasti niekada nepatvirtinamas sandoris, kai bus daugiau paklausos bells operacijoms, nei tinklas gali apdoroti.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2108,8 +2078,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Ž&amp;ymė:</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>Pranešimas, kuris buvo pridėtas prie bitcoin: URI, kuris bus saugomas kartu su sandoriu jūsų nuoroda. Pastaba: šis pranešimas nebus išsiųstas per „Bitcoin“ tinklą.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation>Pranešimas, kuris buvo pridėtas prie bells: URI, kuris bus saugomas kartu su sandoriu jūsų nuoroda. Pastaba: šis pranešimas nebus išsiųstas per „Bells“ tinklą.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -2144,12 +2114,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>A&amp;timkite mokestį iš sumos</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>Bitcoin adresas, į kurį siunčiamas mokėjimas</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation>Bells adresas, į kurį siunčiamas mokėjimas</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Mokestis bus atimamas iš siunčiamos sumos. Gavėjas gaus mažiau bitcoinų nei įvesite sumos lauke. Jei pasirenkami keli gavėjai, mokestis padalijamas lygiai.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation type="unfinished">Mokestis bus atimamas iš siunčiamos sumos. Gavėjas gaus mažiau bitcoinų nei įvesite sumos lauke. Jei pasirenkami keli gavėjai, mokestis padalijamas lygiai.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -2162,7 +2132,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Create Unsigned</source>
         <translation>Sukurti nepasirašytą</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ShutdownWindow</name>
     <message>
@@ -2241,8 +2211,8 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Registruoti praneši&amp;mą</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Registruotis žinute įrodymuii, kad turite šį adresą</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation type="unfinished">Registruotis žinute įrodymuii, kad turite šį adresą</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2253,12 +2223,12 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Parašai - Pasirašyti / Patvirtinti pranešimą</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>Bitcoin adresas, kuriuo buvo pasirašytas pranešimas</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation>Bells adresas, kuriuo buvo pasirašytas pranešimas</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>Bitcoin adresas, kuriuo bus pasirašytas pranešimas su</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation>Bells adresas, kuriuo bus pasirašytas pranešimas su</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -2277,14 +2247,14 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>&amp;Patikrinti žinutę</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Patikrinkite žinutę, jog įsitikintumėte, kad ją pasirašė nurodytas Bitcoin adresas</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Patikrinkite žinutę, jog įsitikintumėte, kad ją pasirašė nurodytas Bells adresas</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Piniginės atrakinimas buvo atšauktas.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -2398,10 +2368,6 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     <message>
         <source>label</source>
         <translation>žymė</translation>
-    </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>not accepted</source>
@@ -2643,7 +2609,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Close wallet</source>
         <translation>Uždaryti Piniginę</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -2654,7 +2620,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Error</source>
         <translation>Klaida</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -2698,7 +2664,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>Send Coins</source>
         <translation>Siųsti monetas</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -2733,7 +2699,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>There was an error trying to save the wallet data to %1.</source>
         <translation>Bandant išsaugoti „Piniginės“ duomenis, įvyko klaida %1.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -2829,10 +2795,6 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <translation>Transakcijos suma per maža</translation>
     </message>
     <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Transakcijos suma negali buti neigiama</translation>
-    </message>
-    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>Transakcija privalo turėti bent vieną gavėją</translation>
     </message>
@@ -2860,5 +2822,5 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
         <source>default wallet</source>
         <translation>numatyta piniginė</translation>
     </message>
-    </context>
+</context>
 </TS>

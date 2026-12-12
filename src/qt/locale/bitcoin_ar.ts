@@ -82,14 +82,14 @@
         <translation>أنقر بزر الفأر الأيمن لتحرير العنوان أو الملصق</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>هذه هي عناوين بتكوين الخاصة بك لتلقي المدفوعات. استخدم الزر "إنشاء عنوان استلام جديد" في علامة تبويب الاستلام لإنشاء عناوين جديدة.
+        <translation type="unfinished">هذه هي عناوين بتكوين الخاصة بك لتلقي المدفوعات. استخدم الزر "إنشاء عنوان استلام جديد" في علامة تبويب الاستلام لإنشاء عناوين جديدة.
 التوقيع ممكن فقط مع عناوين من النوع "قديم".</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>هذه هي عناوين البيتكوين لإرسال المدفوعات. دائما تحقق من المبلغ وعنوان المستلم قبل الإرسال.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">هذه هي عناوين البيتكوين لإرسال المدفوعات. دائما تحقق من المبلغ وعنوان المستلم قبل الإرسال.</translation>
     </message>
 </context>
 <context>
@@ -154,8 +154,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>مربع كلمة المرور</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>تذكر أن تشفير محفظتك لا يحمي البيتكوين الخاصة بك بشكل كامل من السرقة من قبل البرامج الخبيثةالتي تصيب حاسوبك</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">تذكر أن تشفير محفظتك لا يحمي البيتكوين الخاصة بك بشكل كامل من السرقة من قبل البرامج الخبيثةالتي تصيب حاسوبك</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -164,18 +164,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>أظهر كلمة المرور</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>عبارة المرور القديمة المُدخلة لفك تشفير المحفظة غير صحيحة. تحتوي على حرف فارغ (أي بايت صفري). إذا كانت عبارة المرور مُعدّة بإصدار أقدم من هذا البرنامج 25.0، يُرجى إعادة المحاولة باستخدام الأحرف حتى الحرف الفارغ الأول فقط، ولكن دون تضمينه.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>عبارة المرور المُدخلة لفك تشفير المحفظة غير صحيحة. تحتوي على حرف فارغ (أي بايت صفري). إذا تم ضبط عبارة المرور مع إصدار من هذا البرنامج أقدم من 25.0، يُرجى إعادة المحاولة باستخدام الأحرف حتى الحرف الفارغ الأول فقط، ولكن دون تضمينه. في حال نجاح ذلك، يُرجى تعيين عبارة مرور جديدة لتجنب هذه المشكلة في المستقبل.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>كلمة المرور التي تم إدخالها لفك تشفير المحفظة غير صحيحة.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -214,8 +202,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>فشل فتح المحفظة</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>إذا شفرت محفظتك وفقدت كلمة المرور، ستفقد كل ما تملك من البيتكوين.</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">إذا شفرت محفظتك وفقدت كلمة المرور، ستفقد كل ما تملك من البيتكوين.</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -250,11 +238,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>الزبون %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -467,15 +450,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation>‫تحميل معاملة بتكوين موقعة جزئيا (‫PSBT) من &amp;الحافظة…‬</translation>
+        <translation type="unfinished">‫تحميل معاملة بتكوين موقعة جزئيا (‫PSBT) من &amp;الحافظة…‬</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>تحميل معاملة بتكوين الموقعة جزئيًا</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation type="unfinished">تحميل معاملة بتكوين الموقعة جزئيًا</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>تحميل معاملة بتكوين الموقعة جزئيًا من الحافظة</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation type="unfinished">تحميل معاملة بتكوين الموقعة جزئيًا من الحافظة</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -516,8 +499,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>افتح المحفظة</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>افتح عملة بيتكوين: URI</translation>
+        <source>Open a bells: URI</source>
+        <translation type="unfinished">افتح عملة بيتكوين: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -549,15 +532,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Proxy is &lt;b&gt;enabled&lt;/b&gt;: %1</source>
-        <translation>%1 اتصال نشط بشبكة البيتكوين</translation>
+        <translation type="unfinished">%1 اتصال نشط بشبكة البيتكوين</translation>
     </message>
     <message>
         <source>Quit application</source>
         <translation>إغلاق التطبيق</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>أطلب دفعات (يولد كودات الرمز المربع وبيت كوين: العناوين المعطاة)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation type="unfinished">أطلب دفعات (يولد كودات الرمز المربع وبيت كوين: العناوين المعطاة)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -592,8 +575,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>‫ع&amp;رض‬</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>ارسل عملات الى عنوان بيتكوين</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">ارسل عملات الى عنوان بيتكوين</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -617,8 +600,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>اظهر المعلومات</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>بين اشارة المساعدة %1 للحصول على قائمة من خيارات اوامر البت كوين المحتملة </translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation type="unfinished">بين اشارة المساعدة %1 للحصول على قائمة من خيارات اوامر البت كوين المحتملة </translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -633,8 +616,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>علامة ورسالة...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>وقَع الرسائل بواسطة ال: Bitcoin الخاص بك لإثبات امتلاكك لهم</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>وقَع الرسائل بواسطة ال: Bells الخاص بك لإثبات امتلاكك لهم</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -659,8 +642,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>محدث</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>تحقق من الرسائل للتأكد من أنَها وُقعت برسائل Bitcoin محدَدة</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>تحقق من الرسائل للتأكد من أنَها وُقعت برسائل Bells محدَدة</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -853,7 +836,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Descriptive text of the create wallet progress window which indicates to the user which wallet is currently being created.</extracomment>
         <translation>جاري انشاء المحفظة &lt;b&gt;%1&lt;/b&gt;... </translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -901,7 +884,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Wallet Name</source>
         <translation>إسم المحفظة</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -949,8 +932,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>العنوان المدخل  "%1" موجود بالفعل في سجل العناوين تحت مسمى " "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>العنوان المدخل "%1" ليس عنوان بيت كوين صحيح.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation type="unfinished">العنوان المدخل "%1" ليس عنوان بيت كوين صحيح.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -998,8 +981,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>Intro</name>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>سيقوم %1 بتنزيل نسخة من سلسلة كتل بتكوين وتخزينها.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation type="unfinished">سيقوم %1 بتنزيل نسخة من سلسلة كتل بتكوين وتخزينها.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1012,11 +995,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1031,8 +1009,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>سيتم تخزين %1 جيجابايت على الأقل من البيانات في هذا الدليل، وستنمو مع الوقت.</translation>
     </message>
     <message>
-        <source>Bitcoin</source>
-        <translation>بتكوين</translation>
+        <source>Bells</source>
+        <translation type="unfinished">بتكوين</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1074,7 +1052,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Welcome to %1.</source>
         <translation> اهلا بكم في %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
@@ -1082,12 +1060,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>استعادة المحفظة</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>لن تقبل الشبكة محاولة إنفاق البتكوين المتأثرة بالمعاملات التي لم يتم عرضها بعد.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation type="unfinished">لن تقبل الشبكة محاولة إنفاق البتكوين المتأثرة بالمعاملات التي لم يتم عرضها بعد.</translation>
     </message>
     <message>
         <source>Esc</source>
@@ -1122,15 +1100,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>تقدم يزيد بلساعة</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>قد لا تكون المعاملات الأخيرة مرئية بعد، وبالتالي قد يكون رصيد محفظتك غير صحيح. ستكون هذه المعلومات صحيحة بمجرد الانتهاء من محفظتك مع شبكة البيتكوين، كما هو مفصل أدناه.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation type="unfinished">قد لا تكون المعاملات الأخيرة مرئية بعد، وبالتالي قد يكون رصيد محفظتك غير صحيح. ستكون هذه المعلومات صحيحة بمجرد الانتهاء من محفظتك مع شبكة البيتكوين، كما هو مفصل أدناه.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>افتح بتكوين URI</translation>
+        <source>Open bells URI</source>
+        <translation type="unfinished">افتح بتكوين URI</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
@@ -1157,7 +1135,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Open wallet warning</source>
         <translation>تحذير محفظة مفتوحة</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -1237,8 +1215,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>السماح بالاتصالات الواردة.</translation>
     </message>
     <message>
-        <source>Automatically open the Bitcoin client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
-        <translation>افتح تلقائيًا منفذ عميل البتكوين على جهاز التوجيه. يعمل هذا فقط عندما يدعم جهاز التوجيه الخاص بك PCP أو NAT-PMP ويتم تمكينه. يمكن أن يكون المنفذ الخارجي عشوائيًا</translation>
+        <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
+        <translation type="unfinished">افتح تلقائيًا منفذ عميل البتكوين على جهاز التوجيه. يعمل هذا فقط عندما يدعم جهاز التوجيه الخاص بك PCP أو NAT-PMP ويتم تمكينه. يمكن أن يكون المنفذ الخارجي عشوائيًا</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
@@ -1278,12 +1256,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>تأكيد استعادة الخيارات</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>الاتصال بشبكة البتكوين عبر وكيل SOCKS5.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation type="unfinished">الاتصال بشبكة البتكوين عبر وكيل SOCKS5.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>اتصل بشبكة بتكوين من خلال وكيل SOCKS5 منفصل لخدمات Tor onion.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation type="unfinished">اتصل بشبكة بتكوين من خلال وكيل SOCKS5 منفصل لخدمات Tor onion.</translation>
     </message>
     <message>
         <source>Current settings will be backed up at "%1".</source>
@@ -1506,8 +1484,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>أحدث المعاملات</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>قد تكون المعلومات المعروضة قديمة. تتزامن محفظتك تلقائيًا مع شبكة البتكوين بعد إنشاء الاتصال، ولكن هذه العملية لم تكتمل بعد.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation type="unfinished">قد تكون المعلومات المعروضة قديمة. تتزامن محفظتك تلقائيًا مع شبكة البتكوين بعد إنشاء الاتصال، ولكن هذه العملية لم تكتمل بعد.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1597,10 +1575,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Sign Tx</source>
         <translation>تسجيل Tx</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
         <translation>تم توقيع المعاملة بنجاح. المعاملة جاهزة للبث.</translation>
@@ -1616,10 +1590,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>تم بث المعاملة بنجاح! معرّف المعاملة: %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1657,8 +1627,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>'bitcoin://' هو ليس عنوان URL صالح. استعمل 'bitcoin:' بدلا من ذلك.</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>'bells://' هو ليس عنوان URL صالح. استعمل 'bells:' بدلا من ذلك.</translation>
     </message>
     <message>
         <source>Cannot process payment request because BIP70 is not supported.
@@ -1669,8 +1639,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
 ‬‫‫‫إذا كنت تتلقى هذا الخطأ ، يجب أن تطلب من المستلم تقديم عنوان URI متوافق مع BIP21.‬</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>لا يمكن تشغيل بتكوين: معالج النقر للدفع</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation type="unfinished">لا يمكن تشغيل بتكوين: معالج النقر للدفع</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1681,8 +1651,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>التعامل مع ملف طلب الدفع</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>لا يمكن تحليل العنوان (URI)! يمكن أن يحدث هذا بسبب عنوان بتكوين غير صالح أو معلمات عنوان (URI) غير صحيحة.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation type="unfinished">لا يمكن تحليل العنوان (URI)! يمكن أن يحدث هذا بسبب عنوان بتكوين غير صالح أو معلمات عنوان (URI) غير صحيحة.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1832,8 +1802,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>‫موصل طابق‬</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>ادخل عنوان محفطة البتكوين (مثال %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation type="unfinished">ادخل عنوان محفطة البتكوين (مثال %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2075,8 +2045,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>تم تعطيل نشاط الشبكة</translation>
     </message>
     <message>
-        <source>Network addresses that your Bitcoin node is currently using to communicate with other nodes.</source>
-        <translation>عناوين الشبكة التي تستخدمها عقدةالبتكوين الخاصة بك حاليًا للتواصل مع العقد الأخرى.</translation>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
+        <translation type="unfinished">عناوين الشبكة التي تستخدمها عقدةالبتكوين الخاصة بك حاليًا للتواصل مع العقد الأخرى.</translation>
     </message>
     <message>
         <source>No</source>
@@ -2178,7 +2148,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>via %1</source>
         <translation>خلال %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -2214,8 +2184,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>رسالة اختيارية مرفقة بطلب الدفع ومن الممكن أن تعرض للمرسل.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>رسالة اختيارية لإرفاقها بطلب الدفع، والتي سيتم عرضها عند فتح الطلب. ملاحظة: لن يتم إرسال الرسالة مع الدفعة عبر شبكة البتكوين.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation type="unfinished">رسالة اختيارية لإرفاقها بطلب الدفع، والتي سيتم عرضها عند فتح الطلب. ملاحظة: لن يتم إرسال الرسالة مع الدفعة عبر شبكة البتكوين.</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2335,7 +2305,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>استعادة المحفظة</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -2555,16 +2525,16 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>تحذير: تقدير الرسوم غير ممكن في الوقت الحالي.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>تحذير: عنوان بتكوين غير صالح</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation type="unfinished">تحذير: عنوان بتكوين غير صالح</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>تحذير: عنوان الفكة غير معروف</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>عندما يكون هناك حجم معاملات أقل من الفراغ في الكتل، المعدنون وعقد الترحيل أيضا من الممكن أن يفرضوا الحد الأدنى للرسوم. دفع الحد الأدنى للرسوم قد يكون على ما يرام، لكن كن حذرا بأنه هذا الشيء قد يؤدي الى معاملة لن تتأكد أبدا بمجرد أن الطلب على معاملات البتكوين قد أصبح أكثر مما تتحمله الشبكة.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation type="unfinished">عندما يكون هناك حجم معاملات أقل من الفراغ في الكتل، المعدنون وعقد الترحيل أيضا من الممكن أن يفرضوا الحد الأدنى للرسوم. دفع الحد الأدنى للرسوم قد يكون على ما يرام، لكن كن حذرا بأنه هذا الشيء قد يؤدي الى معاملة لن تتأكد أبدا بمجرد أن الطلب على معاملات البتكوين قد أصبح أكثر مما تتحمله الشبكة.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2586,8 +2556,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>&amp;وصف :</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>الرسالة التي تم إرفاقها مع البتكوين: العنوان الذي سيتم تخزينه مع المعاملة للرجوع إليه. ملاحظة: لن يتم إرسال هذه الرسالة عبر شبكة البتكوين.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation type="unfinished">الرسالة التي تم إرفاقها مع البتكوين: العنوان الذي سيتم تخزينه مع المعاملة للرجوع إليه. ملاحظة: لن يتم إرسال هذه الرسالة عبر شبكة البتكوين.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -2622,16 +2592,16 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>طرح الرسوم من المبلغ</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>عنوان البت كوين المرسل اليه الدفع</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation type="unfinished">عنوان البت كوين المرسل اليه الدفع</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>المبلغ للإرسال في الوحدة المحددة</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>سيتم خصم الرسوم من المبلغ الذي يتم إرساله. لذا سوف يتلقى المستلم مبلغ أقل من البتكوين المدخل في حقل المبلغ. في حالة تحديد عدة مستلمين، يتم تقسيم الرسوم بالتساوي.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation type="unfinished">سيتم خصم الرسوم من المبلغ الذي يتم إرساله. لذا سوف يتلقى المستلم مبلغ أقل من البتكوين المدخل في حقل المبلغ. في حالة تحديد عدة مستلمين، يتم تقسيم الرسوم بالتساوي.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -2728,8 +2698,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>توقيع $الرسالة</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>وقع الرسالة لتثبت انك تمتلك عنوان البت كوين هذا</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation type="unfinished">وقع الرسالة لتثبت انك تمتلك عنوان البت كوين هذا</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2740,12 +2710,12 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>التواقيع - التوقيع / التحقق من الرسالة</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>عنوان البتكوين الذي تم توقيع الرسالة به</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation type="unfinished">عنوان البتكوين الذي تم توقيع الرسالة به</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>عنوان البتكوين لتوقيع الرسالة به</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation type="unfinished">عنوان البتكوين لتوقيع الرسالة به</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -2772,14 +2742,14 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>تحقق &amp;الرسالة</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>تحقق من الرسالة للتأكد من توقيعها مع عنوان البتكوين المحدد</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation type="unfinished">تحقق من الرسالة للتأكد من توقيعها مع عنوان البتكوين المحدد</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>تم الغاء عملية فتح المحفظة</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -3160,7 +3130,7 @@ Go to File &gt; Open Wallet to load a wallet.
 اذهب الى ملف &gt; افتح محفظة لتحميل محفظة.
 - أو -</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -3212,7 +3182,7 @@ Go to File &gt; Open Wallet to load a wallet.
         <source>Send Coins</source>
         <translation>إرسال العملات</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -3566,10 +3536,6 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>قيمة العملية صغيره جدا</translation>
     </message>
     <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>يجب ألا تكون قيمة المعاملة سلبية</translation>
-    </message>
-    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>يجب أن تحتوي المعاملة على مستلم واحد على الأقل</translation>
     </message>
@@ -3637,5 +3603,5 @@ Please try running the latest software version.
         <source>default wallet</source>
         <translation>‫محفظة افتراضية‬</translation>
     </message>
-    </context>
+</context>
 </TS>

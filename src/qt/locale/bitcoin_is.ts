@@ -92,13 +92,13 @@
         <translation>Ekki tókst að vista færslugildalistann á %1. Reyndu aftur.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Þetta eru Bitcoin heimilisföngin þín til að taka á móti greiðslum. Notaðu hnappinn „Búa til nýtt móttökuheimilisfang“ á móttökuflipanum til að búa til ný heimilisföng. Undirskrift er aðeins möguleg með heimilisföngum af gerðinni „arfleifð“.</translation>
+        <translation>Þetta eru Bells heimilisföngin þín til að taka á móti greiðslum. Notaðu hnappinn „Búa til nýtt móttökuheimilisfang“ á móttökuflipanum til að búa til ný heimilisföng. Undirskrift er aðeins möguleg með heimilisföngum af gerðinni „arfleifð“.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Þetta eru Bitcoin færslugildin sem senda greiðslur. Skoðið ævinlega vel upphæðina og færslugildin sem þiggja greiðslur áður en mynt er send.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Þetta eru Bells færslugildin sem senda greiðslur. Skoðið ævinlega vel upphæðina og færslugildin sem þiggja greiðslur áður en mynt er send.</translation>
     </message>
 </context>
 <context>
@@ -163,8 +163,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Mistókst að breyta lykilorði</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Mundu að dulkóðun vesksins þíns getur ekki verndað bitcoins þína að fullu gegn því að vera stolið af spilliforritum sem sýkja tölvuna þína.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Mundu að dulkóðun vesksins þíns getur ekki verndað bells þína að fullu gegn því að vera stolið af spilliforritum sem sýkja tölvuna þína.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -173,18 +173,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>lykilorð</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Gamla lykilorðið sem slegið var inn fyrir afkóðun vesksins er rangt. Það inniheldur núllstaf (þ.e. - núll bæti). Ef lykilorðið var stillt með útgáfu af þessum hugbúnaði fyrir 25.0, vinsamlegast reyndu aftur með aðeins stöfunum upp að — en ekki með — fyrsta núllstafnum.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Aðgangsorðið sem slegið var inn fyrir afkóðun vesksins er rangt. Það inniheldur núllstaf (þ.e. - núll bæti). Ef lykilorðið var stillt með útgáfu af þessum hugbúnaði fyrir 25.0, vinsamlegast reyndu aftur með aðeins stöfunum upp að — en ekki með — fyrsta núllstafnum. Ef þetta tekst, vinsamlegast stilltu nýtt lykilorð til að forðast þetta vandamál í framtíðinni.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Lykilsetningin sem notuð var til að dulráða veskið var ekki rétt.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -223,8 +211,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Ekki tókst að opna veskið</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Viðvörun: Ef þú dulkóðar veskið og týnir lykilsetningunn þá munt þú &lt;b&gt;TAPA ALLRI ÞINNI BITCOIN MYNT&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Viðvörun: Ef þú dulkóðar veskið og týnir lykilsetningunn þá munt þú &lt;b&gt;TAPA ALLRI ÞINNI BELLS MYNT&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -282,11 +270,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 biðlarar</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -465,10 +448,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Open &amp;URI…</source>
         <translation>Opnaðu &amp;URI...</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Processing blocks on disk…</source>
         <translation>Vinnur úr blokkum á diski...</translation>
@@ -482,12 +461,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Hætta í forriti</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Óska eftir greiðslum (býr til QR kóða og bitcoin: URI)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Óska eftir greiðslum (býr til QR kóða og bells: URI)</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Senda mynt í Bitcoin færslugildi</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Senda mynt í Bells færslugildi</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -506,8 +485,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Sýna upplýsingar um Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Sýna %1 hjálparskilaboðin til að fá lista yfir valkosti Bitcoin aðgerðir í skipanalínu</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Sýna %1 hjálparskilaboðin til að fá lista yfir valkosti Bells aðgerðir í skipanalínu</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -522,8 +501,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Skrifaðu undir &amp;skilaboð...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Kvitta undir skilaboð með Bitcoin færslugildunum þínum til að sanna að þú eigir þau</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Kvitta undir skilaboð með Bells færslugildunum þínum til að sanna að þú eigir þau</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -552,8 +531,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Uppfært</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Yfirfara skilaboð til að tryggja að kvittað hafi verið fyrir þau með tilteknum Bitcoin færslugildum</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Yfirfara skilaboð til að tryggja að kvittað hafi verið fyrir þau með tilteknum Bells færslugildum</translation>
     </message>
     <message>
         <source>Wallet is &lt;b&gt;encrypted&lt;/b&gt; and currently &lt;b&gt;locked&lt;/b&gt;</source>
@@ -571,7 +550,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Warning</source>
         <translation>Viðvörun</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
@@ -634,7 +613,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Tree mode</source>
         <translation>Hrísluhamur</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -661,7 +640,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Wallet</source>
         <translation>Veski</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -697,8 +676,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Færslugildið sem tengt er þessari færslu. Þessu má einungis breyta þegar sent er.</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Færslugildið sem slegið var inn "%1" er ekki leyfilegt Bitcoin færslugildi.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Færslugildið sem slegið var inn "%1" er ekki leyfilegt Bells færslugildi.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -715,26 +694,9 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Path already exists, and is not a directory.</source>
         <translation>Slóð er þegar til og er ekki skrá.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>Intro</name>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
         <translation>Um það bil %1 GB af gögnum verða geymd í þessari möppu.</translation>
@@ -747,7 +709,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>This initial synchronisation is very demanding, and may expose hardware problems with your computer that had previously gone unnoticed. Each time you run %1, it will continue downloading where it left off.</source>
         <translation>Þessi fyrstu samstilling er mjög krefjandi og getur leitt til vélbúnaðarvandamála með tölvunni þinni sem áður hafði farið framhjá. Í hvert skipti sem þú keyrir %1 mun það halda áfram að hlaða niður þar sem frá var horfið.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -758,7 +720,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Number of blocks left</source>
         <translation>Fjöldi blokka sem eftir eru</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -775,12 +737,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Samið án utanaðkomandi undirskriftarstuðnings (krafist fyrir utanaðkomandi undirskrift)</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Tengstu Bitcoin netinu í gegnum SOCKS5 umboð.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Tengstu Bells netinu í gegnum SOCKS5 umboð.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Tengstu Bitcoin netinu í gegnum sérstakt SOCKS5 umboð fyrir Tor laukþjónustu.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation>Tengstu Bells netinu í gegnum sérstakt SOCKS5 umboð fyrir Tor laukþjónustu.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -826,14 +788,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
         <translation>Notaðu sérstakan SOCKS&amp;5 proxy til að ná til jafningja í gegnum Tor onion þjónustu:</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
         <source>Mined balance that has not yet matured</source>
         <translation>Námuunnin innistæða sem hefur enn ekki komið fram</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PSBTOperationsDialog</name>
     <message>
@@ -844,15 +806,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Sign Tx</source>
         <translation>Skilti Tx</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -860,36 +814,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>Færslugildi</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 fór ekki enn á öruggan hátt…</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -909,14 +839,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Error: %1</source>
         <translation>Villa: %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QRImageWidget</name>
     <message>
         <source>Resulting URI too long, try to reduce the text for label / message.</source>
         <translation>URI varð of langt, reyndu að minnka texta í merki / skilaboðum.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -954,7 +884,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Explanatory text for v1 transport type.</extracomment>
         <translation>v1: ódulkóðuð, látlaus flutningsaðferð</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -965,7 +895,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>An optional label to associate with the new receiving address.</source>
         <translation>Valfrjálst merki sem tengist nýju móttökufærslutölunni.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -987,7 +917,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Label</source>
         <translation>Merki</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1009,10 +939,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Change:</source>
         <translation>Skiptimynt:</translation>
-    </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -1045,21 +971,21 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>The amount exceeds your balance.</source>
         <translation>Upphæðin fer yfir stöðu þína.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
         <source>&amp;Label:</source>
         <translation>&amp;Merki:</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
         <source>Enter the receiver's address, message (ensure you copy line breaks, spaces, tabs, etc. exactly) and signature below to verify the message. Be careful not to read more into the signature than what is in the signed message itself, to avoid being tricked by a man-in-the-middle attack. Note that this only proves the signing party receives with the address, it cannot prove sendership of any transaction!</source>
         <translation>Sláðu inn heimilisfang viðtakanda, skilaboð (passaðu að þú afritar línuskil, bil, flipa osfrv. nákvæmlega) og undirskrift hér að neðan til að staðfesta skilaboðin. Gættu þess að lesa ekki meira inn í undirskriftina en það sem er í undirrituðu skilaboðunum sjálfum, til að forðast að láta blekkjast af mann-í-miðju árás. Athugaðu að þetta sannar aðeins að undirritaður aðili fær með heimilisfanginu, það getur ekki sannað sendanda á neinni færslu!</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1074,11 +1000,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Output index</source>
         <translation>Framleiðsluvísitala</translation>
     </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -1093,7 +1015,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Mined</source>
         <translation>Námuunnið</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1125,7 +1047,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Mined</source>
         <translation>Námuunnið</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -1136,7 +1058,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Error</source>
         <translation>Villa</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -1154,7 +1076,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Export the data in the current tab to a file</source>
         <translation>Flytja gögn í flipanum í skrá</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -1233,5 +1155,5 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>You need to rebuild the database using -reindex to go back to unpruned mode.  This will redownload the entire blockchain</source>
         <translation>Þú þarft að endurbyggja gagnagrunninn með því að nota -reindex til að fara aftur í óklippta stillingu. Þetta mun hlaða niður öllu blockchain aftur</translation>
     </message>
-    </context>
+</context>
 </TS>

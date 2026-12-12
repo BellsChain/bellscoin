@@ -96,14 +96,14 @@
         <translation>A apărut o eroare la salvarea listei de adrese la %1. Vă rugăm să încercaţi din nou.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Acestea sunt adresele Bitcoin pentru primirea plăților. Folosiți butonul " Creați o nouă adresă de primire" din fila de primire pentru a crea noi adrese.
+        <translation>Acestea sunt adresele Bells pentru primirea plăților. Folosiți butonul " Creați o nouă adresă de primire" din fila de primire pentru a crea noi adrese.
 Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Acestea sunt adresele tale Bitcoin pentru efectuarea platilor. Intotdeauna verifica atent suma de plata si adresa beneficiarului inainte de a trimite monede.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Acestea sunt adresele tale Bells pentru efectuarea platilor. Intotdeauna verifica atent suma de plata si adresa beneficiarului inainte de a trimite monede.</translation>
     </message>
 </context>
 <context>
@@ -177,8 +177,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Schimbarea frazei de acces a eșuat</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Reţineti: criptarea portofelului dvs. nu vă poate proteja în totalitate bitcoin-urile împotriva furtului de malware care vă infectează computerul.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Reţineti: criptarea portofelului dvs. nu vă poate proteja în totalitate bells-urile împotriva furtului de malware care vă infectează computerul.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -187,18 +187,6 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     <message>
         <source>Show passphrase</source>
         <translation>Arată fraza de acces</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Vechea frază de acces introdusă pentru criptarea portofelului este incorectă. Aceasta conține un caracter nul (ex - un octet zero). Dacă fraza de accesa fost setată cu o versiune de software mai veche decât 25.0, încearcă din nou doar cu caracterele de până la - dar fără a include - primul caracter nul.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Fraza de acces introdusă pentru deblocarea portofelului este incorectă. Aceasta conține un caracter nul (ex - un octet zero). Dacă fraza de accesa fost setată cu o versiune de software mai veche decât 25.0, încearcă din nou doar cu caracterele de până la - dar fără a include - primul caracter nul. Dacă va funcționa, setează o nouă frază de acces pentru a evita această problemă în viitor.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Parola introdusă pentru decriptarea portofelului a fost incorectă.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -237,8 +225,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Deblocarea portofelului a esuat.</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Atenţie: Dacă va criptati portofelul si ulterior pierdeti parola, &lt;b&gt;VEŢI PIERDE TOTI BITCOINII&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Atenţie: Dacă va criptati portofelul si ulterior pierdeti parola, &lt;b&gt;VEŢI PIERDE TOTI BITCOINII&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -259,7 +247,7 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <source>Banned Until</source>
         <translation>Banat până la</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinApplication</name>
     <message>
@@ -292,11 +280,6 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     <message>
         <source>%1 client</source>
         <translation>Client %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -522,12 +505,12 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Incarca PSBT din &amp;notite</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Încărcați Tranzacția Bitcoin Parțial Semnată</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Încărcați Tranzacția Bells Parțial Semnată</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Încărcați Tranzacția Bitcoin Parțial Semnată din clipboard</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Încărcați Tranzacția Bells Parțial Semnată din clipboard</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -576,8 +559,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Deschide portofel</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Deschidere bitcoin: o adresa URI sau o cerere de plată</translation>
+        <source>Open a bells: URI</source>
+        <translation>Deschidere bells: o adresa URI sau o cerere de plată</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -616,8 +599,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Închide aplicaţia</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Cereţi plăţi (generează coduri QR şi bitcoin-uri: URls)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation type="unfinished">Cereţi plăţi (generează coduri QR şi bells-uri: URls)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -639,8 +622,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>A&amp;rata</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Trimite monede către o adresă Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Trimite monede către o adresă Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -664,8 +647,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Arată informaţii despre Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Arată mesajul de ajutor %1 pentru a obţine o listă cu opţiunile posibile de linii de comandă Bitcoin</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Arată mesajul de ajutor %1 pentru a obţine o listă cu opţiunile posibile de linii de comandă Bells</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -680,8 +663,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Semnați și transmiteți un mesaj...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Semnaţi mesaje cu adresa dvs. Bitcoin pentru a dovedi că vă aparţin</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Semnaţi mesaje cu adresa dvs. Bells pentru a dovedi că vă aparţin</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -710,8 +693,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Actualizat</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Verificaţi mesaje pentru a vă asigura că au fost semnate cu adresa Bitcoin specificată</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Verificaţi mesaje pentru a vă asigura că au fost semnate cu adresa Bells specificată</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -749,7 +732,7 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <source>Warning: %1</source>
         <translation> Atenționare: %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
@@ -1008,8 +991,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Adresa introdusa "%1" este deja in lista de adrese cu eticheta "%2"</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Adresa introdusă "%1" nu este o adresă Bitcoin validă.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Adresa introdusă "%1" nu este o adresă Bells validă.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1061,25 +1044,12 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>GB</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 va descarca si stoca o copie a blockchainului Bitcoin</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /></translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1 va descarca si stoca o copie a blockchainului Bells</translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(din %n GB necesar)</numerusform><numerusform>(din %n GB necesari)</numerusform><numerusform>(din %n GB necesari)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1141,7 +1111,7 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <source>Welcome to %1.</source>
         <translation>Bun venit la %1!</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>LoadWalletsActivity</name>
     <message>
@@ -1191,12 +1161,12 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <source>The wallet '%1' was migrated successfully.</source>
         <translation>Portofelul '%1' a fost migrat cu succes.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Incercarea de a cheltui bitcoini care sunt afectati de tranzactii ce inca nu sunt afisate nu va fi acceptata de retea.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation type="unfinished">Incercarea de a cheltui bitcoini care sunt afectati de tranzactii ce inca nu sunt afisate nu va fi acceptata de retea.</translation>
     </message>
     <message>
         <source>Esc</source>
@@ -1227,8 +1197,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Cresterea progresului per ora</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Tranzactiile recente pot sa nu fie inca vizibile, de aceea balanta portofelului poate fi incorecta. Aceasta informatie va fi corecta de indata ce portofelul va fi complet sincronizat cu reteaua Bitcoin, asa cum este detaliat mai jos.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation>Tranzactiile recente pot sa nu fie inca vizibile, de aceea balanta portofelului poate fi incorecta. Aceasta informatie va fi corecta de indata ce portofelul va fi complet sincronizat cu reteaua Bells, asa cum este detaliat mai jos.</translation>
     </message>
     <message>
         <source>Unknown…</source>
@@ -1242,15 +1212,15 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>DeschidețI Bitcoin URI</translation>
+        <source>Open bells URI</source>
+        <translation>DeschidețI Bells URI</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Lipeşte adresa din clipboard</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1340,7 +1310,7 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     </message>
     <message>
         <source>Choose the default subdivision unit to show in the interface and when sending coins.</source>
-        <translation>Alegeţi subdiviziunea folosită la afişarea interfeţei şi la trimiterea de bitcoin.</translation>
+        <translation type="unfinished">Alegeţi subdiviziunea folosită la afişarea interfeţei şi la trimiterea de bitcoin.</translation>
     </message>
     <message>
         <source>Client restart required to activate changes.</source>
@@ -1363,12 +1333,12 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Confirmă resetarea opţiunilor</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Conectare la reţeaua Bitcoin printr-un proxy SOCKS.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Conectare la reţeaua Bells printr-un proxy SOCKS.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Conectați-vă la rețeaua Bitcoin printr-un proxy SOCKS5 separat pentru serviciile Tor onion.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation>Conectați-vă la rețeaua Bells printr-un proxy SOCKS5 separat pentru serviciile Tor onion.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1471,7 +1441,7 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     </message>
     <message>
         <source>The supplied proxy address is invalid.</source>
-        <translation>Adresa bitcoin pe care aţi specificat-o nu este validă.</translation>
+        <translation type="unfinished">Adresa bitcoin pe care aţi specificat-o nu este validă.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
@@ -1540,8 +1510,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Tranzacţii recente</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Informaţiile afişate pot fi neactualizate. Portofelul dvs. se sincronizează automat cu reţeaua Bitcoin după ce o conexiune este stabilită, dar acest proces nu a fost finalizat încă.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>Informaţiile afişate pot fi neactualizate. Portofelul dvs. se sincronizează automat cu reţeaua Bells după ce o conexiune este stabilită, dar acest proces nu a fost finalizat încă.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1607,17 +1577,9 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <source>Sends %1 to %2</source>
         <translation>Trimite %1 la %2</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Total Amount</source>
         <translation>Suma totală</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Transaction status is unknown.</source>
@@ -1647,12 +1609,12 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>'bitcoin://' nu este un URI valid. Folositi 'bitcoin:' in loc.</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>'bells://' nu este un URI valid. Folositi 'bells:' in loc.</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Bitcoin nu poate porni: click-to-pay handler</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation type="unfinished">Bells nu poate porni: click-to-pay handler</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1663,8 +1625,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Manipulare fişier cerere de plată</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>URI nu poate fi analizat! Acest lucru poate fi cauzat de o adresă Bitcoin invalidă sau parametri URI deformaţi.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation>URI nu poate fi analizat! Acest lucru poate fi cauzat de o adresă Bells invalidă sau parametri URI deformaţi.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1798,8 +1760,8 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>„%1” încorporat</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Introduceţi o adresă Bitcoin (de exemplu %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation>Introduceţi o adresă Bells (de exemplu %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2183,7 +2145,7 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <extracomment>Explanatory text for "detecting" transport type.</extracomment>
         <translation>detectând: partener poate fi v1 sau v2</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -2211,8 +2173,8 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>O etichetă opţională de asociat cu adresa de primire.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Un mesaj opţional de ataşat la cererea de plată, care va fi afişat cînd cererea este deschisă. Notă: Acest mesaj nu va fi trimis cu plata către reţeaua Bitcoin.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation>Un mesaj opţional de ataşat la cererea de plată, care va fi afişat cînd cererea este deschisă. Notă: Acest mesaj nu va fi trimis cu plata către reţeaua Bells.</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2632,8 +2594,8 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>Avertisment: Estimarea comisionului nu s-a putut efectua.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Atenţie: Adresa bitcoin nevalidă!</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation type="unfinished">Atenţie: Adresa bells nevalidă!</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -2659,8 +2621,8 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>&amp;Etichetă:</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>un mesaj a fost ataşat la bitcoin: URI care va fi stocat cu tranzacţia pentru referinţa dvs. Notă: Acest mesaj nu va fi trimis către reţeaua bitcoin.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation type="unfinished">un mesaj a fost ataşat la bells: URI care va fi stocat cu tranzacţia pentru referinţa dvs. Notă: Acest mesaj nu va fi trimis către reţeaua bells.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -2695,16 +2657,16 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>S&amp;cade taxa din suma</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>Adresa bitcoin către care se face plata</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation type="unfinished">Adresa bells către care se face plata</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>Cantitatea de trimis în unitatea selectată</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Taxa va fi scazuta in suma trimisa. Destinatarul va primi mai putini bitcoin decat ati specificat in campul sumei trimise. Daca au fost selectati mai multi destinatari, taxa se va imparti in mod egal.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation>Taxa va fi scazuta in suma trimisa. Destinatarul va primi mai putini bells decat ati specificat in campul sumei trimise. Daca au fost selectati mai multi destinatari, taxa se va imparti in mod egal.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -2808,8 +2770,8 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>Semnează &amp;mesaj</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Semnează mesajul pentru a dovedi ca deţineţi acestă adresă Bitcoin</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation>Semnează mesajul pentru a dovedi ca deţineţi acestă adresă Bells</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2820,12 +2782,12 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>Semnaturi - Semnează/verifică un mesaj</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>Introduceţi o adresă Bitcoin</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation>Introduceţi o adresă Bells</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>Adresa cu care semnaţi mesajul</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation type="unfinished">Adresa cu care semnaţi mesajul</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -2852,14 +2814,14 @@ Pentru mai multe informații privind folosirea consolei, tastează %6.
         <translation>Verifică &amp;mesaj</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Verificaţi mesajul pentru a vă asigura că a fost semnat cu adresa Bitcoin specificată</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Verificaţi mesajul pentru a vă asigura că a fost semnat cu adresa Bells specificată</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Deblocarea portofelului a fost anulata.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SplashScreen</name>
     <message>
@@ -3289,7 +3251,7 @@ Go to File &gt; Open Wallet to load a wallet.
 Mergi la Fisiere&gt;Deschide Portofel ca sa incarci un portofel.
 -SAU-</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -3341,7 +3303,7 @@ Mergi la Fisiere&gt;Deschide Portofel ca sa incarci un portofel.
         <source>Signer error</source>
         <translation>Eroare de semnatar</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -3683,10 +3645,6 @@ Restaurarea copiei de rezervă a portofelului a eșuat.</translation>
         <translation>Suma tranzacţionată este prea mică</translation>
     </message>
     <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Sumele tranzactionate nu pot fi negative</translation>
-    </message>
-    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>Tranzactia trebuie sa aiba cel putin un destinatar</translation>
     </message>
@@ -3750,5 +3708,5 @@ Restaurarea copiei de rezervă a portofelului a eșuat.</translation>
         <source>default wallet</source>
         <translation>portofel implicit</translation>
     </message>
-    </context>
+</context>
 </TS>

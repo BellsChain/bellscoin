@@ -78,7 +78,7 @@
         <extracomment>An error message. %1 is a stand-in argument for the name of the file we attempted to save to.</extracomment>
         <translation>Có lỗi khi đang save list địa chỉ đến %1. Vui lòng thử lại.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>AddressTableModel</name>
     <message>
@@ -137,8 +137,8 @@
         <translation>Log Cụm Mật Khẩu</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Xin lưu ý rằng mật mã hóa ví của bạn không thể bảo vệ hoàn toàn bitcoin của bạn khỏi đánh cắp bởi các phẩn mềm gián điệp nhiễm vào máy tính của bạn.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Xin lưu ý rằng mật mã hóa ví của bạn không thể bảo vệ hoàn toàn bells của bạn khỏi đánh cắp bởi các phẩn mềm gián điệp nhiễm vào máy tính của bạn.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -147,10 +147,6 @@
     <message>
         <source>Show passphrase</source>
         <translation>Hiện cụm từ mật khẩu</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Cụm mật khẩu đã nhập để giải mã ví không đúng.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -189,8 +185,8 @@
         <translation>Mở khóa ví thất bại</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Cảnh báo: Nếu bạn mã hóa ví và mất cụm mật khẩu, bạn sẽ &lt;b&gt;MẤT TẤT CẢ BITCOIN&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Cảnh báo: Nếu bạn mã hóa ví và mất cụm mật khẩu, bạn sẽ &lt;b&gt;MẤT TẤT CẢ BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -211,7 +207,7 @@
         <source>Banned Until</source>
         <translation>Cấm Đến</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinGUI</name>
     <message>
@@ -223,9 +219,9 @@
         <translation>%1 khách</translation>
     </message>
     <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
+        <source>%n active connection(s) to Bells network.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation><numerusform>%n đang hoạt động kết nối với mạng lưới Bitcoin</numerusform></translation>
+        <translation><numerusform>%n đang hoạt động kết nối với mạng lưới Bells</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -364,12 +360,12 @@
         <translation>Khối nhận cuối cùng đã được tạo %1.</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Kết nối với mạng Bitcoin thông qua một proxy SOCKS5 riêng cho các dịch vụ Tor hành.</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Kết nối với mạng Bells thông qua một proxy SOCKS5 riêng cho các dịch vụ Tor hành.</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Tải một phần giao dịch Bitcoin đã ký từ khay nhớ tạm</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Tải một phần giao dịch Bells đã ký từ khay nhớ tạm</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -406,8 +402,8 @@
         <translation>Mớ ví</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Mở một bitcoin: URI</translation>
+        <source>Open a bells: URI</source>
+        <translation>Mở một bells: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -438,8 +434,8 @@
         <translation>Đóng ứng dụng</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Yêu cầu thanh toán (tạo QR code và bitcoin: URIs)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Yêu cầu thanh toán (tạo QR code và bells: URIs)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -460,8 +456,8 @@
         <translation>Khôi phục và di chuyển tập tin ví…</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Gửi coin đến một địa chỉ Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Gửi coin đến một địa chỉ Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -480,8 +476,8 @@
         <translation>Hiện thông tin về Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Hiển thị %1 tin nhắn hỗ trợ để nhận được danh sách Bitcoin command-line khả dụng</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Hiển thị %1 tin nhắn hỗ trợ để nhận được danh sách Bells command-line khả dụng</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -492,8 +488,8 @@
         <translation>Hiển thị danh sách các địa chỉ và nhãn đã dùng để gửi</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Đăng ký lời nhắn với địa chỉ Bitcoin của bạn để chứng minh quyền sở hữu chúng</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Đăng ký lời nhắn với địa chỉ Bells của bạn để chứng minh quyền sở hữu chúng</translation>
     </message>
     <message>
         <source>Tabs toolbar</source>
@@ -518,8 +514,8 @@
         <translation>Đã cập nhật</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Xác minh lời nhắn để chắc chắn đã được đăng ký với địa chỉ Bitcoin xác định</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Xác minh lời nhắn để chắc chắn đã được đăng ký với địa chỉ Bells xác định</translation>
     </message>
     <message>
         <source>Wallet Name</source>
@@ -675,7 +671,7 @@
         <source>Create wallet warning</source>
         <translation>Cảnh báo khi tạo ví</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -723,7 +719,7 @@
         <source>Wallet Name</source>
         <translation>Tên Ví</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -767,8 +763,8 @@
         <translation>Địa chỉ  nhập "%1" đã có trong sổ địa chỉ với nhãn "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Address đã nhập "%1" không valid Bitcoin address.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Address đã nhập "%1" không valid Bells address.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -808,8 +804,8 @@
 <context>
     <name>Intro</name>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 sẽ download và lưu trữ một bản copy của Bitcoin block chain.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1 sẽ download và lưu trữ một bản copy của Bells block chain.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -872,7 +868,7 @@
         <source>Use the default data directory</source>
         <translation>Sử dụng default danh mục đa ta</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
@@ -880,7 +876,7 @@
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Khôi phục ví</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -888,8 +884,8 @@
         <translation>%1 đang được đồng bộ. Header và block sẽ được download từ các nốt lân cận và thẩm định tới khi đạt đỉnh của blockchain.</translation>
     </message>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Cố gắng spend các bitcoins bị ảnh hưởng bởi các giao dịch chưa được hiển thị sẽ không được chấp nhận bởi mạng.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation>Cố gắng spend các bells bị ảnh hưởng bởi các giao dịch chưa được hiển thị sẽ không được chấp nhận bởi mạng.</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -916,22 +912,22 @@
         <translation>Tiến độ tăng mỗi giờ</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Giao dịch gần đây có thể chưa được hiển thị, và vì vậy số dư wallet của bạn có thể không dúng. Thông tin này sẽ được làm đúng khi wallet hoàn thành đồng bộ với bitcoin network, như chi tiết bên dưới.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation>Giao dịch gần đây có thể chưa được hiển thị, và vì vậy số dư wallet của bạn có thể không dúng. Thông tin này sẽ được làm đúng khi wallet hoàn thành đồng bộ với bells network, như chi tiết bên dưới.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Mở bitcoin URI</translation>
+        <source>Open bells URI</source>
+        <translation>Mở bells URI</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Paste address từ clipboard</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -942,7 +938,7 @@
         <source>Open wallet warning</source>
         <translation>Mở ví cảnh báo</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -1019,12 +1015,12 @@
         <translation>Confirm tùy chọn reset</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Kết nối đến Bitcoin network qua một SOCKS5 proxy.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Kết nối đến Bells network qua một SOCKS5 proxy.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Kết nối với mạng Bitcoin thông qua proxy SOCKS5 riêng cho các dịch vụ Tor</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation>Kết nối với mạng Bells thông qua proxy SOCKS5 riêng cho các dịch vụ Tor</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1135,8 +1131,8 @@
         <translation>Giao dịch gần đây</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Thông tin được hiển thị có thể đã lỗi thời. Cái wallet tự động đồng bộ với Bitcoin network sau một connection được thiết lập, nhưng quá trình này vẫn chưa completed yet.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>Thông tin được hiển thị có thể đã lỗi thời. Cái wallet tự động đồng bộ với Bells network sau một connection được thiết lập, nhưng quá trình này vẫn chưa completed yet.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1209,10 +1205,6 @@
         <source>Sign Tx</source>
         <translation>Đăng ký Tx</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
         <source>Total Amount</source>
         <translation>Tổng số</translation>
@@ -1224,10 +1216,6 @@
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>Giao dịch dã được truyền thành công: Mã giao dịch: %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1253,26 +1241,26 @@
         <source>or</source>
         <translation>hoặc</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>'bitcoin://' không khả dụng URI. Dùng thay vì 'bitcoin:' .</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>'bells://' không khả dụng URI. Dùng thay vì 'bells:' .</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Không thể khởi tạo bitcoin: click-to-pay handler</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation>Không thể khởi tạo bells: click-to-pay handler</translation>
     </message>
     <message>
         <source>Payment request file handling</source>
         <translation>Payment request file đang xử lý</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>URI không thể phân tích cú pháp! Đây có thể gây nên bởi invalid Bitcoin address hoặc URI không đúng định dạng tham số.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation>URI không thể phân tích cú pháp! Đây có thể gây nên bởi invalid Bells address hoặc URI không đúng định dạng tham số.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -1343,10 +1331,10 @@
         <translation>Số lượng</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Nhập một Bitcoin address (e.g. %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation>Nhập một Bells address (e.g. %1)</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QRImageWidget</name>
     <message>
@@ -1552,7 +1540,7 @@
         <source>Wallet: </source>
         <translation>Ví :</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1576,8 +1564,8 @@
         <translation>Một thông báo tùy chọn được đính kèm với yêu cầu thanh toán và có thể được hiển thị cho người gửi.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Một optional lời nhắn để đính kèm đến payment request, cái mà sẽ được hiển thị khi mà request đang mở. Lưu ý: Tin nhắn này sẽ không được gửi với payment over the Bitcoin network.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation>Một optional lời nhắn để đính kèm đến payment request, cái mà sẽ được hiển thị khi mà request đang mở. Lưu ý: Tin nhắn này sẽ không được gửi với payment over the Bells network.</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -1701,7 +1689,7 @@
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Khôi phục ví</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1789,8 +1777,8 @@
         <translation>Cr&amp;eate không được ký</translation>
     </message>
     <message>
-        <source>Creates a Partially Signed Bitcoin Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Tạo Giao dịch Bitcoin được ký một phần (PSBT) để sử dụng với các dạng như: ví ngoại tuyến %1 hoặc ví phần cứng tương thích PSBT.</translation>
+        <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <translation>Tạo Giao dịch Bells được ký một phần (PSBT) để sử dụng với các dạng như: ví ngoại tuyến %1 hoặc ví phần cứng tương thích PSBT.</translation>
     </message>
     <message>
         <source>Duplicate address found: addresses should only be used once each.</source>
@@ -1887,8 +1875,8 @@
         <translation>Warning: Không biết change address</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>Khi có khối lượng giao dịch ít hơn chổ trống trong các khối, các nhà đào mỏ cũng như các nút chuyển tiếp có thể thực thi chỉ với một khoản phí tối thiểu. Chỉ trả khoản phí tối thiểu này là tốt, nhưng lưu ý rằng điều này có thể dẫn đến một giao dịch không bao giờ xác nhận một khi có nhu cầu giao dịch bitcoin nhiều hơn khả năng mạng có thể xử lý.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation>Khi có khối lượng giao dịch ít hơn chổ trống trong các khối, các nhà đào mỏ cũng như các nút chuyển tiếp có thể thực thi chỉ với một khoản phí tối thiểu. Chỉ trả khoản phí tối thiểu này là tốt, nhưng lưu ý rằng điều này có thể dẫn đến một giao dịch không bao giờ xác nhận một khi có nhu cầu giao dịch bells nhiều hơn khả năng mạng có thể xử lý.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -1906,8 +1894,8 @@
 <context>
     <name>SendCoinsEntry</name>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>Một tin nhắn được đính kèm với số bitcoin: URI mà sẽ được lưu giữ với transaction dành cho tài liệu tham khảo. Lưu ý: Tin nhắn này sẽ không được gửi thông qua Bitcoin network.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation>Một tin nhắn được đính kèm với số bells: URI mà sẽ được lưu giữ với transaction dành cho tài liệu tham khảo. Lưu ý: Tin nhắn này sẽ không được gửi thông qua Bells network.</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -1934,16 +1922,16 @@
         <translation>S&amp;ubtract fee từ amount</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>The Bitcoin address để gửi the payment đến</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation>The Bells address để gửi the payment đến</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>Lượng tiền để gửi trong mỗi đơn vị đã chọn</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>The fee sẽ được khấu trừ từ số tiền đang gửi. Người nhận sẽ receive ít bitcoins hơn bạn gõ vào khoảng trống. Nếu nhiều người gửi được chọn, fee sẽ được chia đều.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation>The fee sẽ được khấu trừ từ số tiền đang gửi. Người nhận sẽ receive ít bells hơn bạn gõ vào khoảng trống. Nếu nhiều người gửi được chọn, fee sẽ được chia đều.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -2008,20 +1996,20 @@
         <translation>Reset tất cả verify khoảng trống nhắn</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Ký tin nhắn để chứng minh bạn sở hữu Bitcoin address này</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation>Ký tin nhắn để chứng minh bạn sở hữu Bells address này</translation>
     </message>
     <message>
         <source>Signatures - Sign / Verify a Message</source>
         <translation>Chữ ký - Sign / Verify a Message</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>The Bitcoin address tin nhắn đã ký với</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation>The Bells address tin nhắn đã ký với</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>The Bitcoin address để ký với tin nhắn</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation>The Bells address để ký với tin nhắn</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -2036,14 +2024,14 @@
         <translation>Tin nhắn đã được ký để xác nhận</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Verify tin nhắn để chắc rằng nó đã được ký với xác định Bitcoin address</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Verify tin nhắn để chắc rằng nó đã được ký với xác định Bells address</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Wallet unlock đã được hủy.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -2066,7 +2054,7 @@
         <source>matures in %n more block(s)</source>
         <translation><numerusform>Hoàn thiện trong %n nhiều hơn blocks</numerusform></translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -2085,7 +2073,7 @@
         <source>Label</source>
         <translation>Nhãn</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -2145,7 +2133,7 @@
         <source>Today</source>
         <translation>Hôm nay</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletController</name>
     <message>
@@ -2185,7 +2173,7 @@ Go to File &gt; Open Wallet to load a wallet.
 - OR -</source>
         <translation>Chưa có ví nào được tải. Đi tới Tệp&gt; Mở Ví để nạp ví.- HOẶC -</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -2204,7 +2192,7 @@ Go to File &gt; Open Wallet to load a wallet.
         <source>Send Coins</source>
         <translation>Gửi Coins</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -2219,7 +2207,7 @@ Go to File &gt; Open Wallet to load a wallet.
         <source>Export the data in the current tab to a file</source>
         <translation>Xuất dữ liệu trong thẻ hiện tại ra file</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -2339,10 +2327,6 @@ Không thể khôi phục bản sao lưu của ví.</translation>
         <translation>Đây là minimum transaction fee bạn pay cho mỗi transaction.</translation>
     </message>
     <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Transaction amounts phải không âm</translation>
-    </message>
-    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>Transaction phải có ít nhất một người nhận</translation>
     </message>
@@ -2384,5 +2368,5 @@ Ví này có thể đã bị can thiệp hoặc tạo ra với ý đồ bất ch
         <source>Warning: Private keys detected in wallet {%s} with disabled private keys</source>
         <translation>Cảnh báo: các khóa riêng tư được tìm thấy trong ví {%s} với  khóa riêng tư không kích hoạt</translation>
     </message>
-    </context>
+</context>
 </TS>

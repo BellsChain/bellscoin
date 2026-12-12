@@ -92,14 +92,14 @@
         <translation>עס איז געווען אַ שטערונג ווען מ׳האט פּרובירט צו זייַנען די אַדרעס-ליסטע צום %1. ביטע פּרובירן ווידער.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>די זענען אייער ביטקאָין־אַדרעסן פֿאַר באקומען צאָלונגען. ניצט דעם קנעפּל „שאַפֿן אַ נײַע באקומען־אַדרעס“ 
+        <translation type="unfinished">די זענען אייער ביטקאָין־אַדרעסן פֿאַר באקומען צאָלונגען. ניצט דעם קנעפּל „שאַפֿן אַ נײַע באקומען־אַדרעס“ 
 אין די „באקומען“־טעב, צו שאַפֿן נײַעאַדרעסן.אונterschרייבן איז בלויז מעגלעך מיט אַדרעסן פון דעם טיפּ „לעגאַסי“.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>דאס זיינע אייער ביטקוין אדרעסן צו שיקן צאלונגען. אלעמאל איבערקוקן די סומעאון די באקומער אדרעס איידער איר שיקט די מאָנעס.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">דאס זיינע אייער ביטקוין אדרעסן צו שיקן צאלונגען. אלעמאל איבערקוקן די סומעאון די באקומער אדרעס איידער איר שיקט די מאָנעס.</translation>
     </message>
 </context>
 <context>
@@ -172,8 +172,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>פּאַספראַסע טוישן ניט אַנדערש</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>געדענקט אַז ענקריפּטינג דיין בייַטל טוט נישט גאָר באַשיצן דיין ביטקאָינס פון סטאָלען דורך מאַלוואַרע ינפעקטינג דיין קאָמפּיוטער.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">געדענקט אַז ענקריפּטינג דיין בייַטל טוט נישט גאָר באַשיצן דיין ביטקאָינס פון סטאָלען דורך מאַלוואַרע ינפעקטינג דיין קאָמפּיוטער.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -182,18 +182,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>ווײַזן פּאַסװאָרד</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>די אַלט פּאַסספראַסע אריין פֿאַר די דעקריפּטיאָן פון די בייַטל איז פאַלש. עס כּולל אַ נאַל כאַראַקטער (ד"ה - אַ נול בייט). אויב די פּאַספראַסע איז געווען באַשטימט מיט אַ ווערסיע פון ​​​​דעם ווייכווארג איידער 25.0, ביטע פּרובירן ווידער מיט בלויז די אותיות אַרויף צו - אָבער נישט אַרייַנגערעכנט - דער ערשטער נאַל כאַראַקטער.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>די פּאַספראַסע אריין פֿאַר די דעקריפּטיאָן פון די בייַטל איז פאַלש. עס כּולל אַ נאַל כאַראַקטער (ד"ה - אַ נול בייט). אויב די פּאַסספראַסע איז געווען באַשטימט מיט אַ ווערסיע פון ​​​​דעם ווייכווארג איידער 25.0, ביטע פּרובירן ווידער מיט בלויז די אותיות אַרויף צו - אָבער נישט אַרייַנגערעכנט - דער ערשטער נאַל כאַראַקטער. אויב דאָס איז געראָטן, ביטע שטעלן אַ נייַע פּאַספראַסע צו ויסמיידן דעם אַרויסגעבן אין דער צוקונפֿט.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>די פּאַספראַסע אריין פֿאַר די דעקריפּטיאָן פון די בייַטל איז פאַלש.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -232,8 +220,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>אַנלאַקינג די בייַטל איז ניט אַנדערש</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>ווארענונג: אויב איר קריפּטירט אייער וואָלעט און פאַרלירן אייער פּאַראָל, וועט איר &lt;b&gt;פאַרלירן אַלע אייער ביטקאָינס &lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">ווארענונג: אויב איר קריפּטירט אייער וואָלעט און פאַרלירן אייער פּאַראָל, וועט איר &lt;b&gt;פאַרלירן אַלע אייער ביטקאָינס &lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -284,11 +272,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </context>
 <context>
     <name>BitcoinGUI</name>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>&amp;About %1</source>
         <translation>&amp;וועגן %1</translation>
@@ -313,10 +296,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Error: %1</source>
         <translation>טעות: %1</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Quit application</source>
         <translation>פאַרלאָזן אַפּלאַקיישאַן</translation>
@@ -329,52 +308,21 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Show information about %1</source>
         <translation>ווייַזן אינפֿאָרמאַציע וועגן %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
         <source>(no label)</source>
         <translation>(קיין לעבל)</translation>
     </message>
-    </context>
-<context>
-    <name>Intro</name>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
         <source>Continue</source>
         <translation>פאָרזעצן</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -382,36 +330,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>אַדרעס</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 איז נאך נישט ארויס בשלום...</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -427,7 +351,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Error: %1</source>
         <translation>טעות: %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RecentRequestsTableModel</name>
     <message>
@@ -438,25 +362,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Label</source>
         <translation>לייבל</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
         <source>(no label)</source>
         <translation>(קיין לעבל)</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
-<context>
-    <name>TransactionDesc</name>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -467,7 +380,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Label</source>
         <translation>לייבל</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -487,7 +400,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Label</source>
         <translation>לייבל</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -498,7 +411,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Export the data in the current tab to a file</source>
         <translation>עקספּאָרט די דאַטע אין דער איצטיקער טאַב צו אַ טעקע</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -618,10 +531,6 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Error: Dumpfile checksum does not match. Computed %s, expected %s</source>
         <translation>טעות: דער טשעקזאַם פון דעם דאטעי איז נישט גלייך. רעכנט 1%s, ערווארטעט 1%s</translation>
-    </message>
-    <message>
-        <source>Error: Failed to create new watchonly wallet</source>
-        <translation>גרייַז: ניט געקאָנט שאַפֿן אַ נייַ וואַטשאָונלי וואָלעט</translation>
     </message>
     <message>
         <source>Error: Got key that was not hex: %s</source>
@@ -970,10 +879,6 @@ Unable to restore backup of wallet.</source>
     <message>
         <source>Transaction amount too small</source>
         <translation>די סך־הסך איז צו קליין</translation>
-    </message>
-    <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>טראַנזאַקשאַן סכומים מוזן נישט זיין נעגאַטיוו.</translation>
     </message>
     <message>
         <source>Transaction change output index out of range</source>

@@ -96,14 +96,14 @@
         <translation>Houbo un erro tentando gardar a lista de enderezos en %1. Por favor proba de novo.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Estes son os teus enderezos de Bitcoin para recibir pagamentos. Emprega o botón 'Crear novo enderezo para recibir pagamentos' na solapa de recibir para crear novos enderezos.
+        <translation>Estes son os teus enderezos de Bells para recibir pagamentos. Emprega o botón 'Crear novo enderezo para recibir pagamentos' na solapa de recibir para crear novos enderezos.
 Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Estas son as túas direccións Bitcoin para enviar pagos. Revisa sempre a cantidade e a dirección receptora antes de enviar moedas.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Estas son as túas direccións Bells para enviar pagos. Revisa sempre a cantidade e a dirección receptora antes de enviar moedas.</translation>
     </message>
 </context>
 <context>
@@ -176,8 +176,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Produciuse un erro no cambio de frase de contrasinal</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Recorda que encriptar a tua carteira non protexe completamente que os teus bitcoins poidan ser roubados por malware que afecte ó teu computador.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Recorda que encriptar a tua carteira non protexe completamente que os teus bells poidan ser roubados por malware que afecte ó teu computador.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -186,18 +186,6 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     <message>
         <source>Show passphrase</source>
         <translation>Mostra frase contrasinal</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>A contrasinal antiga introducida para o descifrado da carteira é incorrecta. Contén un carácter nulo (é dicir, un byte cero). Se a frase de paso se estableceu cunha versión deste software anterior á 25.0, téntao de novo con só os caracteres ata, pero sen incluír, o primeiro carácter nulo.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>A frase de acceso introducida para o descifrado da carteira é incorrecta. Contén un carácter nulo (é dicir, un byte cero). Se a frase de paso se estableceu cunha versión deste software anterior á 25.0, téntao de novo con só os caracteres ata, pero sen incluír, o primeiro carácter nulo. Se se realiza correctamente, establece unha nova frase de acceso para evitar este problema no futuro.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>O contrasinal introducido para a desencriptación do moedeiro foi incorrecto.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -236,8 +224,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Desbloqueo de moedeiro fallido</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Precaución: Se encriptas o teu moedeiro e perdes o teu contrasinal, ti &lt;b&gt;PERDERÁS TÓDOLOS TEUS BITCOINS&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Precaución: Se encriptas o teu moedeiro e perdes o teu contrasinal, ti &lt;b&gt;PERDERÁS TÓDOLOS TEUS BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -295,11 +283,6 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     <message>
         <source>%1 client</source>
         <translation>%1 cliente</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -511,8 +494,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Abrir Moedeiro</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Abre una URI de Bitcoin</translation>
+        <source>Open a bells: URI</source>
+        <translation type="unfinished">Abre una URI de Bells</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -547,12 +530,12 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Saír da aplicación</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Solicitar pagamentos (xera códigos QR e bitcoin: URIs)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Solicitar pagamentos (xera códigos QR e bells: URIs)</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Enviar moedas a unha dirección Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Enviar moedas a unha dirección Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -571,8 +554,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Amosar información acerca de Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Mostra a %1 mensaxe de axuda para obter unha lista cas posibles opcións de línea de comando de Bitcoin </translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Mostra a %1 mensaxe de axuda para obter unha lista cas posibles opcións de línea de comando de Bells </translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -587,8 +570,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Asinar &amp;mensaxe…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Asina mensaxes cos teus enderezos Bitcoin para probar que che pertencen</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Asina mensaxes cos teus enderezos Bells para probar que che pertencen</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -617,8 +600,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Actualizado</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Verifica mensaxes para asegurar que foron asinados con enderezos Bitcoin específicos.</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Verifica mensaxes para asegurar que foron asinados con enderezos Bells específicos.</translation>
     </message>
     <message>
         <source>Wallet Name</source>
@@ -651,7 +634,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Warning: %1</source>
         <translation>Aviso: %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
@@ -778,7 +761,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Create wallet warning</source>
         <translation>Creación de carteira con aviso</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -821,7 +804,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Wallet Name</source>
         <translation>Nome da Carteira</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -869,8 +852,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>O enderezo introducido "%1" xa existe na axenda de enderezos ca etiqueta "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>A dirección introducida '%1' non é unha dirección Bitcoin válida.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>A dirección introducida '%1' non é unha dirección Bells válida.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -914,21 +897,12 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
 <context>
     <name>Intro</name>
     <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
         <translation><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Error</source>
@@ -950,7 +924,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Welcome to %1.</source>
         <translation>Benvido a %1.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -965,7 +939,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Unknown…</source>
         <translation>Descoñecido...</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenURIDialog</name>
     <message>
@@ -973,7 +947,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Pegar enderezo dende portapapeis</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -981,7 +955,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>Abrir Moedeiro</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -1094,7 +1068,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>default</source>
         <translation>por defecto</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
@@ -1114,8 +1088,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Transaccións recentes</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>A información amosada por estar desactualizada. O teu moedeiro sincronízase automáticamente coa rede Bitcoin despois de que se estableza unha conexión, mais este proceso non está todavía rematado.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>A información amosada por estar desactualizada. O teu moedeiro sincronízase automáticamente coa rede Bells despois de que se estableza unha conexión, mais este proceso non está todavía rematado.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1139,14 +1113,6 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     <message>
         <source>Save…</source>
         <translation>Gardar...</translation>
-    </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>own address</source>
@@ -1181,7 +1147,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
         <translation>Tipo</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
@@ -1333,7 +1299,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Totals</source>
         <translation>Totais</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1368,7 +1334,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Could not unlock wallet.</source>
         <translation>Non se puido desbloquear o moedeiro.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1422,7 +1388,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Message</source>
         <translation>Mensaxe</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1530,14 +1496,14 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Tarifa de transacción</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Atención:  Enderezo Bitcoin non válido</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation>Atención:  Enderezo Bells non válido</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>Atención: Enderezo de cambio desconocido</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
@@ -1572,7 +1538,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Remove this entry</source>
         <translation>Eliminar esta entrada</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
@@ -1644,8 +1610,8 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Asinar &amp;Mensaxe</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Asina a mensaxe para probar que posúes este enderezo Bitcoin</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation>Asina a mensaxe para probar que posúes este enderezo Bells</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -1672,14 +1638,14 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <translation>Verificar &amp;Mensaxe</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Verificar a mensaxe para asegurar que foi asinada coa dirección Bitcoin especificada</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Verificar a mensaxe para asegurar que foi asinada coa dirección Bells especificada</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Cancelouse o desbloqueo do moedeiro.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1862,7 +1828,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Type of transaction.</source>
         <translation>Tipo de transacción.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1973,7 +1939,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Close wallet</source>
         <translation>Pechar moedeiro</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -1984,14 +1950,14 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>Error</source>
         <translation>Erro</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
         <source>Send Coins</source>
         <translation>Moedas Enviadas</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -2022,7 +1988,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>There was an error trying to save the wallet data to %1.</source>
         <translation>Houbo un erro intentando gardar os datos de moedeiro en %1.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -2081,5 +2047,5 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
         <source>default wallet</source>
         <translation>moedeiro por defecto</translation>
     </message>
-    </context>
+</context>
 </TS>

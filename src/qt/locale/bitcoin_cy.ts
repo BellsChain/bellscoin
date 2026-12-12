@@ -92,13 +92,13 @@
         <translation>Roedd camgymeriad yn trïo safio'r rhestr gyfeiriadau i'r %1. Triwch eto os gwelwch yn dda.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Dyma'ch cyfeiriadau Bitcoin ar gyfer derbyn taliadau. Defnyddiwch y botwm 'Creu cyfeiriad derbyn newydd' yn y tab derbyn i greu cyfeiriadau newydd. Dim ond gyda chyfeiriadau o'r math 'etifeddol' y mae llofnodi yn bosibl.</translation>
+        <translation>Dyma'ch cyfeiriadau Bells ar gyfer derbyn taliadau. Defnyddiwch y botwm 'Creu cyfeiriad derbyn newydd' yn y tab derbyn i greu cyfeiriadau newydd. Dim ond gyda chyfeiriadau o'r math 'etifeddol' y mae llofnodi yn bosibl.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Rhain ydi eich cyfeiriadau Bitcoin ar gyfer gyrru taliadau. Gwnewch yn sicr o'r swm a'r cyfeiriad derbyn cyn gyrru arian.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Rhain ydi eich cyfeiriadau Bells ar gyfer gyrru taliadau. Gwnewch yn sicr o'r swm a'r cyfeiriad derbyn cyn gyrru arian.</translation>
     </message>
 </context>
 <context>
@@ -111,7 +111,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Address</source>
         <translation>Cyfeiriad</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>AskPassphraseDialog</name>
     <message>
@@ -167,8 +167,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Method newid geiriau pas wedi methu</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Cofiwch nad yw cryptio eich waled yn gallu amddiffyn eich bitcoiniodd yn llawn rhag cael eu dwyn gan feddalwedd ymosodol sy'n heintio eich cyfrifiadur.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">Cofiwch nad yw cryptio eich waled yn gallu amddiffyn eich bitcoiniodd yn llawn rhag cael eu dwyn gan feddalwedd ymosodol sy'n heintio eich cyfrifiadur.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -177,18 +177,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>Dangos y geiriau pas</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Mae'r geiriau pas hen a nodwyd ar gyfer dad-cryptio'r waled yn anghywir. Mae'n cynnwys cymeriad null (hynny yw - bytsyn sero). Os gosodwyd y geiriau pas gyda fersiwn o'r meddalwedd hon cyn 25.0, ceisiwch eto gyda dim ond y cymeriadau hyd at — ond heb gynnwys — y cymeriad null cyntaf.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Mae'r geiriau pas a nodwyd ar gyfer dad-cryptio'r waled yn anghywir. Mae'n cynnwys cymeriad null (hynny yw - bytsyn sero). Os gosodwyd y geiriau pas gyda fersiwn o'r meddalwedd hon cyn 25.0, ceisiwch eto gyda dim ond y cymeriadau hyd at — ond heb gynnwys — y cymeriad null cyntaf. Os yw hyn yn llwyddiannus, gosodwch geiriau pas newydd er mwyn osgoi'r broblem hon yn y dyfodol.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Mae'r cyfrinair ysgrifennwyd ar gyfer datgryptio'r waled yn anghywir.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -227,8 +215,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Dadgloi waled wedi methu</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Rhybudd: Os ydych yn amgryptio'r waled ag yn colli'r cyfrinair, byddwch yn &lt;b&gt; COLLI EICH BITCOINS I GYD &lt;b&gt; !</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Rhybudd: Os ydych yn amgryptio'r waled ag yn colli'r cyfrinair, byddwch yn &lt;b&gt; COLLI EICH BELLS I GYD &lt;b&gt; !</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -286,11 +274,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1cwsmer</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -502,12 +485,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Llwytho PSBT o &amp;glipbwrdd…</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Llwytho Trafodiad Bitcoin wedi'i Llofnodi'n Rhanol</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Llwytho Trafodiad Bells wedi'i Llofnodi'n Rhanol</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Llwytho Trafodiad Bitcoin wedi'i Llofnodi'n Rhanol o glipbwrdd</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Llwytho Trafodiad Bells wedi'i Llofnodi'n Rhanol o glipbwrdd</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -556,8 +539,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Agor Waled</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Agor bitcoin: URI</translation>
+        <source>Open a bells: URI</source>
+        <translation>Agor bells: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -579,10 +562,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Private key &lt;b&gt;disabled&lt;/b&gt;</source>
         <translation>Allwedd breifat&lt;b&gt;analluog&lt;/b&gt;</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Processing blocks on disk…</source>
         <translation>Prosesu blociau ar ddisg…</translation>
@@ -596,8 +575,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Gadael rhaglen</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Gofyn taliadau (creu côd QR a bitcoin: URIs)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Gofyn taliadau (creu côd QR a bells: URIs)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -619,8 +598,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Dangos</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Anfon arian i gyfeiriad Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Anfon arian i gyfeiriad Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -644,8 +623,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Dangos gwybodaeth am Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Dangos y%1neges gymorth i gael rhestr gyda'r opsiynau llinell-gorchymyn Bitcoin posibl</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Dangos y%1neges gymorth i gael rhestr gyda'r opsiynau llinell-gorchymyn Bells posibl</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -660,8 +639,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Llofnodi &amp;neges…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Arwyddo negeseuon gyda eich cyfeiriadau Bitcoin i brofi mae chi sy'n berchen arnynt</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Arwyddo negeseuon gyda eich cyfeiriadau Bells i brofi mae chi sy'n berchen arnynt</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -690,8 +669,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Cyfamserol</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Gwirio negeseuon i sicrhau eu bod wedi eu harwyddo gyda cyfeiriadau Bitcoin penodol</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Gwirio negeseuon i sicrhau eu bod wedi eu harwyddo gyda cyfeiriadau Bells penodol</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -885,7 +864,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <extracomment>Descriptive text of the create wallet progress window which indicates to the user which wallet is currently being created.</extracomment>
         <translation>Creu Waled&lt;b&gt;%1&lt;/b&gt;…</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -977,8 +956,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Y cyfeiriad sy'n gysylltiedig â'r cofnod rhestr cyfeiriadau hwn. Dim ond ar gyfer anfon cyfeiriadau y gellir addasu hwn.</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Y cyfeiriad a roddwyd "%1Nid yw " yn gyfeiriad Bitcoin dilys.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Y cyfeiriad a roddwyd "%1Nid yw " yn gyfeiriad Bells dilys.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1014,29 +993,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Command-line options</source>
         <translation>Dewisiadau llinell orchymyn</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>Intro</name>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1yn lawrlwytho ac yn storio copi o'r gadwyn bloc Bitcoin.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1yn lawrlwytho ac yn storio copi o'r gadwyn bloc Bells.</translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1066,7 +1028,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Welcome</source>
         <translation>Croeso</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
@@ -1112,7 +1074,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Form</source>
         <translation>Ffurflen</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenURIDialog</name>
     <message>
@@ -1120,7 +1082,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Gludo cyfeiriad o'r glipfwrdd</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1128,7 +1090,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>Agor Waled</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -1193,8 +1155,8 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <translation>Wedi'i lunio heb gefnogaeth arwyddo allanol (sy'n ofynnol ar gyfer llofnodi allanol)</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Cysylltu â rhwydwaith Bitcoin trwy brocsï SOCKS5.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Cysylltu â rhwydwaith Bells trwy brocsï SOCKS5.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1331,25 +1293,14 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
         <translation>A ddylid dangos rheolaethau PSBT.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
         <source>Form</source>
         <translation>Ffurflen</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -1367,7 +1318,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
         <translation>Math</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
@@ -1377,30 +1328,6 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1ni wnaeth fynd allan yn ddiogel eto…</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -1420,7 +1347,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Error: %1</source>
         <translation> Gwall: %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -1444,7 +1371,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Node window</source>
         <translation>Ffenestr Nod</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1463,7 +1390,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Could not unlock wallet.</source>
         <translation>Methodd ddatgloi'r waled.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1497,7 +1424,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Message</source>
         <translation>Neges</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -1505,7 +1432,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Ail-adfer Waled</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1564,10 +1491,6 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Copy quantity</source>
         <translation>Copïo maint</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Fee:</source>
         <translation>Ffi</translation>
@@ -1584,7 +1507,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Send to multiple recipients at once</source>
         <translation>Anfon at pobl lluosog ar yr un pryd</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
@@ -1599,14 +1522,14 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Paste address from clipboard</source>
         <translation>Gludo cyfeiriad o'r glipfwrdd</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
         <source>Paste address from clipboard</source>
         <translation>Gludo cyfeiriad o'r glipfwrdd</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1621,11 +1544,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Message</source>
         <translation>Neges</translation>
     </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -1640,7 +1559,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Type</source>
         <translation>Math</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1700,7 +1619,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Type</source>
         <translation>Math</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>UnitDisplayStatusBarControl</name>
     <message>
@@ -1741,7 +1660,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Error</source>
         <translation>Gwall</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -1760,7 +1679,7 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>Send Coins</source>
         <translation>Anfon arian</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -1871,5 +1790,5 @@ Bydd y broses fudo yn creu copi wrth gefn o'r waled cyn mudo. Bydd y ffeil wrth 
         <source>acceptstalefeeestimates is not supported on %s chain.</source>
         <translation>nid yw acceptstalefeeestimates yn cael ei gefnogi ar%scadwyn.</translation>
     </message>
-    </context>
+</context>
 </TS>

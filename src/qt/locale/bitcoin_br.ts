@@ -83,14 +83,14 @@
         <translation>Adresoù kas - %1</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Ho adresoù Bitcoin evit resev paeamantoù eo. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <translation>Ho adresoù Bells evit resev paeamantoù eo. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Ho adresoù Bitcoin evit kas paeamantoù int. Gwirekaat ar sammad hag an adres a resev bewezh a-raok kas gwenneien.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Ho adresoù Bells evit kas paeamantoù int. Gwirekaat ar sammad hag an adres a resev bewezh a-raok kas gwenneien.</translation>
     </message>
 </context>
 <context>
@@ -99,7 +99,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>(no label)</source>
         <translation>(label ebet)</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>AskPassphraseDialog</name>
     <message>
@@ -127,8 +127,8 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <translation>Doug-moneiz da sifrañ</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Diwall: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Diwall: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Your wallet is now encrypted. </source>
@@ -141,14 +141,9 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Internal error</source>
         <translation>Fazi diabarzh</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinGUI</name>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>&amp;About %1</source>
         <translation>&amp;A-zivout %1</translation>
@@ -263,17 +258,13 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Open a wallet</source>
         <translation>Digeriñ un doug-moneiz</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>S&amp;how</source>
         <translation>&amp;Diskouel</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Kas gwenneien d'un adres Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Kas gwenneien d'un adres Bells</translation>
     </message>
     <message>
         <source>Show information about %1</source>
@@ -391,7 +382,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Tree mode</source>
         <translation>Mod gwezennad</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -399,7 +390,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <extracomment>Title of window indicating the progress of creation of a new wallet.</extracomment>
         <translation>Krouiñ un doug-moneiz</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -418,14 +409,14 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Wallet Name</source>
         <translation>Anv doug-moneiz</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
         <source>&amp;Address</source>
         <translation>&amp;Adres</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>FreespaceChecker</name>
     <message>
@@ -451,21 +442,12 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <translation> Ge</translation>
     </message>
     <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
         <translation><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform><numerusform>(%n GB needed for full chain)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform><numerusform>(of %n GB needed)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Error</source>
@@ -475,7 +457,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Welcome</source>
         <translation>Donemat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -486,7 +468,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Form</source>
         <translation>Furmskrid</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -494,7 +476,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>Digeriñ un doug-moneiz</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -545,33 +527,25 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>W&amp;allet</source>
         <translation>&amp;Doug-moneiz</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
         <source>Form</source>
         <translation>Furmskrid</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PSBTOperationsDialog</name>
     <message>
         <source>Close</source>
         <translation>Serriñ</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>or</source>
         <translation>pe</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -599,33 +573,9 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
         <translation>Seurt</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Amount</source>
         <translation>Sammad</translation>
@@ -634,7 +584,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Error: %1</source>
         <translation>Fazi : %1</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -674,7 +624,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Yes</source>
         <translation>Ya</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -693,7 +643,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Copy &amp;label</source>
         <translation>Eilañ &amp;label</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -715,7 +665,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Date</source>
         <translation>Deiziad</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -750,10 +700,6 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Copy quantity</source>
         <translation>Eilañ kementad</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Fee:</source>
         <translation>Fre:</translation>
@@ -762,14 +708,14 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>or</source>
         <translation>pe</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
         <source>A&amp;mount:</source>
         <translation>Sa&amp;mmad:</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
@@ -780,7 +726,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Signature</source>
         <translation>Sinadur</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -803,11 +749,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Transaction</source>
         <translation>Treuzgread</translation>
     </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /><numerusform /><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -826,7 +768,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Type</source>
         <translation>Seurt</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -881,7 +823,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Close wallet</source>
         <translation>Serriñ an doug-moneiz</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -892,7 +834,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Error</source>
         <translation>Fazi</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -907,7 +849,7 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Export the data in the current tab to a file</source>
         <translation>Ezporzhiañ roadennoù an ivinell-mañ en ur rest</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -939,10 +881,6 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <translation>Fazi: Duplicate descriptors created during migration. Your wallet may be corrupted.</translation>
     </message>
     <message>
-        <source>Error: Failed to create new watchonly wallet</source>
-        <translation>Fazi: Failed to create new watchonly wallet</translation>
-    </message>
-    <message>
         <source>Error: Missing checksum</source>
         <translation>Fazi: Sammad-gwiriañ o vankout</translation>
     </message>
@@ -962,5 +900,5 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
         <source>Error: Unable to remove watchonly address book data</source>
         <translation>Fazi: Unable to remove watchonly address book data</translation>
     </message>
-    </context>
+</context>
 </TS>

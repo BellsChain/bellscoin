@@ -92,13 +92,13 @@
         <translation>Ho vha na vhukhakhi ha u lingedza u vhulunga mutevhe wa ḓiresi kha %1. Ndi khou humbela uri ni lingedze hafhu.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Hedzi ndi ḓiresi dzaṋu dza Bitcoin dza u ṱanganedza mbadelo. Shumisani butoni ya 'Sika ḓiresi ntswa ya u ṱanganedza' kha thebu ya u ṱanganedza u sika ḓiresi ntswa.U saina zwi konadzea fhedzi nga ḓiresi dza lushaka lwa 'legacy'.</translation>
+        <translation>Hedzi ndi ḓiresi dzaṋu dza Bells dza u ṱanganedza mbadelo. Shumisani butoni ya 'Sika ḓiresi ntswa ya u ṱanganedza' kha thebu ya u ṱanganedza u sika ḓiresi ntswa.U saina zwi konadzea fhedzi nga ḓiresi dza lushaka lwa 'legacy'.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Hedzi ndi ḓiresi dzaṋu dza Bitcoin dza u rumela mbadelo. Tshifhinga tshoṱhe ṱolani tshelede na ḓiresi ine na ḓo i ṱanganedza musi ni sa athu rumela tshelede ya tsimbi.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Hedzi ndi ḓiresi dzaṋu dza Bells dza u rumela mbadelo. Tshifhinga tshoṱhe ṱolani tshelede na ḓiresi ine na ḓo i ṱanganedza musi ni sa athu rumela tshelede ya tsimbi.</translation>
     </message>
 </context>
 <context>
@@ -171,8 +171,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Tshanduko ya phasiphrase yo kundelwa</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Humbulani uri u ṅwalulula tshipatshi tshaṋu a zwi nga koni u tsireledza nga vhuḓalo bitcoins dzaṋu kha u tswiwa nga malware ine ya kavhila khomphyutha yaṋu.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Humbulani uri u ṅwalulula tshipatshi tshaṋu a zwi nga koni u tsireledza nga vhuḓalo bells dzaṋu kha u tswiwa nga malware ine ya kavhila khomphyutha yaṋu.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -181,18 +181,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>Sumbedzani phusiphirase</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Phasiphrase ya kale yo dzheniswaho ya u bvisa tshipatshi a yo ngo tea. I na tshiga tsha null (ndi uri - byte ya zero). Arali mubulo wa u dzhena wo vhewa na mbekanyamushumo ya sofuthiwee iyi phanḓa ha 25.0, kha vha lingedze hafhu nga maḽeḓere fhedzi u swika kha — fhedzi vha sa kateli — maḽeḓere a u thoma a si na mushumo.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Phasiphrase yo dzheniswaho ya u bvisa tshipatshi a yo ngo tea. I na tshiga tsha null (ndi uri - byte ya zero). Arali mubulo wa u dzhena wo vhewa na mbekanyamushumo ya sofuthiwee iyi phanḓa ha 25.0, kha vha lingedze hafhu nga maḽeḓere fhedzi u swika kha — fhedzi vha sa kateli — maḽeḓere a u thoma a si na mushumo. Arali zwo bvelela, kha vha vhee passphrase ntswa u itela u iledza thaidzo iyi tshifhingani tshi ḓaho.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Phasiphrase yo dzheniswaho ya u bvisa tshipatshi yo vha yo khakhea.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -231,8 +219,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>U vula tshipatshi zwo kundelwa</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Tsevho: Arali na ṅwalulula tshipatshi tshaṋu nahone na xelelwa nga passphrase yaṋu, ni ḓo XELELA BITCOIN DZANU DZOṰHE!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Tsevho: Arali na ṅwalulula tshipatshi tshaṋu nahone na xelelwa nga passphrase yaṋu, ni ḓo XELELA BELLS DZANU DZOṰHE!</translation>
     </message>
     <message>
         <source>Your wallet is about to be encrypted. </source>
@@ -280,11 +268,6 @@ Faela ya zwishumiswa %1 i nga vha yo tshinyala kana i sa shumi.</translation>
 </context>
 <context>
     <name>BitcoinGUI</name>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>&amp;About %1</source>
         <translation>&amp;Nga ha %1.</translation>
@@ -414,10 +397,6 @@ Faela ya zwishumiswa %1 i nga vha yo tshinyala kana i sa shumi.</translation>
         <source>Open &amp;URI…</source>
         <translation>Vula &amp;URI...</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Processing blocks on disk…</source>
         <translation>U phurosesa dzibuloko kha disiki...</translation>
@@ -431,12 +410,12 @@ Faela ya zwishumiswa %1 i nga vha yo tshinyala kana i sa shumi.</translation>
         <translation>Litshani khumbelo</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Humbelani mbadelo (u bveledza khoudu dza QR na bitcoin: URI)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Humbelani mbadelo (u bveledza khoudu dza QR na bells: URI)</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Rumelani tshelede ya tsimbi kha ḓiresi ya Bitcoin .</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Rumelani tshelede ya tsimbi kha ḓiresi ya Bells .</translation>
     </message>
     <message>
         <source>Show general overview of wallet</source>
@@ -463,8 +442,8 @@ Faela ya zwishumiswa %1 i nga vha yo tshinyala kana i sa shumi.</translation>
         <translation>Saina &amp;mulaedza...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Saini milaedza nga ḓiresi dzaṋu dza Bitcoin u sumbedza uri ndi vhaṋe vhayo .</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Saini milaedza nga ḓiresi dzaṋu dza Bells u sumbedza uri ndi vhaṋe vhayo .</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -480,59 +459,28 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <translation>Bara ya zwishumiswa zwa thebu</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Kha vha khwaṱhisedze milaedza u vhona uri yo sainiwa nga ḓiresi dzo bulwaho dza Bitcoin </translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Kha vha khwaṱhisedze milaedza u vhona uri yo sainiwa nga ḓiresi dzo bulwaho dza Bells </translation>
     </message>
     <message>
         <source>Wallet:</source>
         <translation>Tshipatshi:</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
         <source>(no label)</source>
         <translation>(a hu na lebula)</translation>
     </message>
-    </context>
-<context>
-    <name>Intro</name>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
         <source>Continue</source>
         <translation>Bvelaphanḓa</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -540,36 +488,12 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>Ḓiresi</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 a i athu bva yo tsireledzea...</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -585,7 +509,7 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <source>Error: %1</source>
         <translation>Vhukhakhi: %1.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -603,18 +527,14 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <source>Label</source>
         <translation>Leibele</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
         <source>(no label)</source>
         <translation>(a hu na lebula)</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
@@ -625,21 +545,14 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <source>Choose previously used address</source>
         <translation>Khethani ḓiresi ye ya shumiswa kale</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
         <source>Choose previously used address</source>
         <translation>Khethani ḓiresi ye ya shumiswa kale</translation>
     </message>
-    </context>
-<context>
-    <name>TransactionDesc</name>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -650,7 +563,7 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <source>Label</source>
         <translation>Leibele</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -670,14 +583,14 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <source>Label</source>
         <translation>Leibele</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
         <source>Create a new wallet</source>
         <translation>Kha vha ite tshipatshi tshiswa</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -688,5 +601,5 @@ U ṱanganya ṱhoho (%1%)...</translation>
         <source>Export the data in the current tab to a file</source>
         <translation>Rumelani nnḓa datha kha thebu ya zwino kha faila</translation>
     </message>
-    </context>
+</context>
 </TS>

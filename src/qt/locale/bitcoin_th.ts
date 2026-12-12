@@ -87,8 +87,8 @@
         <translation>เกิดข้อผิดพลาดขณะพยายามบันทึกรายการที่อยู่ไปยัง %1 โปรดลองอีกครั้ง</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>ที่อยู่ Bitcoin ของคุณสำหรับการส่งการชำระเงิน โปรดตรวจสอบจำนวนเงินและที่อยู่รับก่อนที่จะส่งเหรียญ</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>ที่อยู่ Bells ของคุณสำหรับการส่งการชำระเงิน โปรดตรวจสอบจำนวนเงินและที่อยู่รับก่อนที่จะส่งเหรียญ</translation>
     </message>
 </context>
 <context>
@@ -157,14 +157,6 @@
         <translation>แสดงวลีรหัสผ่าน</translation>
     </message>
     <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>รหัสผ่านเก่าที่ป้อนเพื่อถอดรหัสกระเป๋าไม่ถูกต้อง มันมีอักขระว่าง (เช่น - ไบต์ศูนย์) หากรหัสผ่านถูกตั้งด้วยเวอร์ชันของซอฟต์แวร์ก่อนเวอร์ชัน 25.0 กรุณาลองใหม่โดยใช้เฉพาะอักขระจนถึง — แต่ไม่รวม — อักขระว่างตัวแรก.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>วลีผ่านที่ป้อนเพื่อถอดรหัสกระเป๋าสตางค์ไม่ถูกต้อง เนื่องจากมีอักขระว่าง (เช่น ไบต์ศูนย์) หากวลีผ่านถูกตั้งค่าด้วยซอฟต์แวร์เวอร์ชันก่อนหน้า 25.0 กรุณาลองอีกครั้งโดยป้อนเฉพาะอักขระก่อนหน้าอักขระว่างตัวแรกเท่านั้น หากสำเร็จ กรุณาตั้งวลีผ่านใหม่เพื่อหลีกเลี่ยงปัญหานี้ในอนาคต</translation>
-    </message>
-    <message>
         <source>This operation needs your wallet passphrase to unlock the wallet.</source>
         <translation>การดำเนินการนี้ต้องการวลีรหัสผ่านกระเป๋าสตางค์ของคุณเพื่อปลดล็อคกระเป๋าสตางค์</translation>
     </message>
@@ -199,7 +191,7 @@
         <source>Banned Until</source>
         <translation>ห้ามจนถึง</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinApplication</name>
     <message>
@@ -232,11 +224,6 @@
     <message>
         <source>%1 client</source>
         <translation>%1 ลูกค้า</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -499,8 +486,8 @@
         <translation>ออกจากแอปพลิเคชัน</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>เรียกเก็บ การชำระเงิน (สร้าง QR codes และ bitcoin: URIs)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>เรียกเก็บ การชำระเงิน (สร้าง QR codes และ bells: URIs)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -522,8 +509,8 @@
         <translation>แสดง</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>ส่งเหรียญไปยังที่อยู่ Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>ส่งเหรียญไปยังที่อยู่ Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -547,24 +534,24 @@
         <translation>แสดงข้อมูลเกี่ยวกับ Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>แสดง %1 ข้อความช่วยเหลือ เพื่อแสดงรายการ ตัวเลือกที่เป็นไปได้สำหรับ Bitcoin command-line</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>แสดง %1 ข้อความช่วยเหลือ เพื่อแสดงรายการ ตัวเลือกที่เป็นไปได้สำหรับ Bells command-line</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
-        <translation>แสดงรายการ ที่เก็บเงินที่จะรับ bitcoin เข้า และป้ายชื่อ ที่ใช้ไปแล้ว</translation>
+        <translation type="unfinished">แสดงรายการ ที่เก็บเงินที่จะรับ bitcoin เข้า และป้ายชื่อ ที่ใช้ไปแล้ว</translation>
     </message>
     <message>
         <source>Show the list of used sending addresses and labels</source>
-        <translation>แสดงรายการ ที่เก็บเงินที่จะส่ง bitcoin ออก และป้ายชื่อ ที่ใช้ไปแล้ว</translation>
+        <translation type="unfinished">แสดงรายการ ที่เก็บเงินที่จะส่ง bitcoin ออก และป้ายชื่อ ที่ใช้ไปแล้ว</translation>
     </message>
     <message>
         <source>Sign &amp;message…</source>
         <translation>ป้าย &amp; ข้อความ…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>เซ็นชื่อด้วยข้อความ ที่เก็บ Bitcoin เพื่อแสดงว่าท่านเป็นเจ้าของ bitcoin นี้จริง</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation type="unfinished">เซ็นชื่อด้วยข้อความ ที่เก็บ Bells เพื่อแสดงว่าท่านเป็นเจ้าของ bells นี้จริง</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -593,8 +580,8 @@
         <translation>ทันสมัย</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>ตรวจสอบ ข้อความ เพื่อให้แน่ใจว่า การเซ็นต์ชื่อ ด้วยที่เก็บ Bitcoin แล้ว</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>ตรวจสอบ ข้อความ เพื่อให้แน่ใจว่า การเซ็นต์ชื่อ ด้วยที่เก็บ Bells แล้ว</translation>
     </message>
     <message>
         <source>Wallet Name</source>
@@ -878,11 +865,6 @@
         <source>(of %n GB needed)</source>
         <translation><numerusform>(ต้องการพื้นที่ %n GB)</numerusform></translation>
     </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
         <translation>ประมาณ %1 GB ของข้อมูลจะเก็บในไดเร็กทอรี่</translation>
@@ -1023,7 +1005,7 @@
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>วางที่อยู่จากคลิปบอร์ด</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1031,7 +1013,7 @@
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>เปิดกระเป๋า</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -1104,8 +1086,8 @@
         <translation>ตัวเลือกการกำหนดค่า</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>เชื่อมต่อกับ Bitcoin เน็ตเวิร์ก ผ่านพร็อกซี่แบบ SOCKS5</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>เชื่อมต่อกับ Bells เน็ตเวิร์ก ผ่านพร็อกซี่แบบ SOCKS5</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1243,7 +1225,7 @@
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
         <translation>ว่าจะให้แสดงการควบคุม PSBT หรือไม่</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsModel</name>
     <message>
@@ -1261,7 +1243,7 @@
         <source>Form</source>
         <translation>รูป</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PSBTOperationsDialog</name>
     <message>
@@ -1297,15 +1279,7 @@
         <source>Sends %1 to %2</source>
         <translation>ส่ง %1 ไปยัง %2</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PaymentServer</name>
     <message>
@@ -1316,7 +1290,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
 เนื่องจากมีข้อบกพร่องด้านความปลอดภัยอย่างแพร่หลายในการใช้ BIP70 จึงขอแนะนำอย่างยิ่งให้เพิกเฉยต่อคำแนะนำของพ่อค้าในการเปลี่ยนกระเป๋าเงิน
 หากคุณได้รับข้อผิดพลาดนี้คุณควรขอให้พ่อค้าจัดเตรียม URI ที่รองรับ BIP21</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -1354,7 +1328,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
         <translation>ชนิด</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
@@ -1488,7 +1462,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>default wallet</source>
         <translation>กระเป๋าเงินเริ่มต้น</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QRImageWidget</name>
     <message>
@@ -1568,8 +1542,8 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>ที่อยู่ท้องถิ่น</translation>
     </message>
     <message>
-        <source>Network addresses that your Bitcoin node is currently using to communicate with other nodes.</source>
-        <translation>ที่อยู่เครือข่ายที่โหนด Bitcoin ของคุณกำลังใช้ในการสื่อสารกับโหนดอื่นๆ</translation>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
+        <translation>ที่อยู่เครือข่ายที่โหนด Bells ของคุณกำลังใช้ในการสื่อสารกับโหนดอื่นๆ</translation>
     </message>
     <message>
         <source>Node window</source>
@@ -1640,7 +1614,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Whether we relay transactions to this peer.</source>
         <translation>ไม่ว่าความเราจะส่งการทำธุรกรรมไปยังเพื่อนนี้หรือไม่</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1671,7 +1645,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Show</source>
         <translation>แสดง</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1721,7 +1695,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Message</source>
         <translation>ข้อความ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -1744,7 +1718,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <extracomment>Title of message box which is displayed when the wallet is restored with some warning.</extracomment>
         <translation>คำเตือนการกู้คืนกระเป๋าเงิน</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -1804,7 +1778,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Send Coins</source>
         <translation>ส่งเหรียญ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
@@ -1819,14 +1793,14 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Paste address from clipboard</source>
         <translation>วางที่อยู่จากคลิปบอร์ด</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ShutdownWindow</name>
     <message>
         <source>%1 is shutting down…</source>
         <translation>%1 กำลังปิดการทำงาน…</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
@@ -1845,7 +1819,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Signature</source>
         <translation>ลายเซ็น</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1880,7 +1854,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>matures in %n more block(s)</source>
         <translation><numerusform>matures in %n more blocks</numerusform></translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -1899,7 +1873,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Type</source>
         <translation>ชนิด</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1950,7 +1924,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Type</source>
         <translation>ชนิด</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletController</name>
     <message>
@@ -1965,7 +1939,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Close wallet</source>
         <translation>ปิดกระเป๋าสตางค์</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -1976,7 +1950,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Error</source>
         <translation>ข้อผิดพลาด</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
@@ -1987,7 +1961,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Send Coins</source>
         <translation>ส่งเหรียญ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -2010,7 +1984,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Export the data in the current tab to a file</source>
         <translation>ส่งออกข้อมูลในแท็บปัจจุบันไปยังไฟล์</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -2021,5 +1995,5 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>default wallet</source>
         <translation>กระเป๋าเงินเริ่มต้น</translation>
     </message>
-    </context>
+</context>
 </TS>

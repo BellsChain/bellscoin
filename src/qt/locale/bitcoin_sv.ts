@@ -89,13 +89,13 @@
 Försök igen.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Detta är dina Bitcoinadresser för att ta emot betalningar. Använd knappen 'Skapa ny mottagaradress' i mottagsfliken för att skapa nya adresser. Signering är bara tillgänglig för adresser av typen 'legacy'</translation>
+        <translation type="unfinished">Detta är dina Bitcoinadresser för att ta emot betalningar. Använd knappen 'Skapa ny mottagaradress' i mottagsfliken för att skapa nya adresser. Signering är bara tillgänglig för adresser av typen 'legacy'</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Detta är dina Bitcoin-adresser för att skicka betalningar. Kontrollera alltid belopp och mottagaradress innan du skickar bitcoin.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">Detta är dina Bells-adresser för att skicka betalningar. Kontrollera alltid belopp och mottagaradress innan du skickar bells.</translation>
     </message>
 </context>
 <context>
@@ -168,8 +168,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Misslyckades att ändra lösenfras</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Kom ihåg att kryptering av din plånbok inte helt kan skydda dig från stöld av dina bitcoins om skadlig kod infekterat din dator.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Kom ihåg att kryptering av din plånbok inte helt kan skydda dig från stöld av dina bells om skadlig kod infekterat din dator.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -178,18 +178,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>Visa lösenfras</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Det gamla lösenordet som angavs för plånboksavkrypteringen är felaktigt. Det innehåller ett nolltecken (det vill säga en nollbyte). Om lösenordet ställdes in med en tidigare version av denna programvara före version 25.0, försök igen med endast tecknen upp till - men inte inklusive - det första nolltecknet.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Lösenordet som angavs för plånboksavkrypteringen är felaktigt. Det innehåller ett nolltecken (det vill säga en nollbyte). Om lösenordet ställdes in med en tidigare version av denna programvara före version 25.0, försök igen med endast tecknen upp till - men inte inklusive - det första nolltecknet. Om detta lyckas, vänligen ställ in ett nytt lösenord för att undvika detta problem i framtiden.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Lösenfrasen för dekryptering av plånboken var felaktig.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -228,8 +216,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Misslyckades låsa upp plånboken</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>VARNING: Om du krypterar din plånbok och glömmer din lösenfras, &lt;b&gt;FÖRLORAR DU ALLA DINA BITCOIN&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>VARNING: Om du krypterar din plånbok och glömmer din lösenfras, &lt;b&gt;FÖRLORAR DU ALLA DINA BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -287,11 +275,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1-klient</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -505,12 +488,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Ladda PSBT från &amp;urklipp...</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Läs in Delvis signerad Bitcoin transaktion (PSBT)</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Läs in Delvis signerad Bells transaktion (PSBT)</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Läs in Delvis signerad Bitcoin transaktion (PSBT) från urklipp</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Läs in Delvis signerad Bells transaktion (PSBT) från urklipp</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -559,8 +542,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Öppna plånbok</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Öppna en bitcoin:-URI</translation>
+        <source>Open a bells: URI</source>
+        <translation>Öppna en bells:-URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -599,8 +582,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Avsluta programmet</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Begär betalningar (skapar QR-koder och bitcoin: -URIer)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Begär betalningar (skapar QR-koder och bells: -URIer)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -622,8 +605,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>V&amp;isa</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Skicka bitcoin till en Bitcoin-adress</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">Skicka bells till en Bells-adress</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -647,8 +630,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Visa information om Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Visa %1 hjälpmeddelande för att få en lista med möjliga Bitcoin kommandoradsalternativ.</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Visa %1 hjälpmeddelande för att få en lista med möjliga Bells kommandoradsalternativ.</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -663,8 +646,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Signera &amp;meddelandet...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Signera meddelanden med dina Bitcoin-adresser för att bevisa att du äger dem</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Signera meddelanden med dina Bells-adresser för att bevisa att du äger dem</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -693,8 +676,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Uppdaterad</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Verifiera meddelanden för att vara säker på att de signerades med angivna Bitcoin-adresser</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Verifiera meddelanden för att vara säker på att de signerades med angivna Bells-adresser</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -1012,8 +995,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Den angivna adressen "%1" finns redan i adressboken med etikett "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>Den angivna adressen "%1" är inte en giltig Bitcoin-adress.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>Den angivna adressen "%1" är inte en giltig Bells-adress.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1053,7 +1036,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Command-line options</source>
         <translation>Kommandoradsalternativ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>Intro</name>
     <message>
@@ -1061,8 +1044,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>GB</translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>%1 kommer att ladda ner och lagra en kopia av Bitcoins blockkedja.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>%1 kommer att ladda ner och lagra en kopia av Bells blockkedja.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1075,11 +1058,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(av %n GB behövs)</numerusform><numerusform>(av de %n GB som behövs)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1209,12 +1187,12 @@ Om den här plånboken innehåller lösbara</translation>
         <source>The wallet '%1' was migrated successfully.</source>
         <translation>Migrering av plånboken ' %1 ' genomförd.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>Att försöka spendera bitcoin som påverkas av transaktioner som ännu inte visas kommer inte accepteras av nätverket.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation>Att försöka spendera bells som påverkas av transaktioner som ännu inte visas kommer inte accepteras av nätverket.</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -1245,8 +1223,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Förloppsökning per timme</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>Nyligen gjorda transaktioner visas inte korrekt och därför kan din plånboks saldo visas felaktigt. Denna information kommer att visas korrekt så snart din plånbok har synkroniserats med Bitcoin-nätverket enligt informationen nedan.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation>Nyligen gjorda transaktioner visas inte korrekt och därför kan din plånboks saldo visas felaktigt. Denna information kommer att visas korrekt så snart din plånbok har synkroniserats med Bells-nätverket enligt informationen nedan.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1268,15 +1246,15 @@ Om den här plånboken innehåller lösbara</translation>
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Öppna bitcoin-URI</translation>
+        <source>Open bells URI</source>
+        <translation>Öppna bells-URI</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Klistra in adress från Urklipp</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -1398,12 +1376,12 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Bekräfta att alternativen ska återställs</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Anslut till Bitcoin-nätverket genom en SOCKS5-proxy.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Anslut till Bells-nätverket genom en SOCKS5-proxy.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Anslut till Bitcoin-nätverket genom en separat SOCKS5-proxy för onion-tjänster genom Tor.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation>Anslut till Bells-nätverket genom en separat SOCKS5-proxy för onion-tjänster genom Tor.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1611,8 +1589,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Nyligen genomförda transaktioner</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>Den visade informationen kan vara inaktuell. Plånboken synkroniseras automatiskt med Bitcoin-nätverket efter att anslutningen är upprättad, men denna process har inte slutförts ännu.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>Den visade informationen kan vara inaktuell. Plånboken synkroniseras automatiskt med Bells-nätverket efter att anslutningen är upprättad, men denna process har inte slutförts ännu.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1635,7 +1613,7 @@ Om den här plånboken innehåller lösbara</translation>
     <name>PSBTOperationsDialog</name>
     <message>
         <source>(But no wallet is loaded.)</source>
-        <translation>&lt;br&gt;(</translation>
+        <translation type="unfinished">&lt;br&gt;(</translation>
     </message>
     <message>
         <source>(But this wallet cannot sign transactions.)</source>
@@ -1697,17 +1675,9 @@ Om den här plånboken innehåller lösbara</translation>
         <source>Sign Tx</source>
         <translation>Signera transaktion</translation>
     </message>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Total Amount</source>
         <translation>Totalt belopp</translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Transaction is missing some information about inputs.</source>
@@ -1741,12 +1711,12 @@ Om den här plånboken innehåller lösbara</translation>
 <context>
     <name>PaymentServer</name>
     <message>
-        <source>'bitcoin://' is not a valid URI. Use 'bitcoin:' instead.</source>
-        <translation>'bitcoin://' är inte en accepterad URI. Använd 'bitcoin:' istället.</translation>
+        <source>'bells://' is not a valid URI. Use 'bells:' instead.</source>
+        <translation>'bells://' är inte en accepterad URI. Använd 'bells:' istället.</translation>
     </message>
     <message>
-        <source>Cannot start bitcoin: click-to-pay handler</source>
-        <translation>Kan inte starta bitcoin: klicka-och-betala hanteraren</translation>
+        <source>Cannot start bells: click-to-pay handler</source>
+        <translation>Kan inte starta bells: klicka-och-betala hanteraren</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1757,8 +1727,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Hantering av betalningsbegäransfil</translation>
     </message>
     <message>
-        <source>URI cannot be parsed! This can be caused by an invalid Bitcoin address or malformed URI parameters.</source>
-        <translation>URI kan inte parsas! Detta kan orsakas av en ogiltig Bitcoin-adress eller felaktiga URI-parametrar.</translation>
+        <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
+        <translation>URI kan inte parsas! Detta kan orsakas av en ogiltig Bells-adress eller felaktiga URI-parametrar.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1880,8 +1850,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Inbäddad "%1"</translation>
     </message>
     <message>
-        <source>Enter a Bitcoin address (e.g. %1)</source>
-        <translation>Ange en Bitcoin-adress (t.ex. %1)</translation>
+        <source>Enter a Bells address (e.g. %1)</source>
+        <translation>Ange en Bells-adress (t.ex. %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -2265,7 +2235,7 @@ Om den här plånboken innehåller lösbara</translation>
         <extracomment>Explanatory text for v2 transport type.</extracomment>
         <translation>v2: BIP324 krypterat transportprotokoll</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -2297,8 +2267,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>En valfri etikett att associera med den nya mottagaradressen.</translation>
     </message>
     <message>
-        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bitcoin network.</source>
-        <translation>Ett valfritt meddelande att bifoga betalningsbegäran, vilket visas när begäran öppnas. Obs: Meddelandet kommer inte att sändas med betalningen över Bitcoin-nätverket.</translation>
+        <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
+        <translation>Ett valfritt meddelande att bifoga betalningsbegäran, vilket visas när begäran öppnas. Obs: Meddelandet kommer inte att sändas med betalningen över Bells-nätverket.</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2586,8 +2556,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Sk&amp;apa Osignerad</translation>
     </message>
     <message>
-        <source>Creates a Partially Signed Bitcoin Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation>Skapar en delvis signerad Bitcoin transaktion (PSBT) att använda vid t.ex. en offline %1 plånbok, eller en PSBT-kompatibel hårdvaruplånbok.</translation>
+        <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <translation>Skapar en delvis signerad Bells transaktion (PSBT) att använda vid t.ex. en offline %1 plånbok, eller en PSBT-kompatibel hårdvaruplånbok.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -2640,9 +2610,9 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>PSBT sparad</translation>
     </message>
     <message>
-        <source>Please, review your transaction proposal. This will produce a Partially Signed Bitcoin Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Verifiera ditt transaktionsförslag. Det kommer skapas en delvis signerad Bitcoin transaktion (PSBT) som du kan spara eller kopiera och sen signera med t.ex. en offline %1 plånbok, eller en PSBT-kompatibel hårdvaruplånbok.</translation>
+        <translation>Verifiera ditt transaktionsförslag. Det kommer skapas en delvis signerad Bells transaktion (PSBT) som du kan spara eller kopiera och sen signera med t.ex. en offline %1 plånbok, eller en PSBT-kompatibel hårdvaruplånbok.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -2718,16 +2688,16 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Varning: Avgiftsuppskattning är för närvarande inte möjlig.</translation>
     </message>
     <message>
-        <source>Warning: Invalid Bitcoin address</source>
-        <translation>Varning: Ogiltig Bitcoin-adress</translation>
+        <source>Warning: Invalid Bells address</source>
+        <translation>Varning: Ogiltig Bells-adress</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
         <translation>Varning: Okänd växeladress</translation>
     </message>
     <message>
-        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bitcoin transactions than the network can process.</source>
-        <translation>När transaktionsvolymen är mindre än utrymmet i blocken kan både brytardatorer och relänoder kräva en minimiavgift. Det är okej att bara betala denna minimiavgift, men du ska vara medveten om att det kan leda till att en transaktion aldrig bekräftas så fort efterfrågan på bitcointransaktioner är större än vad nätverket kan hantera.</translation>
+        <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
+        <translation type="unfinished">När transaktionsvolymen är mindre än utrymmet i blocken kan både brytardatorer och relänoder kräva en minimiavgift. Det är okej att bara betala denna minimiavgift, men du ska vara medveten om att det kan leda till att en transaktion aldrig bekräftas så fort efterfrågan på bitcointransaktioner är större än vad nätverket kan hantera.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2737,7 +2707,7 @@ Om den här plånboken innehåller lösbara</translation>
         <source>or</source>
         <translation>eller</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
@@ -2745,8 +2715,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>&amp;Etikett:</translation>
     </message>
     <message>
-        <source>A message that was attached to the bitcoin: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bitcoin network.</source>
-        <translation>Ett meddelande som bifogades bitcoin: -URIn och som sparas med transaktionen som referens. Obs: Meddelandet sänds inte över Bitcoin-nätverket.</translation>
+        <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
+        <translation>Ett meddelande som bifogades bells: -URIn och som sparas med transaktionen som referens. Obs: Meddelandet sänds inte över Bells-nätverket.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -2781,16 +2751,16 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>S&amp;ubtrahera avgiften från beloppet</translation>
     </message>
     <message>
-        <source>The Bitcoin address to send the payment to</source>
-        <translation>Bitcoin-adress att sända betalning till</translation>
+        <source>The Bells address to send the payment to</source>
+        <translation>Bells-adress att sända betalning till</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
         <translation>Beloppett att skicka i vald enhet</translation>
     </message>
     <message>
-        <source>The fee will be deducted from the amount being sent. The recipient will receive less bitcoins than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Avgiften dras från beloppet som skickas. Mottagaren kommer att ta emot mindre bitcoin än du angivit i beloppsfältet. Om flera mottagare väljs kommer avgiften att fördelas jämt.</translation>
+        <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
+        <translation>Avgiften dras från beloppet som skickas. Mottagaren kommer att ta emot mindre bells än du angivit i beloppsfältet. Om flera mottagare väljs kommer avgiften att fördelas jämt.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -2898,8 +2868,8 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Signera &amp;meddelande</translation>
     </message>
     <message>
-        <source>Sign the message to prove you own this Bitcoin address</source>
-        <translation>Signera meddelandet för att bevisa att du äger denna Bitcoin-adress</translation>
+        <source>Sign the message to prove you own this Bells address</source>
+        <translation>Signera meddelandet för att bevisa att du äger denna Bells-adress</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2910,12 +2880,12 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Signaturer - Signera / Verifiera ett meddelande</translation>
     </message>
     <message>
-        <source>The Bitcoin address the message was signed with</source>
-        <translation>Bitcoin-adress som meddelandet signerades med</translation>
+        <source>The Bells address the message was signed with</source>
+        <translation>Bells-adress som meddelandet signerades med</translation>
     </message>
     <message>
-        <source>The Bitcoin address to sign the message with</source>
-        <translation>Bitcoin-adress att signera meddelandet med</translation>
+        <source>The Bells address to sign the message with</source>
+        <translation>Bells-adress att signera meddelandet med</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -2942,21 +2912,21 @@ Om den här plånboken innehåller lösbara</translation>
         <translation>Verifiera &amp;meddelande</translation>
     </message>
     <message>
-        <source>Verify the message to ensure it was signed with the specified Bitcoin address</source>
-        <translation>Verifiera meddelandet för att vara säker på att det signerades med angiven Bitcoin-adress</translation>
+        <source>Verify the message to ensure it was signed with the specified Bells address</source>
+        <translation>Verifiera meddelandet för att vara säker på att det signerades med angiven Bells-adress</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Upplåsningen av plånboken avbröts.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SplashScreen</name>
     <message>
         <source>(press q to shutdown and continue later)</source>
         <translation>(Tryck på q för att stänga av och fortsätt senare)</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -3448,13 +3418,13 @@ Gå till Fil &gt; Öppna plånbok för att läsa in en plånbok.
     </message>
     <message>
         <source>Send Coins</source>
-        <translation>Skicka Bitcoins</translation>
+        <translation type="unfinished">Skicka Bitcoins</translation>
     </message>
     <message>
         <source>Signer error</source>
         <translation>Signeringsfel</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -3611,7 +3581,7 @@ Gå till Fil &gt; Öppna plånbok för att läsa in en plånbok.
     </message>
     <message>
         <source>Insufficient funds</source>
-        <translation>Otillräckligt med bitcoins</translation>
+        <translation type="unfinished">Otillräckligt med bitcoins</translation>
     </message>
     <message>
         <source>Invalid -onion address or hostname: '%s'</source>
@@ -3810,10 +3780,6 @@ Gå till Fil &gt; Öppna plånbok för att läsa in en plånbok.
         <translation>Transaktionsbeloppet är för litet</translation>
     </message>
     <message>
-        <source>Transaction amounts must not be negative</source>
-        <translation>Transaktionsbelopp får ej vara negativt</translation>
-    </message>
-    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>Transaktionen måste ha minst en mottagare</translation>
     </message>
@@ -3889,5 +3855,5 @@ Gå till Fil &gt; Öppna plånbok för att läsa in en plånbok.
         <source>default wallet</source>
         <translation>Standardplånbok</translation>
     </message>
-    </context>
+</context>
 </TS>

@@ -85,8 +85,8 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>Terdapat ralat semasa cubaan menyimpan senarai alamat kepada %1. Sila cuba lagi.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Ini adalah alamat Bitcoin anda untuk pembayaran. Periksa jumlah dan alamat penerima sebelum membuat penghantaran koin sentiasa.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Ini adalah alamat Bells anda untuk pembayaran. Periksa jumlah dan alamat penerima sebelum membuat penghantaran koin sentiasa.</translation>
     </message>
 </context>
 <context>
@@ -99,7 +99,7 @@ Alihkan fail data ke dalam tab semasa</translation>
         <source>Address</source>
         <translation>Alamat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>AskPassphraseDialog</name>
     <message>
@@ -147,18 +147,6 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>Ulangi frasa laluan baru</translation>
     </message>
     <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>Frasa-laluan lama yang dimasukkan untuk dinyahsulitkan dompet tidak tepat. Ia mengandungi karakter nul (ie- byte kosong). Jika frasa-laluan disetkan dengan versi perisian sebelum ini hingga ke 25.0, sila cuba lagi hanya dengan karakter hingga ke — tapi tak termasuk — karakter nul pertama.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>Frasa-laluan yang dimasukkan untuk dinyahsulitkan dompet tidak tepat. Ia mengandungi karakter nul (ie- byte kosong). Jika frasa-laluan disetkan dengan versi perisian sebelum ini hingga ke 25.0, sila cuba lagi hanya dengan karakter hingga ke — tapi tak termasuk — karakter nul pertama. Jika berjaya, sila set frasa-laluan baru bagi mengelakkan isu sama pada masa depan. </translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>Frasa laluan dimasukki untuk dekripsi dompet adalah tidak betul.</translation>
-    </message>
-    <message>
         <source>The supplied passphrases do not match.</source>
         <translation>Frasa laluan yang dibekalkan tidak sepadan.</translation>
     </message>
@@ -191,21 +179,21 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>Pembukaan kunci dompet gagal</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Amaran: Jika anda enkripkan dompet anda dan hilangkan frasa laluan, anda akan &lt;b&gt;ANDA AKAN HILANGKAN SEMUA BITCOIN ANDA&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Amaran: Jika anda enkripkan dompet anda dan hilangkan frasa laluan, anda akan &lt;b&gt;ANDA AKAN HILANGKAN SEMUA BELLS ANDA&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
         <translation>Amaran: Kunci Caps Lock buka!</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BanTableModel</name>
     <message>
         <source>Banned Until</source>
         <translation>Diharamkan sehingga</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinApplication</name>
     <message>
@@ -215,11 +203,6 @@ Alihkan fail data ke dalam tab semasa</translation>
 </context>
 <context>
     <name>BitcoinGUI</name>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
         <source>&amp;About %1</source>
         <translation>&amp;Mengenai%1</translation>
@@ -339,8 +322,8 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>Berhenti aplikasi</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Request payments (generates QR codes and bitcoin: URIs)
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Request payments (generates QR codes and bells: URIs)
 </translation>
     </message>
     <message>
@@ -359,8 +342,8 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>Pulihkan dompet dari fail sandaran.</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Menghantar koin kepada alamat Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Menghantar koin kepada alamat Bells</translation>
     </message>
     <message>
         <source>Show general overview of wallet</source>
@@ -380,8 +363,8 @@ Alihkan fail data ke dalam tab semasa</translation>
 </translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>sahkan mesej bersama alamat bitcoin anda untuk menunjukkan alamat ini anda punya</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation type="unfinished">sahkan mesej bersama alamat bells anda untuk menunjukkan alamat ini anda punya</translation>
     </message>
     <message>
         <source>Tabs toolbar</source>
@@ -393,8 +376,8 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>Terkini</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Sahkan mesej untuk memastikan mereka telah ditandatangani dengan alamat Bitcoin yang ditentukan</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Sahkan mesej untuk memastikan mereka telah ditandatangani dengan alamat Bells yang ditentukan</translation>
     </message>
     <message>
         <source>Wallet:</source>
@@ -404,7 +387,7 @@ Alihkan fail data ke dalam tab semasa</translation>
         <source>Warning</source>
         <translation>Amaran</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CoinControlDialog</name>
     <message>
@@ -431,7 +414,7 @@ Alihkan fail data ke dalam tab semasa</translation>
         <source>L&amp;ock unspent</source>
         <translation>L&amp;ock tak dibelanjakan</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -449,7 +432,7 @@ Alihkan fail data ke dalam tab semasa</translation>
         <source>Wallet</source>
         <translation>dompet</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -460,7 +443,7 @@ Alihkan fail data ke dalam tab semasa</translation>
         <source>Edit Address</source>
         <translation>Alamat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>Intro</name>
     <message numerus="yes">
@@ -475,16 +458,11 @@ Alihkan fail data ke dalam tab semasa</translation>
         <source>(of %n GB needed)</source>
         <translation><numerusform>(of %n GB needed)</numerusform></translation>
     </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
         <source>Error</source>
         <translation>Ralat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>LoadWalletsActivity</name>
     <message>
@@ -528,7 +506,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Pulih Dompet</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -536,25 +514,14 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>Buka Wallet</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
         <source>Error</source>
         <translation>Ralat</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -562,7 +529,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>Alamat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message numerus="yes">
@@ -604,7 +571,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <translation>dompet lalai
 </translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
@@ -612,7 +579,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <extracomment>Context menu action to copy the address of a peer.</extracomment>
         <translation>&amp;Copy alamat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -623,7 +590,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <source>Copy &amp;label</source>
         <translation>Salin &amp;label</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -641,7 +608,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <source>(no label)</source>
         <translation>(tiada label)</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -649,7 +616,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Pulih Dompet</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -664,21 +631,21 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <source>Estimated to begin confirmation within %n block(s).</source>
         <translation><numerusform>Estimated to begin confirmation within %n blocks.</numerusform></translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
         <translation><numerusform>matures in %n more blocks</numerusform></translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
         <source>(no label)</source>
         <translation>(tiada label)</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -697,21 +664,21 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <source>Exporting Failed</source>
         <translation>Mengeksport Gagal</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletController</name>
     <message>
         <source>Close wallet</source>
         <translation>Tutup Wallet</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
         <source>Error</source>
         <translation>Ralat</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -723,7 +690,7 @@ Jika dompet ini mengandungi sebarang skrip yang boleh diselesaikan tetapi tidak 
         <translation>
 Alihkan fail data ke dalam tab semasa</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>bitcoin-core</name>
     <message>
@@ -735,5 +702,5 @@ Alihkan fail data ke dalam tab semasa</translation>
         <translation>dompet lalai
 </translation>
     </message>
-    </context>
+</context>
 </TS>

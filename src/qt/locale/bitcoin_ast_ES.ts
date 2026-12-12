@@ -92,14 +92,14 @@
         <translation>Hubo un error intentando guardar la llista de direcciones en %1. Por favor, intenta de nuevo. </translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Estes son les tuyes direcciones de Bitcoin pa recibir pagos. Usa el botón 'Crear nueva dirección de recibimientu' na solapa de recibir pa crear nueves direcciones.
+        <translation>Estes son les tuyes direcciones de Bells pa recibir pagos. Usa el botón 'Crear nueva dirección de recibimientu' na solapa de recibir pa crear nueves direcciones.
 La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>Estes son les tuyes direcciones de Bitcoin pa mandar pagos. Siempre revisa la cantidá y la dirección de recibimientu antes de mandar los coins.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>Estes son les tuyes direcciones de Bells pa mandar pagos. Siempre revisa la cantidá y la dirección de recibimientu antes de mandar los coins.</translation>
     </message>
 </context>
 <context>
@@ -172,8 +172,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Falló el cambiu de la frase de seguridá</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Recuerda que cifrar la tua cartera nun puede protexer completamente los tuyos bitcoins de ser robados por malware que infecte tu ordenador.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Recuerda que cifrar la tua cartera nun puede protexer completamente los tuyos bells de ser robados por malware que infecte tu ordenador.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -182,18 +182,6 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
     <message>
         <source>Show passphrase</source>
         <translation>Amosar la frase de seguridá</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>La frase de seguridá antigua introducida pa la descifradura de la cartera ye incorrecta. Contién un caráuter null (es decir, un byte cero). Si la frase de seguridá foi puesta con una versión d'este software anterior a la 25.0, por favor, intenta de nuevo con solamente los carauteres hasta — pero non incluyendo — el primer caráuter null.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>La frase de seguridá introducida pa la descifradura de la cartera ye incorrecta. Contién un caráuter null (es decir, un byte cero). Si la frase de seguridá foi puesta con una versión d'este software anterior a la 25.0, por favor, intenta de nuevo con solamente los carauteres hasta — pero non incluyendo — el primer caráuter null. Si ye exitósu, por favor, pon una nueva frase de seguridá pa evitar este problema n'el futuru.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>La frase de seguridá introducida pa la descifradura de la cartera foi incorrecta.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -232,8 +220,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Falló el desbloqueo de la cartera</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Advertencia: Si cifras la tua cartera y pierdes la frase de seguridá, ¡perderás &lt;b&gt;TOOS LOS TUYOS BITCOINS&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation>Advertencia: Si cifras la tua cartera y pierdes la frase de seguridá, ¡perderás &lt;b&gt;TOOS LOS TUYOS BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -291,11 +279,6 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
     <message>
         <source>%1 client</source>
         <translation>Cliente %1</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -477,12 +460,12 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Cargar PSBT dende el &amp;portapapeles…</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Cargar Transacción de Bitcoin Parcialmente Firmada</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Cargar Transacción de Bells Parcialmente Firmada</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>Cargar Transacción de Bitcoin Parcialmente Firmada dende el portapapeles</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>Cargar Transacción de Bells Parcialmente Firmada dende el portapapeles</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -531,8 +514,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Abrir cartera</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Abrir un bitcoin: URI</translation>
+        <source>Open a bells: URI</source>
+        <translation>Abrir un bells: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -545,10 +528,6 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
     <message>
         <source>Pre-syncing Headers (%1%)…</source>
         <translation>Presincronizando encabezaos (%1%)…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -563,8 +542,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Zarrar l'aplicación</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Solicitar pagamientos (xenera códigos QR y bitcoin: URIs)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Solicitar pagamientos (xenera códigos QR y bells: URIs)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -586,8 +565,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>&amp;Amosar</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Enviar monedas a una dirección de Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Enviar monedas a una dirección de Bells</translation>
     </message>
     <message>
         <source>Show Peers tab</source>
@@ -607,8 +586,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Amosar información sobre Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Amosar el mensaxe d’ayuda de %1 pa ver una llista de les posibles opciones de la llinia de comandos de Bitcoin</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Amosar el mensaxe d’ayuda de %1 pa ver una llista de les posibles opciones de la llinia de comandos de Bells</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -623,8 +602,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Firmar &amp;mensaje…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Firmar mensajes con les tuyas direcciones de Bitcoin pa probar que les tienes</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Firmar mensajes con les tuyas direcciones de Bells pa probar que les tienes</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -647,8 +626,8 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <translation>Actualizáu</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Verificar los mensajes pa asegurar que fueron firmados con les direcciones de Bitcoin especificaes</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Verificar los mensajes pa asegurar que fueron firmados con les direcciones de Bells especificaes</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -679,34 +658,14 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <source>(no label)</source>
         <translation>(sin etiqueta)</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
         <source>Wallet Name</source>
         <translation>Nome de la cartera</translation>
     </message>
-    </context>
-<context>
-    <name>Intro</name>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
@@ -718,7 +677,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Restaurar cartera</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OpenWalletActivity</name>
     <message>
@@ -726,7 +685,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>Abrir cartera</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -737,18 +696,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -756,36 +704,12 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>Dirección</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 entá nun salió con seguridá…</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -797,14 +721,14 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <extracomment>Explanatory text shown on startup when the settings file cannot be read. Prompts user to make a choice between resetting or aborting.</extracomment>
         <translation>¿Quieres restablecer les configuraciones a los valores predeterminados, o abortar senza facer cambeos?</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RPCConsole</name>
     <message>
         <source>Node window</source>
         <translation>Ventana de nódulu</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -822,7 +746,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <source>Label</source>
         <translation>Etiqueta</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -830,25 +754,14 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>Restaurar cartera</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
         <source>(no label)</source>
         <translation>(sin etiqueta)</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
-<context>
-    <name>TransactionDesc</name>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>TransactionTableModel</name>
     <message>
@@ -859,7 +772,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <source>Label</source>
         <translation>Etiqueta</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -879,7 +792,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <source>Label</source>
         <translation>Etiqueta</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletController</name>
     <message>
@@ -890,14 +803,14 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
         <source>Close wallet</source>
         <translation>Cerrrar cartera</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
         <source>Create a new wallet</source>
         <translation>Crear una nueva cartera</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>

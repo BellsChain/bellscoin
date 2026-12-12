@@ -92,14 +92,14 @@
         <translation>د پتې لیست خوندي کولو کې یوه تېروتنه شوې وه. %1. مهرباني وکړئ بیا هڅه وکړئ..</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>دا ستاسو د بټکوین پته ده د تادیاتو ترلاسه کولو لپاره. د 'نوې ترلاسه کولو پته جوړه کړئ' تڼۍ په ترلاسه کولو ټب کې وکاروئ ترڅو نوي پته جوړ کړئ.
+        <translation type="unfinished">دا ستاسو د بټکوین پته ده د تادیاتو ترلاسه کولو لپاره. د 'نوې ترلاسه کولو پته جوړه کړئ' تڼۍ په ترلاسه کولو ټب کې وکاروئ ترڅو نوي پته جوړ کړئ.
 لاسلیک یوازې د 'لیګسي' ډول پتو سره ممکن دی.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>دا ستاسو د Bitcoin پتې دي د تادیاتو لپاره. تل د سکې لیږلو مخکې اندازه او د ترلاسه کوونکي پته وګورئ.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>دا ستاسو د Bells پتې دي د تادیاتو لپاره. تل د سکې لیږلو مخکې اندازه او د ترلاسه کوونکي پته وګورئ.</translation>
     </message>
 </context>
 <context>
@@ -172,8 +172,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>د پاسفریز بدلون ناکام شو.</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>یاد ولرئ چې ستاسو د والټ رمز جوړول بشپړ ساتنه نه شي کولای.ستاسو بټ کوینونه د مالویر له لارې د غلا څخه خوندي کول
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">یاد ولرئ چې ستاسو د والټ رمز جوړول بشپړ ساتنه نه شي کولای.ستاسو بټ کوینونه د مالویر له لارې د غلا څخه خوندي کول
  ستاسو کمپیوټ</translation>
     </message>
     <message>
@@ -183,18 +183,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>د پاسفریز ښودل</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>د والټ د کوډ خلاصولو لپاره داخل شوی پخوانی پاسفریس غلط دی. دا یو نل کرکټر لري (یعنې - صفر بایټ). که چېرې پاسفریز د دې سافټویر یوه نسخه سره مخکې تنظیم شوی و 25.0, مهرباني وکړئ بیا هڅه وکړئ یوازې هغه کرکټرونه تر — پورې، خو نه په ګډون — لومړی نل کرکټر.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>د والټ د رمز پټولو لپاره داخل شوی پاسفریز ناسم دی.دا یو نال کریکټر لري (یعني - صفر بایټ). که چېرې پاسفریز تنظیم شوی وی که ستاسو سره د دې سافټویر 25.0یوه نسخه مخکې له ۲۵.۰ وي، مهرباني وکړئ هڅه وکړئ بیا یوازې د کرکټرونو سره پورته پر — خو دا نه شاملول — لومړی نال کرکټر. که دا بریالی شو، مهرباني وکړئ یو نوی پاسفریز ټاکئ ترڅو په راتلونکي کې د دې ستونزې مخنیوی وشي. </translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>د والټ د کود کولو لپاره چې پاسفریس داخل شو، غلط و</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -233,8 +221,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>د والټ خلاصول ناکام شول</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>خبرتیا: که تاسې خپل والټ کوډ کړئ او خپلپاسفریز، ته به یې. &lt;b&gt;خپل ټول بټ کوینونه له لاسه ورکړئ&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">خبرتیا: که تاسې خپل والټ کوډ کړئ او خپلپاسفریز، ته به یې. &lt;b&gt;خپل ټول بټ کوینونه له لاسه ورکړئ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -299,11 +287,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 پېرېدونکی</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -529,12 +512,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>PSBT له &amp; څخه بار کړئ</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>جزوي لاسلیک شوی بټ کوین معامله پورته کړئ</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation type="unfinished">جزوي لاسلیک شوی بټ کوین معامله پورته کړئ</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>د کلیپ بورډ څخه نیمګړی لاسلیک شوی بټ کوین معامله پورته کړئ</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation type="unfinished">د کلیپ بورډ څخه نیمګړی لاسلیک شوی بټ کوین معامله پورته کړئ</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -583,8 +566,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>والټ پرانیزه</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>یو بټ کوین: URI پرانیزئ</translation>
+        <source>Open a bells: URI</source>
+        <translation type="unfinished">یو بټ کوین: URI پرانیزئ</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -606,10 +589,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Private key &lt;b&gt;disabled&lt;/b&gt;</source>
         <translation>خصوصي کلي&lt;b&gt;ځنډیدلی&lt;/b&gt;</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Processing blocks on disk…</source>
         <translation>په ډیسک باندې بلاکونه پروسیس کول</translation>
@@ -623,8 +602,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>اپلیکیشن بند کړه</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>د تادیاتو غوښتنه کول (QR کوډونه او بټ کوین: URI جوړوي</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation type="unfinished">د تادیاتو غوښتنه کول (QR کوډونه او بټ کوین: URI جوړوي</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -646,8 +625,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>"ښودل</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>سکې د بټ کوین پته ته واستوئ</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">سکې د بټ کوین پته ته واستوئ</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -671,8 +650,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>د Qt په اړه معلومات وښایاست</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>%1 مرسته پیغام وښایه ترڅو د ممکنه بټ کوین کمانډ لاین اختیارونو سره لیست ترلاسه کړئ"</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation type="unfinished">%1 مرسته پیغام وښایه ترڅو د ممکنه بټ کوین کمانډ لاین اختیارونو سره لیست ترلاسه کړئ"</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -687,8 +666,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>لاسلیک او پیغام…</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>د خپلو بټ کوین پتې سره پیغامونه لاسلیک کړئ ترڅو دا ثابت کړئ چې تاسو یې لرئ</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation type="unfinished">د خپلو بټ کوین پتې سره پیغامونه لاسلیک کړئ ترڅو دا ثابت کړئ چې تاسو یې لرئ</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -717,8 +696,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>تر اوسه پورې</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>پیغامونه تصدیق کړئ ترڅو ډاډ ترلاسه کړئ چې دوی د ټاکل شوو بټ کوین پته سره لاسلیک شوي دي</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation type="unfinished">پیغامونه تصدیق کړئ ترڅو ډاډ ترلاسه کړئ چې دوی د ټاکل شوو بټ کوین پته سره لاسلیک شوي دي</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -1036,8 +1015,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>د داخل شوي پته "%1" لازمه د پته کتاب کې د لیبل سره شتون لري."%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>د داخل شوي پته "%1"دا د بټ کوین صحيح پته نه ده</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation type="unfinished">د داخل شوي پته "%1"دا د بټ کوین صحيح پته نه ده</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1089,25 +1068,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>په پښتو کې د "ګیګابایټ" په توګه ژباړل کېږي که چېرې دا د ذخیرې واحد وي. که تاسو د بل څه لپاره غواړئ، نو مهرباني وکړئ وضاحت وکړئ. </translation>
     </message>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>به د بیتکوین بلاک چین کاپي ډاونلوډ کړي او ذخیره کړي.%1</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation type="unfinished">به د بیتکوین بلاک چین کاپي ډاونلوډ کړي او ذخیره کړي.%1</translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1122,8 +1084,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>په دې ډایرکټرۍ کې لږ تر لږه د معلوماتو GB %1 ذخیره شي، او دا به د وخت په تیریدو سره وده وکړي."</translation>
     </message>
     <message>
-        <source>Bitcoin</source>
-        <translation>ٹ کوائن</translation>
+        <source>Bells</source>
+        <translation type="unfinished">ٹ کوائن</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1311,8 +1273,8 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>بټ کوین URI پرانیزئ</translation>
+        <source>Open bells URI</source>
+        <translation type="unfinished">بټ کوین URI پرانیزئ</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
@@ -1476,25 +1438,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>Tooltip text for Options window setting that sets subtracting the fee from a sending amount as default.</extracomment>
         <translation>آیا باید د فیس کمول له مبلغ څخه د ډیفالټ په توګه تنظیم شي که نه.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
         <source>Form</source>
         <translation>"فورمه:</translation>
     </message>
-    </context>
-<context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -1502,36 +1453,12 @@ The migration process will create a backup of the wallet before migrating. This 
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>پته</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 تر اوسه یې په خوندي ډول ونه وځی…</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -1571,7 +1498,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Node window</source>
         <translation>د نوډ کړکۍ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1590,7 +1517,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Could not unlock wallet.</source>
         <translation>د بټوه نه شي خلاصولی.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1616,7 +1543,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Label</source>
         <translation>لیبل</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -1691,10 +1618,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Copy quantity</source>
         <translation>د مقدار کاپي</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Fee:</source>
         <translation>فیس:</translation>
@@ -1707,14 +1630,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Quantity:</source>
         <translation>مقدار</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
         <source>Paste address from clipboard</source>
         <translation>د کلیپ بورډ څخه پته پیسټ کړئ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ShutdownWindow</name>
     <message>
@@ -1732,7 +1655,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Paste address from clipboard</source>
         <translation>د کلیپ بورډ څخه پته پیسټ کړئ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1742,10 +1665,6 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Date</source>
         <translation> نېټه</translation>
-    </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>unknown</source>
@@ -1766,7 +1685,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Label</source>
         <translation>لیبل</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1806,7 +1725,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Label</source>
         <translation>لیبل</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>UnitDisplayStatusBarControl</name>
     <message>
@@ -1843,7 +1762,7 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Error</source>
         <translation>تېروتنه</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>

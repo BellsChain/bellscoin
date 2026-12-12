@@ -80,8 +80,8 @@
         <translation>ලිපින ලැයිස්තුව %1 ට සුරැකීමට උත්සාහ කිරීමේදී දෝෂයක් ඇතිවිය. කරුණාකර නැවත උත්සාහ කරන්න.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>මේවා ඔබගේ ගෙවීම් යැවීම සඳහා වන බිට්කොයින් ලිපින වේ. කාසි යැවීමට පෙර සෑම විටම මුදල සහ ලැබීමේ ලිපිනය පරීක්ෂා කරන්න.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation type="unfinished">මේවා ඔබගේ ගෙවීම් යැවීම සඳහා වන බිට්කොයින් ලිපින වේ. කාසි යැවීමට පෙර සෑම විටම මුදල සහ ලැබීමේ ලිපිනය පරීක්ෂා කරන්න.</translation>
     </message>
 </context>
 <context>
@@ -142,8 +142,8 @@
         <translation>මුරපද කවුළුව</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>ඔබේ මුදල් පසුම්බිය සංකේතනය කිරීමෙන් ඔබේ පරිගණකයට අනිෂ්ට මෘදුකාංග (malware) ඇතුලු වීමෙන් කෙරෙන බිට්කොයින් සොරකම් කිරීම් වලින් සම්පූර්ණයෙන්ම වැළැක්වීම කළ නොහැකි බව මතක තබා ගන්න.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation type="unfinished">ඔබේ මුදල් පසුම්බිය සංකේතනය කිරීමෙන් ඔබේ පරිගණකයට අනිෂ්ට මෘදුකාංග (malware) ඇතුලු වීමෙන් කෙරෙන බිට්කොයින් සොරකම් කිරීම් වලින් සම්පූර්ණයෙන්ම වැළැක්වීම කළ නොහැකි බව මතක තබා ගන්න.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -152,10 +152,6 @@
     <message>
         <source>Show passphrase</source>
         <translation>මුරපදය පෙන්වන්න</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>පසුම්බිය විකේතනය සඳහා ඇතුළත් කළ මුරපදය වැරදිය.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -194,8 +190,8 @@
         <translation>පසුම්බි අගුළු ඇරීම අසාර්ථක විය</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>අවවාදයයි: ඔබ ඔබේ මුදල් පසුම්බිය සංකේතනය කල පසු ඔබගේ මුරපදය නැති වුවහොත්, ඔබේ  &lt;b&gt;බිට්කොයින් සියල්ලම ඔබට අහිමි වනු ඇත&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">අවවාදයයි: ඔබ ඔබේ මුදල් පසුම්බිය සංකේතනය කල පසු ඔබගේ මුරපදය නැති වුවහොත්, ඔබේ  &lt;b&gt;බිට්කොයින් සියල්ලම ඔබට අහිමි වනු ඇත&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -230,11 +226,6 @@
     <message>
         <source>%1 client</source>
         <translation>%1 අනුග්‍රාහකය</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -408,10 +399,6 @@
         <source>Private key &lt;b&gt;disabled&lt;/b&gt;</source>
         <translation>පෞද්ගලික යතුර &lt;b&gt;අබලයි&lt;/b&gt;</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>Quit application</source>
         <translation>යෙදුමෙන් පිටවන්න</translation>
@@ -431,8 +418,8 @@
         <translation>පෙ&amp;න්වන්න</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>බිට්කොයින් ලිපිනයට කාසි යවන්න</translation>
+        <source>Send coins to a Bells address</source>
+        <translation type="unfinished">බිට්කොයින් ලිපිනයට කාසි යවන්න</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -543,7 +530,7 @@
         <source>Received with address</source>
         <translation>ලිපිනය සමඟ ලැබුණි</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletActivity</name>
     <message>
@@ -551,7 +538,7 @@
         <extracomment>Title of window indicating the progress of creation of a new wallet.</extracomment>
         <translation>පසුම්බිය සාදන්න</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
@@ -578,7 +565,7 @@
         <source>Wallet Name</source>
         <translation>පසුම්බිය සාදන්න</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>EditAddressDialog</name>
     <message>
@@ -601,7 +588,7 @@
         <source>New sending address</source>
         <translation>නව යවන ලිපිනය</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>FreespaceChecker</name>
     <message>
@@ -630,26 +617,9 @@
         <source> GB</source>
         <translation>ගි.බ.</translation>
     </message>
-    <message numerus="yes">
-        <source>%n GB of space available</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(%n GB needed for full chain)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(of %n GB needed)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
-        <source>Bitcoin</source>
-        <translation>බිට්කොයින්</translation>
+        <source>Bells</source>
+        <translation type="unfinished">බිට්කොයින්</translation>
     </message>
     <message>
         <source>Error</source>
@@ -667,7 +637,7 @@
         <source>Welcome to %1.</source>
         <translation>%1 වෙත සාදරයෙන් පිළිගනිමු.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
@@ -675,7 +645,7 @@
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
         <translation>පසුම්බිය ප්‍රතිස්ථාපනය කිරීම</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ModalOverlay</name>
     <message>
@@ -702,7 +672,7 @@
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
         <translation>පසුම්බිය විවෘත කරන්න</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OptionsDialog</name>
     <message>
@@ -777,29 +747,21 @@
         <source>default</source>
         <translation>පෙරනිමි</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>OverviewPage</name>
     <message>
         <source>Form</source>
         <translation>වෙතින්</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>or</source>
         <translation>හෝ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>PeerTableModel</name>
     <message>
@@ -817,36 +779,12 @@
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
         <translation>වර්ගය</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 තවමත් ආරක්ෂිතව පිටව ගොස් නැත ...</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Amount</source>
@@ -890,14 +828,14 @@
         <source>To</source>
         <translation>වෙත</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
         <source>&amp;Copy address</source>
         <translation>&amp;ලිපිනයෙහි පිටපතක්</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -927,7 +865,7 @@
         <source>Message</source>
         <translation>පණිවිඩය</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -945,7 +883,7 @@
         <extracomment>Title of message box which is displayed when the wallet is successfully restored.</extracomment>
         <translation>පසුම්බිය ප්‍රතිස්ථාපනය කිරීමේ පණිවිඩය </translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsDialog</name>
     <message>
@@ -971,10 +909,6 @@
     <message>
         <source>Copy bytes</source>
         <translation>බයිට පිටපත් කරන්න</translation>
-    </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
     </message>
     <message>
         <source>Fee:</source>
@@ -1004,14 +938,14 @@
         <source>or</source>
         <translation>හෝ</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SignVerifyMessageDialog</name>
     <message>
         <source>Signature</source>
         <translation>අත්සන</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TrafficGraphWidget</name>
     <message>
@@ -1061,10 +995,6 @@
         <source>Transaction ID</source>
         <translation>ගනුදෙනු හැඳු.</translation>
     </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /><numerusform /></translation>
-    </message>
     <message>
         <source>unknown</source>
         <translation>නොදනී</translation>
@@ -1096,7 +1026,7 @@
         <source>Type of transaction.</source>
         <translation>ගනුදෙනු වර්ග.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -1179,7 +1109,7 @@
         <source>Close wallet</source>
         <translation>පසුම්බිය වසන්න</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletFrame</name>
     <message>
@@ -1190,14 +1120,14 @@
         <source>Error</source>
         <translation>දෝෂයකි</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletModel</name>
     <message>
         <source>Send Coins</source>
         <translation>කාසි යවන්න</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
@@ -1268,5 +1198,5 @@
         <source>default wallet</source>
         <translation>පෙරනිමි පසුම්බිය</translation>
     </message>
-    </context>
+</context>
 </TS>

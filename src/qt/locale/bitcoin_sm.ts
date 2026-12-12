@@ -92,13 +92,13 @@
         <translation>Sa i ai se mea sese i le taumafai e teu ai le lisi o 'address' i %1. Fa'amalie atu, taumafa'i mai fo'i.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
+        <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>O nei o au tuatusi Bitcoin mo le talia o totogi. Fa'aaoga le fa'amau 'Fausia se tuatusi fou mo le talia' i le fa'amau talia e fa'atupu ai ni tuatusi fou. E mafai ona sainia na'o tuatusi o le ituaiga 'legacy'.</translation>
+        <translation>O nei o au tuatusi Bells mo le talia o totogi. Fa'aaoga le fa'amau 'Fausia se tuatusi fou mo le talia' i le fa'amau talia e fa'atupu ai ni tuatusi fou. E mafai ona sainia na'o tuatusi o le ituaiga 'legacy'.</translation>
     </message>
     <message>
-        <source>These are your Bitcoin addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation>O nei o au tuatusi Bitcoin mo le auina atu o totogi. Ia e siaki pea le aofa'i ma le tuatusi e talia ai tupe a'o le'i lafoina atu tupe.</translation>
+        <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
+        <translation>O nei o au tuatusi Bells mo le auina atu o totogi. Ia e siaki pea le aofa'i ma le tuatusi e talia ai tupe a'o le'i lafoina atu tupe.</translation>
     </message>
 </context>
 <context>
@@ -171,8 +171,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Na failed le suia o le passphrase</translation>
     </message>
     <message>
-        <source>Remember that encrypting your wallet cannot fully protect your bitcoins from being stolen by malware infecting your computer.</source>
-        <translation>Manatua o le fa'amaonia o lau atigipusa e le mafai ona puipuia lelei lau bitcoins mai le fa'ama'i o malware o lo'o fa'ama'i i lau komepiuta.</translation>
+        <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
+        <translation>Manatua o le fa'amaonia o lau atigipusa e le mafai ona puipuia lelei lau bells mai le fa'ama'i o malware o lo'o fa'ama'i i lau komepiuta.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -181,18 +181,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show passphrase</source>
         <translation>Fa'aali le pasese</translation>
-    </message>
-    <message>
-        <source>The old passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character.</source>
-        <translation>O le fa'amaoniga tuai na ulufale mo le fa'amaoniga o le sefe o le laupapa e le sa'o. E aofia ai le karaktera null (o le byte-zero). Afai e setiina le fa'amaoniga i se lomiga o lenei polokalama i le a'o le'i 25.0, fa'amalie atu i le toe taumafai ma na'o le karaktera e o'o i le — ae le'i aofia ai — le karaktera null muamua.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
-        <translation>O le passphrase na tuʻuina mo le fa'aleagaga o le 'wallet' e le sa'o. E aofia ai se fa'amaoniga null (o le byte leai). Afai e fa'amaonia le passphrase i se lomiga o lenei polokalama i le numera 25.0, fa'amalie atu e taumafai i le fa'amaoniga o le passphrase i le vaega o le to'atele — ae le o le fa'amaoniga null muamua. Afai e manuia, fa'amalie atu e seti se passphrase fou e aloese ai i lenei fa'afitauli i le lumana'i.</translation>
-    </message>
-    <message>
-        <source>The passphrase entered for the wallet decryption was incorrect.</source>
-        <translation>O le pasese na ulufale i le fa'amaoniga o le 'aofa'iga o tupe sa le sa'o.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
@@ -231,8 +219,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Leiloa le fa'amaoniga o le taga</translation>
     </message>
     <message>
-        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BITCOINS&lt;/b&gt;!</source>
-        <translation>Fa'amaoniga: Afai e te fa'amaonia lau 'aofa'i ma le leiloa o lau fa'amaoniga, o le a &lt;b&gt;Losi uma au Bitcoinsi&lt;/b&gt;!</translation>
+        <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
+        <translation type="unfinished">Fa'amaoniga: Afai e te fa'amaonia lau 'aofa'i ma le leiloa o lau fa'amaoniga, o le a &lt;b&gt;Losi uma au Bitcoinsi&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -253,7 +241,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Banned Until</source>
         <translation>Fa'amaonia se'ia o'o i</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>BitcoinApplication</name>
     <message>
@@ -286,11 +274,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 tagata faʻatau</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n active connection(s) to Bitcoin network.</source>
-        <extracomment>A substring of the tooltip.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -508,12 +491,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Loli PSBT mai le &amp;clipboard…</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction</source>
-        <translation>Laʻu le Galuega Fa'amaonia Bitcoin i le vaega</translation>
+        <source>Load Partially Signed Bells Transaction</source>
+        <translation>Laʻu le Galuega Fa'amaonia Bells i le vaega</translation>
     </message>
     <message>
-        <source>Load Partially Signed Bitcoin Transaction from clipboard</source>
-        <translation>La'uina le Galuega Bitcoin na'o le vaega o lo'o sainia mai le pepa kopi</translation>
+        <source>Load Partially Signed Bells Transaction from clipboard</source>
+        <translation>La'uina le Galuega Bells na'o le vaega o lo'o sainia mai le pepa kopi</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -562,8 +545,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Tatala le Uati</translation>
     </message>
     <message>
-        <source>Open a bitcoin: URI</source>
-        <translation>Tuuina se bitcoin: URI</translation>
+        <source>Open a bells: URI</source>
+        <translation>Tuuina se bells: URI</translation>
     </message>
     <message>
         <source>Open a wallet</source>
@@ -585,10 +568,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <source>Private key &lt;b&gt;disabled&lt;/b&gt;</source>
         <translation>Ki Patino &lt;b&gt;le mafai&lt;/b&gt;</translation>
     </message>
-    <message numerus="yes">
-        <source>Processed %n block(s) of transaction history.</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
         <source>Processing blocks on disk…</source>
         <translation>O lo’o fa’agasolo poloka i luga o le tisiki…</translation>
@@ -602,8 +581,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Taofi le talosaga</translation>
     </message>
     <message>
-        <source>Request payments (generates QR codes and bitcoin: URIs)</source>
-        <translation>Talosaga mo totogi (faʻatupuina ni QR code ma bitcoin: URIs)</translation>
+        <source>Request payments (generates QR codes and bells: URIs)</source>
+        <translation>Talosaga mo totogi (faʻatupuina ni QR code ma bells: URIs)</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
@@ -625,8 +604,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Fa'&amp;aali</translation>
     </message>
     <message>
-        <source>Send coins to a Bitcoin address</source>
-        <translation>Fa'amaimau fa'amaoniga i se tuatusi Bitcoin</translation>
+        <source>Send coins to a Bells address</source>
+        <translation>Fa'amaimau fa'amaoniga i se tuatusi Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -650,8 +629,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Fa'aalia fa'amaoniga e uiga i le Qt</translation>
     </message>
     <message>
-        <source>Show the %1 help message to get a list with possible Bitcoin command-line options</source>
-        <translation>Fa'aalia le %1 fe'au fesoasoani e maua ai se lisi ma avanoa o pologa laina fa'atonu Bitcoin</translation>
+        <source>Show the %1 help message to get a list with possible Bells command-line options</source>
+        <translation>Fa'aalia le %1 fe'au fesoasoani e maua ai se lisi ma avanoa o pologa laina fa'atonu Bells</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -666,8 +645,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Saini &amp; feʻau...</translation>
     </message>
     <message>
-        <source>Sign messages with your Bitcoin addresses to prove you own them</source>
-        <translation>Saini feʻau i au tuatusi Bitcoin e fa'amaonia ai o oe e ona</translation>
+        <source>Sign messages with your Bells addresses to prove you own them</source>
+        <translation>Saini feʻau i au tuatusi Bells e fa'amaonia ai o oe e ona</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -690,8 +669,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>I le taimi nei</translation>
     </message>
     <message>
-        <source>Verify messages to ensure they were signed with specified Bitcoin addresses</source>
-        <translation>Fa'amaonia manatu e fa'amaonia ai na'o le 'alelesi fa'amaonia i tuatusi Bitcoin fa'amaonia</translation>
+        <source>Verify messages to ensure they were signed with specified Bells addresses</source>
+        <translation>Fa'amaonia manatu e fa'amaonia ai na'o le 'alelesi fa'amaonia i tuatusi Bells fa'amaonia</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -1009,8 +988,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>O le adiresi na ulufale mai "%1" o lo'o i le tusi adiresi ma le fa'amaoniga "%2".</translation>
     </message>
     <message>
-        <source>The entered address "%1" is not a valid Bitcoin address.</source>
-        <translation>O le "adresi" na tuʻufaʻatasia "%1" e le o se adresi Bitcoin talafeagai.</translation>
+        <source>The entered address "%1" is not a valid Bells address.</source>
+        <translation>O le "adresi" na tuʻufaʻatasia "%1" e le o se adresi Bells talafeagai.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1058,8 +1037,8 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>Intro</name>
     <message>
-        <source>%1 will download and store a copy of the Bitcoin block chain.</source>
-        <translation>O le %1 o le a tusia ma teuina se kopi o le Bitcoin block chain.</translation>
+        <source>%1 will download and store a copy of the Bells block chain.</source>
+        <translation>O le %1 o le a tusia ma teuina se kopi o le Bells block chain.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1072,11 +1051,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(o le %n GB e manaʻomia)</numerusform></translation>
-    </message>
-    <message numerus="yes">
-        <source>(sufficient to restore backups %n day(s) old)</source>
-        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1224,8 +1198,8 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <translation>O lo'o fa'amaonia i le taimi nei %1. O le a uta o fa'amaoniga ma pa'u mai i tagata e fa'atau, ma fa'amaonia i latou se'ia o'o i le pito o le 'upega tetele o pa'u.</translation>
     </message>
     <message>
-        <source>Attempting to spend bitcoins that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation>O le taumafaiga e fa'aaoga bitcoins e a'afia i le fa'amaoniga e le'i fa'aalia o le a le taliaina e le upega.</translation>
+        <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
+        <translation>O le taumafaiga e fa'aaoga bells e a'afia i le fa'amaoniga e le'i fa'aalia o le a le taliaina e le upega.</translation>
     </message>
     <message>
         <source>Estimated time left until synced</source>
@@ -1256,8 +1230,8 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <translation>O le faaauauina o le tupu i le itula</translation>
     </message>
     <message>
-        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bitcoin network, as detailed below.</source>
-        <translation>E mafai e fefaʻatauaiga lata mai ona le mafai ona vaʻaia, ma o le mea lea, atonu e le tusa ai le tamaʻi palani o lau 'wallet'. O lenei fa'amaoniga o le a sa'o pe a mae'a ona fa'atufugaga lau 'wallet' ma le upega tafaʻilagi o le bitcoin, e pei o fa'amaoniga i lalo.</translation>
+        <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
+        <translation>E mafai e fefaʻatauaiga lata mai ona le mafai ona vaʻaia, ma o le mea lea, atonu e le tusa ai le tamaʻi palani o lau 'wallet'. O lenei fa'amaoniga o le a sa'o pe a mae'a ona fa'atufugaga lau 'wallet' ma le upega tafaʻilagi o le bells, e pei o fa'amaoniga i lalo.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1279,8 +1253,8 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
 <context>
     <name>OpenURIDialog</name>
     <message>
-        <source>Open bitcoin URI</source>
-        <translation>Tatala le URI o le Bitcoin</translation>
+        <source>Open bells URI</source>
+        <translation>Tatala le URI o le Bells</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
@@ -1425,12 +1399,12 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <translation>Fa'amaonia le toe seti o filifiliga</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a SOCKS5 proxy.</source>
-        <translation>Sii i luga i le upega tafaʻilagi o Bitcoin i le ala o le SOCKS5 proxy.</translation>
+        <source>Connect to the Bells network through a SOCKS5 proxy.</source>
+        <translation>Sii i luga i le upega tafaʻilagi o Bells i le ala o le SOCKS5 proxy.</translation>
     </message>
     <message>
-        <source>Connect to the Bitcoin network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Sopọ i le netiweke Bitcoin i se faʻaogaina SOCKS5 ese mo auaunaga Tor onion.</translation>
+        <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
+        <translation>Sopọ i le netiweke Bells i se faʻaogaina SOCKS5 ese mo auaunaga Tor onion.</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -1664,8 +1638,8 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <translation>Fa'amaoniga talu ai</translation>
     </message>
     <message>
-        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bitcoin network after a connection is established, but this process has not completed yet.</source>
-        <translation>O faʻamatalaga o loʻo faʻaalia atonu e le o toe faʻafouina. E otometi lava ona faʻatulagaina lau ʻato tupe i le upega Bitcoin pe a maeʻa ona fesoʻotaʻi, ae e leʻi maeʻa lenei faiga.</translation>
+        <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
+        <translation>O faʻamatalaga o loʻo faʻaalia atonu e le o toe faʻafouina. E otometi lava ona faʻatulagaina lau ʻato tupe i le upega Bells pe a maeʻa ona fesoʻotaʻi, ae e leʻi maeʻa lenei faiga.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1685,53 +1659,18 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
     </message>
 </context>
 <context>
-    <name>PSBTOperationsDialog</name>
-    <message numerus="yes">
-        <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>Transaction has %n unsigned input(s).</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    </context>
-<context>
     <name>PeerTableModel</name>
     <message>
         <source>Address</source>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>Tuatusi</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>E le'i alu %1 i fa'amaoniga i le saogalemu...</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n day(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n hour(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n minute(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n week(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n year(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -1783,7 +1722,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Node window</source>
         <translation>Fa'avaa o le 'Node</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
@@ -1802,7 +1741,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Could not unlock wallet.</source>
         <translation>E le mafai ona tatala le taulaga.</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
@@ -1828,7 +1767,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Label</source>
         <translation>Laupapa</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>RestoreWalletActivity</name>
     <message>
@@ -1903,10 +1842,6 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Copy quantity</source>
         <translation>Aofa'i o kopi</translation>
     </message>
-    <message numerus="yes">
-        <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation type="unfinished"><numerusform /></translation>
-    </message>
     <message>
         <source>Fee:</source>
         <translation>Totogi:</translation>
@@ -1919,14 +1854,14 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Quantity:</source>
         <translation>Aofa'i"</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
         <source>Paste address from clipboard</source>
         <translation>Fa'amaonia le tu'usa'o mai le clipboard</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>ShutdownWindow</name>
     <message>
@@ -1944,7 +1879,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Paste address from clipboard</source>
         <translation>Fa'amaonia le tu'usa'o mai le clipboard</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionDesc</name>
     <message>
@@ -1954,10 +1889,6 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
     <message>
         <source>Date</source>
         <translation>Aso</translation>
-    </message>
-    <message numerus="yes">
-        <source>matures in %n more block(s)</source>
-        <translation type="unfinished"><numerusform /></translation>
     </message>
     <message>
         <source>unknown</source>
@@ -1978,7 +1909,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Label</source>
         <translation>Laupapa</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>TransactionView</name>
     <message>
@@ -2018,7 +1949,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Label</source>
         <translation>Laupapa</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>UnitDisplayStatusBarControl</name>
     <message>
@@ -2059,7 +1990,7 @@ O le fa'amaoniga o le malaga o le a fai se kopi o le 'aofa'i a'o le'i fa'aauau l
         <source>Error</source>
         <translation>Sese</translation>
     </message>
-    </context>
+</context>
 <context>
     <name>WalletView</name>
     <message>
