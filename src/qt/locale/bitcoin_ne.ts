@@ -327,7 +327,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>About &amp;Qt</source>
-        <translation>&amp;amp;Qt</translation>
+        <translation type="unfinished">&amp;amp;Qt</translation>
     </message>
     <message>
         <source>Backup wallet to another location</source>

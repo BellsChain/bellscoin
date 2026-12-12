@@ -1118,7 +1118,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB místa k dispozici</numerusform></translation>
+        <translation><numerusform>%n GB místa k dispozici</numerusform><numerusform>%n GB místa k dispozici</numerusform><numerusform>%n GB místa k dispozici</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>

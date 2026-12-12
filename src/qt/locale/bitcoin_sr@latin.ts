@@ -1784,7 +1784,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n минута</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n минута</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
