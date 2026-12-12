@@ -345,13 +345,17 @@ def get_binary_paths(config):
     }
     # Set paths to bitcoin core binaries allowing overrides with environment
     # variables.
+    # Bells: the variables are named after the Bells programs (BELLS_BIN,
+    # BELLSD, BELLSCLI, ...), so that one set for the tests of Bitcoin Core is
+    # not used here. The attributes of `paths` keep the upstream names.
     for binary, env_variable_name in binaries.items():
         default_filename = os.path.join(
             config["environment"]["BUILDDIR"],
             "bin",
             binary + config["environment"]["EXEEXT"],
         )
-        setattr(paths, env_variable_name.lower(), os.getenv(env_variable_name, default=default_filename))
+        bells_env_variable_name = env_variable_name.replace("BITCOIN", "BELLS")
+        setattr(paths, env_variable_name.lower(), os.getenv(bells_env_variable_name, default=default_filename))
     # BELLS_CMD environment variable can be specified to invoke the bells
     # wrapper binary instead of other executables.
     paths.bitcoin_cmd = shlex.split(os.getenv("BELLS_CMD", "")) or None
