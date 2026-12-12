@@ -1270,28 +1270,32 @@ BOOST_FIXTURE_TEST_CASE(progress_of_wallet_creation, NewWalletSetup)
 BOOST_FIXTURE_TEST_CASE(quantum_descriptor_missing, NewWalletSetup)
 {
     // What a GUI asks before it makes the keys of a scheme away from its own thread.
-    LOCK(wallet->cs_wallet);
-    // The schemes of the wallet exist; the others would have to be made.
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA44));
-    for (const uint8_t prefix : {pq::kSchemePrefixFalcon512, pq::kSchemePrefixFalcon1024, pq::kSchemePrefixMLDSA65, pq::kSchemePrefixMLDSA87}) {
-        BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, prefix));
+    {
+        LOCK(wallet->cs_wallet);
+        // The schemes of the wallet exist; the others would have to be made.
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixMLDSA44));
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA44));
+        for (const uint8_t prefix : {pq::kSchemePrefixFalcon512, pq::kSchemePrefixFalcon1024, pq::kSchemePrefixMLDSA65, pq::kSchemePrefixMLDSA87}) {
+            BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, prefix));
+        }
+        BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA65));
+        // Asking makes nothing
+        const size_t count{wallet->GetAllScriptPubKeyMans().size()};
+        BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+        BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
+        // Made: not missing any more, for that address type only
+        BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, pq::kSchemePrefixFalcon512, /*create=*/true));
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
+        BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixFalcon512));
+        // Nothing to make for what the wallet refuses: other address types, schemes that do not exist
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::BECH32, pq::kSchemePrefixFalcon1024));
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::BECH32M, pq::kSchemePrefixFalcon1024));
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, 6));
+        BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, 12));
     }
-    BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixMLDSA65));
-    // Asking makes nothing
-    const size_t count{wallet->GetAllScriptPubKeyMans().size()};
-    BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
-    BOOST_CHECK_EQUAL(wallet->GetAllScriptPubKeyMans().size(), count);
-    // Made: not missing any more, for that address type only
-    BOOST_REQUIRE(wallet->GetQuantumScriptPubKeyMan(OutputType::QUANTUM, false, pq::kSchemePrefixFalcon512, /*create=*/true));
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
-    BOOST_CHECK(wallet->QuantumDescriptorMissing(OutputType::QUANTUM_HYBRID, pq::kSchemePrefixFalcon512));
-    // Nothing to make for what the wallet refuses: other address types, schemes that do not exist
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::BECH32, pq::kSchemePrefixFalcon1024));
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::BECH32M, pq::kSchemePrefixFalcon1024));
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, 6));
-    BOOST_CHECK(!wallet->QuantumDescriptorMissing(OutputType::QUANTUM, 12));
-    // A wallet without a seed has nothing to make them from
+    // A wallet without a seed has nothing to make them from. The lock of the first wallet is
+    // released before: unloading a wallet waits for the notifications of the node, and a
+    // notification for the first wallet waits for that lock.
     auto blank{TestCreateWallet(CreateMockableWalletDatabase(), context, WALLET_FLAG_DESCRIPTORS | WALLET_FLAG_BLANK_WALLET)};
     BOOST_CHECK(!WITH_LOCK(blank->cs_wallet, return blank->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512)));
     TestUnloadWallet(std::move(blank));
