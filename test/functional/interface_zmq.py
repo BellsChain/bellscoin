@@ -504,6 +504,11 @@ class ZMQTest (BitcoinTestFramework):
             txs.append(self.wallet.send_self_transfer(from_node=self.nodes[0]))
         txs[-1]['tx'].vout[0].nValue -= 1000
         self.nodes[0].sendrawtransaction(txs[-1]['tx'].serialize().hex())
+        # Bells: take the output of the replaced transaction out of the wallet.
+        # Block rewards are not all equal here, so this output can be the
+        # largest coin of the wallet, and the transfer after the next block
+        # would then spend a coin that no longer exists.
+        self.wallet.get_utxo(txid=txs[-1]['txid'])
         self.sync_all()
         self.generatetoaddress(self.nodes[0], 1, ADDRESS_BCRT1_UNSPENDABLE)
         final_txid = self.wallet.send_self_transfer(from_node=self.nodes[0])['txid']
