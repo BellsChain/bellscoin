@@ -86,7 +86,7 @@
     <message>
         <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation>Улар тўловларни қабул қилиш учун сизнинг Bells манзилларингиз. Янги манзилларни яратиш учун қабул қилиш варағидаги "Янги қабул қилиш манзилини яратиш" устига босинг. 
+        <translation>Улар тўловларни қабул қилиш учун сизнинг Bells манзилларингиз. Янги манзилларни яратиш учун қабул қилиш варағидаги "Янги қабул қилиш манзилини яратиш" устига босинг.
 Фақат 'legacy' туридаги манзиллар билан ҳисобга кириш мумкин.</translation>
     </message>
     <message>
@@ -213,7 +213,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Диққат: Агар сиз ҳамёнингизни кодласангиз ва махфий сўзингизни унутсангиз, сиз &lt;b&gt;БАРЧА BELLS ПУЛЛАРИНГИЗНИ ЙЎҚОТАСИЗ&lt;/b&gt;!</translation>
+        <translation type="unfinished">Диққат: Агар сиз ҳамёнингизни кодласангиз ва махфий сўзингизни унутсангиз, сиз &lt;b&gt;БАРЧА BELLS ПУЛЛАРИНГИЗНИ ЙЎҚОТАСИЗ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -988,7 +988,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Киритилган "%1" манзили тўғри Bells манзили эмас.</translation>
+        <translation type="unfinished">Киритилган "%1" манзили тўғри Bells манзили эмас.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -2272,7 +2272,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Диққат: Нотўғр Bells манзили</translation>
+        <translation type="unfinished">Диққат: Нотўғр Bells манзили</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

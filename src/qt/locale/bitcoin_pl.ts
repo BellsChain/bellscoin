@@ -1057,7 +1057,7 @@ Podpisywanie jest możliwe tylko z adresami typu „legacy”.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Wprowadzony adres "%1" nie jest prawidłowym adresem Bells.</translation>
+        <translation type="unfinished">Wprowadzony adres "%1" nie jest prawidłowym adresem Bells.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1944,7 +1944,7 @@ Jeśli otrzymujesz ten błąd, poproś sprzedawcę o udostępnienie URI zgodnego
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>Nie można przeanalizować identyfikatora URI! Może to być spowodowane nieważnym adresem Bells lub nieprawidłowymi parametrami URI.</translation>
+        <translation type="unfinished">Nie można przeanalizować identyfikatora URI! Może to być spowodowane nieważnym adresem Bells lub nieprawidłowymi parametrami URI.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3199,7 +3199,7 @@ Uwaga: Ponieważ opłata jest naliczana za każdy bajt, opłata "100 satoshi za 
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Ostrzeżenie: nieprawidłowy adres Bells</translation>
+        <translation type="unfinished">Ostrzeżenie: nieprawidłowy adres Bells</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3278,7 +3278,7 @@ Uwaga: Ponieważ opłata jest naliczana za każdy bajt, opłata "100 satoshi za 
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Opłata zostanie odjęta od kwoty wysyłane.Odbiorca otrzyma mniej niż bells wpisz w polu kwoty. Jeśli wybrano kilku odbiorców, opłata jest podzielona równo.</translation>
+        <translation type="unfinished">Opłata zostanie odjęta od kwoty wysyłane.Odbiorca otrzyma mniej niż bells wpisz w polu kwoty. Jeśli wybrano kilku odbiorców, opłata jest podzielona równo.</translation>
     </message>
     <message>
         <source>Use available balance</source>

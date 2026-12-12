@@ -38,9 +38,12 @@ Rules that are checked
 - **Placeholders stay.** `%1`, `%2` (also written `%L1`) may change their
   order. `%s`, `%d`, `%u` and other printf conversions must stay in the order
   of the English text, and a percent sign in such a text is written `%%`.
-- **Plural forms.** Give exactly `plural_forms` texts, in the order of Qt:
-  the form for 1 first. `plural_example` shows a translated text of the
-  language. `%n` is the number; a form may leave it out ("One block").
+- **Plural forms.** Give exactly `plural_forms` texts, in the order of Qt.
+  `plural_forms_are_used_for` lists, for each form, numbers that Qt uses it
+  for, and `plural_example` shows a translated text of the language. `%n` is
+  the number. Only a form that is used for one number may spell it out ("One
+  block"); every other form must have `%n`. Write `%n` with the ASCII percent
+  sign and no space: `٪n`, `％n` and `% n` are shown as they are.
 - **HTML stays.** `<b>`, `<br/>`, `<a href="...">` are kept, closed as in the
   source, and a link keeps its target.
 - **Names stay as written:** `Bells`, `BEL`, `bells:` (`must_stay_as_written`).
@@ -74,7 +77,7 @@ Sensitive texts
 
 An AI assistant may translate them, and should take particular care with
 them. They are shipped only when a person who knows the language has read
-them and is named:
+them and is named (a name, not spaces):
 
     apply.py batch.json --reviewed-by "Name"
 

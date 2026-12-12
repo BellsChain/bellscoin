@@ -5,7 +5,7 @@
 """Put the translations of a batch into the catalog of its language.
 
     apply.py ru.json                      a batch of prepare.py, filled in
-    apply.py --ts ru.ts -l ru             a file edited with Qt Linguist
+    apply.py --ts ru.ts                   a file edited with Qt Linguist
     apply.py ru.json --reviewed-by NAME   NAME knows the language and has read the batch
     apply.py ru.json --dry-run            say what would happen, write nothing
 
@@ -17,10 +17,15 @@ A translation of a sensitive message (wallet encryption, backups, irreversible
 actions, post-quantum keys) is shipped only with --reviewed-by, or with
 "reviewed_by" filled in in the batch. Without that it is kept in the catalog
 as a draft: users see the English text, and the draft waits for a reviewer.
+
+The language is the one that the file declares. If -l is given as well, it
+must be the same: a file of one language does not go into the catalog of
+another.
 """
 
 import argparse
 import sys
+from pathlib import Path
 
 import tslib
 
@@ -29,7 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("batch", nargs="?", help="batch file of prepare.py with translations filled in")
     parser.add_argument("--ts", help="a TS file: its finished translations are taken")
-    parser.add_argument("-l", "--language", help="language of the TS file")
+    parser.add_argument("-l", "--language", help="the language that the file must declare")
     parser.add_argument("--reviewed-by", default="", help="person who knows the language and has read these translations")
     parser.add_argument("--skip-invalid", action="store_true", help="leave out translations with an error and take the others")
     parser.add_argument("--dry-run", action="store_true")
@@ -42,26 +47,30 @@ def main():
     reviewed_by = args.reviewed_by
     items = []
     if args.ts:
-        if not args.language:
-            parser.error("--ts needs --language")
-        language = args.language
+        try:
+            language = tslib.read_language(Path(args.ts))
+            entries_in, _ = tslib.load_catalog(Path(args.ts))
+        except tslib.Problem as e:
+            sys.exit(f"error: {e}")
         by_key = {src.key: src for src in sources}
-        entries_in, _ = tslib.load_catalog(args.ts)
         for key, entry in entries_in.items():
             if entry.finished and key in by_key:
                 items.append((by_key[key].id, key[1], entry.forms))
     else:
         batch = tslib.load_json(args.batch)
-        language = batch["language"]
-        reviewed_by = reviewed_by or batch.get("reviewed_by", "")
+        language = batch.get("language", "")
+        reviewed_by = reviewed_by.strip() or str(batch.get("reviewed_by") or "")
         for message in batch["messages"]:
             translation = message.get("translation")
             forms = translation if isinstance(translation, list) else [translation]
             if all(form is None or form == "" for form in forms):
                 continue
             items.append((message["id"], message["source"], ["" if form is None else form for form in forms]))
-    if language not in project.languages:
-        sys.exit(f"error: {language} is not in languages.json")
+    if args.language and args.language != language:
+        sys.exit(f"error: the file declares the language '{language}', not '{args.language}'")
+    if language not in project.languages or language == project.source_language:
+        sys.exit(f"error: '{language}' is not a language of languages.json")
+    reviewed_by = reviewed_by.strip()
 
     path = project.catalog_path(language)
     entries = tslib.load_catalog(path)[0] if path.exists() else {}

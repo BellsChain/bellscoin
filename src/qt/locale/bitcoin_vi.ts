@@ -138,7 +138,7 @@
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Xin lưu ý rằng mật mã hóa ví của bạn không thể bảo vệ hoàn toàn bells của bạn khỏi đánh cắp bởi các phẩn mềm gián điệp nhiễm vào máy tính của bạn.</translation>
+        <translation type="unfinished">Xin lưu ý rằng mật mã hóa ví của bạn không thể bảo vệ hoàn toàn bells của bạn khỏi đánh cắp bởi các phẩn mềm gián điệp nhiễm vào máy tính của bạn.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -186,7 +186,7 @@
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Cảnh báo: Nếu bạn mã hóa ví và mất cụm mật khẩu, bạn sẽ &lt;b&gt;MẤT TẤT CẢ BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Cảnh báo: Nếu bạn mã hóa ví và mất cụm mật khẩu, bạn sẽ &lt;b&gt;MẤT TẤT CẢ BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -764,7 +764,7 @@
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Address đã nhập "%1" không valid Bells address.</translation>
+        <translation type="unfinished">Address đã nhập "%1" không valid Bells address.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1258,7 +1258,7 @@
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI không thể phân tích cú pháp! Đây có thể gây nên bởi invalid Bells address hoặc URI không đúng định dạng tham số.</translation>
+        <translation type="unfinished">URI không thể phân tích cú pháp! Đây có thể gây nên bởi invalid Bells address hoặc URI không đúng định dạng tham số.</translation>
     </message>
 </context>
 <context>
@@ -1931,7 +1931,7 @@
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>The fee sẽ được khấu trừ từ số tiền đang gửi. Người nhận sẽ receive ít bells hơn bạn gõ vào khoảng trống. Nếu nhiều người gửi được chọn, fee sẽ được chia đều.</translation>
+        <translation type="unfinished">The fee sẽ được khấu trừ từ số tiền đang gửi. Người nhận sẽ receive ít bells hơn bạn gõ vào khoảng trống. Nếu nhiều người gửi được chọn, fee sẽ được chia đều.</translation>
     </message>
     <message>
         <source>Use available balance</source>

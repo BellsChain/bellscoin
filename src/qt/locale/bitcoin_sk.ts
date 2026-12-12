@@ -1053,7 +1053,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Vložená adresa "%1" nieje platnou adresou Bells.</translation>
+        <translation type="unfinished">Vložená adresa "%1" nieje platnou adresou Bells.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1936,7 +1936,7 @@ Ak ste dostali túto chybu mali by ste požiadať obchodníka o URI kompatibiln�
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI sa nedá analyzovať! To môže byť spôsobené neplatnou Bells adresou alebo zle nastavenými vlastnosťami URI.</translation>
+        <translation type="unfinished">URI sa nedá analyzovať! To môže byť spôsobené neplatnou Bells adresou alebo zle nastavenými vlastnosťami URI.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3204,7 +3204,7 @@ Poznámka: Keďže poplatok je počítaný za bajt, poplatok pri sadzbe "100 sat
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Varovanie: Neplatná Bells adresa</translation>
+        <translation type="unfinished">Varovanie: Neplatná Bells adresa</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

@@ -966,7 +966,7 @@ Cüzdan kilidini aç.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Girilen "%1" adresi geçerli bir Bells adresi değildir.</translation>
+        <translation type="unfinished">Girilen "%1" adresi geçerli bir Bells adresi değildir.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1726,7 +1726,7 @@ Taşıma işlemi, taşıma işleminden önce cüzdanın bir yedeğini oluşturac
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI ayrıştırılamıyor! Bunun nedeni geçersiz bir Bells adresi veya hatalı biçimlendirilmiş URI değişkenleri olabilir.</translation>
+        <translation type="unfinished">URI ayrıştırılamıyor! Bunun nedeni geçersiz bir Bells adresi veya hatalı biçimlendirilmiş URI değişkenleri olabilir.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2759,7 +2759,7 @@ Taşıma işlemi, taşıma işleminden önce cüzdanın bir yedeğini oluşturac
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Uyarı: geçersiz Bells adresi</translation>
+        <translation type="unfinished">Uyarı: geçersiz Bells adresi</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -2826,7 +2826,7 @@ Taşıma işlemi, taşıma işleminden önce cüzdanın bir yedeğini oluşturac
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Ücret yollanan tutardan alınacaktır. Alıcı tutar alanına girdiğinizden daha az bells alacaktır. Eğer birden çok alıcı seçiliyse ücret eşit olarak bölünecektir.</translation>
+        <translation type="unfinished">Ücret yollanan tutardan alınacaktır. Alıcı tutar alanına girdiğinizden daha az bells alacaktır. Eğer birden çok alıcı seçiliyse ücret eşit olarak bölünecektir.</translation>
     </message>
     <message>
         <source>Use available balance</source>

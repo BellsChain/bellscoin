@@ -177,7 +177,7 @@ Només és possible firmar amb adreces del tipus "legacy".</translation>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Recorda que tot i xifrant la teva cartera, els teus bells no estan completament protegits de robatori a través de programari maliciós que estigui infectant el teu ordinador.</translation>
+        <translation type="unfinished">Recorda que tot i xifrant la teva cartera, els teus bells no estan completament protegits de robatori a través de programari maliciós que estigui infectant el teu ordinador.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -225,7 +225,7 @@ Només és possible firmar amb adreces del tipus "legacy".</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Avís: si xifreu la cartera i perdeu la contrasenya, &lt;b&gt;PERDREU TOTS ELS BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Avís: si xifreu la cartera i perdeu la contrasenya, &lt;b&gt;PERDREU TOTS ELS BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -1001,7 +1001,7 @@ Això és ideal per a carteres de mode només lectura.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>L'adreça introduïda «%1» no és una adreça de Bells vàlida.</translation>
+        <translation type="unfinished">L'adreça introduïda «%1» no és una adreça de Bells vàlida.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1058,7 +1058,7 @@ Això és ideal per a carteres de mode només lectura.</translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(Un GB necessari per a la cadena completa)</numerusform><numerusform>(Un GB necessari per a la cadena completa)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(Un GB necessari per a la cadena completa)</numerusform><numerusform>(Un GB necessari per a la cadena completa)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
@@ -1811,7 +1811,7 @@ Si rebeu aquest error, haureu de sol·licitar al comerciant que proporcioni un U
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>L'URI no pot ser analitzat! Això pot ser a causa d'una adreça de Bells no vàlida o per paràmetres URI amb mal format.</translation>
+        <translation type="unfinished">L'URI no pot ser analitzat! Això pot ser a causa d'una adreça de Bells no vàlida o per paràmetres URI amb mal format.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2982,7 +2982,7 @@ Nota: atès que la tarifa es calcula per byte, una tarifa de "100 satoshis per k
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Avís: adreça Bells no vàlida</translation>
+        <translation type="unfinished">Avís: adreça Bells no vàlida</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3057,7 +3057,7 @@ Nota: atès que la tarifa es calcula per byte, una tarifa de "100 satoshis per k
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>La comissió es deduirà de l'import que s'enviarà. El destinatari rebrà menys bells que les que introduïu al camp d'import. Si se seleccionen múltiples destinataris, la comissió es dividirà per igual.</translation>
+        <translation type="unfinished">La comissió es deduirà de l'import que s'enviarà. El destinatari rebrà menys bells que les que introduïu al camp d'import. Si se seleccionen múltiples destinataris, la comissió es dividirà per igual.</translation>
     </message>
     <message>
         <source>Use available balance</source>

@@ -1025,7 +1025,7 @@ Allekirjoitus on mahdollista vain 'legacy'-tyyppisillä osoitteilla.</translatio
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Antamasi osoite "%1" ei ole kelvollinen Bells-osoite.</translation>
+        <translation type="unfinished">Antamasi osoite "%1" ei ole kelvollinen Bells-osoite.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1883,7 +1883,7 @@ Jos saat tämän virheen, pyydä kauppiasta antamaan BIP21-yhteensopiva URI.</tr
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URIa ei voitu jäsentää! Tämä voi johtua virheellisestä Bells-osoitteesta tai väärin muotoilluista URI parametreista.</translation>
+        <translation type="unfinished">URIa ei voitu jäsentää! Tämä voi johtua virheellisestä Bells-osoitteesta tai väärin muotoilluista URI parametreista.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3025,7 +3025,7 @@ Luo natiivin segwit-osoitteen (BIP-173). Jotkin vanhat lompakot eivät tue sitä
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation type="unfinished">Ole hyvä ja tarkista siirtoehdotuksesi. Tämä luo osittain allekirjoitetun Bells-siirron (PBST), jonka voit tallentaa tai kopioida ja sitten allekirjoittaa esim. verkosta irrannaisella %1-lompakolla tai PBST-yhteensopivalla laitteistolompakolla.</translation>
+        <translation>Ole hyvä ja tarkista siirtoehdotuksesi. Tämä luo osittain allekirjoitetun Bells-siirron (PBST), jonka voit tallentaa tai kopioida ja sitten allekirjoittaa esim. verkosta irrannaisella %1-lompakolla tai PBST-yhteensopivalla laitteistolompakolla.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3140,7 +3140,7 @@ Huom: Koska maksu lasketaan per tavu, "100 satoshin per kB" maksunopeus 500 virt
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Varoitus: Virheellinen Bells-osoite</translation>
+        <translation type="unfinished">Varoitus: Virheellinen Bells-osoite</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

@@ -22,8 +22,12 @@ PROJECT = {
     "sensitive": {"contexts": ["Passphrase"], "patterns": ["encrypt", "quantum"]},
 }
 LANGUAGES = {
-    "de": {"name": "German", "plural_forms": 2},
-    "ru": {"name": "Russian", "plural_forms": 3, "inherited_plural_forms": 4},
+    "en": {"name": "English", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["LATIN"]},
+    "de": {"name": "German", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["LATIN"]},
+    "ru": {"name": "Russian", "plural_examples": [[1, 21, 31], [2, 3, 4, 22], [0, 5, 6, 11]], "inherited_plural_forms": 4,
+           "scripts": ["CYRILLIC"]},
+    "ar": {"name": "Arabic", "plural_examples": [[0], [1], [2], [3, 4, 5], [11, 12, 13], [100, 101, 102]], "scripts": ["ARABIC"]},
+    "km": {"name": "Khmer", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["KHMER"]},
 }
 GLOSSARY = {"preserve": ["Bells", "BEL", "bells:"], "upstream_names": ["bitcoin", "биткоин"], "terms": []}
 
@@ -60,6 +64,20 @@ class Checks(Base):
         self.assertEqual(self.errors(source("core", "Done"), "Zu 100 % fertig"), ["placeholder"])
         # A text of the GUI with conversions only is a format string as well.
         self.assertEqual(self.errors(source("Gui", "Value %s"), "Wert"), ["placeholder"])
+        # Conversions with a position may change their order, and nothing else.
+        src = source("core", "%1$s=%2$s is given twice")
+        self.assertEqual(self.errors(src, "%1$s=%2$s doppelt"), [])
+        self.assertEqual(self.errors(src, "doppelt: %2$s für %1$s"), [])
+        self.assertEqual(self.errors(src, "%1=%2$s doppelt"), ["placeholder"])
+        self.assertEqual(self.errors(src, "%1$s=%2$d doppelt"), ["placeholder"])
+        self.assertEqual(self.errors(src, "%1$s=%1$s doppelt"), ["placeholder"])
+        # A width is not an argument of Qt.
+        self.assertEqual(self.errors(source("core", "Block %02d"), "Block %02d"), [])
+        self.assertEqual(self.errors(source("core", "Block %02d"), "Block %2d"), ["placeholder"])
+        # In a text of the GUI, %1 is an argument also before a letter.
+        self.assertEqual(self.errors(source("Gui", "%1s ago"), "vor %1s"), [])
+        self.assertEqual(self.errors(source("Gui", "%1s ago"), "vor s"), ["placeholder"])
+        self.assertEqual(self.errors(source("Gui", "%1s ago"), "vor %1 Sek."), [])
 
     def test_plural_forms(self):
         src = source("Gui", "%n block(s)", numerus=True)
@@ -72,6 +90,40 @@ class Checks(Base):
         self.assertEqual(self.errors(src, "%n Block", ""), ["empty"])
         self.assertEqual(self.errors(source("Gui", "Blocks"), "%n Blöcke"), ["placeholder"])
         self.assertEqual(self.errors(source("Gui", "Blocks"), "a", "b"), ["plural"])
+        # Fewer forms than Qt has: Qt would show the English text for the others.
+        self.assertEqual(self.errors(src, "%n ថ្ងៃ", language="km"), ["plural"])
+
+    def test_number_in_plural_forms(self):
+        src = source("Gui", "%n day(s)", numerus=True)
+        # Only a form that Qt uses for one number may spell the number out.
+        self.assertEqual(self.errors(src, "Ein Tag", "%n Tage"), [])
+        self.assertEqual(self.errors(src, "Ein Tag", "Tage"), ["placeholder"])
+        self.assertEqual(self.errors(src, "%n Tag", "viele Tage"), ["placeholder"])
+        # The first form of Russian is used for 1, 21, 31, ...
+        self.assertEqual(self.errors(src, "Один день", "%n дня", "%n дней", language="ru"), ["placeholder"])
+        self.assertEqual(self.errors(src, "%n день", "%n дня", "%n дней", language="ru"), [])
+        # A form that lrelease cuts off is not shown and needs no number.
+        self.assertEqual(self.errors(src, "%n день", "%n дня", "%n дней", "дня", language="ru"), [])
+        arabic = ["لا أيام", "يوم واحد", "يومان", "%n أيام", "%n يوماً", "%n يوم"]
+        self.assertEqual(self.errors(src, *arabic, language="ar"), [])
+        # A percent sign of another script, or a space after it: Qt shows it as it is.
+        for wrong in ("\u066an يوم", "\uff05n يوم", "% n يوم"):  # Arabic and fullwidth percent signs
+            found = tslib.check(self.project, "ar", src, arabic[:5] + [wrong])[0]
+            self.assertEqual([code for code, _ in found], ["placeholder"])
+            self.assertIn("percent sign of another script", found[0][1])
+        self.assertEqual(self.errors(source("Gui", "Copy %1"), "نسخ \u066a1 من العناصر", language="ar"), ["placeholder"])
+
+    def test_script(self):
+        src = source("Gui", "Send coins to the address")
+        self.assertEqual(self.errors(src, "Отправить монеты на адрес", language="ru"), [])
+        self.assertEqual(self.errors(src, "Envoyer des pièces à l'adresse", language="ru"), ["script"])
+        self.assertEqual(self.errors(src, "Send coins to the address", language="ru"), ["script"])
+        self.assertEqual(self.errors(src, "Отправить монеты на адрес", language="de"), ["script"])
+        # Names of options and programs stay in Latin letters; a short text is not judged.
+        self.assertEqual(self.errors(source("core", "Cannot set -peerblockfilters without -blockfilterindex."),
+                                     "Нельзя задать -peerblockfilters без -blockfilterindex.", language="ru"), [])
+        self.assertEqual(self.errors(source("Gui", "IP/Netmask"), "IP/Netmask", language="ru"), [])
+        self.assertEqual(self.errors(source("Gui", "Date"), "Dato", language="ru"), [])  # too short to judge
 
     def test_markup(self):
         src = source("Gui", "Wallet is <b>encrypted</b>.<br/>See <a href=\"https://example.org\">help</a>")
@@ -199,6 +251,19 @@ class Workflow(Base):
             sources[3].key: tslib.Entry(["Deine Münzen"], False),
         })
         self.assertEqual(dict(counts), {"carried": 1, "carried as draft": 1, "dropped": 2})
+
+        # A rule changed the text and nobody read the result: not shipped for a sensitive message.
+        sensitive = [source("A", "Encrypt your bells")]
+        old_sensitive = {("A", "Encrypt your bitcoins", ""): tslib.Entry(["Verschlüssele deine Bitcoins"], True)}
+        self.assertEqual(tslib.sync(self.project, "de", sensitive, old_sensitive)[0],
+                         {sensitive[0].key: tslib.Entry(["Verschlüssele deine Bells"], False)})
+        # In the English file the text is the one of the code.
+        self.assertEqual(tslib.sync(self.project, "en", sensitive, {("A", "Encrypt your bitcoins", ""): tslib.Entry(["Encrypt your bitcoins"], True)})[0],
+                         {sensitive[0].key: tslib.Entry(["Encrypt your bells"], True)})
+        # A line of a carried translation does not end in a space.
+        lines = [source("A", "Your Bells\naddress")]
+        self.assertEqual(tslib.sync(self.project, "de", lines, {("A", "Your Bitcoin\naddress", ""): tslib.Entry(["Deine Bitcoin \nAdresse"], True)})[0],
+                         {lines[0].key: tslib.Entry(["Deine Bells\nAdresse"], True)})
         # Running it on its own result changes nothing.
         self.assertEqual(tslib.sync(self.project, "de", sources, entries)[0], entries)
 
@@ -240,6 +305,8 @@ class Workflow(Base):
         self.assertEqual(report, {"draft": 1, "kept": 1})
         self.assertEqual(result[sensitive.key], tslib.Entry(["Wallet verschlüsseln"], False))
         self.assertEqual(result[asked.key], tslib.Entry(["Wiederholen"], True))
+        # Spaces are not the name of a reviewer.
+        self.assertEqual(merge([(sensitive.id, sensitive.source, ["Wallet verschlüsseln"])], reviewed_by="   ")[1], {"draft": 1})
 
         result, report = merge([(sensitive.id, sensitive.source, ["Wallet verschlüsseln"]), (asked.id, asked.source, ["Nochmal"])],
                                reviewed_by="A. Person")

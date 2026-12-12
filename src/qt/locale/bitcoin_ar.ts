@@ -524,7 +524,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform></translation>
+        <translation type="unfinished"><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform><numerusform>تمت معالجة ٪ n من كتل سجل المعاملات.</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -986,15 +986,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform><numerusform>%n GB of space available</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform><numerusform>(مطلوب ٪n غيغابايت للسلسلة الكاملة)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform><numerusform>(مطلوب من ٪n جيجا بايت)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1765,27 +1765,27 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform></translation>
+        <translation type="unfinished"><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform><numerusform>٪n يوم</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform></translation>
+        <translation type="unfinished"><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform><numerusform>٪n ساعة</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform></translation>
+        <translation type="unfinished"><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform><numerusform>٪n دقيقة</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform></translation>
+        <translation type="unfinished"><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform><numerusform>٪n ثانية</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform></translation>
+        <translation type="unfinished"><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform><numerusform>٪n أسبوع</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪n سنوات</numerusform></translation>
+        <translation type="unfinished"><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪ n عام</numerusform><numerusform>٪n سنوات</numerusform></translation>
     </message>
     <message>
         <source>Address Fetch</source>
@@ -2423,7 +2423,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال كتلة ٪n.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform></translation>
+        <translation type="unfinished"><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال كتلة ٪n.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform><numerusform>من المقدر أن يبدأ التأكيد خلال ٪n من الكتل.</numerusform></translation>
     </message>
     <message>
         <source>Fee:</source>
@@ -2874,7 +2874,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform></translation>
+        <translation type="unfinished"><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform><numerusform>ينضج في٪ n كتل أخرى</numerusform></translation>
     </message>
     <message>
         <source>not accepted</source>

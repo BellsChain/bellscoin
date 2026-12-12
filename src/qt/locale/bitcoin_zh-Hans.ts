@@ -994,7 +994,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>（完整區塊鏈需要％n GB）</numerusform></translation>
+        <translation type="unfinished"><numerusform>（完整區塊鏈需要％n GB）</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>

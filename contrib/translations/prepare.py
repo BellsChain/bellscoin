@@ -71,12 +71,14 @@ def main():
     parser.add_argument("--sensitive", choices=("only", "skip"), help="only the sensitive messages, or all but them")
     parser.add_argument("--suspicious", action="store_true", help="also shipped translations that have a warning")
     parser.add_argument("--memory", help="directory with catalogs of another tree, to take suggestions from")
+    parser.add_argument("--fill-drafts", action="store_true",
+                        help="put each draft into \"translation\": for a reviewer who reads the drafts and corrects them")
     args = parser.parse_args()
 
     project = tslib.Project()
     language = args.language
-    if language not in project.languages:
-        sys.exit(f"error: {language} is not in languages.json")
+    if language not in project.languages or language == project.source_language:
+        sys.exit(f"error: {language} is not a language of languages.json")
     sources = tslib.load_source(project.source_path)
     path = project.catalog_path(language)
     entries = tslib.load_catalog(path)[0] if path.exists() else {}
@@ -141,6 +143,8 @@ def main():
         if suggestion is not None:
             item["suggestion"] = suggestion.forms if src.numerus else suggestion.forms[0]
         item["translation"] = [None] * project.plural_forms(language) if src.numerus else None
+        if args.fill_drafts and "draft" in item and (not src.numerus or len(entry.forms) == project.plural_forms(language)):
+            item["translation"] = item["draft"]
         messages.append(item)
         if args.limit and len(messages) >= args.limit:
             break
@@ -158,6 +162,7 @@ def main():
         "language": language,
         "language_name": project.languages[language]["name"],
         "plural_forms": project.plural_forms(language),
+        "plural_forms_are_used_for": project.plural_examples(language),
         "instructions": "contrib/translations/instructions.md",
         "must_stay_as_written": project.preserve,
         "glossary": glossary,

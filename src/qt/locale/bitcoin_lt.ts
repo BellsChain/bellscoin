@@ -788,7 +788,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Įvestas adresas „%1“ nėra galiojantis Bells adresas.</translation>
+        <translation type="unfinished">Įvestas adresas „%1“ nėra galiojantis Bells adresas.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1290,7 +1290,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI negalima perskaityti! Tai gali sukelti negaliojantys „Bells“ adresas arba netinkami URI parametrai.</translation>
+        <translation type="unfinished">URI negalima perskaityti! Tai gali sukelti negaliojantys „Bells“ adresas arba netinkami URI parametrai.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2048,7 +2048,7 @@ Pasirašymas galimas tik su 'legacy' tipo adresais.</translation>
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Įspėjimas: neteisingas Bells adresas</translation>
+        <translation type="unfinished">Įspėjimas: neteisingas Bells adresas</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

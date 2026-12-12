@@ -177,7 +177,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>ウォレットを暗号化しても、コンピュータに感染したマルウェアなどによる Bells の盗難を完全に防ぐことはできないことにご注意ください。</translation>
+        <translation type="unfinished">ウォレットを暗号化しても、コンピュータに感染したマルウェアなどによる Bells の盗難を完全に防ぐことはできないことにご注意ください。</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -225,7 +225,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>警告: ウォレットの暗号化後にパスフレーズを忘れてしまった場合、&lt;b&gt;あなたの Bells はすべて失われます&lt;/b&gt;！</translation>
+        <translation type="unfinished">警告: ウォレットの暗号化後にパスフレーズを忘れてしまった場合、&lt;b&gt;あなたの Bells はすべて失われます&lt;/b&gt;！</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -1062,7 +1062,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>入力されたアドレス "%1" は無効な Bells アドレスです。</translation>
+        <translation type="unfinished">入力されたアドレス "%1" は無効な Bells アドレスです。</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1953,7 +1953,7 @@ BIP70には広範なセキュリティー上の問題があるので、ウォレ
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URIを解析できませんでした！ Bells アドレスが無効であるか、URIパラメーターが不正な形式である可能性があります。</translation>
+        <translation type="unfinished">URIを解析できませんでした！ Bells アドレスが無効であるか、URIパラメーターが不正な形式である可能性があります。</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3242,7 +3242,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>警告: 無効な Bells アドレス</translation>
+        <translation type="unfinished">警告: 無効な Bells アドレス</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3321,7 +3321,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>手数料は送金する金額から差し引かれます。送金先には金額欄で指定した額よりも少ない Bells が送られます。送金先が複数ある場合は、手数料は均等に分けられます。</translation>
+        <translation type="unfinished">手数料は送金する金額から差し引かれます。送金先には金額欄で指定した額よりも少ない Bells が送られます。送金先が複数ある場合は、手数料は均等に分けられます。</translation>
     </message>
     <message>
         <source>Use available balance</source>

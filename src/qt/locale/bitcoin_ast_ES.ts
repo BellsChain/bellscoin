@@ -173,7 +173,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Recuerda que cifrar la tua cartera nun puede protexer completamente los tuyos bells de ser robados por malware que infecte tu ordenador.</translation>
+        <translation type="unfinished">Recuerda que cifrar la tua cartera nun puede protexer completamente los tuyos bells de ser robados por malware que infecte tu ordenador.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -221,7 +221,7 @@ La firma ye possible solamentu con direcciones del tipu 'legacy'.</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Advertencia: Si cifras la tua cartera y pierdes la frase de seguridá, ¡perderás &lt;b&gt;TOOS LOS TUYOS BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Advertencia: Si cifras la tua cartera y pierdes la frase de seguridá, ¡perderás &lt;b&gt;TOOS LOS TUYOS BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>

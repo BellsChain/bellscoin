@@ -172,7 +172,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Manatua o le fa'amaonia o lau atigipusa e le mafai ona puipuia lelei lau bells mai le fa'ama'i o malware o lo'o fa'ama'i i lau komepiuta.</translation>
+        <translation type="unfinished">Manatua o le fa'amaonia o lau atigipusa e le mafai ona puipuia lelei lau bells mai le fa'ama'i o malware o lo'o fa'ama'i i lau komepiuta.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -989,7 +989,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>O le "adresi" na tuʻufaʻatasia "%1" e le o se adresi Bells talafeagai.</translation>
+        <translation type="unfinished">O le "adresi" na tuʻufaʻatasia "%1" e le o se adresi Bells talafeagai.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1042,15 +1042,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%n GB o le avanoa o avanoa</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n GB o le avanoa o avanoa</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(%n GB e manaʻomia mo le faʻaputuga atoa)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(%n GB e manaʻomia mo le faʻaputuga atoa)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(o le %n GB e manaʻomia)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(o le %n GB e manaʻomia)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>

@@ -177,7 +177,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Recorda que encriptar a tua carteira non protexe completamente que os teus bells poidan ser roubados por malware que afecte ó teu computador.</translation>
+        <translation type="unfinished">Recorda que encriptar a tua carteira non protexe completamente que os teus bells poidan ser roubados por malware que afecte ó teu computador.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -225,7 +225,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Precaución: Se encriptas o teu moedeiro e perdes o teu contrasinal, ti &lt;b&gt;PERDERÁS TÓDOLOS TEUS BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Precaución: Se encriptas o teu moedeiro e perdes o teu contrasinal, ti &lt;b&gt;PERDERÁS TÓDOLOS TEUS BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -853,7 +853,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>A dirección introducida '%1' non é unha dirección Bells válida.</translation>
+        <translation type="unfinished">A dirección introducida '%1' non é unha dirección Bells válida.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1497,7 +1497,7 @@ Firmar é posible unicamente con enderezos de tipo 'legacy'.</translation>
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Atención:  Enderezo Bells non válido</translation>
+        <translation type="unfinished">Atención:  Enderezo Bells non válido</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

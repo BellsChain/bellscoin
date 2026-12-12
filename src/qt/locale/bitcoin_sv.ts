@@ -169,7 +169,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Kom ihåg att kryptering av din plånbok inte helt kan skydda dig från stöld av dina bells om skadlig kod infekterat din dator.</translation>
+        <translation type="unfinished">Kom ihåg att kryptering av din plånbok inte helt kan skydda dig från stöld av dina bells om skadlig kod infekterat din dator.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -217,7 +217,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>VARNING: Om du krypterar din plånbok och glömmer din lösenfras, &lt;b&gt;FÖRLORAR DU ALLA DINA BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">VARNING: Om du krypterar din plånbok och glömmer din lösenfras, &lt;b&gt;FÖRLORAR DU ALLA DINA BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -996,7 +996,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Den angivna adressen "%1" är inte en giltig Bells-adress.</translation>
+        <translation type="unfinished">Den angivna adressen "%1" är inte en giltig Bells-adress.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1728,7 +1728,7 @@ Om den här plånboken innehåller lösbara</translation>
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI kan inte parsas! Detta kan orsakas av en ogiltig Bells-adress eller felaktiga URI-parametrar.</translation>
+        <translation type="unfinished">URI kan inte parsas! Detta kan orsakas av en ogiltig Bells-adress eller felaktiga URI-parametrar.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2689,7 +2689,7 @@ Om den här plånboken innehåller lösbara</translation>
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Varning: Ogiltig Bells-adress</translation>
+        <translation type="unfinished">Varning: Ogiltig Bells-adress</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -2760,7 +2760,7 @@ Om den här plånboken innehåller lösbara</translation>
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Avgiften dras från beloppet som skickas. Mottagaren kommer att ta emot mindre bells än du angivit i beloppsfältet. Om flera mottagare väljs kommer avgiften att fördelas jämt.</translation>
+        <translation type="unfinished">Avgiften dras från beloppet som skickas. Mottagaren kommer att ta emot mindre bells än du angivit i beloppsfältet. Om flera mottagare väljs kommer avgiften att fördelas jämt.</translation>
     </message>
     <message>
         <source>Use available balance</source>

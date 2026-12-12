@@ -213,7 +213,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Диққат: Агар сиз ҳамёнингизни кодласангиз ва махфий сўзингизни унутсангиз, сиз &lt;b&gt;БАРЧА BELLS ПУЛЛАРИНГИЗНИ ЙЎҚОТАСИЗ&lt;/b&gt;!</translation>
+        <translation type="unfinished">Диққат: Агар сиз ҳамёнингизни кодласангиз ва махфий сўзингизни унутсангиз, сиз &lt;b&gt;БАРЧА BELLS ПУЛЛАРИНГИЗНИ ЙЎҚОТАСИЗ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -988,7 +988,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Киритилган "%1" манзили тўғри Bells манзили эмас.</translation>
+        <translation type="unfinished">Киритилган "%1" манзили тўғри Bells манзили эмас.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -2272,7 +2272,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Диққат: Нотўғр Bells манзили</translation>
+        <translation type="unfinished">Диққат: Нотўғр Bells манзили</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

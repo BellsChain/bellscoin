@@ -28,7 +28,17 @@
       "are you sure",
       "quantum",
       "signature scheme",
-      "hybrid"
+      "hybrid",
+      "confirm (send|custom|the send)",
+      "scam|steal|stolen",
+      "\\blos[est]",
+      "change address|change type",
+      "compatible script|external sign",
+      "fee.*(high|exceed|absurd|larger|deduct|subtract)|(high|exceed|absurd).*fee",
+      "(invalid|not a valid|not valid).*address",
+      "restor|recover|migrat",
+      "re-download",
+      "wallet (file|db|database)"
     ]
   }
 }

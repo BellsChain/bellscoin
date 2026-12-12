@@ -206,7 +206,7 @@
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>ការព្រមាន៖ ប្រសិនបើអ្នកអ៊ិនគ្រីបកាបូបចល័តរបស់អ្នក ហើយអ្នកភ្លេចបាត់ឃ្លាសម្ងាត់ នោះអ្នកនិង &lt;b&gt;បាត់បង់ BELLS របស់អ្នកទាំងអស់&lt;/b&gt;!</translation>
+        <translation type="unfinished">ការព្រមាន៖ ប្រសិនបើអ្នកអ៊ិនគ្រីបកាបូបចល័តរបស់អ្នក ហើយអ្នកភ្លេចបាត់ឃ្លាសម្ងាត់ នោះអ្នកនិង &lt;b&gt;បាត់បង់ BELLS របស់អ្នកទាំងអស់&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -480,7 +480,7 @@
     </message>
     <message numerus="yes">
         <source>Processed %n block(s) of transaction history.</source>
-        <translation><numerusform>បានដំណើរការ %n ប្លុ៊កនៃប្រវត្តិប្រត្តិបត្តិការ។</numerusform></translation>
+        <translation type="unfinished"><numerusform>បានដំណើរការ %n ប្លុ៊កនៃប្រវត្តិប្រត្តិបត្តិការ។</numerusform></translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
@@ -846,15 +846,15 @@
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%nGB នៃកន្លែងទំនេរ</numerusform></translation>
+        <translation type="unfinished"><numerusform>%nGB នៃកន្លែងទំនេរ</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(%n GB needed for full chain)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(%n GB needed for full chain)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(នៃ%n ជីហ្គាប៊ៃ ដែលត្រូវការ)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(នៃ%n ជីហ្គាប៊ៃ ដែលត្រូវការ)</numerusform></translation>
     </message>
     <message>
         <source>Bells</source>
@@ -1406,27 +1406,27 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
-        <translation><numerusform>%n ថ្ងៃ</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n ថ្ងៃ</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n hour(s)</source>
-        <translation><numerusform>&amp;n ម៉ោង</numerusform></translation>
+        <translation type="unfinished"><numerusform>&amp;n ម៉ោង</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n minute(s)</source>
-        <translation><numerusform>%n នាទី</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n នាទី</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n second(s)</source>
-        <translation><numerusform>%n វិនាទី</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n វិនាទី</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n week(s)</source>
-        <translation><numerusform>%nសប្តាហ៍</numerusform></translation>
+        <translation type="unfinished"><numerusform>%nសប្តាហ៍</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>%n year(s)</source>
-        <translation><numerusform>%n ឆ្នាំ</numerusform></translation>
+        <translation type="unfinished"><numerusform>%n ឆ្នាំ</numerusform></translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -2018,7 +2018,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
-        <translation><numerusform>Estimated to begin confirmation within %n blocks.</numerusform></translation>
+        <translation type="unfinished"><numerusform>Estimated to begin confirmation within %n blocks.</numerusform></translation>
     </message>
     <message>
         <source>External balance:</source>
@@ -2413,7 +2413,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
-        <translation><numerusform>matures in %n more blocks</numerusform></translation>
+        <translation type="unfinished"><numerusform>matures in %n more blocks</numerusform></translation>
     </message>
     <message>
         <source>not accepted</source>

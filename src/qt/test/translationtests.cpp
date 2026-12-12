@@ -1,0 +1,114 @@
+// Copyright (c) 2026 The Bells Core developers
+// Distributed under the MIT software license, see the accompanying
+// file COPYING or http://www.opensource.org/licenses/mit-license.php.
+
+#include <qt/test/translationtests.h>
+
+#include <QByteArray>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QString>
+#include <QStringList>
+#include <QTranslator>
+
+namespace {
+/** A null pointer for a message without a disambiguation, as tr() passes it. */
+const char* Disambiguation(const QByteArray& comment)
+{
+    return comment.isEmpty() ? nullptr : comment.constData();
+}
+} // namespace
+
+// The data is written by contrib/translations/runtime-data.py from the
+// catalogs in src/qt/locale and from contrib/translations/languages.json,
+// which has, for each language, numbers that Qt uses each plural form for.
+// The catalogs are checked without Qt by contrib/translations/validate.py;
+// this test is the proof that the program shows what that check expects.
+void TranslationTests::catalogs()
+{
+    Q_INIT_RESOURCE(bells_locale);
+
+    QFile file(":/translation_test_data.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    // Not with braces: these classes have a constructor from a list, which would wrap the value.
+    const QJsonArray languages = QJsonDocument::fromJson(file.readAll()).object().value("languages").toArray();
+    QVERIFY(!languages.isEmpty());
+
+    // Every catalog of the program is in the data, and the other way round.
+    QStringList shipped{QDir(":/translations").entryList()};
+    QStringList expected;
+    for (const auto& item : languages) expected << item.toObject().value("language").toString();
+    shipped.sort();
+    expected.sort();
+    QCOMPARE(shipped, expected);
+
+    int checked{0};
+    for (const auto& item : languages) {
+        const QJsonObject data = item.toObject();
+        const QString language{data.value("language").toString()};
+        const QByteArray name{language.toUtf8()};
+        const QJsonArray examples = data.value("examples").toArray();
+
+        // As in initTranslations() of the program.
+        QTranslator translator;
+        QVERIFY2(translator.load(language, ":/translations/"), name.constData());
+        QVERIFY(QCoreApplication::installTranslator(&translator));
+
+        for (const auto& row : data.value("numerus").toArray()) {
+            const QJsonArray message = row.toArray();
+            const QByteArray context{message.at(0).toString().toUtf8()};
+            const QByteArray source{message.at(1).toString().toUtf8()};
+            const QByteArray comment{message.at(2).toString().toUtf8()};
+            const QJsonArray forms = message.at(3).toArray();
+            const QByteArray where{name + ": " + context + ": " + source};
+            QVERIFY2(forms.size() == examples.size(), where.constData());
+            for (int index = 0; index < examples.size(); ++index) {
+                const QJsonArray numbers = examples.at(index).toArray();
+                for (const auto& number : numbers) {
+                    const int n{number.toInt()};
+                    const QString shown{QCoreApplication::translate(context.constData(), source.constData(), Disambiguation(comment), n)};
+                    QString form{forms.at(index).toString()};
+                    form.replace("%n", QString::number(n));
+                    const QByteArray detail{where + " for " + QByteArray::number(n) + ": " + shown.toUtf8()};
+                    QVERIFY2(shown == form, detail.constData());
+                    // A form for several numbers that does not show the number is a wrong text for most of them.
+                    if (numbers.size() > 1) QVERIFY2(shown.contains(QString::number(n)), detail.constData());
+                    QVERIFY2(!shown.contains("%n"), detail.constData());
+                    ++checked;
+                }
+            }
+        }
+
+        for (const auto& row : data.value("plain").toArray()) {
+            const QJsonArray message = row.toArray();
+            const QByteArray context{message.at(0).toString().toUtf8()};
+            const QByteArray source{message.at(1).toString().toUtf8()};
+            const QByteArray comment{message.at(2).toString().toUtf8()};
+            const QString shown{QCoreApplication::translate(context.constData(), source.constData(), Disambiguation(comment))};
+            const QByteArray where{name + ": " + context + ": " + source + ": " + shown.toUtf8()};
+            QVERIFY2(shown == message.at(3).toString(), where.constData());
+            ++checked;
+        }
+
+        // A draft is kept in the catalog for a translator or reviewer. It must not be in the program.
+        for (const auto& row : data.value("drafts").toArray()) {
+            const QJsonArray message = row.toArray();
+            const QByteArray context{message.at(0).toString().toUtf8()};
+            const QByteArray source{message.at(1).toString().toUtf8()};
+            const QByteArray comment{message.at(2).toString().toUtf8()};
+            const QByteArray where{name + ": draft in the program: " + context + ": " + source};
+            const QList<int> numbers{message.at(3).toBool() ? QList<int>{0, 1, 2, 5, 11, 21, 100} : QList<int>{-1}};
+            for (const int n : numbers) {
+                QVERIFY2(translator.translate(context.constData(), source.constData(), Disambiguation(comment), n).isEmpty(), where.constData());
+                ++checked;
+            }
+        }
+
+        QVERIFY(QCoreApplication::removeTranslator(&translator));
+    }
+    QVERIFY(checked > 1000);
+}

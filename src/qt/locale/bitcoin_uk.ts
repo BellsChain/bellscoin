@@ -1066,7 +1066,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Введена адреса "%1" не є дійсною адресою Bells.</translation>
+        <translation type="unfinished">Введена адреса "%1" не є дійсною адресою Bells.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>

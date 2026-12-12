@@ -156,7 +156,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Husk, at kryptere din tegnebog vil ikke fuldt ud beskytte dine bells mod at blive stjålet af malware på din computer.</translation>
+        <translation type="unfinished">Husk, at kryptere din tegnebog vil ikke fuldt ud beskytte dine bells mod at blive stjålet af malware på din computer.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -204,7 +204,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Advarsel: Hvis du krypterer din tegnebog og mister din adgangskode, vil du &lt;b&gt;MISTE ALLE DINE BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Advarsel: Hvis du krypterer din tegnebog og mister din adgangskode, vil du &lt;b&gt;MISTE ALLE DINE BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -935,7 +935,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Den indtastede adresse “%1” er ikke en gyldig Bells-adresse.</translation>
+        <translation type="unfinished">Den indtastede adresse “%1” er ikke en gyldig Bells-adresse.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1591,7 +1591,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI kan ikke tolkes! Dette kan skyldes en ugyldig Bells-adresse eller forkert udformede URL-parametre.</translation>
+        <translation type="unfinished">URI kan ikke tolkes! Dette kan skyldes en ugyldig Bells-adresse eller forkert udformede URL-parametre.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2516,7 +2516,7 @@ Bemærk: Da gebyret beregnes på per-byte-basis, ville en gebyrsats på "100 sat
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Advarsel: Ugyldig Bells-adresse</translation>
+        <translation type="unfinished">Advarsel: Ugyldig Bells-adresse</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -2591,7 +2591,7 @@ Bemærk: Da gebyret beregnes på per-byte-basis, ville en gebyrsats på "100 sat
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Gebyret vil blive trukket fra det sendte beløb. Modtageren vil modtage færre bells, end du indtaster i beløbfeltet. Hvis flere modtagere vælges, vil gebyret deles ligeligt.</translation>
+        <translation type="unfinished">Gebyret vil blive trukket fra det sendte beløb. Modtageren vil modtage færre bells, end du indtaster i beløbfeltet. Hvis flere modtagere vælges, vil gebyret deles ligeligt.</translation>
     </message>
     <message>
         <source>Use available balance</source>

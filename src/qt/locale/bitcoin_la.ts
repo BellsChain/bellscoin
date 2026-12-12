@@ -380,7 +380,7 @@
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Inscriptio inserta "%1" non valida inscriptio Bells est.</translation>
+        <translation type="unfinished">Inscriptio inserta "%1" non valida inscriptio Bells est.</translation>
     </message>
 </context>
 <context>

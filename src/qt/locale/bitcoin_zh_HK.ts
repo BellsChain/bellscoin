@@ -177,7 +177,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>請記得將錢包加密不能完全防止你的 Bells 經被入侵電腦的惡意程式偷取。</translation>
+        <translation type="unfinished">請記得將錢包加密不能完全防止你的 Bells 經被入侵電腦的惡意程式偷取。</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -225,7 +225,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>警告: 如果你將錢包加密後又忘記密碼，你就會&lt;b&gt;失去所有 Bells 了&lt;/b&gt;！</translation>
+        <translation type="unfinished">警告: 如果你將錢包加密後又忘記密碼，你就會&lt;b&gt;失去所有 Bells 了&lt;/b&gt;！</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -975,7 +975,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>（完整區塊鏈需要％n GB）</numerusform></translation>
+        <translation type="unfinished"><numerusform>（完整區塊鏈需要％n GB）</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>

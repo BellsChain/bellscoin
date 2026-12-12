@@ -11,6 +11,7 @@
 #include <qt/test/apptests.h>
 #include <qt/test/optiontests.h>
 #include <qt/test/rpcnestedtests.h>
+#include <qt/test/translationtests.h>
 #include <qt/test/uritests.h>
 #include <test/util/setup_common.h>
 #include <util/chaintype.h>
@@ -93,6 +94,11 @@ int main(int argc, char* argv[])
 
         RPCNestedTests test3(app.node());
         num_test_failures += QTest::qExec(&test3);
+
+#ifdef HAVE_TRANSLATION_TEST_DATA
+        TranslationTests translation_tests;
+        num_test_failures += QTest::qExec(&translation_tests);
+#endif
 
 #ifdef ENABLE_WALLET
         WalletTests test5(app.node());

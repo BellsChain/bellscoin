@@ -149,7 +149,7 @@
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Kapabaluan: Istung in-encrypt me ing kekang wallet at meala ya ing passphrase na, ma-&lt;b&gt;ALA NO NGAN RING KEKANG BELLS&lt;/b&gt;</translation>
+        <translation type="unfinished">Kapabaluan: Istung in-encrypt me ing kekang wallet at meala ya ing passphrase na, ma-&lt;b&gt;ALA NO NGAN RING KEKANG BELLS&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -314,7 +314,7 @@
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Ing pepalub yung address "%1" ali ya katanggap-tanggap a Bells address.</translation>
+        <translation type="unfinished">Ing pepalub yung address "%1" ali ya katanggap-tanggap a Bells address.</translation>
     </message>
 </context>
 <context>

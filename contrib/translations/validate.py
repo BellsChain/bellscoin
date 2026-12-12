@@ -38,8 +38,19 @@ def registration(project, languages):
         errors.append(f"{name} is not listed in {project.cmake_list.name}")
     for name in sorted(listed - files):
         errors.append(f"{project.cmake_list.name} lists {name}, which does not exist")
-    resources = set(re.findall(rf"<file alias=\"[^\"]+\">locale/({prefix}[^<]+)\.qm</file>", project.resource_file.read_text(encoding="utf8")))
-    resources = {name + ".ts" for name in resources}
+    # The program asks the resources for a language by its alias.
+    pairs = re.findall(rf"<file alias=\"([^\"]*)\">locale/({prefix}[^<]+)\.qm</file>", project.resource_file.read_text(encoding="utf8"))
+    aliases = collections.Counter(alias for alias, _ in pairs)
+    for alias, count in sorted(aliases.items()):
+        if count > 1:
+            errors.append(f"{project.resource_file.name} has the alias \"{alias}\" {count} times")
+    for alias, name in pairs:
+        if name != project.prefix + alias:
+            errors.append(f"{project.resource_file.name}: the alias \"{alias}\" stands for {name}.qm: it must be the language of the file")
+    for name, count in sorted(collections.Counter(name for _, name in pairs).items()):
+        if count > 1:
+            errors.append(f"{project.resource_file.name} lists {name}.qm {count} times")
+    resources = {name + ".ts" for _, name in pairs}
     for name in sorted(files - resources):
         errors.append(f"{name} is not listed in {project.resource_file.name}")
     for name in sorted(resources - files):
@@ -47,8 +58,10 @@ def registration(project, languages):
     for language in languages:
         if language not in project.languages:
             errors.append(f"{project.prefix}{language}.ts: the language is not in languages.json")
-    for language in sorted(set(project.languages) - set(languages)):
+    for language in sorted(set(project.languages) - set(languages) - {project.source_language}):
         errors.append(f"languages.json has {language}, which has no catalog")
+    if project.source_language not in project.languages:
+        errors.append(f"languages.json does not have the source language {project.source_language}")
     return errors
 
 
@@ -77,9 +90,19 @@ def main():
         sys.exit(f"error: {e}")
     if sources != tslib.sort_sources(sources):
         errors.append(f"{project.source_path.name}: not sorted: run update-source.py")
+    # The English file is a catalog as well: its entries are shipped, and its
+    # plural forms are what a user of the English program reads.
     for src in sources:
-        if src.numerus and src.key not in english:
-            errors.append(f"{project.source_path.name}: no English plural forms for {short(src)}")
+        entry = english.get(src.key)
+        if entry is None:
+            if src.numerus:
+                errors.append(f"{project.source_path.name}: no English plural forms for {short(src)}")
+            continue
+        for code, text in tslib.check(project, project.source_language, src, entry.forms)[0]:
+            by_code[code] += 1
+            errors.append(f"{project.source_path.name}: [{code}] {short(src)}: {text}")
+    if tslib.read_language(project.source_path) != project.source_language:
+        errors.append(f"{project.source_path.name}: declares the language '{tslib.read_language(project.source_path)}'")
     by_key = {src.key: src for src in sources}
 
     present = project.catalog_languages()
@@ -88,8 +111,8 @@ def main():
     for language in languages:
         if language not in present:
             sys.exit(f"error: no catalog for language {language}")
-        if language not in project.languages:
-            continue  # reported by registration()
+        if language == project.source_language:
+            sys.exit(f"error: {language} is the source language; it is checked in every run")
 
     for language in languages:
         if language not in project.languages:

@@ -36,6 +36,34 @@ if(ENABLE_WALLET)
   )
 endif()
 
+# The test of the compiled translation catalogs compares what Qt returns with
+# data that is made here from the catalogs and from the plural rules in
+# contrib/translations/languages.json.
+if(TARGET Python3::Interpreter)
+  include(../locale/ts_files.cmake)
+  list(TRANSFORM ts_files PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/../locale/)
+  set(translation_tools ${PROJECT_SOURCE_DIR}/contrib/translations)
+  add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.json
+    COMMAND Python3::Interpreter -B ${translation_tools}/runtime-data.py --output ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.json
+    DEPENDS
+      ${ts_files}
+      ${translation_tools}/runtime-data.py
+      ${translation_tools}/tslib.py
+      ${translation_tools}/languages.json
+      ${translation_tools}/project.json
+      ${translation_tools}/glossary.json
+    VERBATIM
+  )
+  qt6_add_resources(test_bitcoin-qt translation_test_data
+    PREFIX /
+    BASE ${CMAKE_CURRENT_BINARY_DIR}
+    FILES ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.json
+  )
+  target_sources(test_bitcoin-qt PRIVATE translationtests.cpp)
+  target_compile_definitions(test_bitcoin-qt PRIVATE HAVE_TRANSLATION_TEST_DATA)
+endif()
+
 add_test(NAME test_bitcoin-qt
   COMMAND test_bitcoin-qt
 )

@@ -957,7 +957,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Y cyfeiriad a roddwyd "%1Nid yw " yn gyfeiriad Bells dilys.</translation>
+        <translation type="unfinished">Y cyfeiriad a roddwyd "%1Nid yw " yn gyfeiriad Bells dilys.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>

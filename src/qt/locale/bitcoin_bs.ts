@@ -841,7 +841,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Unesena adresa "%1" nije važeća Bells adresa.</translation>
+        <translation type="unfinished">Unesena adresa "%1" nije važeća Bells adresa.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>

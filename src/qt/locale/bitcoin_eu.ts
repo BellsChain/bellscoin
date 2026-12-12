@@ -225,7 +225,7 @@ Sinatzea soilik posible da 'legacy' motako helbideekin.</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Abisua: Diruzorroa enkriptatzen baduzu eta zure pasahitza galtzen baduzu, &lt;b&gt;BELLS GUZTIAK GALDUKO DITUZU&lt;/b&gt;!</translation>
+        <translation type="unfinished">Abisua: Diruzorroa enkriptatzen baduzu eta zure pasahitza galtzen baduzu, &lt;b&gt;BELLS GUZTIAK GALDUKO DITUZU&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -1057,7 +1057,7 @@ Sinatzea soilik posible da 'legacy' motako helbideekin.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Sartutako "%1" helbidea ez da baliozko Bells helbide bat.</translation>
+        <translation type="unfinished">Sartutako "%1" helbidea ez da baliozko Bells helbide bat.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1947,7 +1947,7 @@ Errore hau jasotzen baduzu, merkatariei BIP21-arekin bateragarria den URI bat em
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URIa ezin da analizatu! Hau Bells helbide baliogabe batek edo gaizki osatutako URI parametroek eragin dezakete.</translation>
+        <translation type="unfinished">URIa ezin da analizatu! Hau Bells helbide baliogabe batek edo gaizki osatutako URI parametroek eragin dezakete.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3199,7 +3199,7 @@ Oharra: Komisioa byte bakoitzeko kalkulatzen denez, "100 satoshi kvB bakoitzeko"
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Abisua: Bells helbide baliogabea</translation>
+        <translation type="unfinished">Abisua: Bells helbide baliogabea</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3279,7 +3279,7 @@ Geroago komisioa handitu dezakezu.</translation>
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Komisioa bidaltzen ari zaren zenbatekotik kenduko da. Hartzaileak zenbateko eremuan sartzen duzun baino bells gutxiago jasoko ditu. Hartzaile bat baino gehiago hautatzen badira, komisioa berdin banatuko da.</translation>
+        <translation type="unfinished">Komisioa bidaltzen ari zaren zenbatekotik kenduko da. Hartzaileak zenbateko eremuan sartzen duzun baino bells gutxiago jasoko ditu. Hartzaile bat baino gehiago hautatzen badira, komisioa berdin banatuko da.</translation>
     </message>
     <message>
         <source>Use available balance</source>

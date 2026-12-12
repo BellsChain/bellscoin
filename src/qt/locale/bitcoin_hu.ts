@@ -1036,7 +1036,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>A megadott "%1" cím nem egy érvényes Bells-cím.</translation>
+        <translation type="unfinished">A megadott "%1" cím nem egy érvényes Bells-cím.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1913,7 +1913,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>Nem sikerült az URI elemzése! Ezt okozhatja érvénytelen Bells cím, vagy rossz URI paraméterezés.</translation>
+        <translation type="unfinished">Nem sikerült az URI elemzése! Ezt okozhatja érvénytelen Bells cím, vagy rossz URI paraméterezés.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3199,7 +3199,7 @@ Megjegyzés: Mivel a díj bájtonként van kiszámítva, egy "100 satoshi kvB-nk
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Figyelmeztetés: Érvénytelen Bells cím</translation>
+        <translation type="unfinished">Figyelmeztetés: Érvénytelen Bells cím</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

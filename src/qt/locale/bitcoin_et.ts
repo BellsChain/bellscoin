@@ -662,7 +662,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Sisestatud aadress "%1" ei ole korrektne Bells aadress.</translation>
+        <translation type="unfinished">Sisestatud aadress "%1" ei ole korrektne Bells aadress.</translation>
     </message>
 </context>
 <context>
@@ -1312,7 +1312,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Hoiatus: Ebakorrektne Bells aadress</translation>
+        <translation type="unfinished">Hoiatus: Ebakorrektne Bells aadress</translation>
     </message>
     <message>
         <source>automatically selected</source>

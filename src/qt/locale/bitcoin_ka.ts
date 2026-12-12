@@ -869,7 +869,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>შეყვანილი მისამართი "%1" არ არის ვალიდური Bells-მისამართი.</translation>
+        <translation type="unfinished">შეყვანილი მისამართი "%1" არ არის ვალიდური Bells-მისამართი.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1370,7 +1370,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>URI შეუძლებელია გაანალიზდეს! ეს შეიძლება გამოწვეული იყოს არასწორი Bells მისამართით ან ცუდად ფორმირებული URI პარამეტრებით.</translation>
+        <translation type="unfinished">URI შეუძლებელია გაანალიზდეს! ეს შეიძლება გამოწვეული იყოს არასწორი Bells მისამართით ან ცუდად ფორმირებული URI პარამეტრებით.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2078,7 +2078,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>ყურადღება: არასწორია Bells-მისამართი</translation>
+        <translation type="unfinished">ყურადღება: არასწორია Bells-მისამართი</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

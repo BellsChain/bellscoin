@@ -590,7 +590,7 @@
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Wkludzōnŏ adresa "%1" niyma nŏleżnōm adresōm Bells.</translation>
+        <translation type="unfinished">Wkludzōnŏ adresa "%1" niyma nŏleżnōm adresōm Bells.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1281,7 +1281,7 @@
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Pozōr: niynŏleżnŏ adresa Bells</translation>
+        <translation type="unfinished">Pozōr: niynŏleżnŏ adresa Bells</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

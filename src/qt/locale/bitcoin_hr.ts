@@ -939,7 +939,7 @@ Potpisivanje je moguće samo sa 'legacy' adresama. </translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Upisana adresa "%1" nije valjana Bells adresa.</translation>
+        <translation type="unfinished">Upisana adresa "%1" nije valjana Bells adresa.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1667,7 +1667,7 @@ Ako imate ovu grešku, od trgovca zatražite URI koji je kompatibilan sa BIP21.<
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>Ne može se parsirati URI! Uzrok tomu može biti nevažeća Bells adresa ili neispravni parametri kod URI-a.</translation>
+        <translation type="unfinished">Ne može se parsirati URI! Uzrok tomu može biti nevažeća Bells adresa ili neispravni parametri kod URI-a.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -2772,7 +2772,7 @@ Napomena: Budući da se naknada računa po bajtu, naknada od "100 satošija po k
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Upozorenje: Nevažeća Bells adresa</translation>
+        <translation type="unfinished">Upozorenje: Nevažeća Bells adresa</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>

@@ -177,7 +177,7 @@ Undirritan, av boðum, er einans møgulig fyri 'legacy' (eldri) adressusløg.</t
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation>Hav í huga at tað at brongla tína mappu ikki er ein fullfíggjað verja ímóti stuldri av tínum bells av illbúnaði á tíni teldu.</translation>
+        <translation type="unfinished">Hav í huga at tað at brongla tína mappu ikki er ein fullfíggjað verja ímóti stuldri av tínum bells av illbúnaði á tíni teldu.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -225,7 +225,7 @@ Undirritan, av boðum, er einans møgulig fyri 'legacy' (eldri) adressusløg.</t
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation>Gev gætur: Bronglar tú mappuna og gloymur loyniorðið &lt;b&gt;MISSUR TÚ ALLAR TÍNAR BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Gev gætur: Bronglar tú mappuna og gloymur loyniorðið &lt;b&gt;MISSUR TÚ ALLAR TÍNAR BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -1062,7 +1062,7 @@ Undirritan, av boðum, er einans møgulig fyri 'legacy' (eldri) adressusløg.</t
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation>Inntøppaða adressan "%1" er ikki ein gildig Bells adressa.</translation>
+        <translation type="unfinished">Inntøppaða adressan "%1" er ikki ein gildig Bells adressa.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1958,7 +1958,7 @@ Fært tú hesi feilboð, skalt tú biðja seljaran, ella tann vinnurekandi, útf
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation>Bar ikki til at tulkað URI! Tað kann standast av ógildigari Bells adressu ella avskeplaðum URI ávirkjum.</translation>
+        <translation type="unfinished">Bar ikki til at tulkað URI! Tað kann standast av ógildigari Bells adressu ella avskeplaðum URI ávirkjum.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -3234,7 +3234,7 @@ Gev gætur: Av tí at avgjaldið verður roknað fyri hvørt být, fer ein avgja
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation>Ávaring: Ógildig Bells adressa</translation>
+        <translation type="unfinished">Ávaring: Ógildig Bells adressa</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -3321,7 +3321,7 @@ Gev gætur: Av tí at avgjaldið verður roknað fyri hvørt být, fer ein avgja
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation>Avgjaldið verður drigi frá sendu upphæddini. Móttakarin móttekur færri bells enn tú ásetur í upphædd teiginum. Um fleiri móttakaraadressur eru ásettar verður avgjaldið javnt býtt.</translation>
+        <translation type="unfinished">Avgjaldið verður drigi frá sendu upphæddini. Móttakarin móttekur færri bells enn tú ásetur í upphædd teiginum. Um fleiri móttakaraadressur eru ásettar verður avgjaldið javnt býtt.</translation>
     </message>
     <message>
         <source>Use available balance</source>
