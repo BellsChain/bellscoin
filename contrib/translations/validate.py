@@ -93,6 +93,11 @@ def main():
     # The English file is a catalog as well: its entries are shipped, and its
     # plural forms are what a user of the English program reads.
     for src in sources:
+        if tslib.KEY_SEQUENCE.fullmatch(src.source):
+            # A translated key ("Strg+W") works only where Qt's own translation of the language is
+            # loaded, which the program does not ship everywhere, and a typing error disables the key.
+            errors.append(f"{project.source_path.name}: a keyboard shortcut as a text for translators: {short(src)}: "
+                          "give the key in the code (Qt::CTRL | Qt::Key_W), or notr=\"true\" in a form")
         entry = english.get(src.key)
         if entry is None:
             if src.numerus:

@@ -198,7 +198,7 @@ QT_TRANSLATE_NOOP("bitcoin-core", "Outbound connections restricted to Tor (-only
 QT_TRANSLATE_NOOP("bitcoin-core", "Outbound connections restricted to i2p (-onlynet=i2p) but -i2psam is not provided"),
 QT_TRANSLATE_NOOP("bitcoin-core", "Please contribute if you find %s useful. Visit %s for further information about the software."),
 QT_TRANSLATE_NOOP("bitcoin-core", "Post-quantum keys could not be added to the wallet \"%s\" (%s). The wallet is unchanged."),
-QT_TRANSLATE_NOOP("bitcoin-core", "Post-quantum keys were added to the wallet \"%s\". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \"%s\"."),
+QT_TRANSLATE_NOOP("bitcoin-core", "Post-quantum keys were added to the wallet \"%s\". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at \"%s\"."),
 QT_TRANSLATE_NOOP("bitcoin-core", "Post-quantum keys were not added to the wallet \"%s\", because a copy of the wallet file could not be made at \"%s\"."),
 QT_TRANSLATE_NOOP("bitcoin-core", "Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1."),
 QT_TRANSLATE_NOOP("bitcoin-core", "Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead"),

@@ -451,14 +451,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>새로운 지갑 생성하기</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Ctrl+M</translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>Crtl + Q</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>날짜: %1
@@ -2033,6 +2025,7 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>bells: 클릭 결제(click-to-pay) 핸들러를 시작할 수 없습니다</translation>
     </message>
     <message>
@@ -2209,10 +2202,6 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
         <comment>network name</comment>
         <extracomment>Name of CJDNS network in peer info</extracomment>
         <translation>CJDNS</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>Ctrl+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -2456,46 +2445,6 @@ BIP70의 광범위한 보안 결함으로 인해 모든 가맹점에서는 지�
     <message>
         <source>Connection Time</source>
         <translation>접속 시간</translation>
-    </message>
-    <message>
-        <source>Ctrl++</source>
-        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
-        <translation>Ctrl++</translation>
-    </message>
-    <message>
-        <source>Ctrl+-</source>
-        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
-        <translation>Ctrl+-</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>Ctrl+=</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Ctrl+I</translation>
-    </message>
-    <message>
-        <source>Ctrl+N</source>
-        <translation>Ctrl+N</translation>
-    </message>
-    <message>
-        <source>Ctrl+P</source>
-        <translation>Ctrl+P</translation>
-    </message>
-    <message>
-        <source>Ctrl+T</source>
-        <translation>Ctrl+T</translation>
-    </message>
-    <message>
-        <source>Ctrl+X</source>
-        <translation>Ctrl+X</translation>
-    </message>
-    <message>
-        <source>Ctrl+_</source>
-        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
-        <translation>Ctrl+_</translation>
     </message>
     <message>
         <source>Current block height</source>
@@ -3527,14 +3476,6 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>금액(&amp;M):</translation>
     </message>
     <message>
-        <source>Alt+A</source>
-        <translation>Alt+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+P</translation>
-    </message>
-    <message>
         <source>Choose previously used address</source>
         <translation>이전에 사용한 주소를 선택하기</translation>
     </message>
@@ -3610,14 +3551,6 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>&amp;Verify Message</source>
         <translation>메시지 검증(&amp;V)</translation>
-    </message>
-    <message>
-        <source>Alt+A</source>
-        <translation>Alt+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -5148,8 +5081,8 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished">양자내성 키를 지갑 "%s"에 추가하지 못했습니다 (%s). 지갑은 변경되지 않았습니다.</translation>
     </message>
     <message>
-        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
-        <translation type="unfinished">양자내성 키가 지갑 "%s"에 추가되었습니다. 지갑을 새로 백업하십시오. 이전 백업에는 이 키들이 들어 있지 않습니다. 버전 3에서는 이 지갑을 더 이상 열 수 없습니다. 변경 전 상태의 지갑 파일 사본은 "%s"에 있습니다.</translation>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">양자내성 키가 지갑 "%s"에 추가되었습니다. 지갑을 새로 백업하십시오. 이전 백업에는 이 키들이 들어 있지 않습니다. Bells Core 3.x에서는 이 지갑을 더 이상 열 수 없습니다. 변경 전 상태의 지갑 파일 사본은 "%s"에 있습니다.</translation>
     </message>
     <message>
         <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>

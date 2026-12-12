@@ -1829,6 +1829,7 @@ BIP70 માં વ્યાપક સુરક્ષા ખામીઓને �
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">બિટકોઇન શરૂ કરી શકતા નથી: ક્લિક-ટુ-પે હેન્ડલર</translation>
     </message>
     <message>
@@ -2143,42 +2144,6 @@ BIP70 માં વ્યાપક સુરક્ષા ખામીઓને �
     <message>
         <source>Connection Time</source>
         <translation>કનેક્શન સમય</translation>
-    </message>
-    <message>
-        <source>Ctrl++</source>
-        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
-        <translation>કંટ્રોલ++</translation>
-    </message>
-    <message>
-        <source>Ctrl+-</source>
-        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
-        <translation>કંટ્રોલ+-</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>કંટ્રોલ+=</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>કંટ્રોલ+I</translation>
-    </message>
-    <message>
-        <source>Ctrl+N</source>
-        <translation>કંટ્રોલ+N</translation>
-    </message>
-    <message>
-        <source>Ctrl+P</source>
-        <translation>કંટ્રોલ+P</translation>
-    </message>
-    <message>
-        <source>Ctrl+T</source>
-        <translation>કંટ્રોલ+T</translation>
-    </message>
-    <message>
-        <source>Ctrl+_</source>
-        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
-        <translation>કંટ્રોલ+_</translation>
     </message>
     <message>
         <source>Current block height</source>

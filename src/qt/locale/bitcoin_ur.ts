@@ -1673,6 +1673,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">کوائن شروع نہیں کیا جا سکتا: کلک کرکے ادائیگی کرنے والا ہینڈلر۔</translation>
     </message>
     <message>
@@ -1784,10 +1785,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <comment>network name</comment>
         <extracomment>Name of CJDNS network in peer info</extracomment>
         <translation>مکمل ریلے</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>موجودہ ٹیب بند کریں</translation>
     </message>
     <message>
         <source>Custom…</source>

@@ -1808,6 +1808,7 @@ O processo de migração criará um backup da carteira antes da migração. Este
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Não foi possível iniciar bells: manipulador click-to-pay</translation>
     </message>
     <message>
@@ -1922,10 +1923,6 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Amount</source>
         <translation>Quantidade</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>Control+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -2105,22 +2102,6 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Connection Time</source>
         <translation>Tempo de conexão</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Control+I</translation>
-    </message>
-    <message>
-        <source>Ctrl+N</source>
-        <translation>Control+N</translation>
-    </message>
-    <message>
-        <source>Ctrl+P</source>
-        <translation>Control+P</translation>
-    </message>
-    <message>
-        <source>Ctrl+T</source>
-        <translation>Control+T</translation>
     </message>
     <message>
         <source>Current block height</source>

@@ -1799,6 +1799,7 @@ Si rebeu aquest error, haureu de sol·licitar al comerciant que proporcioni un U
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>No es pot iniciar bells: controlador click-to-pay</translation>
     </message>
     <message>
@@ -1928,10 +1929,6 @@ Si rebeu aquest error, haureu de sol·licitar al comerciant que proporcioni un U
         <source>Block Relay</source>
         <extracomment>Peer connection type that relays network information about blocks and not transactions or addresses.</extracomment>
         <translation>Bloc de trànsit</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>Control+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -3016,10 +3013,6 @@ Nota: atès que la tarifa es calcula per byte, una tarifa de "100 satoshis per k
         <translation>Q&amp;uantitat:</translation>
     </message>
     <message>
-        <source>Alt+A</source>
-        <translation>Alta+A</translation>
-    </message>
-    <message>
         <source>Choose previously used address</source>
         <translation>Escull una adreça feta servir anteriorment</translation>
     </message>
@@ -3095,10 +3088,6 @@ Nota: atès que la tarifa es calcula per byte, una tarifa de "100 satoshis per k
     <message>
         <source>&amp;Verify Message</source>
         <translation>&amp;Verifica el missatge</translation>
-    </message>
-    <message>
-        <source>Alt+A</source>
-        <translation>Alta+A</translation>
     </message>
     <message>
         <source>Choose previously used address</source>

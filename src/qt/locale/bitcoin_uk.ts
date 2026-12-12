@@ -1956,6 +1956,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Не вдається запустити біткойн: обробник клацни-плати</translation>
     </message>
     <message>

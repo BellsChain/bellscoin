@@ -945,7 +945,7 @@ BOOST_FIXTURE_TEST_CASE(existing_wallet_gets_quantum_keys, QuantumWalletSetup)
     const auto notice{wallet->AddMissingQuantumKeys()};
     BOOST_REQUIRE(notice);
     const std::string start{"Post-quantum keys were added to the wallet \"default wallet\". Make a new backup of it: earlier backups do not contain these keys. "
-                            "Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \""};
+                            "Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at \""};
     BOOST_REQUIRE(notice->original.starts_with(start));
     // The copy is in the wallet directory, named after the wallet and the time
     const fs::path copy{fs::PathFromString(notice->original.substr(start.size(), notice->original.size() - start.size() - 2))};

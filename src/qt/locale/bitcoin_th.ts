@@ -363,10 +363,6 @@
         <translation>สร้างกระเป๋าสตางค์ใหม่</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Ctrl+M (แป้นพิมพ์ลัด)</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>วันที่: %1
@@ -1393,10 +1389,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>CJDNS (แปลงชื่อย่อ)</translation>
     </message>
     <message>
-        <source>Ctrl+W</source>
-        <translation>คีย์ลัด Ctrl+W</translation>
-    </message>
-    <message>
         <source>Custom…</source>
         <translation>กำหนดเอง</translation>
     </message>
@@ -1494,10 +1486,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Addresses Rate-Limited</source>
         <extracomment>Text title for the Addresses Rate-Limited field in the peer details area, which displays the total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</extracomment>
         <translation>ที่อยู่ถูกจำกัดอัตรา</translation>
-    </message>
-    <message>
-        <source>Ctrl+X</source>
-        <translation>ตัด</translation>
     </message>
     <message>
         <source>Direction/Type</source>

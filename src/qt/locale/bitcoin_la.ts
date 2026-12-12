@@ -570,6 +570,7 @@
     <name>PaymentServer</name>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Bells incipere non potest: cliccare-ad-pensandum handler</translation>
     </message>
     <message>

@@ -73,7 +73,7 @@
         </size>
        </property>
        <property name="shortcut">
-        <string>Alt+A</string>
+        <string notr="true">Alt+A</string>
        </property>
       </widget>
      </item>
@@ -96,7 +96,7 @@
         </size>
        </property>
        <property name="shortcut">
-        <string>Alt+P</string>
+        <string notr="true">Alt+P</string>
        </property>
       </widget>
      </item>

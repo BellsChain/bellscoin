@@ -1806,6 +1806,7 @@ Svetujemo, da prodajalca prosite, naj vam priskrbi URI na podlagi BIP21.</transl
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Ni mogoče zagnati rokovalca plačilnih povezav tipa bells:.</translation>
     </message>
     <message>

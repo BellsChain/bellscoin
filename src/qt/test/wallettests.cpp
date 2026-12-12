@@ -1051,7 +1051,7 @@ void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
 
     QCOMPARE(unlock("passphrase", message), int{QDialog::Accepted});
     QVERIFY2(message.startsWith("Post-quantum keys were added to the wallet \"default wallet\". Make a new backup of it: earlier backups do not contain these keys. "
-                                "Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \""), qPrintable(message));
+                                "Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at \""), qPrintable(message));
     QVERIFY(message.endsWith(".pre-quantum.bak\"."));
     QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Unlocked);
     QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetActiveQuantumTypes().size()), size_t{4});

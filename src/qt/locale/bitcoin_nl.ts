@@ -1771,6 +1771,7 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Kan bells niet starten: click-to-pay handler</translation>
     </message>
     <message>

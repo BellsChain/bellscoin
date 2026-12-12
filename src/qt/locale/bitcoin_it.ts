@@ -1863,6 +1863,7 @@ Se ricevi questo errore, dovresti richiedere al commerciante di fornire un URI c
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Impossibile avviare bells: gestore click-to-pay</translation>
     </message>
     <message>
@@ -2172,10 +2173,6 @@ Se ricevi questo errore, dovresti richiedere al commerciante di fornire un URI c
     <message>
         <source>Connection Time</source>
         <translation>Tempo di Connessione</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Ctrl+W</translation>
     </message>
     <message>
         <source>Current block height</source>

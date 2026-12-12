@@ -425,10 +425,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>ঠিকানা কপি করুন</translation>
     </message>
     <message>
-        <source>Ctrl+I</source>
-        <translation>Ctrl+l</translation>
-    </message>
-    <message>
         <source>Never</source>
         <translation>কখনো না</translation>
     </message>

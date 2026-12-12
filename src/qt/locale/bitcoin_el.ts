@@ -1798,6 +1798,7 @@ ID Συναλλαγής: %1</translation>
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Δεν είναι δυνατή η εκκίνηση του bells: χειριστής click-to-pay</translation>
     </message>
     <message>

@@ -1946,6 +1946,7 @@ Fært tú hesi feilboð, skalt tú biðja seljaran, ella tann vinnurekandi, útf
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Bar ikki til at byrja bells: click-to-pay handfaran</translation>
     </message>
     <message>
@@ -2074,10 +2075,6 @@ Fært tú hesi feilboð, skalt tú biðja seljaran, ella tann vinnurekandi, útf
         <source>Block Relay</source>
         <extracomment>Peer connection type that relays network information about blocks and not transactions or addresses.</extracomment>
         <translation>Blokk-framsendan</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>CTRL+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -3276,14 +3273,6 @@ Gev gætur: Av tí at avgjaldið verður roknað fyri hvørt být, fer ein avgja
         <translation>&amp;Upphædd:</translation>
     </message>
     <message>
-        <source>Alt+A</source>
-        <translation>ALT+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>ALT+P</translation>
-    </message>
-    <message>
         <source>Choose previously used address</source>
         <translation>Brúka adressuna ið frammanundan var brúkt</translation>
     </message>
@@ -3355,14 +3344,6 @@ Gev gætur: Av tí at avgjaldið verður roknað fyri hvørt být, fer ein avgja
     <message>
         <source>&amp;Verify Message</source>
         <translation>&amp;Vátta boð</translation>
-    </message>
-    <message>
-        <source>Alt+A</source>
-        <translation>ALT+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>ALT+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>

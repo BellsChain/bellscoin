@@ -1830,6 +1830,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>לא ניתן להפעיל את המקשר bells: click-to-pay</translation>
     </message>
     <message>
@@ -2193,21 +2194,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Connection Time</source>
         <translation>זמן החיבור</translation>
-    </message>
-    <message>
-        <source>Ctrl+-</source>
-        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
-        <translation>-+Ctrl</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>=+Ctrl</translation>
-    </message>
-    <message>
-        <source>Ctrl+_</source>
-        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
-        <translation>_+Ctrl</translation>
     </message>
     <message>
         <source>Current block height</source>

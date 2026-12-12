@@ -1250,6 +1250,7 @@
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Không thể khởi tạo bells: click-to-pay handler</translation>
     </message>
     <message>

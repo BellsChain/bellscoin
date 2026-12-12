@@ -4026,7 +4026,7 @@ std::optional<bilingual_str> CWallet::AddMissingQuantumKeys()
     }
     WalletLogPrintf("Post-quantum keys added. Copy of the wallet file from before: %s\n", backup_shown);
     return strprintf(_("Post-quantum keys were added to the wallet \"%s\". Make a new backup of it: earlier backups do not contain these keys. "
-                       "Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at \"%s\"."),
+                       "Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at \"%s\"."),
                      name_shown, backup_shown);
 }
 

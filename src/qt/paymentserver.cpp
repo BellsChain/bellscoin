@@ -143,6 +143,7 @@ PaymentServer::PaymentServer(QObject* parent, bool startLocalServer)
         if (!uriServer->listen(name)) {
             // constructor is called early in init, so don't use "Q_EMIT message()" here
             QMessageBox::critical(nullptr, tr("Payment request error"),
+                //: "bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.
                 tr("Cannot start bells: click-to-pay handler"));
         }
         else {

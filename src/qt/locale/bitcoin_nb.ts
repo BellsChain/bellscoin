@@ -1630,6 +1630,7 @@ Hvis du får denne feilen burde du be forretningsdrivende om å tilby en BIP21 k
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Kan ikke starte bells: Klikk-og-betal håndterer</translation>
     </message>
     <message>
@@ -1946,11 +1947,6 @@ Hvis du får denne feilen burde du be forretningsdrivende om å tilby en BIP21 k
     <message>
         <source>Connection Time</source>
         <translation>Tilkoblingstid</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>Cltr+=</translation>
     </message>
     <message>
         <source>Current block height</source>

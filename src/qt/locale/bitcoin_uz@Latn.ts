@@ -410,14 +410,6 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
         <translation>Yangi hamyon yaratish</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Abzatsga chek qo'ying.(Ctrl+M)</translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>formatini olib tashlash(Ctrl+Q)</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>Sana: %1

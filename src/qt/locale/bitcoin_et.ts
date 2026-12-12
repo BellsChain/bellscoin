@@ -878,6 +878,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <name>PaymentServer</name>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Bells ei käivitu: vajuta-maksa toiming</translation>
     </message>
     <message>

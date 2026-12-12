@@ -40,6 +40,8 @@ PERCENT_QT = re.compile(r"%(?:(?P<literal>%)|(?P<printf>\d+\$" + _CONVERSION + r
 PERCENT_PRINTF = re.compile(r"%(?:(?P<literal>%)|(?P<printf>(?:\d+\$)?" + _CONVERSION + r")|L?(?P<qt>\d{1,2}|n))")
 # A percent sign of another script, or one that is split from its argument: Qt does not replace these.
 NOT_A_PLACEHOLDER = re.compile(r"[\u066a\uff05\ufe6a]\s*L?(?P<a>\d{1,2}|n)|%\s+L?(?P<b>\d{1,2}\b|n\b)")
+# A text that is nothing but a key sequence. Such a text must not be translatable: see validate.py.
+KEY_SEQUENCE = re.compile(r"(?:(?:Ctrl|Alt|Shift|Meta)\+)+\S+")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 

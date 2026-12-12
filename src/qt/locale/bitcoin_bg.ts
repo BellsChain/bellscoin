@@ -425,14 +425,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Създай нов портфейл</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Ctrl+M </translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>Ctrl+Q </translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>Дата: %1
@@ -1654,6 +1646,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <name>PaymentServer</name>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Биткойн не можe да се стартира: click-to-pay handler</translation>
     </message>
     <message>
@@ -1879,16 +1872,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Connection Time</source>
         <translation>Продължителност на връзката</translation>
-    </message>
-    <message>
-        <source>Ctrl++</source>
-        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
-        <translation>Контрол++</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>Контрол+=</translation>
     </message>
     <message>
         <source>Debug log file</source>

@@ -451,14 +451,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Создать новый кошелёк</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Ctrl+M</translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>Ctrl+Q</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>Дата: %1
@@ -2033,6 +2025,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Не удаётся запустить обработчик click-to-pay для протокола bells:</translation>
     </message>
     <message>
@@ -2209,10 +2202,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <comment>network name</comment>
         <extracomment>Name of CJDNS network in peer info</extracomment>
         <translation>CJDNS</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>Ctrl+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -2456,46 +2445,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
     <message>
         <source>Connection Time</source>
         <translation>Время соединения</translation>
-    </message>
-    <message>
-        <source>Ctrl++</source>
-        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
-        <translation>Ctrl++</translation>
-    </message>
-    <message>
-        <source>Ctrl+-</source>
-        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
-        <translation>Ctrl+-</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>Ctrl+=</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Ctrl+I</translation>
-    </message>
-    <message>
-        <source>Ctrl+N</source>
-        <translation>Ctrl+N</translation>
-    </message>
-    <message>
-        <source>Ctrl+P</source>
-        <translation>Ctrl+P</translation>
-    </message>
-    <message>
-        <source>Ctrl+T</source>
-        <translation>Ctrl+T</translation>
-    </message>
-    <message>
-        <source>Ctrl+X</source>
-        <translation>Ctrl+X</translation>
-    </message>
-    <message>
-        <source>Ctrl+_</source>
-        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
-        <translation>Ctrl+_</translation>
     </message>
     <message>
         <source>Current block height</source>
@@ -3527,14 +3476,6 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
         <translation>&amp;Сумма:</translation>
     </message>
     <message>
-        <source>Alt+A</source>
-        <translation>Alt+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+P</translation>
-    </message>
-    <message>
         <source>Choose previously used address</source>
         <translation>Выбрать ранее использованный адрес</translation>
     </message>
@@ -3610,14 +3551,6 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>&amp;Verify Message</source>
         <translation>&amp;Проверить сообщение</translation>
-    </message>
-    <message>
-        <source>Alt+A</source>
-        <translation>Alt+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -5146,8 +5079,8 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished">Не удалось добавить постквантовые ключи в кошелёк "%s" (%s). Кошелёк не изменён.</translation>
     </message>
     <message>
-        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
-        <translation type="unfinished">Постквантовые ключи добавлены в кошелёк "%s". Создайте его новую резервную копию: более ранние резервные копии не содержат этих ключей. Версия 3 больше не может открыть этот кошелёк; копия файла кошелька в прежнем виде находится в "%s".</translation>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">Постквантовые ключи добавлены в кошелёк "%s". Создайте его новую резервную копию: более ранние резервные копии не содержат этих ключей. Bells Core 3.x больше не может открыть этот кошелёк; копия файла кошелька в прежнем виде находится в "%s".</translation>
     </message>
     <message>
         <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>

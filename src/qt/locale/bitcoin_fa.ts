@@ -1536,6 +1536,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">نمی توان بیت کوین را شروع کرد: کنترل کننده کلیک برای پرداخت
  </translation>
     </message>
@@ -1841,10 +1842,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
     <message>
         <source>Connection Time</source>
         <translation>زمان اتصال</translation>
-    </message>
-    <message>
-        <source>Ctrl+X</source>
-        <translation>کنترل+X</translation>
     </message>
     <message>
         <source>Current block height</source>

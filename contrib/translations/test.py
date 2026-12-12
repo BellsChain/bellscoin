@@ -159,6 +159,12 @@ class Checks(Base):
         self.assertEqual(self.errors(source("Gui", "Bech32 (SegWit)"), "Bech32 (SegWit)", language="ru"), [])
         self.assertEqual(self.errors(source("Gui", "Bech32m (Taproot)"), "Bech32m (Taproot) address format", language="ru"), ["script"])
 
+    def test_key_sequence(self):
+        for text in ("Ctrl+W", "Alt+A", "Ctrl+Shift+F6", "Ctrl++", "Ctrl+_"):
+            self.assertTrue(tslib.KEY_SEQUENCE.fullmatch(text), text)
+        for text in ("Press Ctrl+W to close", "Alt", "Onion", "+"):
+            self.assertFalse(tslib.KEY_SEQUENCE.fullmatch(text), text)
+
     def test_sensitive(self):
         self.assertTrue(self.project.is_sensitive(source("Gui", "You will lose your coins")))
         self.assertTrue(self.project.is_sensitive(source("Gui", "&Encrypt Wallet…")))

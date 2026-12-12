@@ -451,14 +451,6 @@ Das Signieren ist nur mit Adressen vom Typ 'Legacy' möglich.</translation>
         <translation>Eine neue Wallet erstellen</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>STRG+M</translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>Ctrl+Q</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>Datum: %1
@@ -2033,6 +2025,7 @@ Wenn Sie diese Fehlermeldung erhalten, sollten Sie den Händler bitten, einen BI
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Der bells:-Click-to-Pay-Handler kann nicht gestartet werden</translation>
     </message>
     <message>
@@ -2209,10 +2202,6 @@ Wenn Sie diese Fehlermeldung erhalten, sollten Sie den Händler bitten, einen BI
         <comment>network name</comment>
         <extracomment>Name of CJDNS network in peer info</extracomment>
         <translation>CJDNS</translation>
-    </message>
-    <message>
-        <source>Ctrl+W</source>
-        <translation>Strg+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -2456,46 +2445,6 @@ Wenn Sie diese Fehlermeldung erhalten, sollten Sie den Händler bitten, einen BI
     <message>
         <source>Connection Time</source>
         <translation>Verbindungsdauer</translation>
-    </message>
-    <message>
-        <source>Ctrl++</source>
-        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
-        <translation>Strg++</translation>
-    </message>
-    <message>
-        <source>Ctrl+-</source>
-        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
-        <translation>Strg+-</translation>
-    </message>
-    <message>
-        <source>Ctrl+=</source>
-        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
-        <translation>Strg+=</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Strg+I</translation>
-    </message>
-    <message>
-        <source>Ctrl+N</source>
-        <translation>Strg+N</translation>
-    </message>
-    <message>
-        <source>Ctrl+P</source>
-        <translation>Strg+P</translation>
-    </message>
-    <message>
-        <source>Ctrl+T</source>
-        <translation>Strg+T</translation>
-    </message>
-    <message>
-        <source>Ctrl+X</source>
-        <translation>Strg+X</translation>
-    </message>
-    <message>
-        <source>Ctrl+_</source>
-        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
-        <translation>Strg+_</translation>
     </message>
     <message>
         <source>Current block height</source>
@@ -3527,14 +3476,6 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
         <translation>Betra&amp;g:</translation>
     </message>
     <message>
-        <source>Alt+A</source>
-        <translation>Alt+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+P</translation>
-    </message>
-    <message>
         <source>Choose previously used address</source>
         <translation>Zuvor verwendete Adresse auswählen</translation>
     </message>
@@ -3610,14 +3551,6 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     <message>
         <source>&amp;Verify Message</source>
         <translation>Nachricht &amp;verifizieren</translation>
-    </message>
-    <message>
-        <source>Alt+A</source>
-        <translation>Alt+A</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -5147,8 +5080,8 @@ Berechnet: %s, erwartet: %s</translation>
         <translation type="unfinished">Post-Quanten-Schlüssel konnten der Wallet "%s" nicht hinzugefügt werden (%s). Die Wallet ist unverändert.</translation>
     </message>
     <message>
-        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
-        <translation type="unfinished">Post-Quanten-Schlüssel wurden der Wallet "%s" hinzugefügt. Erstellen Sie eine neue Sicherung der Wallet: Frühere Sicherungen enthalten diese Schlüssel nicht. Version 3 kann die Wallet nicht mehr öffnen; eine Kopie der Wallet-Datei im vorherigen Zustand befindet sich unter "%s".</translation>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">Post-Quanten-Schlüssel wurden der Wallet "%s" hinzugefügt. Erstellen Sie eine neue Sicherung der Wallet: Frühere Sicherungen enthalten diese Schlüssel nicht. Bells Core 3.x kann die Wallet nicht mehr öffnen; eine Kopie der Wallet-Datei im vorherigen Zustand befindet sich unter "%s".</translation>
     </message>
     <message>
         <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>

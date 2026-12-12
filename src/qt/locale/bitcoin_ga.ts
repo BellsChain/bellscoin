@@ -1928,6 +1928,7 @@ Má tá an earráid seo á fáil agat ba cheart duit iarraidh ar an díoltóir U
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Ní féidir bells a thosú: láimhseálaí cliceáil-chun-íoc</translation>
     </message>
     <message>

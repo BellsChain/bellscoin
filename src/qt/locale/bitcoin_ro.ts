@@ -431,14 +431,6 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation>Crează un portofel nou</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Ctr+M</translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>Ctr+Q</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>Data: %1
@@ -1614,6 +1606,7 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Bells nu poate porni: click-to-pay handler</translation>
     </message>
     <message>
@@ -1904,10 +1897,6 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
     <message>
         <source>Connection Time</source>
         <translation>Timp conexiune</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Ctrl+l</translation>
     </message>
     <message>
         <source>Current block height</source>

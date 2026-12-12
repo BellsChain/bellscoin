@@ -1123,7 +1123,7 @@
                         </size>
                       </property>
                       <property name="shortcut">
-                        <string>Ctrl+X</string>
+                        <string notr="true">Ctrl+X</string>
                       </property>
                     </widget>
                   </widget>

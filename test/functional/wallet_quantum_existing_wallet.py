@@ -27,7 +27,7 @@ OFF = ["-walletquantumkeys=0", f"-keypool={KEYPOOL}"]
 ON = [f"-keypool={KEYPOOL}"]
 PASSPHRASE = "a passphrase"
 ADDED = (r'Post-quantum keys were added to the wallet "{}"\. Make a new backup of it: earlier backups do not contain these keys\. '
-         r'Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "(.*)"\.')
+         r'Bells Core 3\.x cannot open the wallet any more; a copy of the wallet file as it was before is at "(.*)"\.')
 
 
 class WalletQuantumExistingWalletTest(BitcoinTestFramework):

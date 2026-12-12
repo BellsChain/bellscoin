@@ -438,14 +438,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>یو نوی والټ جوړ کړئ</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>کنټرول + M</translation>
-    </message>
-    <message>
-        <source>Ctrl+Q</source>
-        <translation>کنټرول + Q</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>نیټه: %1

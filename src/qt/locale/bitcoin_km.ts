@@ -1572,10 +1572,6 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>ពេលវាលាតភ្ជាប់</translation>
     </message>
     <message>
-        <source>Ctrl+N</source>
-        <translation>Ctrl+T</translation>
-    </message>
-    <message>
         <source>Current number of transactions</source>
         <translation>បច្ចុប្បន្នភាពចំនួនប្រត្តិបត្តិការ</translation>
     </message>

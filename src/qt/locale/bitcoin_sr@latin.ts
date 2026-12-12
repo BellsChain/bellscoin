@@ -426,10 +426,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Направи нови ночаник</translation>
     </message>
     <message>
-        <source>Ctrl+M</source>
-        <translation>Ctrl + M</translation>
-    </message>
-    <message>
         <source>Date: %1
 </source>
         <translation>Datum: %1
@@ -1691,6 +1687,7 @@ If you are receiving this error you should request the merchant provide a BIP21 
     </message>
     <message>
         <source>Cannot start bells: click-to-pay handler</source>
+        <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation type="unfinished">Не могу покренути биткоин: "кликни-да-платиш" механизам</translation>
     </message>
     <message>
@@ -2831,10 +2828,6 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     <message>
         <source>A&amp;mount:</source>
         <translation>&amp;Износ:</translation>
-    </message>
-    <message>
-        <source>Alt+P</source>
-        <translation>Alt+П</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
