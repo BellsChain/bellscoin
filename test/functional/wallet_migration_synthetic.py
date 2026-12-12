@@ -4,10 +4,10 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Migrate a legacy wallet that the test writes itself.
 
-wallet_migration.py creates its legacy wallets with an older release and is
-skipped where there is none. This test writes a small Berkeley DB wallet file
-with plain key records instead, so the migration of a legacy wallet is tested
-wherever the wallet is built.
+The test writes a small Berkeley DB wallet file with plain key records, so it
+can make legacy wallets that no release creates any more, such as one with an
+uncompressed key. wallet_migration_fixtures.py migrates wallets that Bells
+3.0.0 created.
 """
 from pathlib import Path
 import struct

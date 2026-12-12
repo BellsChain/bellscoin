@@ -501,7 +501,7 @@ class TestNode():
             "Should only call stop_node() on a running node after wait_for_rpc_connection() succeeded. "
             f"Did you forget to call the latter after start()? Not connected to process: {self.process.pid}")
         self.log.debug("Stopping node")
-        # Do not use wait argument when testing older nodes, e.g. in wallet_backwards_compatibility.py
+        # Do not use wait argument when testing older nodes
         if self.version_is_at_least(180000):
             self.stop(wait=wait)
         else:

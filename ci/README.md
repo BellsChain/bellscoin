@@ -94,7 +94,7 @@ python3 ci/docker_resources.py cleanup                 # needs CI_DOCKER_NAME
 ```
 
 The caches live in Docker volumes named `bells_<CONTAINER_NAME>_ccache`,
-`_depends`, `_depends_sources` and `_previous_releases`. They are shared by
+`_depends` and `_depends_sources`. They are shared by
 all runs of one configuration and are never removed by the CI. Nothing limits
 the size of the two `depends` volumes; the host's administrator has to watch
 them.

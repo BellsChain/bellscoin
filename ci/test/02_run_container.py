@@ -107,11 +107,7 @@ def run_ci(settings, *, docker_name):
         write_env_file(env_file, settings)
         print("Running on host system without docker wrapper")
         print("Create missing folders")
-        for create_dir in [
-                os.environ["CCACHE_DIR"],
-                os.environ["PREVIOUS_RELEASES_DIR"],
-        ]:
-            Path(create_dir).mkdir(parents=True, exist_ok=True)
+        Path(os.environ["CCACHE_DIR"]).mkdir(parents=True, exist_ok=True)
 
         # Modify PATH to prepend the retry script, needed for CI_RETRY_EXE
         os.environ["PATH"] = f"{os.environ['BASE_ROOT_DIR']}/ci/retry:{os.environ['PATH']}"
@@ -139,14 +135,13 @@ def run_ci(settings, *, docker_name):
             time.sleep(3)
             run(cmd_build)
 
-        volumes = {suffix: docker_resources.volume_name(os.environ["CONTAINER_NAME"], suffix) for suffix in ["ccache", "depends", "depends_sources", "previous_releases"]}
+        volumes = {suffix: docker_resources.volume_name(os.environ["CONTAINER_NAME"], suffix) for suffix in ["ccache", "depends", "depends_sources"]}
         for volume in volumes.values():
             run(["docker", "volume", "create", volume], check=False)
 
         CI_CCACHE_MOUNT = f"type=volume,src={volumes['ccache']},dst={os.environ['CCACHE_DIR']}"
         CI_DEPENDS_MOUNT = f"type=volume,src={volumes['depends']},dst={os.environ['DEPENDS_DIR']}/built"
         CI_DEPENDS_SOURCES_MOUNT = f"type=volume,src={volumes['depends_sources']},dst={os.environ['DEPENDS_DIR']}/sources"
-        CI_PREVIOUS_RELEASES_MOUNT = f"type=volume,src={volumes['previous_releases']},dst={os.environ['PREVIOUS_RELEASES_DIR']}"
         CI_BUILD_MOUNT = []
         CI_SOURCE_MOUNT = [f"--mount=type=bind,src={os.environ['BASE_READ_ONLY_DIR']},dst={os.environ['BASE_READ_ONLY_DIR']},readonly"]
 
@@ -173,7 +168,6 @@ def run_ci(settings, *, docker_name):
                     os.environ["CCACHE_DIR"],
                     f"{os.environ['DEPENDS_DIR']}/built",
                     f"{os.environ['DEPENDS_DIR']}/sources",
-                    os.environ["PREVIOUS_RELEASES_DIR"],
                     os.environ["BASE_BUILD_DIR"],  # Unset by default, must be defined externally
             ]:
                 Path(create_dir).mkdir(parents=True, exist_ok=True)
@@ -181,7 +175,6 @@ def run_ci(settings, *, docker_name):
             CI_CCACHE_MOUNT = f"type=bind,src={os.environ['CCACHE_DIR']},dst={os.environ['CCACHE_DIR']}"
             CI_DEPENDS_MOUNT = f"type=bind,src={os.environ['DEPENDS_DIR']}/built,dst={os.environ['DEPENDS_DIR']}/built"
             CI_DEPENDS_SOURCES_MOUNT = f"type=bind,src={os.environ['DEPENDS_DIR']}/sources,dst={os.environ['DEPENDS_DIR']}/sources"
-            CI_PREVIOUS_RELEASES_MOUNT = f"type=bind,src={os.environ['PREVIOUS_RELEASES_DIR']},dst={os.environ['PREVIOUS_RELEASES_DIR']}"
             CI_BUILD_MOUNT = [f"--mount=type=bind,src={os.environ['BASE_BUILD_DIR']},dst={os.environ['BASE_BUILD_DIR']}"]
 
         if os.getenv("DANGER_CI_ON_HOST_CCACHE_FOLDER") and not copy_workspace:
@@ -218,7 +211,6 @@ def run_ci(settings, *, docker_name):
             f"--mount={CI_CCACHE_MOUNT}",
             f"--mount={CI_DEPENDS_MOUNT}",
             f"--mount={CI_DEPENDS_SOURCES_MOUNT}",
-            f"--mount={CI_PREVIOUS_RELEASES_MOUNT}",
             *CI_BUILD_MOUNT,
             f"--env-file={env_file.name}",
             f"--name={docker_name}",
