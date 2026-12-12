@@ -1,0 +1,91 @@
+{
+  "source": "Bells 3.0.0rc1, tag v3.0.0-rc1, commit 10f6c435087b, Guix build",
+  "network": "regtest, no blocks",
+  "node_options": "-keypool=3 -deprecatedrpc=create_bdb",
+  "created": "createwallet with descriptors=false; getnewaddress with the label \"received\" for each address type",
+  "note": "The keys were made for this purpose and hold nothing. Only wallet.dat of each wallet is kept.",
+  "wallets": [
+    {
+      "name": "legacy_3_0_0_bdb_basic",
+      "encrypted": false,
+      "addresses": [
+        {
+          "type": "legacy",
+          "address": "n1qQokiv54xy7zs9xTtj3cEZc8Uw7tv2FT",
+          "hdkeypath": "m/0'/0'/0'",
+          "pubkey": "03bacee600ae2897611d3fcb4173f3c68702d85ea96d140ffc6b56043247cc124d"
+        },
+        {
+          "type": "p2sh-segwit",
+          "address": "2Myg4JHrRWSJC6F7ugzmTn5JWkPAc6UtmBi",
+          "hdkeypath": "m/0'/0'/1'",
+          "pubkey": "038956ff1edd1dd6ceed95722eb9f30481611f66ba9b0a981aff2b460c83d2c0a5"
+        },
+        {
+          "type": "bech32",
+          "address": "bcrt1qjndyvrxzwy5ugm09zm970un2hs4mn92l23qqez",
+          "hdkeypath": "m/0'/0'/2'",
+          "pubkey": "037d39f4d46c170155bdee51b2f03a62075df8ed6187cc90103d0f23181e84a981"
+        }
+      ],
+      "imported_key": {
+        "how": "importprivkey with the label \"imported\", no rescan",
+        "address": "mirG72dSGk7pMJduwzPGgFD4TQu3TmUeC5",
+        "pubkey": "03335f2b175aa119b376fd79ec7fb68f22533ae3aca36944acb09821ef8012d7ff"
+      }
+    },
+    {
+      "name": "legacy_3_0_0_bdb_encrypted",
+      "encrypted": true,
+      "passphrase": "fixture-passphrase",
+      "addresses": [
+        {
+          "type": "legacy",
+          "address": "mmAanf2G7fwsSwNLWGwtaddoSUbNRPVhiP",
+          "hdkeypath": "m/0'/0'/0'",
+          "pubkey": "035ccd49cdcc3a9ce6b7c76e9040a3724691252abe876369659058f7617bca5316"
+        },
+        {
+          "type": "p2sh-segwit",
+          "address": "2MujYpfQQjF9xCnf9zx9cYyYKGCMYLgKRAw",
+          "hdkeypath": "m/0'/0'/1'",
+          "pubkey": "026d0dd3f3eecb63df7329f29a6e0604a6e9af75d514119bb8bf852a4cfc080990"
+        },
+        {
+          "type": "bech32",
+          "address": "bcrt1qafyg6v2mxm26hjg9zjyp3jxt85kjc9j8cal3w6",
+          "hdkeypath": "m/0'/0'/2'",
+          "pubkey": "02cebf56d2eb80a6b07319cb9e756f8ed442725ec27ed3fc1626f9cd061bbccc91"
+        }
+      ]
+    },
+    {
+      "name": "legacy_3_0_0_bdb_watchonly",
+      "encrypted": false,
+      "addresses": [
+        {
+          "type": "legacy",
+          "address": "mxYh44ULSZhfpRDaf4hM4e5qqbpxjzK88a",
+          "hdkeypath": "m/0'/0'/0'",
+          "pubkey": "03e69e7c500ccb9a05e732bec95c8f915923bde74a45bb07b543c2fa759fa2624a"
+        },
+        {
+          "type": "p2sh-segwit",
+          "address": "2N7kfH7T1TNeRmJcvuJSuyhVRP9mM2iZfZT",
+          "hdkeypath": "m/0'/0'/1'",
+          "pubkey": "03fc1d199a35f58dbb0f6ebb4de4ed872ef7239fcb0d633403d69e58d02f4bbfe8"
+        },
+        {
+          "type": "bech32",
+          "address": "bcrt1qmf425cx40jqgrw6l5x9g72nuf8su5jxx76a784",
+          "hdkeypath": "m/0'/0'/2'",
+          "pubkey": "02f011200fdd7ffdf4d2274be65a9b9d342c8ae8128f9c89956b4eeea2d5238e6e"
+        }
+      ],
+      "watch_only": {
+        "how": "importaddress with the label \"watched\", no rescan",
+        "address": "mpai8vmqHugNWVcd6EsFgfpY8vu1LbNMMn"
+      }
+    }
+  ]
+}
