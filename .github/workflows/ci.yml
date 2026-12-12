@@ -5,13 +5,20 @@
 
 name: CI
 
-# The jobs run on self-hosted runners: throwaway containers on a host that is
-# shared, each with the Docker socket of that host. A job is as powerful as
-# the host. This workflow therefore must never run code that someone without
-# write access to the repository can choose:
+# Most jobs run on self-hosted runners: throwaway containers on a host that is
+# shared, each with the Docker socket of that host. Such a job is as powerful
+# as the host. This workflow therefore must never run code that someone
+# without write access to the repository can choose:
 #   - no `pull_request` and no `pull_request_target` trigger, ever;
 #   - only a push to the branch below, or a manual start by someone with write
 #     access.
+#
+# A few jobs run on machines of GitHub instead, because the self-hosted
+# runners cannot do what they need:
+#   - native macOS and native Windows;
+#   - 32-bit ARM, which needs an ARM machine;
+#   - TSan and MSan, which need `vm.mmap_rnd_bits=28` on the host. A job on a
+#     self-hosted runner cannot change a setting of the kernel of its host.
 on:
   push:
     branches:
@@ -36,60 +43,184 @@ env:
 
 defaults:
   run:
+    # Enforce fail-fast behavior for all platforms.
+    # See: https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#exit-codes-and-error-action-preference
     shell: bash
 
 jobs:
-  ci-matrix:
-    name: ${{ matrix.name }}
-    runs-on: self-hosted
-    timeout-minutes: ${{ matrix.timeout-minutes }}
+  macos-native-arm64:
+    name: 'macOS native'
+    # Use any image to support the xcode-select below, but hardcode version to avoid silent upgrades (and breaks).
+    # See: https://github.com/actions/runner-images#available-images.
+    runs-on: macos-15
+    timeout-minutes: 120
+
+    # Not yet here: 'macOS native, fuzz'
+    # (./ci/test/00_setup_env_mac_native_fuzz.sh), see the note at the fuzz
+    # job of the matrix below.
 
     env:
-      FILE_ENV: ${{ matrix.file-env }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: 'ASan + LSan + UBSan + integer'
-            timeout-minutes: 240
-            file-env: './ci/test/00_setup_env_native_asan.sh'
-
-          - name: 'No wallet'
-            timeout-minutes: 120
-            file-env: './ci/test/00_setup_env_native_nowallet.sh'
-
-          - name: 'i686, no IPC'
-            timeout-minutes: 120
-            file-env: './ci/test/00_setup_env_i686_no_ipc.sh'
-
-          - name: 'Alpine (musl)'
-            timeout-minutes: 120
-            file-env: './ci/test/00_setup_env_native_alpine_musl.sh'
-
-          - name: 'tidy'
-            timeout-minutes: 120
-            file-env: './ci/test/00_setup_env_native_tidy.sh'
-
-          - name: 'Windows-cross to x86_64, ucrt'
-            timeout-minutes: 120
-            file-env: './ci/test/00_setup_env_win64.sh'
-
-          - name: 'macOS-cross to arm64'
-            timeout-minutes: 120
-            file-env: './ci/test/00_setup_env_mac_cross.sh'
-
-          # Not yet here: 'fuzzer,address,undefined,integer'
-          # (./ci/test/00_setup_env_native_fuzz.sh). The job builds and runs,
-          # but nine of the targets inherited from Bitcoin Core assume its
-          # reward, chain or address types and fail when they start.
+      DANGER_RUN_CI_ON_HOST: 1
+      BASE_ROOT_DIR: ${{ github.workspace }}/repo_archive
+      FILE_ENV: './ci/test/00_setup_env_mac_native.sh'
 
     steps:
-      - name: Checkout
+      - &CHECKOUT
+        name: Checkout
         uses: actions/checkout@v6
+
+      - name: Clang version
+        run: |
+          # Use the latest Xcode supported by the version of macOS denoted in
+          # doc/release-notes-empty-template.md and providing at least the
+          # minimum clang version denoted in doc/dependencies.md.
+          # See: https://developer.apple.com/documentation/xcode-release-notes/xcode-16_2-release-notes
+          sudo xcode-select --switch /Applications/Xcode_16.2.app
+          clang --version
+
+      - name: Install Homebrew packages
+        env:
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+        run: |
+          # A workaround for "The `brew link` step did not complete successfully" error.
+          brew install --quiet python@3 || brew link --overwrite python@3
+          brew install --quiet coreutils ninja pkgconf ccache boost zeromq qt@6 qrencode capnp
+
+      - name: Set Ccache directory
+        run: echo "CCACHE_DIR=${RUNNER_TEMP}/ccache_dir" >> "$GITHUB_ENV"
+
+      - name: Restore Ccache cache
+        id: ccache-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ github.job }}-ccache-${{ github.run_id }}
+          restore-keys: ${{ github.job }}-ccache-
+
+      - name: Create git archive
+        run: |
+          git log -1
+          git archive --format=tar --prefix=repo_archive/ --output=repo.tar HEAD
+          tar -xf repo.tar
+
+      - name: CI script
+        run: |
+          cd repo_archive
+          ./ci/test_run_all.sh
+
+      - name: Save Ccache cache
+        uses: actions/cache/save@v5
+        if: ${{ github.event_name == 'push' && steps.ccache-cache.outputs.cache-hit != 'true' }}
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          # https://github.com/actions/cache/blob/main/tips-and-workarounds.md#update-a-cache
+          key: ${{ steps.ccache-cache.outputs.cache-primary-key }}
+
+  windows-native-dll:
+    name: 'Windows native, VS'
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 240
+
+    # Not yet here: 'Windows native, fuzz, VS' (`.github/ci-windows.py fuzz`),
+    # see the note at the fuzz job of the matrix below.
+
+    env:
+      PYTHONUTF8: 1
+      TEST_RUNNER_TIMEOUT_FACTOR: 40
+      CI_TYPE: 'standard'
+
+    steps:
+      - *CHECKOUT
+
+      - &IMPORT_VS_ENV
+        name: Import Visual Studio env vars
+        run: py -3 .github/ci-windows.py "standard" github_import_vs_env
+
+      - name: Get tool information
+        run: |
+          set -o errexit -o pipefail -o xtrace -o nounset
+
+          cmake -version | tee cmake_version
+          echo '---'
+          msbuild.exe -version | tee msbuild_version
+          echo "${VCToolsVersion-}" | tee toolset_version
+          py -3 --version
+          bash --version
+
+      - name: Restore vcpkg downloads cache
+        id: vcpkg-downloads-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/AppData/Local/vcpkg/downloads/*
+            !~/AppData/Local/vcpkg/downloads/tools
+          key: ${{ github.job }}-vcpkg-downloads-${{ hashFiles('vcpkg.json') }}
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache/restore@v5
+        id: vcpkg-binary-cache
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: ${{ github.job }}-vcpkg-binary-release-${{ hashFiles('cmake_version', 'msbuild_version', 'toolset_version', 'vcpkg.json') }}
+
+      - name: Generate build system
+        run: |
+          py -3 .github/ci-windows.py "$CI_TYPE" generate
+
+      - name: Save vcpkg binary cache
+        uses: actions/cache/save@v5
+        if: ${{ github.event_name == 'push' && steps.vcpkg-binary-cache.outputs.cache-hit != 'true' }}
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: ${{ steps.vcpkg-binary-cache.outputs.cache-primary-key }}
+
+      - name: Save vcpkg downloads cache
+        uses: actions/cache/save@v5
+        if: ${{ github.event_name == 'push' && steps.vcpkg-binary-cache.outputs.cache-hit != 'true' && steps.vcpkg-downloads-cache.outputs.cache-hit != 'true' }}
+        with:
+          # Cache the tools once as archives, but not redundantly in extracted form.
+          path: |
+            ~/AppData/Local/vcpkg/downloads/*
+            !~/AppData/Local/vcpkg/downloads/tools
+          key: ${{ steps.vcpkg-downloads-cache.outputs.cache-primary-key }}
+
+      - name: Build
+        run: |
+          py -3 .github/ci-windows.py "$CI_TYPE" build
+
+      - name: Check executable manifests
+        run: |
+          py -3 .github/ci-windows.py "$CI_TYPE" check_manifests
+
+      - name: Prepare tests
+        run: |
+          py -3 .github/ci-windows.py "$CI_TYPE" prepare_tests
+
+      - name: Run tests
+        env:
+          TEST_RUNNER_EXTRA: "--timeout-factor=${{ env.TEST_RUNNER_TIMEOUT_FACTOR }} --extended --exclude feature_dbcrash"
+        run: |
+          py -3 .github/ci-windows.py "$CI_TYPE" run_tests
+
+  windows-cross:
+    name: 'Windows-cross to x86_64, ucrt'
+    runs-on: self-hosted
+    timeout-minutes: 120
+
+    env:
+      FILE_ENV: './ci/test/00_setup_env_win64.sh'
+      # The build container of a self-hosted runner does not share a folder
+      # with the job, so the job asks for a copy of what was built.
+      CI_COPY_BUILD_RESULT_BACK: 1
+
+    steps:
+      - *CHECKOUT
 
       - name: Configure environment
         uses: ./.github/actions/configure-environment
+
+      - name: Set the build folder
+        run: echo "BASE_BUILD_DIR=${RUNNER_TEMP}/build" >> "$GITHUB_ENV"
 
       - name: Configure Docker
         uses: ./.github/actions/configure-docker
@@ -101,6 +232,173 @@ jobs:
         name: Clean up job Docker resources
         if: ${{ always() && env.CI_DOCKER_NAME != '' }}
         run: python3 ./ci/docker_resources.py cleanup
+
+      - name: Upload built executables
+        uses: actions/upload-artifact@v7
+        with:
+          name: x86_64-w64-mingw32ucrt-executables-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 3
+          path: |
+            ${{ env.BASE_BUILD_DIR }}/bin/*.dll
+            ${{ env.BASE_BUILD_DIR }}/bin/*.exe
+            ${{ env.BASE_BUILD_DIR }}/src/secp256k1/bin/*.exe
+            ${{ env.BASE_BUILD_DIR }}/src/univalue/*.exe
+            ${{ env.BASE_BUILD_DIR }}/test/config.ini
+
+  windows-native-test:
+    name: 'Windows, ucrt, test cross-built'
+    runs-on: windows-2022
+    needs: windows-cross
+    timeout-minutes: 240
+
+    env:
+      PYTHONUTF8: 1
+      TEST_RUNNER_TIMEOUT_FACTOR: 40
+
+    steps:
+      - *CHECKOUT
+
+      - name: Download built executables
+        uses: actions/download-artifact@v8
+        with:
+          name: x86_64-w64-mingw32ucrt-executables-${{ github.run_id }}
+
+      - name: Run bellsd.exe
+        run: py -3 .github/ci-windows-cross.py print_version
+
+      - *IMPORT_VS_ENV
+
+      - name: Check imported DLLs
+        env:
+          CRT: 'ucrt'
+        run: py -3 .github/ci-windows-cross.py check_imports
+
+      - name: Check executable manifests
+        run: py -3 .github/ci-windows-cross.py check_manifests
+
+      - name: Prepare Windows test environment
+        run: py -3 .github/ci-windows-cross.py prepare_tests
+
+      - name: Run unit tests
+        run: py -3 .github/ci-windows-cross.py run_unit_tests
+
+      - name: Run functional tests
+        env:
+          TEST_RUNNER_EXTRA: "--timeout-factor=${{ env.TEST_RUNNER_TIMEOUT_FACTOR }} --extended --exclude feature_dbcrash"
+        run: |
+          py -3 .github/ci-windows-cross.py run_functional_tests
+
+  ci-matrix:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.timeout-minutes }}
+
+    env:
+      FILE_ENV: ${{ matrix.file-env }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: '32 bit ARM, unit tests'
+            runner: 'ubuntu-24.04-arm'
+            timeout-minutes: 180
+            file-env: './ci/test/00_setup_env_arm.sh'
+
+          - name: 'ASan + LSan + UBSan + integer'
+            runner: 'self-hosted'
+            timeout-minutes: 240
+            file-env: './ci/test/00_setup_env_native_asan.sh'
+
+          - name: 'No wallet'
+            runner: 'self-hosted'
+            timeout-minutes: 120
+            file-env: './ci/test/00_setup_env_native_nowallet.sh'
+
+          - name: 'i686, no IPC'
+            runner: 'self-hosted'
+            timeout-minutes: 120
+            file-env: './ci/test/00_setup_env_i686_no_ipc.sh'
+
+          - name: 'Extended coverage, debug'
+            runner: 'self-hosted'
+            timeout-minutes: 120
+            file-env: './ci/test/00_setup_env_native_extended_debug.sh'
+
+          - name: 'Alpine (musl)'
+            runner: 'self-hosted'
+            timeout-minutes: 120
+            file-env: './ci/test/00_setup_env_native_alpine_musl.sh'
+
+          - name: 'tidy'
+            runner: 'self-hosted'
+            timeout-minutes: 120
+            file-env: './ci/test/00_setup_env_native_tidy.sh'
+
+          - name: 'macOS-cross to arm64'
+            runner: 'self-hosted'
+            timeout-minutes: 120
+            file-env: './ci/test/00_setup_env_mac_cross.sh'
+
+          - name: 'TSan'
+            runner: 'ubuntu-24.04'
+            timeout-minutes: 240
+            file-env: './ci/test/00_setup_env_native_tsan.sh'
+
+          - name: 'MSan'
+            runner: 'ubuntu-24.04'
+            timeout-minutes: 240
+            file-env: './ci/test/00_setup_env_native_msan.sh'
+
+          # Not yet here: 'fuzzer,address,undefined,integer'
+          # (./ci/test/00_setup_env_native_fuzz.sh). The job builds and runs,
+          # but nine of the targets inherited from Bitcoin Core assume its
+          # reward, chain or address types and fail when they start. The fuzz
+          # jobs on macOS and Windows wait for the same reason.
+
+    steps:
+      - *CHECKOUT
+
+      - name: Configure environment
+        uses: ./.github/actions/configure-environment
+
+      - name: Restore caches
+        if: ${{ runner.environment == 'github-hosted' }}
+        uses: ./.github/actions/restore-caches
+
+      # The ARM machines of GitHub do not promise to run 32-bit ARM programs
+      # themselves.
+      - name: Set up ARM32 emulation
+        if: ${{ env.CONTAINER_NAME == 'ci_arm_linux' }}
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm
+
+      - name: Verify ARM32 execution
+        if: ${{ env.CONTAINER_NAME == 'ci_arm_linux' }}
+        run: docker run --rm --platform linux/arm/v7 busybox:1.37.0 true
+
+      - name: Configure Docker
+        uses: ./.github/actions/configure-docker
+
+      - name: Clear unnecessary files
+        if: ${{ runner.environment == 'github-hosted' }}
+        uses: ./.github/actions/clear-files
+
+      - name: Set mmap_rnd_bits
+        if: ${{ env.CONTAINER_NAME == 'ci_native_tsan' || env.CONTAINER_NAME == 'ci_native_msan' }}
+        # Prevents crashes due to high ASLR entropy
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: CI script
+        run: ./ci/test_run_all.sh
+
+      - *CLEANUP_CI_DOCKER
+
+      - name: Save caches
+        if: ${{ runner.environment == 'github-hosted' }}
+        uses: ./.github/actions/save-caches
 
   lint:
     name: 'lint'

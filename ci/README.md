@@ -117,26 +117,31 @@ in use, the script takes another free one.
 
 ## Configuring a repository for CI
 
-### Primary repository
+The workflow `../.github/workflows/ci.yml` starts for a push to the branch
+named in it, or by hand. It never starts for a pull request: most of its jobs
+run on self-hosted runners that have the Docker socket of their host, and a
+pull request would let its author run code there.
 
-To configure the primary repository, follow these steps:
-
-1. Register with [WarpBuild](https://www.warpbuild.com/) and purchase runners.
-2. Install the WarpBuild GitHub app against the GitHub organization.
-3. Enable organisation-level runners to be used in public repositories:
-   1. `Org settings -> Actions -> Runner Groups -> Default -> Allow public repos`
-4. Permit the following actions to run:
+1. Register self-hosted runners for the repository or its organisation. A
+   runner needs the `docker` command and a Docker daemon it can reach. The
+   jobs ask for the label `self-hosted` only.
+2. If the runners belong to the organisation, allow them for public
+   repositories:
+   `Org settings -> Actions -> Runner Groups -> Default -> Allow public repos`
+3. Permit the following actions to run:
+   1. actions/checkout@\*
    1. actions/cache/restore@\*
    1. actions/cache/save@\*
-   1. actions/github-script@\*
+   1. actions/upload-artifact@\*
+   1. actions/download-artifact@\*
    1. docker/setup-buildx-action@\*
-   1. warpbuilds/cache/restore@\*
-   1. warpbuilds/cache/save@\*
+   1. docker/setup-qemu-action@\*
+4. Optional: set the repository variable `BELLS_QA_ASSETS_REPO` to the URL of a
+   repository with fuzz inputs and unit test data.
 
-### Forked repositories
-
-When used in a fork the CI will run on GitHub's free hosted runners by default.
-In this case, GitHub's cache size limitations may cause caches to be frequently evicted and missed, but the workflows will run (slowly).
-
-It is also possible to use your own WarpBuild Runners in your own fork by replacing the references to `bitcoin/bitcoin` in `../.github/workflows/ci.yml` with the name of your fork (e.g. `your-org/bitcoin`).
-NB that WarpBuild Runners only work at an organisation level, therefore in order to use your own WarpBuild Runners, *the fork must be within your own organisation*.
+Some jobs run on machines of GitHub, because a self-hosted runner as described
+above cannot do what they need: native macOS, native Windows, 32-bit ARM, and
+the TSan and MSan jobs, which need the kernel setting `vm.mmap_rnd_bits=28`.
+A machine of GitHub is new for every job, so these jobs keep their caches with
+the cache actions. A cache belongs to the branch that saved it, and GitHub
+removes the oldest caches when a repository holds more than its limit.

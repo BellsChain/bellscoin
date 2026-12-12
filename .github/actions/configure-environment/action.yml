@@ -20,3 +20,21 @@ runs:
         # container keeps its default. See ci/README.md.
         # Nothing limits the processors of a job, so the job limits itself.
         echo "MAKEJOBS=-j${SELF_HOSTED_JOBS:-16}" >> "$GITHUB_ENV"
+
+    - name: Settings for a machine of GitHub
+      if: ${{ runner.environment == 'github-hosted' }}
+      shell: bash
+      run: |
+        # The machine is new for every job, so Docker volumes keep nothing.
+        # The build container works in folders of the machine instead, and
+        # the cache actions keep those folders between runs.
+        echo "DANGER_CI_ON_HOST_FOLDERS=1" >> "$GITHUB_ENV"
+        echo "BASE_ROOT_DIR=${{ runner.temp }}" >> "$GITHUB_ENV"
+        # Space and non-ASCII symbols mimic BASE_SCRATCH_DIR in ci/test/00_setup_env.sh,
+        # to test word-splitting and UTF-8 path handling on CI.
+        echo "BASE_BUILD_DIR=${{ runner.temp }}/build_ ₿🧪_" >> "$GITHUB_ENV"
+        echo "CCACHE_DIR=${{ runner.temp }}/ccache_dir" >> "$GITHUB_ENV"
+        echo "DEPENDS_DIR=${{ runner.temp }}/depends" >> "$GITHUB_ENV"
+        echo "BASE_CACHE=${{ runner.temp }}/depends/built" >> "$GITHUB_ENV"
+        echo "SOURCES_PATH=${{ runner.temp }}/depends/sources" >> "$GITHUB_ENV"
+        echo "DEPENDS_HASH=$(git ls-tree HEAD depends "$FILE_ENV" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_ENV"
