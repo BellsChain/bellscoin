@@ -8,6 +8,7 @@ set(input_variables
   PROJECT_SOURCE_DIR
   COPYRIGHT_HOLDERS
   LUPDATE_EXECUTABLE
+  PYTHON_EXECUTABLE
   XGETTEXT_EXECUTABLE
 )
 
@@ -99,10 +100,12 @@ extract_strings("${PROJECT_SOURCE_DIR}/src/qt/bitcoinstrings.cpp"
   ${translatable_sources}
 )
 
+# Without -no-obsolete: the entries of strings that left the code stay in the
+# file for the next step, which carries their English plural forms over to a
+# string that was only renamed, and removes them. Without -sort-messages, which
+# lupdate has from Qt 6.9 on only: the next step sorts.
 execute_process(
   COMMAND ${LUPDATE_EXECUTABLE}
-    -no-obsolete
-    -sort-messages
     -I ${PROJECT_SOURCE_DIR}/src
     -locations none
     -target-language en
@@ -110,5 +113,11 @@ execute_process(
     ${qt_translatable_sources}
     ${PROJECT_SOURCE_DIR}/src/qt/bitcoinstrings.cpp
     -ts ${PROJECT_SOURCE_DIR}/src/qt/locale/bitcoin_en.ts
+  COMMAND_ERROR_IS_FATAL ANY
+)
+
+# Sort the English source file and fit the catalog of every language to it.
+execute_process(
+  COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/contrib/translations/update-source.py
   COMMAND_ERROR_IS_FATAL ANY
 )

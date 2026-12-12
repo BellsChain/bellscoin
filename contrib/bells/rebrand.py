@@ -16,10 +16,11 @@ by these names then do not conflict.
     contrib/bells/rebrand.py            # rewrite the tree in place
     contrib/bells/rebrand.py --check    # exit 1 if anything would change
 
-The GUI is covered except for its translations (src/qt/locale): a translated
-text whose English source changed is shown in English until it is translated
-again. In the documentation under doc/ the script changes only the names of
-programs, files and the currency unit.
+The GUI is covered except for its translations (src/qt/locale). Those are
+brought in line by the build target `translate`, which carries a translation
+over to an English text that only got its Bells name (see
+contrib/translations). In the documentation under doc/ the script changes only
+the names of programs, files and the currency unit.
 
 Not done by this script, because it is not a matter of rules: the text of the
 documentation, the scripts in contrib/, the packaging (share/, the installer

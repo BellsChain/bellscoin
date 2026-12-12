@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 The Bells Core developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or http://www.opensource.org/licenses/mit-license.php.
+"""Check the translation catalogs. Works offline and changes nothing.
+
+Exit code 1 if there is an error. Checked for every catalog: that it is
+well-formed, registered in the build, in line with the English source, and for
+every shipped translation the placeholders, plural forms, HTML tags, names
+that must stay, and names of the upstream project. Drafts are not shipped and
+not checked.
+
+    validate.py                 every catalog
+    validate.py -l ru -l de     these languages
+    validate.py --warnings      also what a translator should look at
+    validate.py --demote        turn shipped translations with an error into drafts
+    validate.py --lrelease P    also compile every catalog with Qt's lrelease at path P
+"""
+
+import argparse
+import collections
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import tslib
+
+
+def registration(project, languages):
+    """Every catalog must be listed for the build and for the resources of the program, and nothing else."""
+    errors = []
+    prefix = re.escape(project.prefix)
+    files = {f"{project.prefix}{language}.ts" for language in languages} | {project.source_path.name}
+    listed = set(re.findall(rf"^\s*({prefix}[^\s)]+\.ts)\s*$", project.cmake_list.read_text(encoding="utf8"), re.MULTILINE))
+    for name in sorted(files - listed):
+        errors.append(f"{name} is not listed in {project.cmake_list.name}")
+    for name in sorted(listed - files):
+        errors.append(f"{project.cmake_list.name} lists {name}, which does not exist")
+    resources = set(re.findall(rf"<file alias=\"[^\"]+\">locale/({prefix}[^<]+)\.qm</file>", project.resource_file.read_text(encoding="utf8")))
+    resources = {name + ".ts" for name in resources}
+    for name in sorted(files - resources):
+        errors.append(f"{name} is not listed in {project.resource_file.name}")
+    for name in sorted(resources - files):
+        errors.append(f"{project.resource_file.name} lists {name}, which does not exist")
+    for language in languages:
+        if language not in project.languages:
+            errors.append(f"{project.prefix}{language}.ts: the language is not in languages.json")
+    for language in sorted(set(project.languages) - set(languages)):
+        errors.append(f"languages.json has {language}, which has no catalog")
+    return errors
+
+
+def short(src):
+    text = src.source.replace("\n", "\\n")
+    return f"{src.context}: {text[:70]}{'…' if len(text) > 70 else ''}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-l", "--language", action="append", help="check only this language (may be repeated)")
+    parser.add_argument("--warnings", action="store_true", help="print the warnings as well")
+    parser.add_argument("--demote", action="store_true", help="make shipped translations that have an error drafts, and write the catalogs")
+    parser.add_argument("--lrelease", help="path of Qt's lrelease: compile every catalog with it")
+    args = parser.parse_args()
+
+    project = tslib.Project()
+    errors = []
+    warnings = []
+    by_code = collections.Counter()
+
+    try:
+        sources = tslib.load_source(project.source_path)
+        english, _ = tslib.load_catalog(project.source_path)
+    except tslib.Problem as e:
+        sys.exit(f"error: {e}")
+    if sources != tslib.sort_sources(sources):
+        errors.append(f"{project.source_path.name}: not sorted: run update-source.py")
+    for src in sources:
+        if src.numerus and src.key not in english:
+            errors.append(f"{project.source_path.name}: no English plural forms for {short(src)}")
+    by_key = {src.key: src for src in sources}
+
+    present = project.catalog_languages()
+    errors.extend(registration(project, present))
+    languages = args.language or present
+    for language in languages:
+        if language not in present:
+            sys.exit(f"error: no catalog for language {language}")
+        if language not in project.languages:
+            continue  # reported by registration()
+
+    for language in languages:
+        if language not in project.languages:
+            continue
+        path = project.catalog_path(language)
+        name = path.name
+        try:
+            entries, duplicates = tslib.load_catalog(path)
+            declared = tslib.read_language(path)
+        except tslib.Problem as e:
+            errors.append(str(e))
+            continue
+        if declared != language:
+            errors.append(f"{name}: declares the language '{declared}'")
+        for key in duplicates:
+            errors.append(f"{name}: message twice: {key[0]}: {key[1][:70]!r}")
+        stale = [key for key in entries if key not in by_key]
+        if stale:
+            errors.append(f"{name}: {len(stale)} entries for strings that are not in the English source: run update-source.py")
+        demoted = 0
+        shipped = 0
+        for key, entry in entries.items():
+            src = by_key.get(key)
+            if src is None or not entry.finished:
+                continue
+            shipped += 1
+            found, hints = tslib.check(project, language, src, entry.forms)
+            for code, text in found:
+                by_code[code] += 1
+                errors.append(f"{name}: [{code}] {short(src)}: {text}")
+            for code, text in hints:
+                warnings.append(f"{name}: [{code}] {short(src)}: {text}")
+            if found and args.demote:
+                entry.finished = False
+                demoted += 1
+        if args.demote and demoted:
+            tslib.write_catalog(path, language, sources, entries)
+            print(f"{name}: {demoted} translations are now drafts")
+        elif not stale and not duplicates:
+            with tempfile.TemporaryDirectory() as scratch:
+                canonical = Path(scratch) / name
+                tslib.write_catalog(canonical, language, sources, entries)
+                if canonical.read_bytes() != path.read_bytes():
+                    errors.append(f"{name}: not in the form that the tools write: run update-source.py")
+        minimum = project.languages[language].get("min_coverage")
+        if minimum is not None and 100 * shipped < minimum * len(sources):
+            errors.append(f"{name}: {100 * shipped / len(sources):.1f}% translated, languages.json asks for {minimum}%")
+
+    if args.lrelease:
+        with tempfile.TemporaryDirectory() as scratch:
+            for language in languages + [project.source_language]:
+                path = project.catalog_path(language)
+                run = subprocess.run([args.lrelease, "-silent", "-nounfinished", str(path), "-qm", str(Path(scratch) / "out.qm")],
+                                     capture_output=True, text=True)
+                if run.returncode != 0:
+                    errors.append(f"{path.name}: lrelease failed: {(run.stderr or run.stdout).strip()[:200]}")
+
+    if args.demote:
+        return
+    if args.warnings:
+        for line in warnings:
+            print("warning:", line)
+    for line in errors:
+        print("error:", line)
+    summary = ", ".join(f"{count} {code}" for code, count in sorted(by_code.items()))
+    print(f"{len(languages)} catalogs, {len(sources)} messages: {len(errors)} errors{' (' + summary + ')' if summary else ''}, "
+          f"{len(warnings)} warnings{'' if args.warnings or not warnings else ' (shown with --warnings)'}")
+    if errors:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

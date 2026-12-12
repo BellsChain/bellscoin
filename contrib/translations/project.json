@@ -1,0 +1,34 @@
+{
+  "product": "Bells Core",
+  "locale_dir": "src/qt/locale",
+  "catalog_prefix": "bitcoin_",
+  "source_language": "en",
+  "cmake_list": "src/qt/locale/ts_files.cmake",
+  "resource_file": "src/qt/bells_locale.qrc",
+  "code_dirs": ["src"],
+  "printf_contexts": ["bitcoin-core"],
+  "renames": [
+    ["\\bBITCOINS?\\b", "BELLS"],
+    ["\\b([Bb])itcoins?\\b(?! Core)", "\\1ells"],
+    ["\\bBTC\\b", "BEL"]
+  ],
+  "sensitive": {
+    "contexts": ["AskPassphraseDialog"],
+    "patterns": [
+      "passphrase",
+      "encrypt",
+      "decrypt",
+      "back ?up",
+      "private key",
+      "\\bseed\\b",
+      "\\bLOSE\\b",
+      "cannot be undone",
+      "irreversibl",
+      "permanently",
+      "are you sure",
+      "quantum",
+      "signature scheme",
+      "hybrid"
+    ]
+  }
+}

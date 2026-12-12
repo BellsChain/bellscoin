@@ -1,89 +1,144 @@
 Translations
 ============
 
-The Bells Core project has been designed to support multiple localisations. This makes adding new phrases, and completely new languages easily achievable. For managing all application translations, Bells Core makes use of the Transifex online translation management tool.
+Bells Core is translated in its own repository. There is no translation
+service: the catalogs in `src/qt/locale/` are changed by pull requests like
+any other file, and the tools in [`contrib/translations`](/contrib/translations)
+decide what may enter them. A release build needs no network access for
+translations.
 
-Bells Core has no translation project of its own at present. The translation files in `src/qt/locale/` and the configuration in `.tx/config` are those of Bitcoin Core, from which Bells Core is derived, and the process below is the one of that project.
+The catalogs were inherited from Bitcoin Core, whose translators made most of
+the translations in them.
 
-### Helping to translate (using Transifex)
-Transifex is setup to monitor the GitHub repo for updates, and when code containing new translations is found, Transifex will process any changes. It may take several hours after a pull-request has been merged, to appear in the Transifex web interface.
+### The files
 
-Multiple language support is critical in assisting global adoption, and growth. Any help making that easier is greatly appreciated.
+`src/qt/locale/bitcoin_en.ts` is the English source file. It lists every text
+of the program that can be translated and is made from the code by the build
+target `translate`. It also holds the English plural forms.
 
-See the [Transifex Bitcoin project](https://explore.transifex.com/bitcoin/bitcoin/) to assist in translations. You should also join the translation mailing list for announcements - see details below.
+`src/qt/locale/bitcoin_xx.ts` or `bitcoin_xx_YY.ts` is the catalog of a
+language. It holds two kinds of entries:
+
+- a translation, which is shipped;
+- a draft (`<translation type="unfinished">` with text), which is kept for a
+  translator or reviewer and is **not** shipped.
+
+A text without an entry, or with a draft only, is shown in English.
+
+The catalogs are Qt TS files. Qt Linguist can be used on them at any time.
 
 ### Writing code with translations
-We use automated scripts to help extract translations in both Qt, and non-Qt source files. It is rarely necessary to manually edit the files in `src/qt/locale/`. The translation source files must adhere to the following format:
-`bitcoin_xx_YY.ts or bitcoin_xx.ts`
 
-`src/qt/locale/bitcoin_en.ts` is treated in a special way. It is used as the source for all other translations. Whenever a string in the source code is changed, this file must be updated to reflect those changes. A custom script is used to extract strings from the non-Qt parts. This script makes use of `gettext`, so make sure that utility is installed (ie, `apt-get install gettext` on Ubuntu/Debian). Once this has been updated, `lupdate` (included in the Qt SDK) is used to update `bitcoin_en.ts`.
+See [Translation Strings Policy](translation_strings_policy.md).
 
-To automatically regenerate the `bitcoin_en.ts` file, run the following commands:
-```sh
-cmake --preset dev-mode -DWITH_USDT=OFF -DENABLE_IPC=OFF
-cmake --build build_dev_mode --target translate
-```
-
-**Example Qt translation**
 ```cpp
 QToolBar *toolbar = addToolBar(tr("Tabs toolbar"));
 ```
 
-### Creating a pull-request
-For general PRs, you shouldn’t include any updates to the translation source files. They will be updated periodically, primarily around pre-releases, allowing time for any new phrases to be translated before public releases. This is also important in avoiding translation related merge conflicts.
+A pull request that changes texts in the code does not have to touch
+`src/qt/locale/`. The files are brought in line before a release.
 
-When an updated source file is merged into the GitHub repo, Transifex will automatically detect it (although it can take several hours). Once processed, the new strings will show up as "Remaining" in the Transifex web interface and are ready for translators.
+### Helping to translate
 
-To create the pull-request, use the following commands:
+Send a pull request that changes the catalog of your language. There are three
+ways to make the change; all end with the same checks.
+
+1. **With Qt Linguist.** Write a file with every text of the language, edit
+   it, and put the result into the catalog:
+
+   ```sh
+   contrib/translations/prepare.py -l de --format ts -o de.ts
+   linguist de.ts
+   contrib/translations/apply.py --ts de.ts -l de
+   ```
+
+2. **With a batch file**, by hand or with an AI assistant.
+   [`contrib/translations/instructions.md`](/contrib/translations/instructions.md)
+   says how to translate; the batch holds what is needed for each text.
+
+   ```sh
+   contrib/translations/prepare.py -l de -o de.json
+   # fill in "translation" for the messages of de.json
+   contrib/translations/apply.py de.json
+   ```
+
+3. **By editing the catalog** in a text editor, for a small correction.
+
+Then:
+
+```sh
+contrib/translations/validate.py -l de
 ```
-git add src/qt/bitcoinstrings.cpp src/qt/locale/bitcoin_en.ts
-git commit
+
+`apply.py` and `validate.py` refuse a translation whose placeholders (`%1`,
+`%n`, `%s`), plural forms or HTML tags do not fit the English text, that drops
+the name Bells, the unit BEL or the URI scheme `bells:`, or that names the
+upstream project where the English text does not. The lint job of the CI runs
+`validate.py` for every catalog.
+
+### Sensitive texts
+
+Texts about wallet encryption, passphrases, backups, irreversible actions and
+post-quantum keys are marked as sensitive
+([`contrib/translations/project.json`](/contrib/translations/project.json)
+says which). A wrong translation of one of them can cost a user coins, and the
+correct English text is better than that.
+
+A new translation of a sensitive text is shipped only after a person who knows
+the language has read it:
+
+```sh
+contrib/translations/apply.py de.json --reviewed-by "Name"
 ```
 
-### Creating a Transifex account
-Visit the [Transifex Signup](https://app.transifex.com/signup/open-source/) page to create an account. Take note of your username and password, as they will be required to configure the command-line tool.
+Without that it is kept as a draft. A reviewer can also mark a draft as done
+in Qt Linguist. Name the reviewer in the pull request.
 
-You can find the translation project of Bitcoin Core at [https://explore.transifex.com/bitcoin/bitcoin/](https://explore.transifex.com/bitcoin/bitcoin/).
+### Before a release
 
-### Installing the Transifex client command-line tool
-The client is used to fetch updated translations. Please check installation instructions and any other details at https://developers.transifex.com/docs/cli.
+1. Bring the English source file and all catalogs in line with the code. The
+   build must be configured with the GUI.
 
-The Transifex Bitcoin project config file is included as part of the repo. It can be found at `.tx/config`, however you shouldn’t need to change anything.
+   ```sh
+   cmake --build build --target translate
+   ```
 
-### Synchronising translations
+   This extracts the texts, sorts the source file, carries translations over
+   to texts that only got a new name, and removes translations of texts that
+   left the code. If it reports a text with `%n` that has no English plural
+   forms, add them to `bitcoin_en.ts` (Qt Linguist: singular and plural, mark
+   as done) and run it again.
 
-To assist in updating translations, a helper script is available in the [maintainer-tools repo](https://github.com/bitcoin-core/bitcoin-maintainer-tools). To use it and commit the result, simply do:
+2. After a merge of a new upstream release, take the translations that its
+   translators have added:
 
-```
-python3 ../bitcoin-maintainer-tools/update-translations.py
-git commit -a
-```
+   ```sh
+   contrib/translations/import-catalogs.py /path/to/upstream/src/qt/locale
+   ```
 
-**Do not directly download translations** one by one from the Transifex website, as we do a few post-processing steps before committing the translations.
+3. See where the languages stand, and translate what the release needs:
 
-### Handling Plurals (in source files)
-When new plurals are added to the source file, it's important to do the following steps:
+   ```sh
+   contrib/translations/coverage.py
+   ```
 
-1. Open `bitcoin_en.ts` in Qt Linguist (included in the Qt SDK)
-2. Search for `%n`, which will take you to the parts in the translation that use plurals
-3. Look for empty `English Translation (Singular)` and `English Translation (Plural)` fields
-4. Add the appropriate strings for the singular and plural form of the base string
-5. Mark the item as done (via the green arrow symbol in the toolbar)
-6. Repeat from step 2, until all singular and plural forms are in the source file
-7. Save the source file
+4. Check, and commit `src/qt/bitcoinstrings.cpp` and `src/qt/locale/`:
 
-### Translating a new language
-To create a new language template, you will need to edit the languages manifest file `src/qt/bells_locale.qrc` and add a new entry. Below is an example of the English language entry.
+   ```sh
+   contrib/translations/validate.py
+   ```
+
+### Adding a language
+
+Add the language to `contrib/translations/languages.json` (the number of
+plural forms is the one that Qt has for it: `lupdate -target-language xx`
+writes that many `<numerusform>` elements for a text with `%n`), add its file
+name to `src/qt/locale/ts_files.cmake` and an entry to
+`src/qt/bells_locale.qrc`:
 
 ```xml
-<qresource prefix="/translations">
-    <file alias="en">locale/bitcoin_en.qm</file>
-    ...
-</qresource>
+<file alias="xx">locale/bitcoin_xx.qm</file>
 ```
 
-**Note:** that the language translation file **must end in `.qm`** (the compiled extension), and not `.ts`.
-
-### Questions and general assistance
-
-If you are a translator, you should also subscribe to the mailing list, https://groups.google.com/forum/#!forum/bitcoin-translators. Announcements will be posted during application pre-releases to notify translators to check for updates.
+Then make the catalog with `prepare.py` and `apply.py`. `validate.py` reports
+a catalog that is not listed in all three places.

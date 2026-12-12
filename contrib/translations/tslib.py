@@ -1,0 +1,487 @@
+# Copyright (c) 2026 The Bells Core developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or http://www.opensource.org/licenses/mit-license.php.
+"""Shared code of the translation tools.
+
+Reads and writes Qt translation files (TS), and holds the checks that decide
+whether a translation may enter a catalog. Standard library only.
+
+A catalog of a language holds two kinds of entries and nothing else:
+
+  finished    a translation that is shipped
+  draft       <translation type="unfinished"> with text: kept for a
+              translator or reviewer, never shipped (lrelease -nounfinished)
+
+A message without an entry is not translated and is shown in English.
+"""
+
+import collections
+import hashlib
+import json
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+HTML_TAGS = (
+    "a|b|big|body|br|center|code|div|em|font|h[1-6]|head|hr|html|i|img|li|ol|p|pre|qt|small|span|strong|style|sub|sup|"
+    "table|td|th|tr|tt|u|ul"
+)
+HTML_TAG = re.compile(r"<(/?)(" + HTML_TAGS + r")(?:\s[^<>]*)?/?>", re.IGNORECASE)
+HREF = re.compile(r"""href\s*=\s*["']([^"']*)["']""", re.IGNORECASE)
+PERCENT = re.compile(
+    r"%(?:(?P<literal>%)|L?(?P<qt>\d{1,2}|n)|(?P<printf>[-+#0]*\d*(?:\.\d+)?(?:hh|h|ll|l|z|j|t)?[sdiuxXfgGeEcp]))"
+)
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def load_json(path):
+    with open(path, encoding="utf8") as f:
+        return json.load(f)
+
+
+@dataclass(frozen=True)
+class Source:
+    """A message of the English source file."""
+    context: str
+    source: str
+    comment: str  # tells apart two messages with the same text in one context
+    extracomment: str  # note of the developer for the translator
+    numerus: bool
+
+    @property
+    def key(self):
+        return (self.context, self.source, self.comment)
+
+    @property
+    def id(self):
+        return hashlib.sha256("\0".join(self.key).encode("utf8")).hexdigest()[:12]
+
+
+@dataclass
+class Entry:
+    forms: list  # one text, or one per plural form of a numerus message
+    finished: bool
+
+
+class Problem(Exception):
+    """A file that the tools cannot work with."""
+
+
+class Project:
+    def __init__(self, root=ROOT, project=None, languages=None, glossary=None):
+        cfg = project if project is not None else load_json(HERE / "project.json")
+        self.root = Path(root)
+        self.locale_dir = self.root / cfg["locale_dir"]
+        self.prefix = cfg["catalog_prefix"]
+        self.source_language = cfg["source_language"]
+        self.cmake_list = self.root / cfg["cmake_list"]
+        self.resource_file = self.root / cfg["resource_file"]
+        self.printf_contexts = set(cfg["printf_contexts"])
+        self.code_dirs = cfg["code_dirs"]
+        self.renames = [(re.compile(pattern), replacement) for pattern, replacement in cfg["renames"]]
+        self.sensitive_contexts = set(cfg["sensitive"]["contexts"])
+        self.sensitive_pattern = re.compile("|".join(cfg["sensitive"]["patterns"]), re.IGNORECASE)
+        self.languages = languages if languages is not None else load_json(HERE / "languages.json")["languages"]
+        glossary = glossary if glossary is not None else load_json(HERE / "glossary.json")
+        self.preserve = glossary["preserve"]
+        self.terms = glossary["terms"]
+        self.upstream_name = re.compile("|".join(glossary["upstream_names"]), re.IGNORECASE)
+
+    def catalog_path(self, language):
+        return self.locale_dir / f"{self.prefix}{language}.ts"
+
+    @property
+    def source_path(self):
+        return self.catalog_path(self.source_language)
+
+    def catalog_languages(self):
+        """Languages that have a catalog file, without the source language."""
+        found = []
+        for path in self.locale_dir.glob(f"{self.prefix}*.ts"):
+            language = path.name[len(self.prefix):-3]
+            if language != self.source_language:
+                found.append(language)
+        return sorted(found)
+
+    def plural_forms(self, language):
+        return self.languages[language]["plural_forms"]
+
+    def accepted_plural_forms(self, language):
+        """Numbers of plural forms that a catalog may hold for a numerus message.
+
+        The second one is the number that the inherited catalogs use where it
+        differs from the number of Qt. lrelease cuts or fills such a message.
+        """
+        info = self.languages[language]
+        return {info["plural_forms"], info.get("inherited_plural_forms", info["plural_forms"])}
+
+    def is_sensitive(self, src):
+        return src.context in self.sensitive_contexts or bool(self.sensitive_pattern.search(src.source))
+
+    def rename(self, text):
+        """Apply the renames of the English text. Returns the text and the number of places changed."""
+        count = 0
+        for pattern, replacement in self.renames:
+            text, n = pattern.subn(replacement, text)
+            count += n
+        return text, count
+
+    def is_printf(self, src):
+        if src.context in self.printf_contexts:
+            return True
+        kinds = {m.lastgroup for m in PERCENT.finditer(src.source)}
+        return "printf" in kinds and "qt" not in kinds
+
+
+# ---------------------------------------------------------------------------
+# Reading
+
+def _text(element, tag):
+    child = element.find(tag)
+    return "" if child is None else "".join(child.itertext())
+
+
+def _messages(path):
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as e:
+        raise Problem(f"{path.name}: not well-formed XML: {e}") from None
+    if root.tag != "TS":
+        raise Problem(f"{path.name}: the root element is <{root.tag}>, not <TS>")
+    for context in root.findall("context"):
+        name = _text(context, "name")
+        for message in context.findall("message"):
+            yield root, name, message
+
+
+def read_language(path):
+    try:
+        return ET.parse(path).getroot().get("language", "")
+    except ET.ParseError as e:
+        raise Problem(f"{path.name}: not well-formed XML: {e}") from None
+
+
+def load_source(path):
+    """The messages of the English source file, in the order of the file."""
+    sources = []
+    seen = set()
+    for _, name, message in _messages(path):
+        if _kind(message) in GONE:
+            continue
+        src = Source(name, _text(message, "source"), _text(message, "comment"), _text(message, "extracomment"),
+                     message.get("numerus") == "yes")
+        if src.key in seen:
+            raise Problem(f"{path.name}: message twice in context {name}: {src.source!r}")
+        seen.add(src.key)
+        sources.append(src)
+    return sources
+
+
+GONE = ("vanished", "obsolete")  # lupdate: the string is no longer in the code
+
+
+def _kind(message):
+    translation = message.find("translation")
+    return None if translation is None else translation.get("type")
+
+
+def load_catalog(path, gone=False):
+    """The entries of a catalog by key, and the keys that occur more than once.
+
+    Entries without text are left out. The keys are those of the file: they
+    need not be keys of the current English source. With `gone`, the entries
+    that lupdate kept for strings that left the code are returned instead.
+    """
+    entries = {}
+    duplicates = []
+    for _, name, message in _messages(path):
+        key = (name, _text(message, "source"), _text(message, "comment"))
+        translation = message.find("translation")
+        if translation is None:
+            continue
+        kind = translation.get("type")
+        if (kind in GONE) != gone:
+            continue
+        if gone:
+            kind = None
+        if message.get("numerus") == "yes":
+            forms = ["".join(form.itertext()) for form in translation.findall("numerusform")]
+        else:
+            forms = ["".join(translation.itertext())]
+        if not any(form.strip() for form in forms):
+            continue
+        if key in entries:
+            duplicates.append(key)
+            continue
+        entries[key] = Entry(forms, kind is None)
+    return entries, duplicates
+
+
+# ---------------------------------------------------------------------------
+# Writing
+
+def _escape(text):
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _escape_lupdate(text):
+    return _escape(text).replace('"', "&quot;").replace("'", "&apos;")
+
+
+def _render(language, sources, entries, escape, every_message):
+    out = [f'<TS version="2.1" language="{language}">\n']
+    by_context = collections.OrderedDict()
+    for src in sources:
+        by_context.setdefault(src.context, []).append(src)
+    for context, messages in by_context.items():
+        body = []
+        for src in messages:
+            entry = entries.get(src.key)
+            if entry is None and not every_message:
+                continue
+            body.append('    <message numerus="yes">\n' if src.numerus else "    <message>\n")
+            body.append(f"        <source>{escape(src.source)}</source>\n")
+            if src.comment:
+                body.append(f"        <comment>{escape(src.comment)}</comment>\n")
+            if src.extracomment:
+                body.append(f"        <extracomment>{escape(src.extracomment)}</extracomment>\n")
+            attribute = "" if entry is not None and entry.finished else ' type="unfinished"'
+            if src.numerus:
+                forms = entry.forms if entry is not None else [""] * every_message
+                if every_message:
+                    body.append(f"        <translation{attribute}>\n")
+                    body.extend(f"            <numerusform>{escape(form)}</numerusform>\n" for form in forms)
+                    body.append("        </translation>\n")
+                else:
+                    # On one line, as in the catalogs that the project inherited.
+                    joined = "".join(f"<numerusform>{escape(form)}</numerusform>" for form in forms)
+                    body.append(f"        <translation{attribute}>{joined}</translation>\n")
+            else:
+                text = entry.forms[0] if entry is not None else ""
+                body.append(f"        <translation{attribute}>{escape(text)}</translation>\n")
+            body.append("    </message>\n")
+        if body:
+            out.append(f"<context>\n    <name>{escape(context)}</name>\n")
+            out.extend(body)
+            out.append("</context>\n")
+    out.append("</TS>")
+    return "".join(out)
+
+
+def _write(path, text):
+    with open(path, "w", encoding="utf8", newline="\n") as f:
+        f.write(text)
+
+
+def write_catalog(path, language, sources, entries):
+    """Write the catalog of a language: its entries, in the order of the English source."""
+    _write(path, _render(language, sources, entries, _escape, 0))
+
+
+def write_full(path, language, sources, entries, plural_forms):
+    """Write a file with every message, as lupdate does: the form that Qt Linguist works with."""
+    text = _render(language, sources, entries, _escape_lupdate, plural_forms)
+    _write(path, '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n' + text + "\n")
+
+
+def sort_sources(sources):
+    """Contexts by name, messages of a context by text: the order of lupdate -sort-messages."""
+    return sorted(sources, key=lambda src: src.key)
+
+
+# ---------------------------------------------------------------------------
+# Checks
+
+def _percent(text):
+    """Qt arguments (a set), printf conversions (in order), and whether a lone % occurs."""
+    qt = set()
+    printf = []
+    covered = 0
+    for match in PERCENT.finditer(text):
+        covered += 1
+        if match.lastgroup == "qt":
+            qt.add(match.group("qt"))
+        else:
+            printf.append(match.group(0))
+    lone = text.count("%") - covered - sum(1 for item in printf if item == "%%")
+    return qt, printf, lone > 0
+
+
+def _tags(text):
+    return collections.Counter((slash, name.lower()) for slash, name in HTML_TAG.findall(text))
+
+
+def check(project, language, src, forms):
+    """Check a translation of a message. Returns (errors, warnings) as lists of (code, text)."""
+    errors = []
+    warnings = []
+
+    if src.numerus:
+        if len(forms) not in project.accepted_plural_forms(language):
+            errors.append(("plural", f"{len(forms)} plural forms, the language has {project.plural_forms(language)}"))
+    elif len(forms) != 1:
+        errors.append(("plural", "plural forms for a message that has none"))
+
+    src_qt, src_printf, _ = _percent(src.source)
+    printf_style = project.is_printf(src)
+    src_tags = _tags(src.source)
+    src_hrefs = sorted(HREF.findall(src.source))
+    kept = [token for token in project.preserve
+            if re.search(r"(?<![A-Za-z0-9])" + re.escape(token) + r"(?![A-Za-z0-9])", src.source)]
+    upstream_in_source = bool(project.upstream_name.search(src.source))
+
+    for form in forms:
+        if not form.strip():
+            errors.append(("empty", "a translation without text"))
+            continue
+        if CONTROL.search(form):
+            errors.append(("control", "a control character"))
+        qt, printf, lone = _percent(form)
+        if printf_style:
+            if printf != src_printf or qt != src_qt:
+                errors.append(("placeholder", f"format {' '.join(printf) or '(none)'}, the source has {' '.join(src_printf) or '(none)'}"))
+            elif lone:
+                errors.append(("placeholder", "a single % in a text that is a format string: write %%"))
+        else:
+            expected = src_qt if not src.numerus else src_qt - {"n"}
+            got = qt if not src.numerus else qt - {"n"}
+            if got != expected or ("n" in qt and "n" not in src_qt):
+                def show(items):
+                    return " ".join("%" + item for item in sorted(items)) or "(none)"
+                errors.append(("placeholder", f"arguments {show(qt)}, the source has {show(src_qt)}"))
+        tags = _tags(form)
+        names = {name for _, name in tags}
+        if any(tags[tag] > src_tags[tag] for tag in tags):
+            errors.append(("markup", "an HTML tag that the source does not have, or has less often"))
+        elif any(tags[("", name)] != tags[("/", name)] and src_tags[("", name)] == src_tags[("/", name)] for name in names):
+            errors.append(("markup", "an HTML tag is opened and not closed, or closed and not opened"))
+        elif tags and sorted(HREF.findall(form)) != src_hrefs:
+            errors.append(("markup", "a link target differs from that of the source"))
+        elif tags != src_tags:
+            warnings.append(("markup", "HTML tags of the source are missing"))
+        for token in kept:
+            if token not in form:
+                errors.append(("preserve", f"'{token}' of the source is missing"))
+        if not upstream_in_source:
+            found = project.upstream_name.search(form)
+            if found:
+                errors.append(("upstream-name", f"'{found.group(0)}': a name of the upstream project that the source does not have"))
+
+        if len(form) > 3 * len(src.source) + 40:
+            warnings.append(("long", f"{len(form)} characters for a source of {len(src.source)}"))
+        if form == src.source and len(src.source.split()) >= 3:
+            warnings.append(("same", "the same text as the source"))
+        if src.source.endswith("\n") != form.endswith("\n") or src.source.startswith(" ") != form.startswith(" "):
+            warnings.append(("whitespace", "space or line break at the start or end differs from the source"))
+
+    def unique(items):
+        return list(dict.fromkeys(items))
+    return unique(errors), unique(warnings)
+
+
+def carry(project, old_source, forms, new_source):
+    """Carry a translation over to a message whose English text was renamed.
+
+    Returns (forms, finished), or None if `new_source` is not `old_source`
+    after the renames. The renames are made in the translation as well. It
+    stays finished only if as many places changed in every form as in the
+    source: otherwise the translation names the upstream project in a way the
+    rules do not know (another script, an inflected form), and a translator
+    has to look at it.
+    """
+    renamed, count = project.rename(old_source)
+    if renamed != new_source or count == 0:
+        return None
+    result = []
+    finished = True
+    for form in forms:
+        text, n = project.rename(form)
+        result.append(text)
+        if n != count or project.upstream_name.search(text):
+            finished = False
+    return result, finished
+
+
+def sync(project, language, sources, old):
+    """Fit the entries of a catalog to the English source.
+
+    `old` holds entries by key, also for keys that are not in the source any
+    more. An entry of a current message is kept. A message without one takes
+    the entry of a message of its context that it was renamed from (see
+    carry). The other entries are dropped. Returns the entries and counts.
+    """
+    current = {src.key for src in sources}
+    orphans = collections.defaultdict(list)
+    for key, entry in old.items():
+        if key not in current:
+            orphans[key[0]].append((key, entry))
+    entries = {}
+    counts = collections.Counter()
+    used = set()
+    for src in sources:
+        if src.key in old:
+            entries[src.key] = old[src.key]
+            continue
+        for key, entry in orphans.get(src.context, ()):
+            if key[2] != src.comment or key in used:
+                continue
+            carried = carry(project, key[1], entry.forms, src.source)
+            if carried is None:
+                continue
+            forms, finished = carried
+            finished = finished and entry.finished
+            if finished and language != project.source_language and check(project, language, src, forms)[0]:
+                finished = False
+            entries[src.key] = Entry(forms, finished)
+            counts["carried" if finished else "carried as draft"] += 1
+            used.add(key)
+            break
+    counts["dropped"] = sum(len(items) for items in orphans.values()) - len(used)
+    return entries, counts
+
+
+def merge(project, language, sources, entries, items, reviewed_by=""):
+    """Put translations into the entries of a catalog. This is the only way in.
+
+    `items` are (id, source text, forms). A translation with an error is
+    rejected. A translation of a sensitive message is shipped only if a person
+    who knows the language has read it (`reviewed_by`); without that it is
+    kept as a draft, and it never takes the place of a shipped one. Returns
+    the new entries and a report: lists of (message or id, reasons) by outcome.
+    """
+    by_id = {src.id: src for src in sources}
+    result = dict(entries)
+    report = collections.defaultdict(list)
+    for ident, source_text, forms in items:
+        src = by_id.get(ident)
+        if src is None or src.source != source_text:
+            report["rejected"].append((ident, ["not a message of the current English source: prepare the batch again"]))
+            continue
+        errors, warnings = check(project, language, src, forms)
+        if errors:
+            report["rejected"].append((src, [text for _, text in errors]))
+            continue
+        existing = result.get(src.key)
+        if project.is_sensitive(src) and not reviewed_by:
+            if existing is not None and existing.finished:
+                report["kept"].append((src, ["sensitive and not reviewed: the shipped translation stays"]))
+                continue
+            result[src.key] = Entry(list(forms), False)
+            report["draft"].append((src, ["sensitive and not reviewed: kept as a draft, English is shown"]))
+            continue
+        result[src.key] = Entry(list(forms), True)
+        report["accepted"].append((src, [text for _, text in warnings]))
+    return result, report
+
+
+def load_all(project):
+    """The English source, and for each language with a catalog its entries and duplicate keys."""
+    sources = load_source(project.source_path)
+    catalogs = {}
+    for language in project.catalog_languages():
+        catalogs[language] = load_catalog(project.catalog_path(language))
+    return sources, catalogs

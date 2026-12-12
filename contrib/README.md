@@ -5,6 +5,11 @@ Repository Tools
 Specific tools for developers working on this repository.
 Additional tools, including the `github-merge.py` script, are available in the [maintainer-tools](https://github.com/bitcoin-core/bitcoin-maintainer-tools) repository.
 
+### [Translations](/contrib/translations) ###
+Tools that maintain the translation catalogs of the GUI in the repository itself: they fit the catalogs to the texts of the code,
+prepare the texts of a language for a translator, check every translation, and report the coverage of each language.
+See [doc/translation_process.md](/doc/translation_process.md).
+
 ### [Verify-Commits](/contrib/verify-commits) ###
 Tool to verify that every merge commit was signed by a developer using the `github-merge.py` script.
 
