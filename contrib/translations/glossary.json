@@ -5,6 +5,11 @@
     "bells:",
     "PSBT"
   ],
+  "latin_names": [
+    "Base58", "Bech32m", "Bech32", "P2SH", "P2PKH", "P2WPKH", "P2WSH", "P2TR", "SegWit", "Taproot", "Legacy", "Copyright",
+    "PSBT", "Tor", "I2P", "CJDNS", "Onion", "IPv4", "IPv6", "UPnP", "NAT-PMP", "PCP", "SOCKS5", "ZeroMQ", "SQLite",
+    "Falcon", "ML-DSA", "ECDSA", "Schnorr", "BIP", "UTXO", "RPC", "URI", "HD"
+  ],
   "upstream_names": [
     "bitcoin",
     "bitkoin",

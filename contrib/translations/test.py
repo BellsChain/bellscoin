@@ -19,7 +19,7 @@ PROJECT = {
     "code_dirs": ["src"],
     "printf_contexts": ["core"],
     "renames": [["\\bBITCOINS?\\b", "BELLS"], ["\\b([Bb])itcoins?\\b(?! Core)", "\\1ells"]],
-    "sensitive": {"contexts": ["Passphrase"], "patterns": ["encrypt", "quantum"]},
+    "sensitive": {"contexts": ["Passphrase"], "patterns": ["encrypt", "quantum", "\\blos[est]"]},
 }
 LANGUAGES = {
     "en": {"name": "English", "plural_examples": [[1], [0, 2, 3, 100]], "scripts": ["LATIN"]},
@@ -35,7 +35,8 @@ LANGUAGES = {
     "tr": {"name": "Turkish", "plural_examples": [[0, 1, 2, 100]], "inherited_plural_forms": {"count": 2, "qt_forms": [1]},
            "scripts": ["LATIN"]},
 }
-GLOSSARY = {"preserve": ["Bells", "BEL", "bells:"], "upstream_names": ["bitcoin", "биткоин"], "terms": []}
+GLOSSARY = {"preserve": ["Bells", "BEL", "bells:"], "upstream_names": ["bitcoin", "биткоин"], "terms": [],
+            "latin_names": ["Bech32m", "Bech32", "SegWit", "Taproot"]}
 
 
 def source(context, text, numerus=False, comment="", note=""):
@@ -153,6 +154,18 @@ class Checks(Base):
                                      "Нельзя задать -peerblockfilters без -blockfilterindex.", language="ru"), [])
         self.assertEqual(self.errors(source("Gui", "IP/Netmask"), "IP/Netmask", language="ru"), [])
         self.assertEqual(self.errors(source("Gui", "Date"), "Dato", language="ru"), [])  # too short to judge
+        # Names that the glossary lists as Latin in every language do not count.
+        self.assertEqual(self.errors(source("Gui", "Bech32m (Taproot)"), "Bech32m (Taproot)", language="ru"), [])
+        self.assertEqual(self.errors(source("Gui", "Bech32 (SegWit)"), "Bech32 (SegWit)", language="ru"), [])
+        self.assertEqual(self.errors(source("Gui", "Bech32m (Taproot)"), "Bech32m (Taproot) address format", language="ru"), ["script"])
+
+    def test_sensitive(self):
+        self.assertTrue(self.project.is_sensitive(source("Gui", "You will lose your coins")))
+        self.assertTrue(self.project.is_sensitive(source("Gui", "&Encrypt Wallet…")))
+        self.assertTrue(self.project.is_sensitive(source("Passphrase", "OK")))
+        # The mark of a keyboard shortcut does not make a word.
+        self.assertFalse(self.project.is_sensitive(source("Gui", "C&lose")))
+        self.assertFalse(self.project.is_sensitive(source("Gui", "Copy address")))
 
     def test_markup(self):
         src = source("Gui", "Wallet is <b>encrypted</b>.<br/>See <a href=\"https://example.org\">help</a>")

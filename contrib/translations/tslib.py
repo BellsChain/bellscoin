@@ -95,6 +95,8 @@ class Project:
         self.preserve = glossary["preserve"]
         self.terms = glossary["terms"]
         self.upstream_name = re.compile("|".join(glossary["upstream_names"]), re.IGNORECASE)
+        names = sorted(glossary.get("latin_names", []), key=len, reverse=True)
+        self.latin_name = re.compile(r"(?<![A-Za-z])(?:" + "|".join(re.escape(name) for name in names) + r")(?![a-z])") if names else None
 
     def catalog_path(self, language):
         return self.locale_dir / f"{self.prefix}{language}.ts"
@@ -139,8 +141,12 @@ class Project:
         in a catalog of a language that is not written in the same script.
         Names of options and programs stay in Latin letters in every
         language, so a share of them says nothing, and a short text
-        ("PSBT", "Ctrl+Q", "MiB") is not judged.
+        ("PSBT", "Ctrl+Q", "MiB") is not judged. The names that the glossary
+        lists as written in Latin letters everywhere ("latin_names") do not
+        count: "Bech32m (Taproot)" is the same text in every language.
         """
+        if self.latin_name is not None:
+            text = self.latin_name.sub("", text)
         letters = [char for char in text if char.isalpha()]
         if len(letters) < 10:
             return False
@@ -148,7 +154,8 @@ class Project:
         return not any(unicodedata.name(char, "").split(" ")[0] in scripts for char in letters)
 
     def is_sensitive(self, src):
-        return src.context in self.sensitive_contexts or bool(self.sensitive_pattern.search(src.source))
+        # Without the mark of a keyboard shortcut: "C&lose" is not about a loss.
+        return src.context in self.sensitive_contexts or bool(self.sensitive_pattern.search(src.source.replace("&", "")))
 
     def rename(self, text):
         """Apply the renames of the English text. Returns the text and the number of places changed."""
