@@ -34,8 +34,17 @@
         <translation>&amp;Закрыть</translation>
     </message>
     <message>
+        <source>Choose the address to receive coins with</source>
+        <translation>Выберите адрес для получения монет</translation>
+    </message>
+    <message>
         <source>Choose the address to send coins to</source>
         <translation>Выберите адрес для отправки перевода</translation>
+    </message>
+    <message>
+        <source>Comma separated file</source>
+        <extracomment>Expanded name of the CSV file format. See: https://en.wikipedia.org/wiki/Comma-separated_values.</extracomment>
+        <translation>Файл с разделителями-запятыми</translation>
     </message>
     <message>
         <source>Copy &amp;Label</source>
@@ -44,6 +53,10 @@
     <message>
         <source>Copy the currently selected address to the clipboard</source>
         <translation>Скопировать выбранный адрес в буфер обмена</translation>
+    </message>
+    <message>
+        <source>Create a new address</source>
+        <translation>Создать новый адрес</translation>
     </message>
     <message>
         <source>Delete the currently selected address from the list</source>
@@ -85,12 +98,12 @@
     <message>
         <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
 Signing is only possible with addresses of the type 'legacy'.</source>
-        <translation type="unfinished">Это ваши биткоин-адреса для получения платежей. Используйте кнопку «Создать новый адрес для получения» на вкладке Получить, чтобы создать новые адреса.
-Подписание возможно только с адресами типа "legacy".</translation>
+        <translation>Это ваши адреса Bells для получения платежей. Используйте кнопку «Создать новый адрес для получения» на вкладке «Получить», чтобы создать новые адреса.
+Подписание возможно только с адресами типа «legacy».</translation>
     </message>
     <message>
         <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished">Это ваши биткоин-адреса для отправки платежей. Всегда проверяйте сумму и адрес получателя перед отправкой перевода.</translation>
+        <translation>Это ваши адреса Bells для отправки платежей. Всегда проверяйте сумму и адрес получателя перед отправкой монет.</translation>
     </message>
 </context>
 <context>
@@ -98,6 +111,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>(no label)</source>
         <translation>(нет метки)</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Адрес</translation>
     </message>
     <message>
         <source>Label</source>
@@ -160,7 +177,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation type="unfinished">Помните, что шифрование кошелька не может полностью защитить ваши биткоины от кражи вредоносными программами, заражающими ваш компьютер.</translation>
+        <translation type="unfinished">Помните, что шифрование кошелька не может полностью защитить ваши монеты от кражи вредоносными программами, заражающими ваш компьютер.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -187,6 +204,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Кошелёк зашифрован</translation>
     </message>
     <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">Кошелёк зашифрован без новых ключей</translation>
+    </message>
+    <message>
         <source>Wallet encryption failed</source>
         <translation>Не удалось зашифровать кошелёк</translation>
     </message>
@@ -207,8 +228,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Не удалось разблокировать кошелёк</translation>
     </message>
     <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">Кошелёк разблокирован</translation>
+    </message>
+    <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation type="unfinished">Предупреждение: если вы зашифруете кошелёк и потеряете парольную фразу, вы &lt;b&gt;ПОТЕРЯЕТЕ ВСЕ ВАШИ БИТКОИНЫ&lt;/b&gt;!</translation>
+        <translation type="unfinished">Предупреждение: если вы зашифруете кошелёк и потеряете парольную фразу, вы &lt;b&gt;ПОТЕРЯЕТЕ ВСЕ ВАШИ МОНЕТЫ&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -266,6 +291,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>%1 client</source>
         <translation>%1 клиент</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n active connection(s) to Bells network.</source>
+        <extracomment>A substring of the tooltip.</extracomment>
+        <translation><numerusform>%n активное подключение к сети Bells.</numerusform><numerusform>%n активных подключения к сети Bells.</numerusform><numerusform>%n активных подключений к сети Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -362,6 +392,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </translation>
     </message>
     <message>
+        <source>All Files</source>
+        <translation>Все файлы</translation>
+    </message>
+    <message>
         <source>Amount: %1
 </source>
         <translation>Сумма: %1
@@ -417,6 +451,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Создать новый кошелёк</translation>
     </message>
     <message>
+        <source>Ctrl+M</source>
+        <translation>Ctrl+M</translation>
+    </message>
+    <message>
+        <source>Ctrl+Q</source>
+        <translation>Ctrl+Q</translation>
+    </message>
+    <message>
         <source>Date: %1
 </source>
         <translation>Дата: %1
@@ -447,6 +489,22 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation>Ошибка экспорта</translation>
+    </message>
+    <message>
+        <source>Export Successful</source>
+        <translation>Экспорт выполнен успешно</translation>
+    </message>
+    <message>
+        <source>Export a watch-only version of the current wallet that can be restored onto another node.</source>
+        <translation type="unfinished">Экспортировать версию текущего кошелька только для наблюдения, которую можно восстановить на другом узле.</translation>
+    </message>
+    <message>
+        <source>Export watch-only wallet</source>
+        <translation>Экспортировать кошелёк только для наблюдения</translation>
     </message>
     <message>
         <source>HD key generation is &lt;b&gt;disabled&lt;/b&gt;</source>
@@ -488,11 +546,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
-        <translation type="unfinished">Загрузить частично подписанные биткоин-транзакции (PSBT)</translation>
+        <translation>Загрузить частично подписанную транзакцию Bells</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction from clipboard</source>
-        <translation type="unfinished">Загрузить частично подписанную биткоин-транзакцию из буфера обмена</translation>
+        <translation>Загрузить частично подписанную транзакцию Bells из буфера обмена</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -609,12 +667,20 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Восстановить и Перенести резервную копию кошелька</translation>
     </message>
     <message>
+        <source>Restore and Migrate Wallet File…</source>
+        <translation type="unfinished">Восстановить и перенести файл кошелька…</translation>
+    </message>
+    <message>
         <source>S&amp;how</source>
         <translation>&amp;Показать</translation>
     </message>
     <message>
+        <source>Save Watch-only Wallet Export</source>
+        <translation>Сохранить экспорт кошелька только для наблюдения</translation>
+    </message>
+    <message>
         <source>Send coins to a Bells address</source>
-        <translation type="unfinished">Отправить средства на биткоин-адрес</translation>
+        <translation>Отправить монеты на адрес Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -639,7 +705,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Show the %1 help message to get a list with possible Bells command-line options</source>
-        <translation type="unfinished">Показать помощь по %1, чтобы получить список доступных параметров командной строки</translation>
+        <translation>Показать справку по %1, чтобы получить список доступных параметров командной строки Bells</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
@@ -655,7 +721,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
-        <translation type="unfinished">Подписывайте сообщения вашими биткоин-адресами, чтобы доказать, что вы ими владеете</translation>
+        <translation>Подписывайте сообщения вашими адресами Bells, чтобы доказать, что вы ими владеете</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -668,6 +734,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Tabs toolbar</source>
         <translation>Панель вкладок</translation>
+    </message>
+    <message>
+        <source>The wallet has been exported to </source>
+        <translation>Кошелёк экспортирован в </translation>
     </message>
     <message>
         <source>Transactions after this will not yet be visible.</source>
@@ -685,7 +755,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Verify messages to ensure they were signed with specified Bells addresses</source>
-        <translation type="unfinished">Проверяйте сообщения, чтобы убедиться, что они подписаны конкретными биткоин-адресами</translation>
+        <translation>Проверяйте сообщения, чтобы убедиться, что они подписаны указанными адресами Bells</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -734,6 +804,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 </context>
 <context>
     <name>CoinControlDialog</name>
+    <message>
+        <source>&amp;Copy address</source>
+        <translation>&amp;Копировать адрес</translation>
+    </message>
     <message>
         <source>&amp;Unlock unspent</source>
         <translation>&amp;Разблокировать неизрасходованный остаток</translation>
@@ -789,6 +863,14 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Confirmed</source>
         <translation>Подтверждено</translation>
+    </message>
+    <message>
+        <source>Copy &amp;amount</source>
+        <translation>Копировать &amp;сумму</translation>
+    </message>
+    <message>
+        <source>Copy &amp;label</source>
+        <translation>Копировать &amp;метку</translation>
     </message>
     <message>
         <source>Copy after fee</source>
@@ -928,6 +1010,10 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Создать пустой кошелёк</translation>
     </message>
     <message>
+        <source>Make a blank wallet. Blank wallets do not initially have private keys or scripts. Private keys and addresses can be imported using descriptors at a later time.</source>
+        <translation type="unfinished">Создать пустой кошелёк. В пустых кошельках изначально нет приватных ключей и скриптов. Приватные ключи и адреса можно импортировать позже с помощью дескрипторов.</translation>
+    </message>
+    <message>
         <source>Please provide a name and, if desired, enable any advanced options</source>
         <translation>Укажите имя и, при желании, включите дополнительные опции</translation>
     </message>
@@ -996,7 +1082,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation type="unfinished">Введенный адрес "%1" не является действительным биткоин-адресом.</translation>
+        <translation type="unfinished">Введённый адрес "%1" не является действительным адресом Bells.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1049,7 +1135,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>%1 will download and store a copy of the Bells block chain.</source>
-        <translation type="unfinished">%1 скачает и сохранит копию цепочки блоков биткоина.</translation>
+        <translation>%1 скачает и сохранит копию цепочки блоков Bells.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1062,6 +1148,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
         <translation><numerusform>(требуется %n ГБ)</numerusform><numerusform>(%n ГБ требуется)</numerusform><numerusform>(%n ГБ требуется)</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>(sufficient to restore backups %n day(s) old)</source>
+        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
+        <translation type="unfinished"><numerusform>(достаточно для восстановления резервных копий давностью %n день)</numerusform><numerusform>(достаточно для восстановления резервных копий давностью %n дня)</numerusform><numerusform>(достаточно для восстановления резервных копий давностью %n дней)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
@@ -1077,7 +1168,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Bells</source>
-        <translation type="unfinished">биткоин</translation>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1152,6 +1243,18 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>Вы уверены, что хотите перенести кошелек &lt;i&gt;%1&lt;/i&gt;?</translation>
     </message>
     <message>
+        <source>Are you sure you wish to restore the wallet file &lt;i&gt;%1&lt;/i&gt; to &lt;i&gt;%2&lt;/i&gt; and migrate it?</source>
+        <translation type="unfinished">Вы уверены, что хотите восстановить файл кошелька &lt;i&gt;%1&lt;/i&gt; в &lt;i&gt;%2&lt;/i&gt; и перенести его?</translation>
+    </message>
+    <message>
+        <source>If the node is pruned and the wallet was created before the pruned height, the migration process may fail trying to load the migrated wallet.</source>
+        <translation type="unfinished">Если блоки на узле обрезаны и кошелёк был создан раньше высоты обрезки, процесс переноса может завершиться неудачей при попытке загрузить перенесённый кошелёк.</translation>
+    </message>
+    <message>
+        <source>Load wallet after migration</source>
+        <translation type="unfinished">Загрузить кошелёк после переноса</translation>
+    </message>
+    <message>
         <source>Migrate Wallet</source>
         <translation>Перенести кошелек</translation>
     </message>
@@ -1198,12 +1301,32 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Восстановление кошелька &lt;b&gt;%1&lt;/b&gt;…</translation>
     </message>
     <message>
+        <source>Restoring the wallet will copy the backup file to the wallets directory and place it in the standard wallet directory layout. The original file will not be modified.
+
+Migrating the wallet will convert the restored wallet to one or more descriptor wallets. A new wallet backup will need to be made.
+If this wallet contains any watchonly scripts, a new wallet will be created which contains those watchonly scripts.
+If this wallet contains any solvable but not watched scripts, a different and new wallet will be created which contains those scripts.
+
+The migration process will create a backup of the wallet before migrating. This backup file will be named &lt;wallet name&gt;-&lt;timestamp&gt;.legacy.bak and can be found in the directory for this wallet. In the event of an incorrect migration, the backup can be restored with the "Restore Wallet" functionality.</source>
+        <translation type="unfinished">Восстановление кошелька скопирует файл резервной копии в директорию кошельков и разместит его в стандартной структуре директорий кошельков. Исходный файл не будет изменён.
+
+Перенос кошелька преобразует восстановленный кошелёк в один или несколько дескрипторных кошельков. Необходимо будет создать новую резервную копию кошелька.
+Если этот кошелёк содержит какие-либо скрипты только для наблюдения, будет создан новый кошелёк, который содержит эти скрипты только для наблюдения.
+Если этот кошелёк содержит какие-либо решаемые, но не отслеживаемые скрипты, будет создан другой новый кошелёк, который содержит эти скрипты.
+
+Процесс переноса создаст резервную копию кошелька перед переносом. Файл резервной копии будет называться &lt;wallet name&gt;-&lt;timestamp&gt;.legacy.bak и может быть найден в директории этого кошелька. В случае неправильного переноса резервную копию можно восстановить с помощью функции «Восстановить кошелёк».</translation>
+    </message>
+    <message>
         <source>Solvable but not watched scripts have been migrated to a new wallet named '%1'.</source>
         <translation>Решаемые, но не отслеживаемые скрипты были перемещены в новый кошелек с именем '%1'.</translation>
     </message>
     <message>
         <source>The wallet '%1' was migrated successfully.</source>
         <translation>Кошелек '%1' был успешно перенесён.</translation>
+    </message>
+    <message>
+        <source>The wallet was not loaded after migration. You can open it from the "File &gt; Open wallet" menu.</source>
+        <translation type="unfinished">Кошелёк не был загружен после переноса. Вы можете открыть его через меню «Файл &gt; Открыть кошелёк».</translation>
     </message>
     <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
@@ -1218,7 +1341,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
-        <translation type="unfinished">Попытка потратить средства, затронутые не видными пока транзакциями, будет отклонена сетью.</translation>
+        <translation>Попытка потратить монеты, затронутые ещё не отображёнными транзакциями, не будет принята сетью.</translation>
     </message>
     <message>
         <source>Esc</source>
@@ -1254,7 +1377,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
-        <translation type="unfinished">Недавние транзакции могут быть пока не видны, и поэтому отображаемый баланс вашего кошелька может быть неверным. Информация станет верной после завершения синхронизации с сетью биткоина, прогресс которой вы можете видеть ниже.</translation>
+        <translation>Недавние транзакции могут быть пока не видны, и поэтому баланс вашего кошелька может быть неверным. Эта информация станет верной, когда ваш кошелёк завершит синхронизацию с сетью Bells, как описано ниже.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1277,12 +1400,16 @@ The migration process will create a backup of the wallet before migrating. This 
     <name>OpenURIDialog</name>
     <message>
         <source>Open bells URI</source>
-        <translation type="unfinished">Открыть URI биткоина</translation>
+        <translation>Открыть URI Bells</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Вставить адрес из буфера обмена</translation>
+    </message>
+    <message>
+        <source>URI:</source>
+        <translation>URI:</translation>
     </message>
 </context>
 <context>
@@ -1385,6 +1512,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Разрешить входящие соединения</translation>
     </message>
     <message>
+        <source>Automatically open the Bells client port on the router. This only works when your router supports PCP or NAT-PMP and it is enabled. The external port could be random.</source>
+        <translation>Автоматически открыть порт клиента Bells на маршрутизаторе. Это работает, только если ваш маршрутизатор поддерживает PCP или NAT-PMP и эта функция включена. Внешний порт может быть случайным.</translation>
+    </message>
+    <message>
         <source>Automatically start %1 after logging in to the system.</source>
         <translation>Автоматически запускать %1 после входа в систему.</translation>
     </message>
@@ -1423,15 +1554,24 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Connect to the Bells network through a SOCKS5 proxy.</source>
-        <translation type="unfinished">Подключиться к сети биткоина через прокси SOCKS5.</translation>
+        <translation>Подключаться к сети Bells через прокси SOCKS5.</translation>
     </message>
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation type="unfinished">Подключаться к сети биткоина через отдельный прокси SOCKS5 для скрытых сервисов Tor.</translation>
+        <translation>Подключаться к сети Bells через отдельный прокси SOCKS5 для скрытых сервисов Tor.</translation>
     </message>
     <message>
         <source>Continue</source>
         <translation>Продолжить</translation>
+    </message>
+    <message>
+        <source>Could not unlock wallet.</source>
+        <translation>Невозможно разблокировать кошелёк.</translation>
+    </message>
+    <message>
+        <source>Current settings will be backed up at "%1".</source>
+        <extracomment>Text explaining to the user that the client's current settings will be backed up at a specific location. %1 is a stand-in argument for the backup location's path.</extracomment>
+        <translation>Резервная копия текущих настроек будет сохранена в "%1".</translation>
     </message>
     <message>
         <source>Enable &amp;PSBT controls</source>
@@ -1446,6 +1586,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Enable coin &amp;control features</source>
         <translation>Включить возможность &amp;управления монетами</translation>
+    </message>
+    <message>
+        <source>Enabling pruning significantly reduces the disk space required to store transactions. All blocks are still fully validated. Wallets should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets that fall behind pruned data may require a reindex. Reverting this setting requires re-downloading the entire blockchain.</source>
+        <translation type="unfinished">Включение обрезки значительно сокращает место на диске, необходимое для хранения транзакций. Все блоки по-прежнему полностью проверяются. Пока обрезка включена, кошельки следует загружать при запуске и держать активными, чтобы они оставались синхронизированными до удаления старых данных блоков; для кошельков, отставших от обрезанных данных, может потребоваться переиндексация. Возврат этой настройки в прежнее значение требует повторного скачивания всей цепочки блоков.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1476,12 +1620,29 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>IP-адрес прокси (к примеру, IPv4: 127.0.0.1 / IPv6: ::1)</translation>
     </message>
     <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
+    </message>
+    <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
         <translation>Если вы отключите трату неподтверждённой сдачи, сдачу от транзакции нельзя будет использвать до тех пор, пока у этой транзакции не будет хотя бы одного подтверждения. Это также влияет на расчёт вашего баланса.</translation>
     </message>
     <message>
         <source>M&amp;inimize on close</source>
         <translation>С&amp;ворачивать при закрытии</translation>
+    </message>
+    <message>
+        <source>Map port using PCP or NA&amp;T-PMP</source>
+        <translation>Пробросить порт с помощью PCP или NA&amp;T-PMP</translation>
+    </message>
+    <message>
+        <source>Maximum database cache size. Make sure you have enough RAM. A larger cache can contribute to faster sync, after which the benefit is less pronounced for most use cases. Lowering the cache size will reduce memory usage. Unused mempool memory is shared for this cache.</source>
+        <extracomment>Tooltip text for Options window setting that sets the size of the database cache. Explains the corresponding effects of increasing/decreasing this value.</extracomment>
+        <translation>Максимальный размер кеша базы данных. Убедитесь, что у вас достаточно оперативной памяти. Больший кеш может ускорить синхронизацию, после которой польза от него в большинстве случаев менее заметна. Уменьшение размера кеша сократит использование памяти. Неиспользуемая память пула памяти используется для этого кеша.</translation>
     </message>
     <message>
         <source>MiB</source>
@@ -1514,6 +1675,14 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
         <translation>Порт прокси: (напр. 9050)</translation>
+    </message>
+    <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">Пост&amp;квантовые адреса</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">Постквантовые &amp;гибридные адреса</translation>
     </message>
     <message>
         <source>Proxy &amp;IP:</source>
@@ -1549,6 +1718,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Показывает, используется ли прокси SOCKS5 по умолчанию для доступа к узлам через этот тип сети.</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Схема подписи</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">Схемы подписи постквантовых адресов (текущий кошелёк)</translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation>Размер кеша &amp;базы данных</translation>
     </message>
@@ -1567,12 +1744,24 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Файл конфигурации используется для указания расширенных пользовательских параметров, которые будут иметь приоритет над настройками в графическом интерфейсе. Параметры командной строки имеют приоритет над файлом конфигурации.</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Постквантовая схема подписи гибридных адресов, которые текущий кошелёк выдаёт начиная с этого момента, для получения и для сдачи. Ранее выданные адреса остаются действительными. Ключи схемы создаются при её первом выборе, что может занять некоторое время.</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Схема подписи постквантовых адресов, которые текущий кошелёк выдаёт начиная с этого момента, для получения и для сдачи. Ранее выданные адреса остаются действительными. Ключи схемы создаются при её первом выборе, что может занять некоторое время.</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>Указанный прокси-адрес недействителен.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
         <translation>Здесь можно выбрать язык пользовательского интерфейса. Параметры будут применены после перезапуска %1</translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>Кошелёк создаёт ключи. Повторите попытку, когда он закончит.</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1586,6 +1775,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>This change would require a client restart.</source>
         <translation>Это изменение потребует перезапуск клиента.</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1611,7 +1804,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation type="unfinished">Показать элементы управления частично подписанными биткоин-транзакциями (PSBT)</translation>
+        <translation>Показывать ли элементы управления PSBT.</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1669,7 +1862,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
-        <translation type="unfinished">Показанная информация может быть устаревшей. Ваш кошелёк автоматически синхронизируется с сетью биткоина после подключения, но этот процесс пока не завершён.</translation>
+        <translation>Показанная информация может быть устаревшей. Ваш кошелёк автоматически синхронизируется с сетью Bells после установки соединения, но этот процесс пока не завершён.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1691,6 +1884,10 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>PSBTOperationsDialog</name>
     <message>
+        <source>(But no wallet is loaded.)</source>
+        <translation>(Но ни один кошелёк не загружен.)</translation>
+    </message>
+    <message>
         <source>(But this wallet cannot sign transactions.)</source>
         <translation>(Но этот кошелёк не может подписывать транзакции.)</translation>
     </message>
@@ -1701,6 +1898,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Broadcast Tx</source>
         <translation>Отправить транзакцию</translation>
+    </message>
+    <message>
+        <source>Cannot sign inputs while wallet is locked.</source>
+        <translation>Невозможно подписать входы, пока кошелёк заблокирован.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1723,12 +1924,21 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Не удалось подписать транзакцию: %1</translation>
     </message>
     <message>
+        <source>PSBT Operations</source>
+        <translation>Операции с PSBT</translation>
+    </message>
+    <message>
         <source>PSBT copied to clipboard.</source>
         <translation>PSBT скопирован в буфер обмена</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
         <translation>PSBT сохранён на диск.</translation>
+    </message>
+    <message>
+        <source>Partially Signed Transaction (Binary)</source>
+        <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
+        <translation>Частично подписанная транзакция (двоичный файл)</translation>
     </message>
     <message>
         <source>Pays transaction fee: </source>
@@ -1744,11 +1954,15 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Sends %1 to %2</source>
-        <translation> * Отправляет %1 на %2</translation>
+        <translation>Отправляет %1 на %2</translation>
     </message>
     <message>
         <source>Sign Tx</source>
         <translation>Подписать транзакцию</translation>
+    </message>
+    <message numerus="yes">
+        <source>Signed %n input(s), but more signatures are still required.</source>
+        <translation><numerusform>Подписан %n вход, но всё ещё требуются дополнительные подписи.</numerusform><numerusform>Подписано %n входа, но всё ещё требуются дополнительные подписи.</numerusform><numerusform>Подписано %n входов, но всё ещё требуются дополнительные подписи.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1765,6 +1979,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>Транзакция успешно отправлена! Идентификатор транзакции: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Transaction has %n unsigned input(s).</source>
+        <translation><numerusform>В транзакции %n неподписанный вход.</numerusform><numerusform>В транзакции %n неподписанных входа.</numerusform><numerusform>В транзакции %n неподписанных входов.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1806,6 +2024,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>«bells://» — это неверный URI. Используйте вместо него «bells:».</translation>
     </message>
     <message>
+        <source>Cannot process payment request because BIP70 is not supported.
+Due to widespread security flaws in BIP70 it's strongly recommended that any merchant instructions to switch wallets be ignored.
+If you are receiving this error you should request the merchant provide a BIP21 compatible URI.</source>
+        <translation>Не удалось обработать запрос платежа, так как BIP70 не поддерживается.
+Из-за широко распространённых уязвимостей в BIP70 настоятельно рекомендуется игнорировать любые инструкции продавца о смене кошелька.
+Если вы получили эту ошибку, вам следует запросить у продавца URI, совместимый с BIP21.</translation>
+    </message>
+    <message>
         <source>Cannot start bells: click-to-pay handler</source>
         <translation>Не удаётся запустить обработчик click-to-pay для протокола bells:</translation>
     </message>
@@ -1819,7 +2045,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation type="unfinished">Не удалось обработать URI! Это может быть вызвано тем, что биткоин-адрес неверен или параметры URI неправильно сформированы.</translation>
+        <translation type="unfinished">Не удалось разобрать URI! Причиной может быть неверный адрес Bells или неправильно сформированные параметры URI.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1832,6 +2058,36 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>Address</source>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
         <translation>Адрес</translation>
+    </message>
+    <message>
+        <source>Age</source>
+        <extracomment>Title of Peers Table column which indicates the duration (length of time) since the peer connection started.</extracomment>
+        <translation>Возраст</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <extracomment>Title of Peers Table column which indicates the direction the peer connection was initiated from.</extracomment>
+        <translation>Направление</translation>
+    </message>
+    <message>
+        <source>Inbound</source>
+        <extracomment>An Inbound Connection from a Peer.</extracomment>
+        <translation>Входящее</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <extracomment>Title of Peers Table column which states the network the peer connected through.</extracomment>
+        <translation>Сеть</translation>
+    </message>
+    <message>
+        <source>Outbound</source>
+        <extracomment>An Outbound Connection to a Peer.</extracomment>
+        <translation>Исходящее</translation>
+    </message>
+    <message>
+        <source>Peer</source>
+        <extracomment>Title of Peers Table column which contains a unique number used to identify a connection.</extracomment>
+        <translation>Узел</translation>
     </message>
     <message>
         <source>Ping</source>
@@ -1935,8 +2191,28 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Произошла фатальная ошибка. Проверьте, доступна ли запись в файл настроек, или повторите запуск с параметром -nosettings.</translation>
     </message>
     <message>
+        <source>Address Fetch</source>
+        <extracomment>Short-lived peer connection type that solicits known addresses from a peer.</extracomment>
+        <translation>Запрос адресов</translation>
+    </message>
+    <message>
         <source>Amount</source>
         <translation>Сумма</translation>
+    </message>
+    <message>
+        <source>Block Relay</source>
+        <extracomment>Peer connection type that relays network information about blocks and not transactions or addresses.</extracomment>
+        <translation>Ретрансляция блоков</translation>
+    </message>
+    <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
+    </message>
+    <message>
+        <source>Ctrl+W</source>
+        <translation>Ctrl+W</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -1957,11 +2233,44 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Enter a Bells address (e.g. %1)</source>
-        <translation type="unfinished">Введите биткоин-адрес (напр. %1)</translation>
+        <translation>Введите адрес Bells (напр. %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
         <translation>Ошибка: %1</translation>
+    </message>
+    <message>
+        <source>Feeler</source>
+        <extracomment>Short-lived peer connection type that tests the aliveness of known addresses.</extracomment>
+        <translation>Пробное</translation>
+    </message>
+    <message>
+        <source>Full Relay</source>
+        <extracomment>Peer connection type that relays all network information.</extracomment>
+        <translation>Полная ретрансляция</translation>
+    </message>
+    <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <source>Inbound</source>
+        <extracomment>An inbound connection from a peer. An inbound connection is a connection initiated by a peer.</extracomment>
+        <translation>Входящее</translation>
     </message>
     <message>
         <source>Manual</source>
@@ -1977,9 +2286,24 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Нет</translation>
     </message>
     <message>
+        <source>Onion</source>
+        <comment>network name</comment>
+        <extracomment>Name of Tor network in peer info</extracomment>
+        <translation>Onion</translation>
+    </message>
+    <message>
+        <source>Outbound</source>
+        <extracomment>An outbound connection to a peer. An outbound connection is a connection initiated by us.</extracomment>
+        <translation>Исходящее</translation>
+    </message>
+    <message>
         <source>Private Broadcast</source>
         <extracomment>Short-lived peer connection type that is used for broadcasting privacy-sensitive data.</extracomment>
         <translation>Конфеденциальная трансляции транзакций</translation>
+    </message>
+    <message>
+        <source>Unroutable</source>
+        <translation>Немаршрутизируемая</translation>
     </message>
     <message>
         <source>default wallet</source>
@@ -1997,8 +2321,17 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>&amp;Копировать изображение</translation>
     </message>
     <message>
+        <source>&amp;Save Image…</source>
+        <translation>&amp;Сохранить изображение…</translation>
+    </message>
+    <message>
         <source>Error encoding URI into QR Code.</source>
         <translation>Ошибка преобразования URI в QR-код.</translation>
+    </message>
+    <message>
+        <source>PNG Image</source>
+        <extracomment>Expanded name of the PNG file format. See: https://en.wikipedia.org/wiki/Portable_Network_Graphics.</extracomment>
+        <translation>Изображение PNG</translation>
     </message>
     <message>
         <source>QR code support not available.</source>
@@ -2018,6 +2351,16 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>&amp;Console</source>
         <translation>&amp;Консоль</translation>
+    </message>
+    <message>
+        <source>&amp;Copy IP/Netmask</source>
+        <extracomment>Context menu action to copy the IP/Netmask of a banned peer. IP/Netmask is the combination of a peer's IP address and its Netmask. For IP address, see: https://en.wikipedia.org/wiki/IP_address.</extracomment>
+        <translation>&amp;Копировать IP/маску подсети</translation>
+    </message>
+    <message>
+        <source>&amp;Copy address</source>
+        <extracomment>Context menu action to copy the address of a peer.</extracomment>
+        <translation>&amp;Копировать адрес</translation>
     </message>
     <message>
         <source>&amp;Disconnect</source>
@@ -2052,6 +2395,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>(нет)</translation>
     </message>
     <message>
+        <source>(peer: %1)</source>
+        <translation>(узел: %1)</translation>
+    </message>
+    <message>
         <source>1 &amp;hour</source>
         <translation>1 &amp;час</translation>
     </message>
@@ -2062,6 +2409,25 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>1 &amp;year</source>
         <translation>1 &amp;год</translation>
+    </message>
+    <message>
+        <source>1 d&amp;ay</source>
+        <translation>1 &amp;день</translation>
+    </message>
+    <message>
+        <source>Address Relay</source>
+        <extracomment>Text title for the Address Relay field in the peer details area, which displays whether we relay addresses to this peer (Yes/No).</extracomment>
+        <translation>Ретрансляция адресов</translation>
+    </message>
+    <message>
+        <source>Addresses Processed</source>
+        <extracomment>Text title for the Addresses Processed field in the peer details area, which displays the total number of addresses received from this peer that were processed (excludes addresses that were dropped due to rate-limiting).</extracomment>
+        <translation>Обработано адресов</translation>
+    </message>
+    <message>
+        <source>Addresses Rate-Limited</source>
+        <extracomment>Text title for the Addresses Rate-Limited field in the peer details area, which displays the total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</extracomment>
+        <translation>Отброшено адресов по лимиту частоты</translation>
     </message>
     <message>
         <source>Ban for</source>
@@ -2092,6 +2458,46 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Время соединения</translation>
     </message>
     <message>
+        <source>Ctrl++</source>
+        <extracomment>Main shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl++</translation>
+    </message>
+    <message>
+        <source>Ctrl+-</source>
+        <extracomment>Main shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+-</translation>
+    </message>
+    <message>
+        <source>Ctrl+=</source>
+        <extracomment>Secondary shortcut to increase the RPC console font size.</extracomment>
+        <translation>Ctrl+=</translation>
+    </message>
+    <message>
+        <source>Ctrl+I</source>
+        <translation>Ctrl+I</translation>
+    </message>
+    <message>
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <source>Ctrl+P</source>
+        <translation>Ctrl+P</translation>
+    </message>
+    <message>
+        <source>Ctrl+T</source>
+        <translation>Ctrl+T</translation>
+    </message>
+    <message>
+        <source>Ctrl+X</source>
+        <translation>Ctrl+X</translation>
+    </message>
+    <message>
+        <source>Ctrl+_</source>
+        <extracomment>Secondary shortcut to decrease the RPC console font size.</extracomment>
+        <translation>Ctrl+_</translation>
+    </message>
+    <message>
         <source>Current block height</source>
         <translation>Текущая высота блока</translation>
     </message>
@@ -2112,12 +2518,34 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Уменьшить размер шрифта</translation>
     </message>
     <message>
+        <source>Direction/Type</source>
+        <translation>Направление/тип</translation>
+    </message>
+    <message>
+        <source>Elapsed time since a novel block passing initial validity checks was received from this peer.</source>
+        <translation>Время с момента получения от этого узла нового блока, прошедшего первичные проверки корректности.</translation>
+    </message>
+    <message>
+        <source>Elapsed time since a novel transaction accepted into our mempool was received from this peer.</source>
+        <extracomment>Tooltip text for the Last Transaction field in the peer details area.</extracomment>
+        <translation>Время с момента получения от этого узла новой транзакции, принятой в наш пул памяти.</translation>
+    </message>
+    <message>
         <source>Executing command using "%1" wallet</source>
         <translation>Выполнение команды с помощью кошелька "%1"</translation>
     </message>
     <message>
         <source>Executing command without any wallet</source>
         <translation>Выполнение команды без кошелька</translation>
+    </message>
+    <message>
+        <source>Executing…</source>
+        <extracomment>A console message indicating an entered command is currently being executed.</extracomment>
+        <translation>Выполняется…</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>От узла</translation>
     </message>
     <message>
         <source>General</source>
@@ -2128,12 +2556,29 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Скрыть Подробности Узлов</translation>
     </message>
     <message>
+        <source>High Bandwidth</source>
+        <translation>Высокая пропускная способность</translation>
+    </message>
+    <message>
+        <source>High bandwidth BIP152 compact block relay: %1</source>
+        <translation>Ретрансляция компактных блоков BIP152 с высокой пропускной способностью: %1</translation>
+    </message>
+    <message>
         <source>In:</source>
         <translation>Вход:</translation>
     </message>
     <message>
+        <source>Inbound: initiated by peer</source>
+        <extracomment>Explanatory text for an inbound peer connection.</extracomment>
+        <translation>Входящее: инициировано узлом</translation>
+    </message>
+    <message>
         <source>Increase font size</source>
         <translation>Увеличить размер шрифта</translation>
+    </message>
+    <message>
+        <source>Last Block</source>
+        <translation>Последний блок</translation>
     </message>
     <message>
         <source>Last Receive</source>
@@ -2142,6 +2587,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Last Send</source>
         <translation>Посл. время отправки</translation>
+    </message>
+    <message>
+        <source>Last Transaction</source>
+        <translation>Последняя транзакция</translation>
     </message>
     <message>
         <source>Last block time</source>
@@ -2188,6 +2637,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Сетевые адреса, которые ваш Bells-узел использует сейчас для связи с другими узлами.</translation>
     </message>
     <message>
+        <source>Never</source>
+        <translation>Никогда</translation>
+    </message>
+    <message>
         <source>No</source>
         <translation>Нет</translation>
     </message>
@@ -2214,6 +2667,31 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Out:</source>
         <translation>Выход:</translation>
+    </message>
+    <message>
+        <source>Outbound Address Fetch: short-lived, for soliciting addresses</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to request addresses from a peer.</extracomment>
+        <translation>Исходящее Запрос адресов: кратковременное, для запроса адресов</translation>
+    </message>
+    <message>
+        <source>Outbound Block Relay: does not relay transactions or addresses</source>
+        <extracomment>Explanatory text for an outbound peer connection that relays network information about blocks and not transactions or addresses.</extracomment>
+        <translation>Исходящее Ретрансляция блоков: не ретранслирует транзакции и адреса</translation>
+    </message>
+    <message>
+        <source>Outbound Feeler: short-lived, for testing addresses</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to test the aliveness of known addresses.</extracomment>
+        <translation>Исходящее Пробное: кратковременное, для проверки адресов</translation>
+    </message>
+    <message>
+        <source>Outbound Full Relay: default</source>
+        <extracomment>Explanatory text for an outbound peer connection that relays all network information. This is the default behavior for outbound connections.</extracomment>
+        <translation>Исходящее Полная ретрансляция: по умолчанию</translation>
+    </message>
+    <message>
+        <source>Outbound Manual: added using RPC %1 or %2/%3 configuration options</source>
+        <extracomment>Explanatory text for an outbound peer connection that was established manually through one of several methods. The numbered arguments are stand-ins for the methods available to establish manual connections.</extracomment>
+        <translation>Исходящее Вручную: добавлено с помощью RPC %1 или параметров конфигурации %2/%3</translation>
     </message>
     <message>
         <source>Permissions</source>
@@ -2249,6 +2727,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Сервисы</translation>
     </message>
     <message>
+        <source>Session ID</source>
+        <translation>ID сессии</translation>
+    </message>
+    <message>
         <source>Startup time</source>
         <translation>Время запуска</translation>
     </message>
@@ -2265,6 +2747,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Строка идентификатора сеанса BIP324 в шестнадцатеричном формате.</translation>
     </message>
     <message>
+        <source>The direction and type of peer connection: %1</source>
+        <translation>Направление и тип соединения с узлом: %1</translation>
+    </message>
+    <message>
         <source>The duration of a currently outstanding ping.</source>
         <translation>Продолжительность текущего времени отклика.</translation>
     </message>
@@ -2273,8 +2759,30 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Подключённая автономная система, используемая для диверсификации узлов, к которым производится подключение.</translation>
     </message>
     <message>
+        <source>The network protocol this peer is connected through: IPv4, IPv6, Onion, I2P, or CJDNS.</source>
+        <translation>Сетевой протокол, через который подключён этот узел: IPv4, IPv6, Onion, I2P или CJDNS.</translation>
+    </message>
+    <message>
+        <source>The total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</source>
+        <extracomment>Tooltip text for the Addresses Rate-Limited field in the peer details area, which displays the total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</extracomment>
+        <translation>Общее количество адресов, полученных от этого узла, которые были отброшены (не обработаны) из-за ограничения частоты.</translation>
+    </message>
+    <message>
+        <source>The total number of addresses received from this peer that were processed (excludes addresses that were dropped due to rate-limiting).</source>
+        <extracomment>Tooltip text for the Addresses Processed field in the peer details area, which displays the total number of addresses received from this peer that were processed (excludes addresses that were dropped due to rate-limiting).</extracomment>
+        <translation>Общее количество адресов, полученных от этого узла, которые были обработаны (не включает адреса, отброшенные из-за ограничения частоты).</translation>
+    </message>
+    <message>
+        <source>The transport layer version: %1</source>
+        <translation>Версия транспортного уровня: %1</translation>
+    </message>
+    <message>
         <source>Time Offset</source>
         <translation>Временной сдвиг</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>К узлу</translation>
     </message>
     <message>
         <source>To specify a non-default location of the blocks directory use the '%1' option.</source>
@@ -2287,6 +2795,14 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Totals</source>
         <translation>Всего</translation>
+    </message>
+    <message>
+        <source>Transaction Relay</source>
+        <translation>Ретрансляция транзакций</translation>
+    </message>
+    <message>
+        <source>Transport</source>
+        <translation>Транспорт</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -2305,12 +2821,65 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Кошелёк:</translation>
     </message>
     <message>
+        <source>Welcome to the %1 RPC console.
+Use up and down arrows to navigate history, and %2 to clear screen.
+Use %3 and %4 to increase or decrease the font size.
+Type %5 for an overview of available commands.
+For more information on using this console, type %6.
+
+%7WARNING: Scammers have been active, telling users to type commands here, stealing their wallet contents. Do not use this console without fully understanding the ramifications of a command.%8</source>
+        <extracomment>RPC console welcome message. Placeholders %7 and %8 are style tags for the warning content, and they are not space separated from the rest of the text intentionally.</extracomment>
+        <translation type="unfinished">Добро пожаловать в RPC-консоль %1.
+Используйте стрелки вверх и вниз для просмотра истории и %2 для очистки экрана.
+Используйте %3 и %4 для увеличения или уменьшения размера шрифта.
+Введите %5, чтобы получить обзор доступных команд.
+Чтобы получить больше информации об использовании этой консоли, введите %6.
+
+%7ВНИМАНИЕ: активно действуют мошенники, которые просят пользователей вводить здесь команды и крадут содержимое их кошельков. Не используйте эту консоль, не понимая полностью последствий команды.%8</translation>
+    </message>
+    <message>
+        <source>Whether we relay addresses to this peer.</source>
+        <extracomment>Tooltip text for the Address Relay field in the peer details area, which displays whether we relay addresses to this peer (Yes/No).</extracomment>
+        <translation>Ретранслируем ли мы адреса этому узлу.</translation>
+    </message>
+    <message>
+        <source>Whether we relay transactions to this peer.</source>
+        <translation>Ретранслируем ли мы транзакции этому узлу.</translation>
+    </message>
+    <message>
         <source>Yes</source>
         <translation>Да</translation>
     </message>
     <message>
+        <source>detecting: peer could be v1 or v2</source>
+        <extracomment>Explanatory text for "detecting" transport type.</extracomment>
+        <translation>detecting: узел может быть v1 или v2</translation>
+    </message>
+    <message>
+        <source>no high bandwidth relay selected</source>
+        <translation>ретрансляция с высокой пропускной способностью не выбрана</translation>
+    </message>
+    <message>
+        <source>the peer selected us for high bandwidth relay</source>
+        <translation>узел выбрал нас для ретрансляции с высокой пропускной способностью</translation>
+    </message>
+    <message>
+        <source>v1: unencrypted, plaintext transport protocol</source>
+        <extracomment>Explanatory text for v1 transport type.</extracomment>
+        <translation type="unfinished">v1: нешифрованный транспортный протокол с открытым текстом</translation>
+    </message>
+    <message>
+        <source>v2: BIP324 encrypted transport protocol</source>
+        <extracomment>Explanatory text for v2 transport type.</extracomment>
+        <translation type="unfinished">v2: шифрованный транспортный протокол BIP324</translation>
+    </message>
+    <message>
         <source>via %1</source>
         <translation>с помощью %1</translation>
+    </message>
+    <message>
+        <source>we selected the peer for high bandwidth relay</source>
+        <translation>мы выбрали этот узел для ретрансляции с высокой пропускной способностью</translation>
     </message>
 </context>
 <context>
@@ -2318,6 +2887,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>&amp;Amount:</source>
         <translation>&amp;Сумма:</translation>
+    </message>
+    <message>
+        <source>&amp;Copy address</source>
+        <translation>&amp;Копировать адрес</translation>
     </message>
     <message>
         <source>&amp;Create new receiving address</source>
@@ -2349,7 +2922,27 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
-        <translation type="unfinished">Необязательное сообщение для запроса платежа, которое будет показано при открытии запроса. Внимание: это сообщение не будет отправлено вместе с платежом через сеть биткоина.</translation>
+        <translation>Необязательное сообщение, прикрепляемое к запросу платежа, которое будет показано при открытии запроса. Примечание: это сообщение не будет отправлено вместе с платежом через сеть Bells.</translation>
+    </message>
+    <message>
+        <source>Base58 (Legacy)</source>
+        <translation>Base58 (Legacy)</translation>
+    </message>
+    <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
+        <translation>Bech32m (BIP-350) — это обновление Bech32, поддержка кошельками пока ограничена.</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2364,12 +2957,52 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Копировать &amp;URI</translation>
     </message>
     <message>
+        <source>Copy &amp;amount</source>
+        <translation>Копировать &amp;сумму</translation>
+    </message>
+    <message>
+        <source>Copy &amp;label</source>
+        <translation>Копировать &amp;метку</translation>
+    </message>
+    <message>
+        <source>Copy &amp;message</source>
+        <translation>Копировать со&amp;общение</translation>
+    </message>
+    <message>
         <source>Could not generate new %1 address</source>
         <translation>Не удалось сгенерировать новый %1 адрес</translation>
     </message>
     <message>
         <source>Could not unlock wallet.</source>
         <translation>Невозможно разблокировать кошелёк.</translation>
+    </message>
+    <message>
+        <source>Generates a native segwit address (BIP-173). Some old wallets don't support it.</source>
+        <translation>Создаёт нативный segwit-адрес (BIP-173). Некоторые старые кошельки его не поддерживают.</translation>
+    </message>
+    <message>
+        <source>Generates an address compatible with older wallets.</source>
+        <translation>Создаёт адрес, совместимый со старыми кошельками.</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">Создаёт адрес, монеты с которого тратятся с помощью постквантовой подписи.</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">Создаёт адрес, монеты с которого тратятся с помощью подписи ECDSA и постквантовой подписи вместе.</translation>
+    </message>
+    <message>
+        <source>Not recommended due to higher fees and less protection against typos.</source>
+        <translation type="unfinished">Не рекомендуется из-за более высоких комиссий и меньшей защиты от опечаток.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">Постквантовый</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">Постквантовый гибридный</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2392,12 +3025,32 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Показывает выбранный запрос (двойной щелчок на записи делает то же самое)</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">Схема подписи нового постквантового адреса. Для схемы, отличной от той, которую использует кошелёк, создаются собственные ключи, что может занять некоторое время.</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>Используйте эту форму, чтобы запросить платёж. Все поля &lt;b&gt;необязательны&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>По умолчанию для кошелька</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>По умолчанию для кошелька (%1)</translation>
     </message>
 </context>
 <context>
     <name>ReceiveRequestDialog</name>
+    <message>
+        <source>&amp;Save Image…</source>
+        <translation>&amp;Сохранить изображение…</translation>
+    </message>
+    <message>
+        <source>&amp;Verify</source>
+        <translation>&amp;Проверить</translation>
+    </message>
     <message>
         <source>Address:</source>
         <translation>Адрес:</translation>
@@ -2429,6 +3082,18 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Request payment to %1</source>
         <translation>Запросить платёж на %1</translation>
+    </message>
+    <message>
+        <source>Request payment to …</source>
+        <translation>Запросить платёж на …</translation>
+    </message>
+    <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">Схема подписи:</translation>
+    </message>
+    <message>
+        <source>Verify this address on e.g. a hardware wallet screen</source>
+        <translation>Проверьте этот адрес, например, на экране аппаратного кошелька</translation>
     </message>
     <message>
         <source>Wallet:</source>
@@ -2479,6 +3144,11 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Не удалось восстановить кошелёк</translation>
     </message>
     <message>
+        <source>Restore wallet message</source>
+        <extracomment>Title of message box which is displayed when the wallet is successfully restored.</extracomment>
+        <translation type="unfinished">Сообщение при восстановлении кошелька</translation>
+    </message>
+    <message>
         <source>Restore wallet warning</source>
         <extracomment>Title of message box which is displayed when the wallet is restored with some warning.</extracomment>
         <translation>Предупреждение при восстановлении кошелька</translation>
@@ -2500,12 +3170,26 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>%1из кошелька '%2'</translation>
     </message>
     <message>
+        <source>%1 kvB</source>
+        <comment>PSBT transaction creation</comment>
+        <extracomment>When reviewing a newly created PSBT (via Send flow), the transaction fee is shown, with "virtual size" of the transaction displayed for context</extracomment>
+        <translation>%1 kvB</translation>
+    </message>
+    <message>
         <source>%1 to %2</source>
         <translation>С %1 на %2</translation>
     </message>
     <message>
         <source>%1 to '%2'</source>
         <translation>%1 на '%2'</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
+    </message>
+    <message>
+        <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
+        <translation>(Умная комиссия ещё не инициализирована. Обычно для этого требуется несколько блоков…)</translation>
     </message>
     <message>
         <source>(no label)</source>
@@ -2544,6 +3228,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Сдача:</translation>
     </message>
     <message>
+        <source>Choose…</source>
+        <translation>Выбрать…</translation>
+    </message>
+    <message>
         <source>Clear &amp;All</source>
         <translation>Очистить &amp;всё</translation>
     </message>
@@ -2570,6 +3258,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Confirmation time target:</source>
         <translation>Целевое время подтверждения</translation>
+    </message>
+    <message>
+        <source>Connect your hardware wallet first.</source>
+        <translation>Сначала подключите ваш аппаратный кошелёк.</translation>
     </message>
     <message>
         <source>Copy after fee</source>
@@ -2601,7 +3293,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation type="unfinished">Создает частично подписанную биткоин-транзакцию (PSBT), чтобы использовать её, например, с офлайновым кошельком %1, или PSBT-совместимым аппаратным кошельком.</translation>
+        <translation>Создаёт частично подписанную транзакцию Bells (PSBT), чтобы использовать её, например, с офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -2612,12 +3304,31 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Пользовательское значение:</translation>
     </message>
     <message>
+        <source>Do you want to create this transaction?</source>
+        <extracomment>Message displayed when attempting to create a transaction. Cautionary text to prompt the user to verify that the displayed transaction details represent the transaction the user intends to create.</extracomment>
+        <translation>Вы хотите создать эту транзакцию?</translation>
+    </message>
+    <message>
         <source>Duplicate address found: addresses should only be used once each.</source>
         <translation>Обнаружен дублирующийся адрес: используйте каждый адрес только один раз.</translation>
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
         <translation><numerusform>Предполагаемое подтверждение в течение %n блока.</numerusform><numerusform>Предполагаемое подтверждение в течение %n блоков.</numerusform><numerusform>Предполагаемое подтверждение в течение %n блоков.</numerusform></translation>
+    </message>
+    <message>
+        <source>External balance:</source>
+        <translation>Внешний баланс:</translation>
+    </message>
+    <message>
+        <source>External signer failure</source>
+        <extracomment>"External signer" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Сбой внешнего подписанта</translation>
+    </message>
+    <message>
+        <source>External signer not found</source>
+        <extracomment>"External signer" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Внешний подписант не найден</translation>
     </message>
     <message>
         <source>Fee:</source>
@@ -2636,6 +3347,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Если это выбрано, но адрес сдачи пустой или неверный, сдача будет отправлена на новый сгенерированный адрес.</translation>
     </message>
     <message>
+        <source>Inputs…</source>
+        <translation>Входы…</translation>
+    </message>
+    <message>
         <source>Insufficient funds!</source>
         <translation>Недостаточно средств!</translation>
     </message>
@@ -2645,14 +3360,28 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>PSBT сохранён</translation>
     </message>
     <message>
+        <source>PSBT saved to disk</source>
+        <translation>PSBT сохранён на диск</translation>
+    </message>
+    <message>
+        <source>Partially Signed Transaction (Binary)</source>
+        <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
+        <translation>Частично подписанная транзакция (двоичный файл)</translation>
+    </message>
+    <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation type="unfinished">Пожалуйста, ещё раз просмотрите черновик вашей транзакции. Будет создана частично подписанная биткойн-транзакцию (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1, или PSBT-совместимым аппаратным кошельком.</translation>
+        <translation>Пожалуйста, проверьте черновик вашей транзакции. Будет создана частично подписанная транзакция Bells (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
         <extracomment>Text to prompt a user to review the details of the transaction they are attempting to send.</extracomment>
         <translation>Пожалуйста, ещё раз просмотрите вашу транзакцией.</translation>
+    </message>
+    <message>
+        <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
+        <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
+        <translation>Пожалуйста, проверьте вашу транзакцию. Вы можете создать и отправить эту транзакцию либо создать частично подписанную транзакцию Bells (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -2679,6 +3408,32 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Отправить нескольким получателям сразу</translation>
     </message>
     <message>
+        <source>Set external signer script path in Options -&gt; Wallet</source>
+        <extracomment>"External signer" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Укажите путь к скрипту внешнего подписанта в меню Параметры -&gt; Кошелёк</translation>
+    </message>
+    <message>
+        <source>Sign failed</source>
+        <translation>Не удалось подписать</translation>
+    </message>
+    <message>
+        <source>Sign on device</source>
+        <extracomment>"device" usually means a hardware wallet.</extracomment>
+        <translation>Подписать на устройстве</translation>
+    </message>
+    <message>
+        <source>Specify a custom fee per kB (1,000 bytes) of the transaction's virtual size.
+
+Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satoshis per kvB" for a transaction size of 500 virtual bytes (half of 1 kvB) would ultimately yield a fee of only 50 satoshis.</source>
+        <translation>Укажите пользовательскую комиссию за КБ (1000 байт) виртуального размера транзакции.
+
+Примечание:  поскольку комиссия рассчитывается побайтно, ставка комиссии "100 сатоши за kvB" для транзакции размером 500 виртуальных байт (половина 1 kvB) в итоге даст комиссию всего в 50 сатоши.</translation>
+    </message>
+    <message>
+        <source>The PSBT has been copied to the clipboard. You can also save it.</source>
+        <translation>PSBT скопирован в буфер обмена. Вы также можете сохранить его.</translation>
+    </message>
+    <message>
         <source>The address you selected for change is not part of this wallet. Any or all funds in your wallet may be sent to this address. Are you sure?</source>
         <translation>Выбранный вами адрес для сдачи не принадлежит этому кошельку. Часть или все средства в вашем кошельке могут быть отправлены на этот адрес. Вы уверены?</translation>
     </message>
@@ -2693,6 +3448,10 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>The recipient address is not valid. Please recheck.</source>
         <translation>Адрес получателя неверный. Пожалуйста, перепроверьте.</translation>
+    </message>
+    <message>
+        <source>To review recipient list click "Show Details…"</source>
+        <translation>Чтобы просмотреть список получателей, нажмите «Показать подробности…»</translation>
     </message>
     <message>
         <source>Total Amount</source>
@@ -2711,6 +3470,12 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Комиссия</translation>
     </message>
     <message>
+        <source>Unsigned Transaction</source>
+        <comment>PSBT copied</comment>
+        <extracomment>Caption of "PSBT has been copied" messagebox</extracomment>
+        <translation>Неподписанная транзакция</translation>
+    </message>
+    <message>
         <source>Using the fallbackfee can result in sending a transaction that will take several hours or days (or never) to confirm. Consider choosing your fee manually or wait until you have validated the complete chain.</source>
         <translation>Использование комиссии по умолчанию может привести к отправке транзакции, для подтверждения которой потребуется несколько часов или дней (или которая никогда не подтвердится). Рекомендуется указать комиссию вручную или подождать, пока не закончится проверка всей цепочки блоков.</translation>
     </message>
@@ -2720,7 +3485,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation type="unfinished">Предупреждение: неверный биткоин-адрес</translation>
+        <translation type="unfinished">Предупреждение: неверный адрес Bells</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -2728,7 +3493,11 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
-        <translation type="unfinished">Когда объём транзакций меньше, чем пространство в блоках, майнеры и ретранслирующие узлы могут устанавливать минимальную плату. Платить только эту минимальную комиссию вполне допустимо, но примите во внимание, что это может привести к тому, что ваша транзакция никогда не подтвердится, если транзакций окажется больше, чем может обработать сеть.</translation>
+        <translation>Когда объём транзакций меньше, чем пространство в блоках, майнеры и ретранслирующие узлы могут устанавливать минимальную комиссию. Платить только эту минимальную комиссию вполне допустимо, но имейте в виду, что это может привести к тому, что транзакция никогда не подтвердится, как только спрос на транзакции Bells превысит то, что может обработать сеть.</translation>
+    </message>
+    <message>
+        <source>You can increase the fee later.</source>
+        <translation>Вы можете увеличить комиссию позже.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2751,11 +3520,19 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
-        <translation type="unfinished">Сообщение, которое было прикреплено к URI и которое будет сохранено вместе с транзакцией для вашего сведения. Обратите внимание: сообщение не будет отправлено через сеть биткоина.</translation>
+        <translation>Сообщение, которое было прикреплено к URI bells: и которое будет сохранено вместе с транзакцией для вашего сведения. Примечание: это сообщение не будет отправлено через сеть Bells.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
         <translation>&amp;Сумма:</translation>
+    </message>
+    <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -2787,7 +3564,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The Bells address to send the payment to</source>
-        <translation type="unfinished">Биткоин-адрес, на который нужно отправить платёж</translation>
+        <translation>Адрес Bells, на который нужно отправить платёж</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
@@ -2795,11 +3572,22 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation type="unfinished">Комиссия будет вычтена из отправляемой суммы. Получателю придёт меньше биткоинов, чем вы ввели в поле «Сумма». Если выбрано несколько получателей, комиссия распределяется поровну.</translation>
+        <translation type="unfinished">Комиссия будет вычтена из отправляемой суммы. Получателю придёт меньше монет, чем вы ввели в поле «Сумма». Если выбрано несколько получателей, комиссия распределяется поровну.</translation>
     </message>
     <message>
         <source>Use available balance</source>
         <translation>Использовать доступный баланс</translation>
+    </message>
+</context>
+<context>
+    <name>SendConfirmationDialog</name>
+    <message>
+        <source>Create Unsigned</source>
+        <translation>Создать без подписи</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Отправить</translation>
     </message>
 </context>
 <context>
@@ -2824,6 +3612,14 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>&amp;Проверить сообщение</translation>
     </message>
     <message>
+        <source>Alt+A</source>
+        <translation>Alt+A</translation>
+    </message>
+    <message>
+        <source>Alt+P</source>
+        <translation>Alt+P</translation>
+    </message>
+    <message>
         <source>Choose previously used address</source>
         <translation>Выбрать ранее использованный адрес</translation>
     </message>
@@ -2845,7 +3641,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Enter the receiver's address, message (ensure you copy line breaks, spaces, tabs, etc. exactly) and signature below to verify the message. Be careful not to read more into the signature than what is in the signed message itself, to avoid being tricked by a man-in-the-middle attack. Note that this only proves the signing party receives with the address, it cannot prove sendership of any transaction!</source>
-        <translation type="unfinished">Введите ниже адрес получателя, сообщение (убедитесь, что переводы строк, пробелы, знаки табуляции и т. п. скопированы в точности) и подпись, чтобы проверить сообщение. Убедитесь, что вы не придаёте сообщению большего смысла, чем оно на самом деле несёт, чтобы не стать жертвой атаки "человек посередине". Обратите внимание, что подпись доказывает лишь то, что подписавший может получать биткоины на этот адрес, но никак не то, что он отправил какую-либо транзакцию!</translation>
+        <translation>Введите ниже адрес получателя, сообщение (убедитесь, что переводы строк, пробелы, знаки табуляции и т. п. скопированы в точности) и подпись, чтобы проверить сообщение. Будьте осторожны и не придавайте подписи большего смысла, чем содержится в самом подписанном сообщении, чтобы не стать жертвой атаки «человек посередине». Обратите внимание, что это доказывает лишь то, что подписавшая сторона получает монеты на этот адрес, но не может доказать, что она отправила какую-либо транзакцию!</translation>
     </message>
     <message>
         <source>Message signed.</source>
@@ -2897,7 +3693,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation type="unfinished">Подписать сообщение, чтобы доказать владение биткоин-адресом</translation>
+        <translation>Подписать сообщение, чтобы доказать владение этим адресом Bells</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2909,11 +3705,11 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation type="unfinished">Биткоин-адрес, которым было подписано сообщение</translation>
+        <translation>Адрес Bells, которым было подписано сообщение</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation type="unfinished">Биткоин-адрес, которым подписать сообщение</translation>
+        <translation>Адрес Bells, которым нужно подписать сообщение</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -2945,7 +3741,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation type="unfinished">Проверить сообщение, чтобы убедиться, что оно действительно подписано указанным биткоин-адресом</translation>
+        <translation>Проверить сообщение, чтобы убедиться, что оно было подписано указанным адресом Bells</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -2953,7 +3749,25 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation type="unfinished">Вы можете подписывать сообщения/соглашения своими устаревшими (P2PKH) адресами, чтобы доказать, что вы можете получать биткоины на них. Будьте осторожны и не подписывайте непонятные или случайные сообщения, так как мошенники могут таким образом пытаться присвоить вашу личность. Подписывайте только такие сообщения, с которыми вы согласны вплоть до мелочей.</translation>
+        <translation>Вы можете подписывать сообщения/соглашения своими устаревшими (P2PKH) адресами, чтобы доказать, что вы можете получать отправленные на них монеты. Будьте осторожны и не подписывайте ничего расплывчатого или случайного, так как при фишинговых атаках вас могут попытаться обманом заставить подписью передать свою личность злоумышленникам. Подписывайте только полностью детализированные заявления, с которыми вы согласны.</translation>
+    </message>
+</context>
+<context>
+    <name>SplashScreen</name>
+    <message>
+        <source>(press q to shutdown and continue later)</source>
+        <translation>(нажмите q, чтобы завершить работу и продолжить позже)</translation>
+    </message>
+    <message>
+        <source>press q to shutdown</source>
+        <translation>нажмите q, чтобы завершить работу</translation>
+    </message>
+</context>
+<context>
+    <name>TrafficGraphWidget</name>
+    <message>
+        <source>kB/s</source>
+        <translation>КБ/с</translation>
     </message>
 </context>
 <context>
@@ -2971,6 +3785,16 @@ The migration process will create a backup of the wallet before migrating. This 
         <source>%1/unconfirmed</source>
         <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents a transaction confirmed in at least one block, but less than 6 blocks.</extracomment>
         <translation>%1 / не подтверждено</translation>
+    </message>
+    <message>
+        <source>0/unconfirmed, in memory pool</source>
+        <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents an unconfirmed transaction that is in the memory pool.</extracomment>
+        <translation>0/не подтверждено, в пуле памяти</translation>
+    </message>
+    <message>
+        <source>0/unconfirmed, not in memory pool</source>
+        <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents an unconfirmed transaction that is not in the memory pool.</extracomment>
+        <translation>0/не подтверждено, не в пуле памяти</translation>
     </message>
     <message>
         <source>Amount</source>
@@ -3208,6 +4032,22 @@ The migration process will create a backup of the wallet before migrating. This 
 <context>
     <name>TransactionView</name>
     <message>
+        <source>&amp;Copy address</source>
+        <translation>&amp;Копировать адрес</translation>
+    </message>
+    <message>
+        <source>&amp;Edit address label</source>
+        <translation>И&amp;зменить метку адреса</translation>
+    </message>
+    <message>
+        <source>&amp;Show transaction details</source>
+        <translation>&amp;Показать подробности транзакции</translation>
+    </message>
+    <message>
+        <source>A&amp;bandon transaction</source>
+        <translation>&amp;Отбросить транзакцию</translation>
+    </message>
+    <message>
         <source>Address</source>
         <translation>Адрес</translation>
     </message>
@@ -3216,8 +4056,33 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Все</translation>
     </message>
     <message>
+        <source>Comma separated file</source>
+        <extracomment>Expanded name of the CSV file format. See: https://en.wikipedia.org/wiki/Comma-separated_values.</extracomment>
+        <translation>Файл с разделителями-запятыми</translation>
+    </message>
+    <message>
         <source>Confirmed</source>
         <translation>Подтверждена</translation>
+    </message>
+    <message>
+        <source>Copy &amp;amount</source>
+        <translation>Копировать &amp;сумму</translation>
+    </message>
+    <message>
+        <source>Copy &amp;label</source>
+        <translation>Копировать &amp;метку</translation>
+    </message>
+    <message>
+        <source>Copy &amp;raw transaction</source>
+        <translation>Копировать &amp;необработанную транзакцию</translation>
+    </message>
+    <message>
+        <source>Copy full transaction &amp;details</source>
+        <translation>Копировать все подро&amp;бности транзакции</translation>
+    </message>
+    <message>
+        <source>Copy transaction &amp;ID</source>
+        <translation>Копировать &amp;ID транзакции</translation>
     </message>
     <message>
         <source>Date</source>
@@ -3244,6 +4109,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Идентификатр</translation>
     </message>
     <message>
+        <source>Increase transaction &amp;fee</source>
+        <translation>&amp;Увеличить комиссию транзакции</translation>
+    </message>
+    <message>
         <source>Label</source>
         <translation>Метка</translation>
     </message>
@@ -3268,12 +4137,21 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Диапазон:</translation>
     </message>
     <message>
+        <source>Range…</source>
+        <translation>Диапазон…</translation>
+    </message>
+    <message>
         <source>Received with</source>
         <translation>Получено на</translation>
     </message>
     <message>
         <source>Sent to</source>
         <translation>Отправлено на</translation>
+    </message>
+    <message>
+        <source>Show in %1</source>
+        <extracomment>Transactions table context menu action to show the selected transaction in a third-party block explorer. %1 is a stand-in argument for the URL of the explorer.</extracomment>
+        <translation>Показать в %1</translation>
     </message>
     <message>
         <source>The transaction history was successfully saved to %1.</source>
@@ -3349,6 +4227,10 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Ошибка</translation>
     </message>
     <message>
+        <source>Load Transaction Data</source>
+        <translation>Загрузить данные о транзакции</translation>
+    </message>
+    <message>
         <source>No wallet has been loaded.
 Go to File &gt; Open Wallet to load a wallet.
 - OR -</source>
@@ -3356,9 +4238,29 @@ Go to File &gt; Open Wallet to load a wallet.
 Выберите в меню Файл -&gt; Открыть кошелёк, чтобы загрузить кошелёк.
 - ИЛИ -</translation>
     </message>
+    <message>
+        <source>PSBT file must be smaller than 100 MiB</source>
+        <translation>Файл PSBT должен быть меньше 100 МиБ</translation>
+    </message>
+    <message>
+        <source>Partially Signed Transaction (*.psbt)</source>
+        <translation>Частично подписанная транзакция (*.psbt)</translation>
+    </message>
+    <message>
+        <source>Unable to decode PSBT</source>
+        <translation>Не удалось декодировать PSBT</translation>
+    </message>
+    <message>
+        <source>Unable to decode PSBT from clipboard (invalid base64)</source>
+        <translation>Не удалось декодировать PSBT из буфера обмена (неверный base64)</translation>
+    </message>
 </context>
 <context>
     <name>WalletModel</name>
+    <message>
+        <source>Can't display address</source>
+        <translation>Невозможно отобразить адрес</translation>
+    </message>
     <message>
         <source>Can't draft transaction.</source>
         <translation>Невозможно подготовить черновик транзакции.</translation>
@@ -3413,8 +4315,16 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Отправить монеты</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Схема подписи</translation>
+    </message>
+    <message>
         <source>Signer error</source>
         <translation>Ошибка подписи</translation>
+    </message>
+    <message>
+        <source>Warning: This may pay the additional fee by reducing change outputs or adding inputs, when necessary. It may add a new change output if one does not already exist. These changes may potentially leak privacy.</source>
+        <translation>Предупреждение: при необходимости дополнительная комиссия может быть оплачена за счёт уменьшения выходов сдачи или добавления входов. Может быть добавлен новый выход сдачи, если его ещё нет. Эти изменения потенциально могут привести к утечке приватной информации.</translation>
     </message>
 </context>
 <context>
@@ -3460,6 +4370,24 @@ Go to File &gt; Open Wallet to load a wallet.
 <context>
     <name>bitcoin-core</name>
     <message>
+        <source>
+Consider modifying %s (%s) or %s (%s).</source>
+        <translation>
+Рассмотрите возможность изменить %s (%s) или %s (%s).</translation>
+    </message>
+    <message>
+        <source>
+Unable to cleanup failed migration</source>
+        <translation type="unfinished">
+Не удалось выполнить очистку после неудавшейся миграции</translation>
+    </message>
+    <message>
+        <source>
+Unable to restore backup of wallet.</source>
+        <translation type="unfinished">
+Не удалось восстановить резервную копию кошелька.</translation>
+    </message>
+    <message>
         <source>%s failed to validate the -assumeutxo snapshot state. This indicates a hardware problem, or a bug in the software, or a bad software modification that allowed an invalid snapshot to be loaded. As a result of this, the node will shut down and stop using any state that was built on the snapshot, resetting the chain height from %d to %d. On the next restart, the node will resume syncing from %d without using any snapshot data. Please report this incident to %s, including how you obtained the snapshot. The invalid snapshot chainstate will be left on disk in case it is helpful in diagnosing the issue that caused this error.</source>
         <translation>%s не удалось подтвердить состояние моментального снимка -assumeutxo. Это указывает на аппаратную проблему, или ошибку в программном обеспечении, или неудачную модификацию программного обеспечения, которая позволила загрузить недопустимый снимок. В результате этого узел выключится и перестанет использовать любое состояние, которое было построено на основе моментального снимка, сбросив высоту цепочки с %d на %d. При следующем перезапуске узел возобновит синхронизацию с %d без использования данных моментального снимка. Сообщите об этом инциденте по адресу %s, указав, как вы получили снимок. Состояние цепи недействительного снимка будет оставлено на диске, если оно поможет в диагностике проблемы, вызвавшей эту ошибку.</translation>
     </message>
@@ -3480,8 +4408,24 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>-maxmempool должен быть как минимум %d МБ</translation>
     </message>
     <message>
+        <source>-walletrbf is deprecated and will be fully removed in the next release.</source>
+        <translation>-walletrbf устарел и будет полностью удалён в следующем выпуске.</translation>
+    </message>
+    <message>
         <source>A %zu MiB dbcache may be too large for a system memory of only %zu MiB.</source>
         <translation>%zu MiB dbcache может быть слишком большим для систем с всего %zu MiB памяти.</translation>
+    </message>
+    <message>
+        <source>A fatal internal error occurred, see %s for details: %s</source>
+        <translation>Произошла фатальная внутренняя ошибка, подробности см. в %s: %s</translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">Схема подписи выбирается только для постквантовых типов адресов</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>Измените права доступа к директории или файлу и повторите попытку.</translation>
     </message>
     <message>
         <source>Assumeutxo data not found for the given blockhash '%s'.</source>
@@ -3500,6 +4444,10 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Нельзя потратить неподтвержденную версию 3 предварительно выбранного входа с транзакцией версии 1%d</translation>
     </message>
     <message>
+        <source>Cannot obtain a lock on directory %s. %s is probably already running.</source>
+        <translation>Не удаётся получить блокировку директории %s. Вероятно, %s уже запущен.</translation>
+    </message>
+    <message>
         <source>Cannot provide specific connections and have addrman find outgoing connections at the same time.</source>
         <translation>Не удаётся предоставить определённые соединения, чтобы при этом addrman нашёл в них исходящие соединения.</translation>
     </message>
@@ -3516,8 +4464,16 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Нельзя указывать -peerblockfilters без -blockfilterindex.</translation>
     </message>
     <message>
+        <source>Cannot write to directory '%s'; check permissions.</source>
+        <translation>Не удаётся выполнить запись в директорию '%s'; проверьте права доступа.</translation>
+    </message>
+    <message>
         <source>Config setting for %s only applied on %s network when in [%s] section.</source>
         <translation>Настройка конфигурации %s применяется в сети %s только если находится в разделе [%s].</translation>
+    </message>
+    <message>
+        <source>Copyright (C) %i-%i</source>
+        <translation>Авторское право (C) %i-%i</translation>
     </message>
     <message>
         <source>Corrupt block found indicating potential hardware failure.</source>
@@ -3540,8 +4496,16 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Не могу разобрать файл asmap %s</translation>
     </message>
     <message>
+        <source>Could not read embedded asmap data</source>
+        <translation>Не удалось прочитать встроенные данные asmap</translation>
+    </message>
+    <message>
         <source>Creating wallet…</source>
         <translation>Создание кошелька…</translation>
+    </message>
+    <message>
+        <source>Disk space for %s may not accommodate the block files. Approximately %u GB of data will be stored in this directory.</source>
+        <translation>Дискового пространства для %s может не хватить для размещения файлов блоков. В этой директории будет сохранено приблизительно %u ГБ данных.</translation>
     </message>
     <message>
         <source>Disk space is too low!</source>
@@ -3550,6 +4514,10 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Distributed under the MIT software license, see the accompanying file %s or %s</source>
         <translation>Распространяется под лицензией MIT, см. приложенный файл %s или %s</translation>
+    </message>
+    <message>
+        <source>Do you want to rebuild the databases now?</source>
+        <translation>Вы хотите перестроить базы данных сейчас?</translation>
     </message>
     <message>
         <source>Done loading</source>
@@ -3566,6 +4534,10 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Elliptic curve cryptography sanity check failure. %s is shutting down.</source>
         <translation>Сбой проверки работоспособности эллиптической кривой криптографии. %s завершает работу.</translation>
+    </message>
+    <message>
+        <source>Embedded asmap data not available</source>
+        <translation>Встроенные данные asmap недоступны</translation>
     </message>
     <message>
         <source>Error creating %s: Could not write version metadata.</source>
@@ -3600,12 +4572,28 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка чтения базы данных блоков</translation>
     </message>
     <message>
+        <source>Error loading databases</source>
+        <translation>Ошибка загрузки баз данных</translation>
+    </message>
+    <message>
+        <source>Error loading wallet. Wallet requires blocks to be downloaded, and software does not currently support loading wallets while blocks are being downloaded out of order when using assumeutxo snapshots. Wallet should be able to load successfully after node sync reaches height %s</source>
+        <translation>Ошибка загрузки кошелька. Кошельку требуется, чтобы блоки были скачаны, а программа в настоящее время не поддерживает загрузку кошельков, пока блоки скачиваются не по порядку при использовании снимков assumeutxo. Кошелёк должен успешно загрузиться после того, как синхронизация узла достигнет высоты %s</translation>
+    </message>
+    <message>
         <source>Error opening block database</source>
         <translation>Не удалось открыть базу данных блоков</translation>
     </message>
     <message>
+        <source>Error opening coins database</source>
+        <translation>Не удалось открыть базу данных монет</translation>
+    </message>
+    <message>
         <source>Error reading %s! All keys read correctly, but transaction data or address metadata may be missing or incorrect.</source>
         <translation>Ошибка при чтении %s! Все ключи прочитаны правильно, но данные транзакции или метаданные адреса могут отсутствовать или быть неверными.</translation>
+    </message>
+    <message>
+        <source>Error reading %s! Transaction data may be missing or incorrect. Rescanning wallet.</source>
+        <translation>Ошибка чтения %s! Данные транзакций могут отсутствовать или быть неверными. Выполняется повторное сканирование кошелька.</translation>
     </message>
     <message>
         <source>Error reading configuration file: %s</source>
@@ -3620,6 +4608,10 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка чтения следующей записи из базы данных кошелька</translation>
     </message>
     <message>
+        <source>Error starting/committing db txn for wallet transactions removal process</source>
+        <translation>Ошибка при запуске/фиксации транзакции базы данных для процесса удаления транзакций кошелька</translation>
+    </message>
+    <message>
         <source>Error: Address book data in wallet cannot be identified to belong to migrated wallets</source>
         <translation>Ошибка: адресная книга в кошельке не принадлежит к мигрируемым кошелькам</translation>
     </message>
@@ -3628,8 +4620,16 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка: не удалось извлечь получателя из сгенерированного scriptpubkey</translation>
     </message>
     <message>
+        <source>Error: Could not add tx %s to watchonly wallet</source>
+        <translation>Ошибка: не удалось добавить транзакцию %s в кошелёк только для наблюдения</translation>
+    </message>
+    <message>
         <source>Error: Could not add watchonly tx %s to watchonly wallet</source>
         <translation>Ошибка: не удалось добавить транзакцию только для наблюдения(watchonly) %s  в  кошелек только для наблюдения (watchonly)</translation>
+    </message>
+    <message>
+        <source>Error: Could not create file '%s'</source>
+        <translation>Ошибка: не удалось создать файл '%s'</translation>
     </message>
     <message>
         <source>Error: Could not delete watchonly transactions. </source>
@@ -3644,12 +4644,44 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка: на диске недостаточно места для %s</translation>
     </message>
     <message>
+        <source>Error: Dumpfile checksum does not match. Computed %s, expected %s</source>
+        <translation>Ошибка: контрольная сумма дамп-файла не совпадает. Вычислено %s, ожидалось %s</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile format record is incorrect. Got "%s", expected "format".</source>
+        <translation>Ошибка: запись формата в дамп-файле неверна. Получено "%s", ожидалось "format".</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile identifier record is incorrect. Got "%s", expected "%s".</source>
+        <translation>Ошибка: запись идентификатора в дамп-файле неверна. Получено "%s", ожидалось "%s".</translation>
+    </message>
+    <message>
         <source>Error: Dumpfile specifies an unsupported database format (%s). Only sqlite database dumps are supported</source>
         <translation>Ошибка: Dumpfile указывает неподдерживаемый формат базы данных (%s). Поддерживаются только дампы баз данных sqlite</translation>
     </message>
     <message>
+        <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
+        <translation>Ошибка: версия дамп-файла не поддерживается. Эта версия bells-wallet поддерживает только дамп-файлы версии 1. Получен дамп-файл версии %s</translation>
+    </message>
+    <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
         <translation>Ошибка: при миграции были созданы дублирующиеся дескрипторы. Возможно, ваш кошелёк повреждён.</translation>
+    </message>
+    <message>
+        <source>Error: Export destination '%s' already exists</source>
+        <translation>Ошибка: место назначения экспорта '%s' уже существует</translation>
+    </message>
+    <message>
+        <source>Error: Export destination cannot be empty</source>
+        <translation>Ошибка: место назначения экспорта не может быть пустым</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>Ошибка: не удалось создать новый кошелёк '%s'</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new watchonly wallet. %s</source>
+        <translation>Ошибка: не удалось создать новый кошелёк только для наблюдения. %s</translation>
     </message>
     <message>
         <source>Error: Got key that was not hex: %s</source>
@@ -3680,6 +4712,38 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка: не все записи транзакций были перенесены.</translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Ошибка: постквантовые адреса не выдаются, пока развёртывание quantum_bells не станет активным в цепочке блоков. До этого момента монеты, отправленные на них, мог бы потратить кто угодно</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">Ошибка: постквантовые ключи, хранящиеся в файле кошелька, не являются ключами его сида (seed). Возможно, файл кошелька повреждён.</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">Ошибка: не удалось записать адрес в файл кошелька</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Ошибка: кошелёк не отправляет платежи на постквантовые адреса, пока развёртывание quantum_bells не станет активным в цепочке блоков. До этого момента монеты, отправленные на них, мог бы потратить кто угодно</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">Ошибка: не удалось выполнить запись в файл кошелька. Ничего не было изменено.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">Ошибка: введённая парольная фраза кошелька неверна. Она содержит нулевой символ (то есть нулевой байт). Если парольная фраза была задана в версии этой программы до 25.0, пожалуйста, попробуйте ещё раз, введя только символы до первого нулевого символа, не включая его. Если это сработает, пожалуйста, задайте новую парольную фразу, чтобы избежать этой проблемы в будущем.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">Ошибка: введённая парольная фраза кошелька неверна.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">Ошибка: парольная фраза кошелька не указана</translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation>Ошибка: этот кошелёк уже использует SQLite</translation>
     </message>
@@ -3696,12 +4760,40 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка: не удалось начать читать все записи из базе данных</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>Ошибка: не удалось создать новую базу данных для кошелька '%s'.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>Ошибка: не удалось создать новую базу данных для кошелька '%s'. Временный путь '%s' уже существует.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>Ошибка: не удалось создать директорию кошелька %s: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">Ошибка: не удалось зашифровать ключ шифрования новой парольной фразой</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>Ошибка: не удалось создать резервную копию кошелька</translation>
     </message>
     <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">Ошибка: не удалось переместить новую базу данных кошелька из %s в %s: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">Ошибка: не удалось переместить базу данных кошелька, в месте назначения обнаружен непредвиденный файл %s. Переместите его в другое место и повторите попытку.</translation>
+    </message>
+    <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
         <translation>Ошибка: невозможно разобрать версию %u как uint32_t</translation>
+    </message>
+    <message>
+        <source>Error: Unable to produce descriptors for this legacy wallet. Make sure to provide the wallet's passphrase if it is encrypted.</source>
+        <translation type="unfinished">Ошибка: не удалось создать дескрипторы для этого устаревшего кошелька. Обязательно укажите парольную фразу кошелька, если он зашифрован.</translation>
     </message>
     <message>
         <source>Error: Unable to read all records in the database</source>
@@ -3712,12 +4804,60 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка: Не удается прочитать запись локатора лучшего блока кошелька.</translation>
     </message>
     <message>
+        <source>Error: Unable to remove watchonly address book data</source>
+        <translation>Ошибка: не удалось удалить данные адресной книги только для наблюдения</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write data to disk for wallet %s</source>
+        <translation>Ошибка: не удалось записать данные на диск для кошелька %s</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write record to new wallet</source>
+        <translation>Ошибка: не удалось сохранить запись в новый кошелёк</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>Ошибка: не удалось сохранить записи в новую базу данных для кошелька '%s'</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>Ошибка: Не удается записать разрешимый локатор лучшего блока кошелька.</translation>
     </message>
     <message>
+        <source>Error: Unable to write the exported wallet</source>
+        <translation>Ошибка: не удалось записать экспортированный кошелёк</translation>
+    </message>
+    <message>
         <source>Error: Unable to write watchonly wallet best block locator record</source>
         <translation>Ошибка: Не удается записать локатор лучшего блока кошелька только для наблюдения</translation>
+    </message>
+    <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">Ошибка: файл базы данных кошелька не может быть изменён. Путь: %s, ошибка: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Wallet does not exist</source>
+        <translation>Ошибка: кошелёк не существует</translation>
+    </message>
+    <message>
+        <source>Error: Wallet has no descriptors to export</source>
+        <translation>Ошибка: в кошельке нет дескрипторов для экспорта</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">Ошибка: не удалось записать новый ключ шифрования в базу данных кошелька</translation>
+    </message>
+    <message>
+        <source>Error: cannot commit db transaction for watchonly wallet export</source>
+        <translation>Ошибка: не удалось зафиксировать транзакцию базы данных для экспорта кошелька только для наблюдения</translation>
+    </message>
+    <message>
+        <source>Error: cannot remove legacy wallet records</source>
+        <translation>Ошибка: не удалось удалить записи устаревшего кошелька</translation>
+    </message>
+    <message>
+        <source>Error: database transaction cannot be executed for new watchonly wallet %s</source>
+        <translation>Ошибка: не удалось выполнить транзакцию базы данных для нового кошелька только для наблюдения %s</translation>
     </message>
     <message>
         <source>Error: database transaction cannot be executed for wallet %s</source>
@@ -3738,6 +4878,10 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Failed to close file when writing block.</source>
         <translation>Не удалось закрыть файл при записи блока.</translation>
+    </message>
+    <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>Не удалось создать новый кошелёк '%s'. Ошибка: %s</translation>
     </message>
     <message>
         <source>Failed to disconnect block.</source>
@@ -3786,12 +4930,28 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Ошибка удаления транзакции: %s</translation>
     </message>
     <message>
+        <source>Fee estimation failed. Fallbackfee is disabled. Wait a few blocks or enable %s.</source>
+        <translation>Не удалось оценить комиссию. Резервная комиссия отключена. Подождите несколько блоков или включите %s.</translation>
+    </message>
+    <message>
+        <source>Fee rate (%s) is lower than the minimum fee rate setting (%s).</source>
+        <translation>Ставка комиссии (%s) ниже установленной минимальной ставки комиссии (%s).</translation>
+    </message>
+    <message>
+        <source>File %s already exists. If you are sure this is what you want, move it out of the way first.</source>
+        <translation>Файл %s уже существует. Если вы уверены, что так и нужно, сначала уберите его оттуда.</translation>
+    </message>
+    <message>
         <source>Flushing block file to disk failed. This is likely the result of an I/O error.</source>
         <translation>Не удалось сбросить файл блоков на диск. Это, вероятно, результат ошибки ввода-вывода.</translation>
     </message>
     <message>
         <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
         <translation>Не удалось сбросить файл отмены на диск. Это, вероятно, результат ошибки ввода-вывода.</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">Создание постквантовых ключей…</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
@@ -3810,8 +4970,20 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Начальная проверка исправности не удалась. %s завершает работу.</translation>
     </message>
     <message>
+        <source>Input not found or already spent</source>
+        <translation>Вход не найден или уже потрачен</translation>
+    </message>
+    <message>
+        <source>Insufficient dbcache for block verification</source>
+        <translation>Недостаточный dbcache для проверки блоков</translation>
+    </message>
+    <message>
         <source>Insufficient funds</source>
         <translation>Недостаточно средств</translation>
+    </message>
+    <message>
+        <source>Invalid -i2psam address or hostname: '%s'</source>
+        <translation type="unfinished">Неверный адрес -i2psam или имя хоста: '%s'</translation>
     </message>
     <message>
         <source>Invalid -onion address or hostname: '%s'</source>
@@ -3830,6 +5002,10 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Неверные разрешение для P2P: '%s'</translation>
     </message>
     <message>
+        <source>Invalid amount for %s=&lt;amount&gt;: '%s'</source>
+        <translation>Неверная сумма для %s=&lt;amount&gt;: '%s'</translation>
+    </message>
+    <message>
         <source>Invalid amount for %s=&lt;amount&gt;: '%s' (must be at least the minrelay fee of %s to prevent stuck transactions)</source>
         <translation>Неверная сумма для %s=&lt;amount&gt;: '%s' (должна быть не менее минимальной комиссии %s, чтобы предотвратить застревание транзакций)</translation>
     </message>
@@ -3840,6 +5016,38 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Invalid netmask specified in -whitelist: '%s'</source>
         <translation>Указана неверная сетевая маска в -whitelist: '%s'</translation>
+    </message>
+    <message>
+        <source>Invalid or corrupt peers.dat (%s). If you believe this is a bug, please report it to %s. As a workaround, you can move the file (%s) out of the way (rename, move, or delete) to have a new one created on the next start.</source>
+        <translation>Неверный или повреждённый peers.dat (%s). Если вы считаете, что это ошибка в программе, пожалуйста, сообщите о ней по адресу %s. В качестве временного решения вы можете убрать файл (%s) с его места (переименовать, переместить или удалить), чтобы при следующем запуске был создан новый.</translation>
+    </message>
+    <message>
+        <source>Invalid port specified in %s: '%s'</source>
+        <translation>Указан неверный порт в %s: '%s'</translation>
+    </message>
+    <message>
+        <source>Invalid value detected for '-wallet' or '-nowallet'. '-wallet' requires a string value, while '-nowallet' accepts only '1' to disable all wallets</source>
+        <translation>Обнаружено неверное значение для '-wallet' или '-nowallet'. '-wallet' требует строкового значения, а '-nowallet' принимает только '1' для отключения всех кошельков</translation>
+    </message>
+    <message>
+        <source>Listening for incoming connections failed (listen returned error %s)</source>
+        <translation>Не удалось начать прослушивание входящих соединений (listen вернул ошибку %s)</translation>
+    </message>
+    <message>
+        <source>Loading P2P addresses…</source>
+        <translation>Загрузка P2P-адресов…</translation>
+    </message>
+    <message>
+        <source>Loading banlist…</source>
+        <translation>Загрузка списка блокировок…</translation>
+    </message>
+    <message>
+        <source>Loading block index…</source>
+        <translation>Загрузка индекса блоков…</translation>
+    </message>
+    <message>
+        <source>Loading wallet…</source>
+        <translation>Загрузка кошелька…</translation>
     </message>
     <message>
         <source>Maximum transaction weight is less than transaction weight without inputs</source>
@@ -3854,12 +5062,48 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Максимальный вес транзакции должен быть между %d и %d</translation>
     </message>
     <message>
+        <source>Missing amount</source>
+        <translation>Отсутствует сумма</translation>
+    </message>
+    <message>
+        <source>Missing solving data for estimating transaction size</source>
+        <translation>Отсутствуют данные для решения скрипта, необходимые для оценки размера транзакции</translation>
+    </message>
+    <message>
         <source>More than one onion bind address is provided. Using %s for the automatically created Tor onion service.</source>
         <translation>Предоставлен более чем один onion-адрес для привязки. Для автоматически созданного onion-сервиса Tor будет использован %s.</translation>
     </message>
     <message>
         <source>Need to specify a port with -whitebind: '%s'</source>
         <translation>Необходимо указать порт с -whitebind: '%s'</translation>
+    </message>
+    <message>
+        <source>No addresses available</source>
+        <translation>Нет доступных адресов</translation>
+    </message>
+    <message>
+        <source>No dump file provided. To use createfromdump, -dumpfile=&lt;filename&gt; must be provided.</source>
+        <translation>Дамп-файл не указан. Чтобы использовать createfromdump, необходимо указать -dumpfile=&lt;filename&gt;.</translation>
+    </message>
+    <message>
+        <source>No dump file provided. To use dump, -dumpfile=&lt;filename&gt; must be provided.</source>
+        <translation>Дамп-файл не указан. Чтобы использовать dump, необходимо указать -dumpfile=&lt;filename&gt;.</translation>
+    </message>
+    <message>
+        <source>Not enough file descriptors available. %d available, %d required.</source>
+        <translation>Недостаточно доступных файловых дескрипторов. Доступно %d, требуется %d.</translation>
+    </message>
+    <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>Недостаточно доступных файловых дескрипторов. Попробуйте уменьшить -rpcmaxconnections или использовать значение по умолчанию %d</translation>
+    </message>
+    <message>
+        <source>Not found pre-selected input %s</source>
+        <translation>Предварительно выбранный вход %s не найден</translation>
+    </message>
+    <message>
+        <source>Not solvable pre-selected input %s</source>
+        <translation>Предварительно выбранный вход %s не является решаемым</translation>
     </message>
     <message>
         <source>Only direction was set, no permissions: '%s'</source>
@@ -3872,6 +5116,10 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Option '-limitancestorsize' is given but ancestor size limits have been replaced with cluster size limits (see -limitclustersize). This option has no effect.</source>
         <translation>Option '-limitancestorsize' is given but ancestor size limits have been replaced with cluster size limits (see -limitclustersize). Эта настройка не имеет эффекта.</translation>
+    </message>
+    <message>
+        <source>Option '-limitdescendantsize' is given but descendant size limits have been replaced with cluster size limits (see -limitclustersize). This option has no effect.</source>
+        <translation>Задан параметр '-limitdescendantsize', но ограничения на размер потомков были заменены ограничениями на размер кластера (см. -limitclustersize). Этот параметр не имеет эффекта.</translation>
     </message>
     <message>
         <source>Outbound connections restricted to CJDNS (-onlynet=cjdns) but -cjdnsreachable is not provided</source>
@@ -3892,6 +5140,22 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Please contribute if you find %s useful. Visit %s for further information about the software.</source>
         <translation>Пожалуйста, внесите свой вклад, если вы считаете %s полезным. Посетите %s для получения дополнительной информации о программном обеспечении.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">Не удалось добавить постквантовые ключи в кошелёк "%s" (%s). Кошелёк не изменён.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Version 3 cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">Постквантовые ключи добавлены в кошелёк "%s". Создайте его новую резервную копию: более ранние резервные копии не содержат этих ключей. Версия 3 больше не может открыть этот кошелёк; копия файла кошелька в прежнем виде находится в "%s".</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">Постквантовые ключи не были добавлены в кошелёк "%s", так как не удалось создать копию файла кошелька в "%s".</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>Запрошена приватная рассылка собственных транзакций (-privatebroadcast), а -proxyrandomize отключён. Цепочки Tor для соединений приватной рассылки могут быть сопоставлены с другими соединениями через Tor. Чтобы снизить этот риск, установите -proxyrandomize=1.</translation>
     </message>
     <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
@@ -3918,12 +5182,24 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Режим обрезки несовместим с -txindex.</translation>
     </message>
     <message>
+        <source>Prune mode is incompatible with -txospenderindex.</source>
+        <translation>Режим обрезки несовместим с -txospenderindex.</translation>
+    </message>
+    <message>
         <source>Prune: last wallet synchronisation goes beyond pruned data. You need to -reindex (download the whole blockchain again in case of a pruned node)</source>
         <translation>Очистка: последняя синхронизация кошелька выходит за рамки обрезанных данных. Необходимо выполнить переиндексацию (перезагрузить весь блокчейн в случае обрезания узла).</translation>
     </message>
     <message>
+        <source>Pruning blockstore…</source>
+        <translation>Обрезка хранилища блоков…</translation>
+    </message>
+    <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
         <translation>Уменьшите -maxconnections с %d до %d из-за ограничений системы.</translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>Уменьшение -maxconnections с %d до %d.</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
@@ -3932,6 +5208,14 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. You should resolve this by manually moving or deleting the invalid snapshot directory %s, otherwise you will encounter the same error again on the next startup.</source>
         <translation>Не удалось выполнить переименование '%s' -&gt; '%s'. Вы должны решить эту проблему, вручную переместив или удалив недействительный каталог моментальных снимков %s, иначе при следующем запуске вы снова столкнетесь с той же ошибкой.</translation>
+    </message>
+    <message>
+        <source>Replaying blocks…</source>
+        <translation>Воспроизведение блоков…</translation>
+    </message>
+    <message>
+        <source>Rescanning…</source>
+        <translation>Повторное сканирование…</translation>
     </message>
     <message>
         <source>SQLiteDatabase: Failed to execute statement to verify database: %s</source>
@@ -3956,6 +5240,14 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Section [%s] is not recognized.</source>
         <translation>Раздел [%s] не распознан.</translation>
+    </message>
+    <message>
+        <source>Settings file could not be read</source>
+        <translation>Не удалось прочитать файл настроек</translation>
+    </message>
+    <message>
+        <source>Settings file could not be written</source>
+        <translation>Не удалось записать файл настроек</translation>
     </message>
     <message>
         <source>Signer did not echo address</source>
@@ -3990,6 +5282,14 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Указанная директория для блоков "%s" не существует.</translation>
     </message>
     <message>
+        <source>Specified data directory "%s" does not exist.</source>
+        <translation>Указанная директория данных "%s" не существует.</translation>
+    </message>
+    <message>
+        <source>Starting network threads…</source>
+        <translation>Запуск сетевых потоков…</translation>
+    </message>
+    <message>
         <source>System error while flushing: %s</source>
         <translation>Системная ошибка при очистке: %s</translation>
     </message>
@@ -4010,6 +5310,14 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Путь %s использует exFAT, которая, как известно, имеет периодические проблемы с повреждением на macOS. Переместите эту директорию в другую файловую систему, чтобы избежать потери данных.</translation>
     </message>
     <message>
+        <source>The -testactivationheight option may not be used on mainnet.</source>
+        <translation>Параметр -testactivationheight нельзя использовать в основной сети.</translation>
+    </message>
+    <message>
+        <source>The -vbparams option may not be used on mainnet.</source>
+        <translation>Параметр -vbparams нельзя использовать в основной сети.</translation>
+    </message>
+    <message>
         <source>The block database contains a block which appears to be from the future. This may be due to your computer's date and time being set incorrectly. Only rebuild the block database if you are sure that your computer's date and time are correct</source>
         <translation>В базе данных блоков найден блок из будущего. Это может произойти из-за неверно установленных даты и времени на вашем компьютере. Перестраивайте базу данных блоков только если вы уверены, что дата и время установлены верно.</translation>
     </message>
@@ -4026,8 +5334,24 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Общая сумма предварительно выбранных монет не покрывает цель транзакции. Пожалуйста, разрешите автоматический выбор других входов или включите больше монет вручную</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">Схема подписи неизвестна</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>Исходный код доступен в %s.</translation>
+    </message>
+    <message>
+        <source>The specified config file %s does not exist</source>
+        <translation>Указанный файл конфигурации %s не существует</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>Не удалось удалить временную базу данных в %s.</translation>
+    </message>
+    <message>
+        <source>The total exceeds your balance when the %s transaction fee is included.</source>
+        <translation type="unfinished">Итоговая сумма превышает ваш баланс, если включить комиссию за транзакцию в размере %s.</translation>
     </message>
     <message>
         <source>The transaction amount is too small to pay the fee</source>
@@ -4036,6 +5360,14 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>The transaction amount is too small to send after the fee has been deducted</source>
         <translation>Сумма транзакции за вычетом комиссии слишком мала</translation>
+    </message>
+    <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">Транзакция тратит постквантовые монеты, а в кошельке нет постквантового адреса для сдачи, на который пошёл бы их остаток. Создайте такой адрес с помощью createwalletdescriptor либо выберите адрес для сдачи или тип сдачи для этой транзакции</translation>
+    </message>
+    <message>
+        <source>The transactions removal process can only be executed within a db txn</source>
+        <translation>Процесс удаления транзакций может выполняться только внутри транзакции базы данных</translation>
     </message>
     <message>
         <source>The wallet will avoid paying less than the minimum relay fee.</source>
@@ -4082,8 +5414,20 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Размер транзакции слишком мал</translation>
     </message>
     <message>
+        <source>Transaction change output index out of range</source>
+        <translation>Индекс выхода сдачи транзакции вне допустимого диапазона</translation>
+    </message>
+    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>Транзакция должна иметь хотя бы одного получателя</translation>
+    </message>
+    <message>
+        <source>Transaction needs a change address, but we can't generate it.</source>
+        <translation type="unfinished">Для транзакции требуется адрес для сдачи, но мы не можем его создать.</translation>
+    </message>
+    <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>Сумма выхода транзакции должна быть допустимой</translation>
     </message>
     <message>
         <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
@@ -4092,6 +5436,10 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Transaction too large</source>
         <translation>Транзакция слишком большая</translation>
+    </message>
+    <message>
+        <source>UTXO snapshot failed to validate. Restart to resume normal initial block download, or try loading a different snapshot.</source>
+        <translation>Не удалось проверить снимок UTXO. Перезапустите программу, чтобы возобновить обычную начальную загрузку блоков, или попробуйте загрузить другой снимок.</translation>
     </message>
     <message>
         <source>Unable to bind to %s on this computer (bind returned error %s)</source>
@@ -4106,12 +5454,46 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Невозможно создать файл PID '%s': %s</translation>
     </message>
     <message>
+        <source>Unable to find UTXO for external input</source>
+        <translation>Не удалось найти UTXO для внешнего входа</translation>
+    </message>
+    <message>
+        <source>Unable to open %s for writing</source>
+        <translation>Не удаётся открыть %s для записи</translation>
+    </message>
+    <message>
+        <source>Unable to parse -maxuploadtarget: '%s'</source>
+        <translation>Не удаётся разобрать -maxuploadtarget: '%s'</translation>
+    </message>
+    <message>
         <source>Unable to replay blocks. You will need to rebuild the database using -reindex-chainstate.</source>
         <translation>Невозможно воспроизвести блоки. Вам необходимо перестроить базу данных, используя -reindex-chaintate.</translation>
     </message>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
         <translation>Невозможно запустить HTTP-сервер. См. журнал отладки.</translation>
+    </message>
+    <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>Не удалось полностью записать дамп-файл %s.</translation>
+    </message>
+    <message>
+        <source>Unable to write descriptor cache</source>
+        <translation>Не удалось записать кеш дескрипторов</translation>
+    </message>
+    <message>
+        <source>Unconfirmed UTXOs are available, but spending them creates a chain of transactions that will be rejected by the mempool</source>
+        <translation>Доступны неподтверждённые UTXO, но их расходование создаёт цепочку транзакций, которая будет отклонена пулом памяти</translation>
+    </message>
+    <message>
+        <source>Unexpected legacy entry in descriptor wallet found. Loading wallet %s
+
+The wallet might have been tampered with or created with malicious intent.
+</source>
+        <translation>В дескрипторном кошельке обнаружена непредвиденная запись устаревшего формата. Загрузка кошелька %s
+
+Возможно, в кошелёк были внесены несанкционированные изменения или он был создан со злым умыслом.
+</translation>
     </message>
     <message>
         <source>Unknown -blockfilterindex value %s.</source>
@@ -4128,6 +5510,10 @@ Go to File &gt; Open Wallet to load a wallet.
     <message>
         <source>Unknown network specified in -onlynet: '%s'</source>
         <translation>Неизвестная сеть указана в -onlynet: '%s'</translation>
+    </message>
+    <message>
+        <source>Unknown new rules activated (versionbit %i)</source>
+        <translation>Активированы неизвестные новые правила (versionbit %i)</translation>
     </message>
     <message>
         <source>Unrecognised option "%s" provided in -test=&lt;option&gt;.</source>
@@ -4150,8 +5536,16 @@ Please try running the latest software version.
         <translation>Нераспознанная сеть в -proxy='%s': '%s'</translation>
     </message>
     <message>
+        <source>Unsupported category-specific logging level %1$s=%2$s. Expected %1$s=&lt;category&gt;:&lt;loglevel&gt;. Valid categories: %3$s. Valid loglevels: %4$s.</source>
+        <translation>Неподдерживаемый уровень ведения журнала для категории %1$s=%2$s. Ожидалось %1$s=&lt;category&gt;:&lt;loglevel&gt;. Допустимые категории: %3$s. Допустимые уровни ведения журнала: %4$s.</translation>
+    </message>
+    <message>
         <source>Unsupported chainstate database format found. Please restart with -reindex-chainstate. This will rebuild the chainstate database.</source>
         <translation>Обнаружен неподдерживаемый формат базы данных состояния цепочки блоков. Пожалуйста, перезапустите программу с ключом -reindex-chainstate. Это перестроит базу данных состояния цепочки блоков.</translation>
+    </message>
+    <message>
+        <source>Unsupported global logging level %s=%s. Valid values: %s.</source>
+        <translation>Неподдерживаемый глобальный уровень ведения журнала %s=%s. Допустимые значения: %s.</translation>
     </message>
     <message>
         <source>Unsupported logging category %s=%s.</source>
@@ -4162,8 +5556,20 @@ Please try running the latest software version.
         <translation>Комментарий User Agent (%s) содержит небезопасные символы.</translation>
     </message>
     <message>
+        <source>Verifying blocks…</source>
+        <translation>Проверка блоков…</translation>
+    </message>
+    <message>
+        <source>Verifying wallet(s)…</source>
+        <translation>Проверка кошелька(ов)…</translation>
+    </message>
+    <message>
         <source>Wallet file creation failed: %s</source>
         <translation>Не удалось создать кошелёк 1%s</translation>
+    </message>
+    <message>
+        <source>Warning: Found invalid chain more than 6 blocks longer than our best chain. This could be due to database corruption or consensus incompatibility with peers.</source>
+        <translation>Предупреждение: обнаружена недействительная цепочка, которая длиннее нашей лучшей цепочки более чем на 6 блоков. Причиной может быть повреждение базы данных или несовместимость правил консенсуса с другими узлами.</translation>
     </message>
     <message>
         <source>Warning: Private keys detected in wallet {%s} with disabled private keys</source>
@@ -4180,6 +5586,10 @@ Please try running the latest software version.
     <message>
         <source>Your computer's date and time appear to be more than %d minutes out of sync with the network, this may lead to consensus failure. After you've confirmed your computer's clock, this message should no longer appear when you restart your node. Without a restart, it should stop showing automatically after you've connected to a sufficient number of new outbound peers, which may take some time. You can inspect the `timeoffset` field of the `getpeerinfo` and `getnetworkinfo` RPC methods to get more info.</source>
         <translation>Дата и время вашего компьютера отстают от сети более чем на %dминут, что может привести к сбою консенсуса. После того, как вы подтвердите правильность времени на вашем компьютере, это сообщение не должно больше появляться при перезапуске вашего узла. Без перезапуска оно должно автоматически перестать отображаться после того, как вы подключитесь к достаточному количеству новых исходящих пиров, что может занять некоторое время. Вы можете проверить поле timeoffset в методах RPC getpeerinfo и getnetworkinfo, чтобы получить больше информации.</translation>
+    </message>
+    <message>
+        <source>acceptstalefeeestimates is not supported on %s chain.</source>
+        <translation>acceptstalefeeestimates не поддерживается в цепочке %s.</translation>
     </message>
     <message>
         <source>default wallet</source>
