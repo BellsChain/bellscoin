@@ -195,21 +195,24 @@ void AddExtraTxsToMempool(TestingSetup& setup)
         // coinbases are mature.
         ctx.vin[0] = g_spend_candidate_txins[i];
         ctx.vout.resize(4);
+        LOCK(::cs_main);
+        // Bells: the block reward is not 50 coins, so the outputs are parts of
+        // the value of the spent coin, in the proportions 15:15:10:10.
+        const CAmount spent{setup.m_node.chainman->ActiveChainstate().CoinsTip().GetCoin(ctx.vin[0].prevout).value().out.nValue};
         // Arbitrarily create various outputs of different kinds in the same tx.
         // P2WSH
-        ctx.vout[0].nValue = CAmount(15 * COIN);
+        ctx.vout[0].nValue = spent * 15 / 50;
         ctx.vout[0].scriptPubKey = P2WSH_OP_TRUE;
         // P2SH
-        ctx.vout[1].nValue = CAmount(15 * COIN);
+        ctx.vout[1].nValue = spent * 15 / 50;
         ctx.vout[1].scriptPubKey = P2SH_OP_TRUE;
         // Taproot
-        ctx.vout[2].nValue = CAmount(10 * COIN);
+        ctx.vout[2].nValue = spent * 10 / 50;
         ctx.vout[2].scriptPubKey = TAPROOT_OP_TRUE;
         // Empty script
-        ctx.vout[3].nValue = CAmount(10 * COIN);
+        ctx.vout[3].nValue = spent * 10 / 50;
         ctx.vout[3].scriptPubKey = CScript();
 
-        LOCK(::cs_main);
         // Add transaction to the mempool.
         const MempoolAcceptResult ctx_result = setup.m_node.chainman->ProcessTransaction(MakeTransactionRef(ctx));
         Assert(ctx_result.m_result_type == MempoolAcceptResult::ResultType::VALID);
@@ -396,6 +399,9 @@ CBlock ConsumeBlock(FuzzedDataProvider& fuzzed_data_provider, const CBlock& prev
     // Give the fuzzer input the ability to mutate block header fields.
     if (fuzzed_data_provider.ConsumeBool()) {
         block.nVersion = fuzzed_data_provider.ConsumeIntegral<int32_t>();
+        // Bells: this test never builds an AuxPoW. A header with the auxpow
+        // flag and no AuxPoW cannot be serialized, so the flag is cleared.
+        block.SetAuxpowVersion(false);
     }
     if (fuzzed_data_provider.ConsumeBool()) {
         block.hashPrevBlock = ConsumeUInt256(fuzzed_data_provider);

@@ -214,6 +214,9 @@ CTxDestination ConsumeTxDestination(FuzzedDataProvider& fuzzed_data_provider) no
             tx_destination = WitnessV1Taproot{XOnlyPubKey{ConsumeUInt256(fuzzed_data_provider)}};
         },
         [&] {
+            tx_destination = WitnessV2ScriptHash{ConsumeUInt256(fuzzed_data_provider)};
+        },
+        [&] {
             tx_destination = PayToAnchor{};
         },
         [&] {
@@ -221,7 +224,15 @@ CTxDestination ConsumeTxDestination(FuzzedDataProvider& fuzzed_data_provider) no
             if (program.size() < 2) {
                 program = {0, 0};
             }
-            tx_destination = WitnessUnknown{fuzzed_data_provider.ConsumeIntegralInRange<unsigned int>(2, 16), program};
+            const auto version{fuzzed_data_provider.ConsumeIntegralInRange<unsigned int>(2, 16)};
+            if (version == 2 && program.size() == WITNESS_V2_SCRIPTHASH_SIZE) {
+                // Bells: version 2 with a 32-byte program is not unknown, it
+                // is WitnessV2ScriptHash. The address decoder returns that
+                // type, so the unknown type must not hold the same program.
+                tx_destination = WitnessV2ScriptHash{uint256{program}};
+            } else {
+                tx_destination = WitnessUnknown{version, program};
+            }
         })};
     Assert(call_size == std::variant_size_v<CTxDestination>);
     return tx_destination;

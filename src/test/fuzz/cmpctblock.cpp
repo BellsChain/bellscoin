@@ -233,6 +233,9 @@ FUZZ_TARGET(cmpctblock, .init = initialize_cmpctblock)
         header.nBits = g_nBits;
         header.nTime = new_time;
         header.nVersion = fuzzed_data_provider.ConsumeIntegral<int32_t>();
+        // Bells: this test never builds an AuxPoW. A header with the auxpow
+        // flag and no AuxPoW cannot be serialized, so the flag is cleared.
+        header.SetAuxpowVersion(false);
 
         std::shared_ptr<CBlock> block = std::make_shared<CBlock>();
         *block = header;

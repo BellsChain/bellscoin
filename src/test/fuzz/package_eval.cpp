@@ -226,7 +226,8 @@ FUZZ_TARGET(ephemeral_package_eval, .init = initialize_tx_pool)
     std::unordered_map<COutPoint, CAmount, SaltedOutpointHasher> outpoints_value;
     for (const auto& outpoint : g_outpoints_coinbase_init_mature) {
         Assert(mempool_outpoints.insert(outpoint).second);
-        outpoints_value[outpoint] = 50 * COIN;
+        // Bells: the block reward is not 50 coins, so read the value of the coin.
+        outpoints_value[outpoint] = WITH_LOCK(::cs_main, return chainstate.CoinsTip().GetCoin(outpoint).value().out.nValue);
     }
 
     auto outpoints_updater = std::make_shared<OutpointsUpdater>(mempool_outpoints);
@@ -380,7 +381,8 @@ FUZZ_TARGET(tx_package_eval, .init = initialize_tx_pool)
     std::unordered_map<COutPoint, CAmount, SaltedOutpointHasher> outpoints_value;
     for (const auto& outpoint : g_outpoints_coinbase_init_mature) {
         Assert(mempool_outpoints.insert(outpoint).second);
-        outpoints_value[outpoint] = 50 * COIN;
+        // Bells: the block reward is not 50 coins, so read the value of the coin.
+        outpoints_value[outpoint] = WITH_LOCK(::cs_main, return chainstate.CoinsTip().GetCoin(outpoint).value().out.nValue);
     }
 
     auto outpoints_updater = std::make_shared<OutpointsUpdater>(mempool_outpoints);
