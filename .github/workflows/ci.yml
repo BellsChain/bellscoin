@@ -49,20 +49,28 @@ defaults:
 
 jobs:
   macos-native-arm64:
-    name: 'macOS native'
+    name: ${{ matrix.job-name }}
     # Use any image to support the xcode-select below, but hardcode version to avoid silent upgrades (and breaks).
     # See: https://github.com/actions/runner-images#available-images.
     runs-on: macos-15
     timeout-minutes: 120
 
-    # Not yet here: 'macOS native, fuzz'
-    # (./ci/test/00_setup_env_mac_native_fuzz.sh), see the note at the fuzz
-    # job of the matrix below.
+    strategy:
+      fail-fast: false
+      matrix:
+        job-type: [standard, fuzz]
+        include:
+          - job-type: standard
+            file-env: './ci/test/00_setup_env_mac_native.sh'
+            job-name: 'macOS native'
+          - job-type: fuzz
+            file-env: './ci/test/00_setup_env_mac_native_fuzz.sh'
+            job-name: 'macOS native, fuzz'
 
     env:
       DANGER_RUN_CI_ON_HOST: 1
       BASE_ROOT_DIR: ${{ github.workspace }}/repo_archive
-      FILE_ENV: './ci/test/00_setup_env_mac_native.sh'
+      FILE_ENV: ${{ matrix.file-env }}
 
     steps:
       - &CHECKOUT
@@ -94,8 +102,8 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ${{ env.CCACHE_DIR }}
-          key: ${{ github.job }}-ccache-${{ github.run_id }}
-          restore-keys: ${{ github.job }}-ccache-
+          key: ${{ github.job }}-${{ matrix.job-type }}-ccache-${{ github.run_id }}
+          restore-keys: ${{ github.job }}-${{ matrix.job-type }}-ccache-
 
       - name: Create git archive
         run: |
@@ -117,17 +125,24 @@ jobs:
           key: ${{ steps.ccache-cache.outputs.cache-primary-key }}
 
   windows-native-dll:
-    name: 'Windows native, VS'
+    name: ${{ matrix.job-name }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 240
-
-    # Not yet here: 'Windows native, fuzz, VS' (`.github/ci-windows.py fuzz`),
-    # see the note at the fuzz job of the matrix below.
 
     env:
       PYTHONUTF8: 1
       TEST_RUNNER_TIMEOUT_FACTOR: 40
-      CI_TYPE: 'standard'
+      CI_TYPE: ${{ matrix.job-type }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        job-type: [standard, fuzz]
+        include:
+          - job-type: standard
+            job-name: 'Windows native, VS'
+          - job-type: fuzz
+            job-name: 'Windows native, fuzz, VS'
 
     steps:
       - *CHECKOUT
@@ -169,14 +184,15 @@ jobs:
 
       - name: Save vcpkg binary cache
         uses: actions/cache/save@v5
-        if: ${{ github.event_name == 'push' && steps.vcpkg-binary-cache.outputs.cache-hit != 'true' }}
+        # Only the 'standard' job saves: it has the packages of the other job too.
+        if: ${{ github.event_name == 'push' && steps.vcpkg-binary-cache.outputs.cache-hit != 'true' && matrix.job-type == 'standard' }}
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: ${{ steps.vcpkg-binary-cache.outputs.cache-primary-key }}
 
       - name: Save vcpkg downloads cache
         uses: actions/cache/save@v5
-        if: ${{ github.event_name == 'push' && steps.vcpkg-binary-cache.outputs.cache-hit != 'true' && steps.vcpkg-downloads-cache.outputs.cache-hit != 'true' }}
+        if: ${{ github.event_name == 'push' && steps.vcpkg-binary-cache.outputs.cache-hit != 'true' && steps.vcpkg-downloads-cache.outputs.cache-hit != 'true' && matrix.job-type == 'standard' }}
         with:
           # Cache the tools once as archives, but not redundantly in extracted form.
           path: |
@@ -351,11 +367,10 @@ jobs:
             timeout-minutes: 240
             file-env: './ci/test/00_setup_env_native_msan.sh'
 
-          # Not yet here: 'fuzzer,address,undefined,integer'
-          # (./ci/test/00_setup_env_native_fuzz.sh). The job builds and runs,
-          # but nine of the targets inherited from Bitcoin Core assume its
-          # reward, chain or address types and fail when they start. The fuzz
-          # jobs on macOS and Windows wait for the same reason.
+          - name: 'fuzzer, address, undefined, integer'
+            runner: 'self-hosted'
+            timeout-minutes: 240
+            file-env: './ci/test/00_setup_env_native_fuzz.sh'
 
     steps:
       - *CHECKOUT

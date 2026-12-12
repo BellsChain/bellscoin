@@ -137,7 +137,10 @@ pull request would let its author run code there.
    1. docker/setup-buildx-action@\*
    1. docker/setup-qemu-action@\*
 4. Optional: set the repository variable `BELLS_QA_ASSETS_REPO` to the URL of a
-   repository with fuzz inputs and unit test data.
+   repository with fuzz inputs and unit test data. Without it the fuzz job on
+   Linux fuzzes every target for 60 seconds from an empty corpus, and the fuzz
+   jobs on macOS and Windows, which are not built with libFuzzer, build the
+   fuzz program and start every target without inputs.
 
 Some jobs run on machines of GitHub, because a self-hosted runner as described
 above cannot do what they need: native macOS, native Windows, 32-bit ARM, and
