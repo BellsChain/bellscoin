@@ -3350,7 +3350,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>Send Coins</source>
-        <translation>코인 전송내기</translation>
+        <translation>코인 보내기</translation>
     </message>
     <message>
         <source>Send to multiple recipients at once</source>

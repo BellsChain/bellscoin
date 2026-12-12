@@ -520,7 +520,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Invalid Wallet Name</source>
-        <translation>無效的錢包名稱</translation>
+        <translation>无效的钱包名称</translation>
     </message>
     <message>
         <source>Label: %1
@@ -769,7 +769,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Wallet name cannot be empty</source>
-        <translation>錢包名稱不能為空白</translation>
+        <translation>钱包名称不能为空</translation>
     </message>
     <message>
         <source>Wallet:</source>
@@ -4434,7 +4434,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Creating wallet…</source>
-        <translation>創建錢包...</translation>
+        <translation>创建钱包…</translation>
     </message>
     <message>
         <source>Disk space for %s may not accommodate the block files. Approximately %u GB of data will be stored in this directory.</source>
@@ -4826,7 +4826,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Failed to read block.</source>
-        <translation>讀取區塊失敗。</translation>
+        <translation>读取区块失败。</translation>
     </message>
     <message>
         <source>Failed to remove snapshot chainstate dir (%s). Manually remove it before restarting.
@@ -4852,7 +4852,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Failed to write block.</source>
-        <translation>寫入區塊失敗。</translation>
+        <translation>写入区块失败。</translation>
     </message>
     <message>
         <source>Failed to write undo data.</source>

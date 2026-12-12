@@ -652,7 +652,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Restore and Migrate Wallet</source>
         <extracomment>Title of pop-up window shown when the user is attempting to restore a wallet.</extracomment>
-        <translation>Восстановить или Перенести кошелек</translation>
+        <translation type="unfinished">Восстановить и перенести кошелёк</translation>
     </message>
     <message>
         <source>Restore and Migrate Wallet Backup</source>
@@ -1285,7 +1285,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Restore and Migrate wallet</source>
-        <translation>Восстановить или Перенести кошелек</translation>
+        <translation type="unfinished">Восстановить и перенести кошелёк</translation>
     </message>
     <message>
         <source>Restoring Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
