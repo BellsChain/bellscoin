@@ -20,7 +20,6 @@ as a draft: users see the English text, and the draft waits for a reviewer.
 """
 
 import argparse
-import json
 import sys
 
 import tslib
