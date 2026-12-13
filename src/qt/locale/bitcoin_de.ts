@@ -1877,7 +1877,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>(But this wallet cannot sign transactions.)</source>
-        <translation>(Aber diese Wallet kann keine Transaktionen signieren.)</translation>
+        <translation type="unfinished">(Aber diese Wallet kann keine Transaktionen signieren.)</translation>
     </message>
     <message>
         <source>(But this wallet does not have the right keys.)</source>
@@ -1885,7 +1885,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Broadcast Tx</source>
-        <translation>Tx rundsenden</translation>
+        <translation type="unfinished">Tx rundsenden</translation>
     </message>
     <message>
         <source>Cannot sign inputs while wallet is locked.</source>
@@ -1901,7 +1901,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Could not sign any more inputs.</source>
-        <translation>Es konnten keine weiteren Eingaben signiert werden.</translation>
+        <translation type="unfinished">Es konnten keine weiteren Eingaben signiert werden.</translation>
     </message>
     <message>
         <source>Failed to load transaction: %1</source>
@@ -1909,7 +1909,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Failed to sign transaction: %1</source>
-        <translation>Signieren der Transaktion fehlgeschlagen: %1</translation>
+        <translation type="unfinished">Signieren der Transaktion fehlgeschlagen: %1</translation>
     </message>
     <message>
         <source>PSBT Operations</source>
@@ -1930,7 +1930,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Pays transaction fee: </source>
-        <translation>Zahlt Transaktionsgebühr: </translation>
+        <translation type="unfinished">Zahlt Transaktionsgebühr: </translation>
     </message>
     <message>
         <source>Save Transaction Data</source>
@@ -1946,7 +1946,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Sign Tx</source>
-        <translation>Tx signieren</translation>
+        <translation type="unfinished">Tx signieren</translation>
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
@@ -1954,19 +1954,19 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
-        <translation>Transaktion erfolgreich signiert. Die Transaktion ist bereit zur Rundsendung.</translation>
+        <translation type="unfinished">Transaktion erfolgreich signiert. Die Transaktion ist bereit zur Rundsendung.</translation>
     </message>
     <message>
         <source>Total Amount</source>
-        <translation>Gesamtbetrag</translation>
+        <translation type="unfinished">Gesamtbetrag</translation>
     </message>
     <message>
         <source>Transaction broadcast failed: %1</source>
-        <translation>Rundsendung der Transaktion fehlgeschlagen: %1</translation>
+        <translation type="unfinished">Rundsendung der Transaktion fehlgeschlagen: %1</translation>
     </message>
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
-        <translation>Transaktion erfolgreich rundgesendet! Transaktions-ID: %1</translation>
+        <translation type="unfinished">Transaktion erfolgreich rundgesendet! Transaktions-ID: %1</translation>
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
@@ -1974,7 +1974,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
-        <translation>Die Transaktion ist vollständig signiert und bereit zur Rundsendung.</translation>
+        <translation type="unfinished">Die Transaktion ist vollständig signiert und bereit zur Rundsendung.</translation>
     </message>
     <message>
         <source>Transaction is missing some information about inputs.</source>
@@ -1986,11 +1986,11 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>Transaction still needs signature(s).</source>
-        <translation>Die Transaktion benötigt noch Signatur(en).</translation>
+        <translation type="unfinished">Die Transaktion benötigt noch Signatur(en).</translation>
     </message>
     <message>
         <source>Unable to calculate transaction fee or total transaction amount.</source>
-        <translation>Die Transaktionsgebühr oder der Gesamtbetrag der Transaktion kann nicht berechnet werden.</translation>
+        <translation type="unfinished">Die Transaktionsgebühr oder der Gesamtbetrag der Transaktion kann nicht berechnet werden.</translation>
     </message>
     <message>
         <source>Unknown error processing transaction.</source>
@@ -2002,7 +2002,7 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
     </message>
     <message>
         <source>own address</source>
-        <translation>eigene Adresse</translation>
+        <translation type="unfinished">eigene Adresse</translation>
     </message>
 </context>
 <context>
@@ -3122,11 +3122,11 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>%1 to %2</source>
-        <translation>%1 an %2</translation>
+        <translation type="unfinished">%1 an %2</translation>
     </message>
     <message>
         <source>%1 to '%2'</source>
-        <translation>%1 an '%2'</translation>
+        <translation type="unfinished">%1 an '%2'</translation>
     </message>
     <message>
         <source>%1/kvB</source>
@@ -3154,7 +3154,7 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>After Fee:</source>
-        <translation>Abzüglich Gebühr:</translation>
+        <translation type="unfinished">Abzüglich Gebühr:</translation>
     </message>
     <message>
         <source>Amount:</source>
@@ -3234,7 +3234,7 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>Cr&amp;eate Unsigned</source>
-        <translation>Unsigniert &amp;erstellen</translation>
+        <translation type="unfinished">Unsigniert &amp;erstellen</translation>
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
@@ -3255,7 +3255,7 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>Duplicate address found: addresses should only be used once each.</source>
-        <translation>Doppelte Adresse gefunden: Adressen sollten jeweils nur einmal verwendet werden.</translation>
+        <translation type="unfinished">Doppelte Adresse gefunden: Adressen sollten jeweils nur einmal verwendet werden.</translation>
     </message>
     <message numerus="yes">
         <source>Estimated to begin confirmation within %n block(s).</source>
@@ -3277,7 +3277,7 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>Fee:</source>
-        <translation>Gebühr:</translation>
+        <translation type="unfinished">Gebühr:</translation>
     </message>
     <message>
         <source>Hide</source>
@@ -3285,7 +3285,7 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>Hide transaction fee settings</source>
-        <translation>Einstellungen für die Transaktionsgebühr ausblenden</translation>
+        <translation type="unfinished">Einstellungen für die Transaktionsgebühr ausblenden</translation>
     </message>
     <message>
         <source>If this is activated, but the change address is empty or invalid, change will be sent to a newly generated address.</source>
@@ -3316,12 +3316,12 @@ Für weitere Informationen über diese Konsole, tippe %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Bitte überprüfen Sie Ihren Transaktionsvorschlag. Dadurch wird eine teilweise signierte Bells-Transaktion (PSBT) erstellt, die Sie speichern oder kopieren und dann z. B. mit einer Offline-%1-Wallet oder einer PSBT-kompatiblen Hardware-Wallet signieren können.</translation>
+        <translation type="unfinished">Bitte überprüfen Sie Ihren Transaktionsvorschlag. Dadurch wird eine teilweise signierte Bells-Transaktion (PSBT) erstellt, die Sie speichern oder kopieren und dann z. B. mit einer Offline-%1-Wallet oder einer PSBT-kompatiblen Hardware-Wallet signieren können.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
         <extracomment>Text to prompt a user to review the details of the transaction they are attempting to send.</extracomment>
-        <translation>Bitte überprüfen Sie Ihre Transaktion.</translation>
+        <translation type="unfinished">Bitte überprüfen Sie Ihre Transaktion.</translation>
     </message>
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
@@ -3338,7 +3338,7 @@ Für weitere Informationen über diese Konsole, tippe %6.
     </message>
     <message>
         <source>S&amp;end</source>
-        <translation>&amp;Senden</translation>
+        <translation type="unfinished">&amp;Senden</translation>
     </message>
     <message>
         <source>Save Transaction Data</source>
@@ -3388,11 +3388,11 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>The amount to pay must be larger than 0.</source>
-        <translation>Der zu zahlende Betrag muss größer als 0 sein.</translation>
+        <translation type="unfinished">Der zu zahlende Betrag muss größer als 0 sein.</translation>
     </message>
     <message>
         <source>The recipient address is not valid. Please recheck.</source>
-        <translation>Die Empfängeradresse ist ungültig. Bitte überprüfen Sie sie erneut.</translation>
+        <translation type="unfinished">Die Empfängeradresse ist ungültig. Bitte überprüfen Sie sie erneut.</translation>
     </message>
     <message>
         <source>To review recipient list click "Show Details…"</source>
@@ -3400,11 +3400,11 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Total Amount</source>
-        <translation>Gesamtbetrag</translation>
+        <translation type="unfinished">Gesamtbetrag</translation>
     </message>
     <message>
         <source>Transaction Fee:</source>
-        <translation>Transaktionsgebühr:</translation>
+        <translation type="unfinished">Transaktionsgebühr:</translation>
     </message>
     <message>
         <source>Transaction creation failed!</source>
@@ -3412,7 +3412,7 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Transaction fee</source>
-        <translation>Transaktionsgebühr</translation>
+        <translation type="unfinished">Transaktionsgebühr</translation>
     </message>
     <message>
         <source>Unsigned Transaction</source>
@@ -3422,7 +3422,7 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Using the fallbackfee can result in sending a transaction that will take several hours or days (or never) to confirm. Consider choosing your fee manually or wait until you have validated the complete chain.</source>
-        <translation>Die Verwendung der fallbackfee kann dazu führen, dass eine Transaktion gesendet wird, deren Bestätigung mehrere Stunden oder Tage dauert (oder die nie bestätigt wird). Erwägen Sie, Ihre Gebühr manuell zu wählen, oder warten Sie, bis Sie die vollständige Chain validiert haben.</translation>
+        <translation type="unfinished">Die Verwendung der fallbackfee kann dazu führen, dass eine Transaktion gesendet wird, deren Bestätigung mehrere Stunden oder Tage dauert (oder die nie bestätigt wird). Erwägen Sie, Ihre Gebühr manuell zu wählen, oder warten Sie, bis Sie die vollständige Chain validiert haben.</translation>
     </message>
     <message>
         <source>Warning: Fee estimation is currently not possible.</source>
@@ -3542,11 +3542,11 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     <name>SignVerifyMessageDialog</name>
     <message>
         <source>&amp;Sign Message</source>
-        <translation>Nachricht &amp;signieren</translation>
+        <translation type="unfinished">Nachricht &amp;signieren</translation>
     </message>
     <message>
         <source>&amp;Verify Message</source>
-        <translation>Nachricht &amp;verifizieren</translation>
+        <translation type="unfinished">Nachricht &amp;verifizieren</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
@@ -3558,7 +3558,7 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Click "Sign Message" to generate signature</source>
-        <translation>Klicken Sie auf "Nachricht signieren", um die Signatur zu erzeugen</translation>
+        <translation type="unfinished">Klicken Sie auf "Nachricht signieren", um die Signatur zu erzeugen</translation>
     </message>
     <message>
         <source>Copy the current signature to the clipboard</source>
@@ -3566,27 +3566,27 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Enter the message you want to sign here</source>
-        <translation>Geben Sie hier die Nachricht ein, die Sie signieren möchten</translation>
+        <translation type="unfinished">Geben Sie hier die Nachricht ein, die Sie signieren möchten</translation>
     </message>
     <message>
         <source>Enter the receiver's address, message (ensure you copy line breaks, spaces, tabs, etc. exactly) and signature below to verify the message. Be careful not to read more into the signature than what is in the signed message itself, to avoid being tricked by a man-in-the-middle attack. Note that this only proves the signing party receives with the address, it cannot prove sendership of any transaction!</source>
-        <translation>Geben Sie unten die Adresse des Empfängers, die Nachricht (achten Sie darauf, Zeilenumbrüche, Leerzeichen, Tabulatoren usw. exakt zu kopieren) und die Signatur ein, um die Nachricht zu verifizieren. Achten Sie darauf, nicht mehr in die Signatur hineinzulesen, als in der signierten Nachricht selbst steht, um nicht durch einen Man-in-the-Middle-Angriff getäuscht zu werden. Beachten Sie, dass dies nur beweist, dass die signierende Partei mit der Adresse empfängt; es kann nicht beweisen, dass sie Absender irgendeiner Transaktion ist!</translation>
+        <translation type="unfinished">Geben Sie unten die Adresse des Empfängers, die Nachricht (achten Sie darauf, Zeilenumbrüche, Leerzeichen, Tabulatoren usw. exakt zu kopieren) und die Signatur ein, um die Nachricht zu verifizieren. Achten Sie darauf, nicht mehr in die Signatur hineinzulesen, als in der signierten Nachricht selbst steht, um nicht durch einen Man-in-the-Middle-Angriff getäuscht zu werden. Beachten Sie, dass dies nur beweist, dass die signierende Partei mit der Adresse empfängt; es kann nicht beweisen, dass sie Absender irgendeiner Transaktion ist!</translation>
     </message>
     <message>
         <source>Message signed.</source>
-        <translation>Nachricht signiert.</translation>
+        <translation type="unfinished">Nachricht signiert.</translation>
     </message>
     <message>
         <source>Message signing failed.</source>
-        <translation>Signieren der Nachricht fehlgeschlagen.</translation>
+        <translation type="unfinished">Signieren der Nachricht fehlgeschlagen.</translation>
     </message>
     <message>
         <source>Message verification failed.</source>
-        <translation>Verifizierung der Nachricht fehlgeschlagen.</translation>
+        <translation type="unfinished">Verifizierung der Nachricht fehlgeschlagen.</translation>
     </message>
     <message>
         <source>Message verified.</source>
-        <translation>Nachricht verifiziert.</translation>
+        <translation type="unfinished">Nachricht verifiziert.</translation>
     </message>
     <message>
         <source>No error</source>
@@ -3602,7 +3602,7 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Please check the signature and try again.</source>
-        <translation>Bitte überprüfen Sie die Signatur und versuchen Sie es erneut.</translation>
+        <translation type="unfinished">Bitte überprüfen Sie die Signatur und versuchen Sie es erneut.</translation>
     </message>
     <message>
         <source>Private key for the entered address is not available.</source>
@@ -3610,35 +3610,35 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>Reset all sign message fields</source>
-        <translation>Alle Felder für das Signieren der Nachricht zurücksetzen</translation>
+        <translation type="unfinished">Alle Felder für das Signieren der Nachricht zurücksetzen</translation>
     </message>
     <message>
         <source>Reset all verify message fields</source>
-        <translation>Alle Felder für das Verifizieren der Nachricht zurücksetzen</translation>
+        <translation type="unfinished">Alle Felder für das Verifizieren der Nachricht zurücksetzen</translation>
     </message>
     <message>
         <source>Sign &amp;Message</source>
-        <translation>&amp;Nachricht signieren</translation>
+        <translation type="unfinished">&amp;Nachricht signieren</translation>
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation>Die Nachricht signieren, um zu beweisen, dass diese Bells-Adresse Ihnen gehört</translation>
+        <translation type="unfinished">Die Nachricht signieren, um zu beweisen, dass diese Bells-Adresse Ihnen gehört</translation>
     </message>
     <message>
         <source>Signature</source>
-        <translation>Signatur</translation>
+        <translation type="unfinished">Signatur</translation>
     </message>
     <message>
         <source>Signatures - Sign / Verify a Message</source>
-        <translation>Signaturen - Nachricht signieren / verifizieren</translation>
+        <translation type="unfinished">Signaturen - Nachricht signieren / verifizieren</translation>
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation>Die Bells-Adresse, mit der die Nachricht signiert wurde</translation>
+        <translation type="unfinished">Die Bells-Adresse, mit der die Nachricht signiert wurde</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation>Die Bells-Adresse, mit der die Nachricht signiert werden soll</translation>
+        <translation type="unfinished">Die Bells-Adresse, mit der die Nachricht signiert werden soll</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -3650,27 +3650,27 @@ Hinweis: Da die Gebühr auf Basis der Bytes berechnet wird, führt eine Gebühre
     </message>
     <message>
         <source>The signature could not be decoded.</source>
-        <translation>Die Signatur konnte nicht dekodiert werden.</translation>
+        <translation type="unfinished">Die Signatur konnte nicht dekodiert werden.</translation>
     </message>
     <message>
         <source>The signature did not match the message digest.</source>
-        <translation>Die Signatur stimmte nicht mit dem Nachrichten-Digest überein.</translation>
+        <translation type="unfinished">Die Signatur stimmte nicht mit dem Nachrichten-Digest überein.</translation>
     </message>
     <message>
         <source>The signature given when the message was signed</source>
-        <translation>Die Signatur, die beim Signieren der Nachricht erzeugt wurde</translation>
+        <translation type="unfinished">Die Signatur, die beim Signieren der Nachricht erzeugt wurde</translation>
     </message>
     <message>
         <source>The signed message to verify</source>
-        <translation>Die zu verifizierende signierte Nachricht</translation>
+        <translation type="unfinished">Die zu verifizierende signierte Nachricht</translation>
     </message>
     <message>
         <source>Verify &amp;Message</source>
-        <translation>&amp;Nachricht verifizieren</translation>
+        <translation type="unfinished">&amp;Nachricht verifizieren</translation>
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation>Die Nachricht verifizieren, um sicherzustellen, dass sie mit der angegebenen Bells-Adresse signiert wurde</translation>
+        <translation type="unfinished">Die Nachricht verifizieren, um sicherzustellen, dass sie mit der angegebenen Bells-Adresse signiert wurde</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -4200,7 +4200,7 @@ Gehen Sie zu Datei &gt; Wallet öffnen, um eine Wallet zu laden.
     </message>
     <message>
         <source>Confirm fee bump</source>
-        <translation>Gebührenerhöhung bestätigen</translation>
+        <translation type="unfinished">Gebührenerhöhung bestätigen</translation>
     </message>
     <message>
         <source>Could not commit transaction</source>
@@ -4208,16 +4208,16 @@ Gehen Sie zu Datei &gt; Wallet öffnen, um eine Wallet zu laden.
     </message>
     <message>
         <source>Current fee:</source>
-        <translation>Aktuelle Gebühr:</translation>
+        <translation type="unfinished">Aktuelle Gebühr:</translation>
     </message>
     <message>
         <source>Do you want to increase the fee?</source>
         <extracomment>Asks a user if they would like to manually increase the fee of a transaction that has already been created.</extracomment>
-        <translation>Möchten Sie die Gebühr erhöhen?</translation>
+        <translation type="unfinished">Möchten Sie die Gebühr erhöhen?</translation>
     </message>
     <message>
         <source>Fee bump error</source>
-        <translation>Fehler bei der Gebührenerhöhung</translation>
+        <translation type="unfinished">Fehler bei der Gebührenerhöhung</translation>
     </message>
     <message>
         <source>Fee-bump PSBT copied to clipboard</source>
@@ -4225,15 +4225,15 @@ Gehen Sie zu Datei &gt; Wallet öffnen, um eine Wallet zu laden.
     </message>
     <message>
         <source>Increase:</source>
-        <translation>Erhöhung:</translation>
+        <translation type="unfinished">Erhöhung:</translation>
     </message>
     <message>
         <source>Increasing transaction fee failed</source>
-        <translation>Erhöhung der Transaktionsgebühr fehlgeschlagen</translation>
+        <translation type="unfinished">Erhöhung der Transaktionsgebühr fehlgeschlagen</translation>
     </message>
     <message>
         <source>New fee:</source>
-        <translation>Neue Gebühr:</translation>
+        <translation type="unfinished">Neue Gebühr:</translation>
     </message>
     <message>
         <source>PSBT copied</source>

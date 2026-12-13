@@ -4,6 +4,7 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Tests of the translation tools. Run by test/lint/lint-translations.py."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -105,6 +106,21 @@ class Checks(Base):
             self.assertTrue(project.wrong_script(lang, "Копирај"))
             self.assertFalse(project.wrong_script(lang, "PSBT"))
         self.assertTrue(project.wrong_script("uz@Cyrl", "Lotin yozuvidagi matn"))
+
+    def test_payment_review(self):
+        project = tslib.Project()
+        # Real payment summaries, create/review prompts, fee bump and signing warnings.
+        ids = {"19e442ef7c1e", "2f778e7e4b2a", "c272549eb730", "900dbfe2a888",
+               "ae424a446c99", "164cd5ee3e3a", "d3f1d0e28e28", "28e811db3023",
+               "7a93e589ad5a", "d59f555f75e5", "28dd57200c20", "069f0698b1f5"}
+        sensitive = {src.id for src in tslib.load_source(project.source_path) if project.is_sensitive(src)}
+        self.assertFalse(ids - sensitive)
+
+    def test_frozen_inventory(self):
+        # Never refresh this list to accommodate a change. Record a named review.
+        inventory = (tslib.HERE / "legacy-sensitive.txt").read_text(encoding="utf8")
+        self.assertEqual(hashlib.sha256(inventory.encode()).hexdigest(),
+                         "128cb61dc3aa7b681e3059bbd3db5c1cb489f3d0caf849ad4887caeffe6f1b73")
 
     def test_plural_forms(self):
         src = source("Gui", "%n block(s)", numerus=True)
@@ -490,6 +506,25 @@ class CommandTests(unittest.TestCase):
         tslib.write_catalog(self.path, "de", self.sources, self.entries)
         self.command("apply", self.batch, error="changed since export")
         self.assertEqual(tslib.read_unique(self.path), self.entries)
+
+    def test_review(self):
+        draft = self.path.read_text(encoding="utf8")
+        self.path.write_text(draft.replace(' type="unfinished"', ''), encoding="utf8")
+        self.command("validate", error="no review")
+        self.path.write_text(draft, encoding="utf8")
+        self.command("prepare", "-l", "de", "--fill-drafts", "-o", self.batch)
+        batch = tslib.load_json(self.batch)
+        batch["reviewed_by"] = "Ignored"
+        self.batch.write_text(json.dumps(batch), encoding="utf8")
+        self.command("apply", self.batch)
+        self.assertEqual(tslib.read_unique(self.path), self.entries)
+        self.command("apply", self.batch, "--reviewed-by", "Reviewer", "--dry-run")
+        self.assertEqual(tslib.load_json(self.tools / "reviews.json"), {})
+        self.command("apply", self.batch, "--reviewed-by", "Reviewer")
+        self.command("validate")
+        self.path.write_text(self.path.read_text(encoding="utf8").replace("Verschlüsseln", "Anders"), encoding="utf8")
+        self.command("validate", error="no review")
+
 
 if __name__ == "__main__":
     unittest.main()

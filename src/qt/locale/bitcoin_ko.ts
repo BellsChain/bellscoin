@@ -3316,7 +3316,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>거래 제안을 검토해 주십시오. 이 작업은 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성하며, 이를 저장하거나 복사한 뒤 예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있습니다.</translation>
+        <translation type="unfinished">거래 제안을 검토해 주십시오. 이 작업은 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성하며, 이를 저장하거나 복사한 뒤 예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있습니다.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3326,7 +3326,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>거래를 검토해 주십시오. 이 거래를 생성하여 보내거나, 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성할 수 있습니다. PSBT는 저장하거나 복사한 뒤 예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있습니다.</translation>
+        <translation type="unfinished">거래를 검토해 주십시오. 이 거래를 생성하여 보내거나, 부분적으로 서명된 Bells 트랜잭션(PSBT)을 생성할 수 있습니다. PSBT는 저장하거나 복사한 뒤 예를 들어 오프라인 %1 지갑 또는 PSBT 호환 하드웨어 지갑으로 서명할 수 있습니다.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3622,7 +3622,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation>이 Bells 주소를 소유하고 있음을 증명하기 위해 메시지에 서명합니다</translation>
+        <translation type="unfinished">이 Bells 주소를 소유하고 있음을 증명하기 위해 메시지에 서명합니다</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3634,11 +3634,11 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation>메시지의 서명에 사용된 Bells 주소</translation>
+        <translation type="unfinished">메시지의 서명에 사용된 Bells 주소</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation>메시지에 서명할 Bells 주소</translation>
+        <translation type="unfinished">메시지에 서명할 Bells 주소</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -3670,7 +3670,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation>메시지가 지정된 Bells 주소로 서명되었는지 확인하기 위해 메시지를 검증합니다</translation>
+        <translation type="unfinished">메시지가 지정된 Bells 주소로 서명되었는지 확인하기 위해 메시지를 검증합니다</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -3678,7 +3678,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>레거시(P2PKH) 주소로 메시지/계약서에 서명하여 해당 주소로 보내진 코인을 받을 수 있음을 증명할 수 있습니다. 피싱 공격이 당신을 속여 신원을 넘겨주는 서명을 하게 만들 수 있으므로, 모호하거나 임의적인 내용에는 서명하지 않도록 주의하십시오. 본인이 동의하는, 내용이 완전히 구체적인 진술에만 서명하십시오.</translation>
+        <translation type="unfinished">레거시(P2PKH) 주소로 메시지/계약서에 서명하여 해당 주소로 보내진 코인을 받을 수 있음을 증명할 수 있습니다. 피싱 공격이 당신을 속여 신원을 넘겨주는 서명을 하게 만들 수 있으므로, 모호하거나 임의적인 내용에는 서명하지 않도록 주의하십시오. 본인이 동의하는, 내용이 완전히 구체적인 진술에만 서명하십시오.</translation>
     </message>
 </context>
 <context>

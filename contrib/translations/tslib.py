@@ -99,6 +99,8 @@ class Project:
         self.code_dirs = cfg["code_dirs"]
         self.renames = [(re.compile(pattern), replacement) for pattern, replacement in cfg["renames"]]
         self.sensitive_contexts = set(cfg["sensitive"]["contexts"])
+        self.sensitive_by_context = {name: re.compile(pattern, re.IGNORECASE)
+                                     for name, pattern in cfg["sensitive"].get("by_context", {}).items()}
         self.sensitive_pattern = re.compile("|".join(cfg["sensitive"]["patterns"]), re.IGNORECASE)
         self.languages = languages if languages is not None else load_json(HERE / "languages.json")["languages"]
         glossary = glossary if glossary is not None else load_json(HERE / "glossary.json")
@@ -170,7 +172,9 @@ class Project:
 
     def is_sensitive(self, src):
         # Without the mark of a keyboard shortcut: "C&lose" is not about a loss.
-        return src.context in self.sensitive_contexts or bool(self.sensitive_pattern.search(src.source.replace("&", "")))
+        text = src.source.replace("&", "")
+        local = self.sensitive_by_context.get(src.context)
+        return src.context in self.sensitive_contexts or bool(self.sensitive_pattern.search(text) or (local and local.search(text)))
 
     def rename(self, text):
         """Apply the renames of the English text. Returns the text and the number of places changed."""

@@ -2405,7 +2405,7 @@ Proses migrasi akan mencadangkan dompet sebelum melakukan pemindahan. Fail cadan
     </message>
     <message>
         <source>Cr&amp;eate Unsigned</source>
-        <translation>&amp;buat Tidak ditandai</translation>
+        <translation type="unfinished">&amp;buat Tidak ditandai</translation>
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
@@ -2698,7 +2698,7 @@ Proses migrasi akan mencadangkan dompet sebelum melakukan pemindahan. Fail cadan
     </message>
     <message>
         <source>Sign &amp;Message</source>
-        <translation>Tandakan P&amp;esan</translation>
+        <translation type="unfinished">Tandakan P&amp;esan</translation>
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>

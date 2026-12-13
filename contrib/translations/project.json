@@ -14,6 +14,12 @@
   ],
   "sensitive": {
     "contexts": ["AskPassphraseDialog"],
+    "by_context": {
+      "SendCoinsDialog": "^%1 (to|from wallet) |review (your transaction|recipient list)|create this transaction|send$|create unsigned|sign on device|fee:|transaction fee|total amount|recipient address|duplicate address|amount to pay|fallbackfee",
+      "PSBTOperationsDialog": "sends |fee|total amount|sign|broadcast|own address",
+      "WalletModel": "fee|privacy|increase|bump",
+      "SignVerifyMessageDialog": "sign|verif|phishing|identity|receiver"
+    },
     "patterns": [
       "passphrase",
       "encrypt",

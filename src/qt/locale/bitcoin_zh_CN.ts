@@ -1950,7 +1950,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>已签名 %n 个输入项，但仍需要更多签名。</numerusform></translation>
+        <translation type="unfinished"><numerusform>已签名 %n 个输入项，但仍需要更多签名。</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1970,7 +1970,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>交易有 %n 个未签名的输入项。</numerusform></translation>
+        <translation type="unfinished"><numerusform>交易有 %n 个未签名的输入项。</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -3316,7 +3316,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>请检查您的交易提案。这会生成一个部分签名 Bells 交易 (PSBT)，您可以保存或复制它，然后用例如离线的 %1 钱包或兼容 PSBT 的硬件钱包对它签名。</translation>
+        <translation type="unfinished">请检查您的交易提案。这会生成一个部分签名 Bells 交易 (PSBT)，您可以保存或复制它，然后用例如离线的 %1 钱包或兼容 PSBT 的硬件钱包对它签名。</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3326,7 +3326,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>请检查您的交易。您可以创建并发送这笔交易，也可以创建一个部分签名 Bells 交易 (PSBT)，您可以保存或复制它，然后用例如离线的 %1 钱包或兼容 PSBT 的硬件钱包对它签名。</translation>
+        <translation type="unfinished">请检查您的交易。您可以创建并发送这笔交易，也可以创建一个部分签名 Bells 交易 (PSBT)，您可以保存或复制它，然后用例如离线的 %1 钱包或兼容 PSBT 的硬件钱包对它签名。</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3622,7 +3622,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation>为消息签名，以证明您拥有这个 Bells 地址</translation>
+        <translation type="unfinished">为消息签名，以证明您拥有这个 Bells 地址</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3634,15 +3634,15 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation>签名该消息时使用的 Bells 地址</translation>
+        <translation type="unfinished">签名该消息时使用的 Bells 地址</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation>用来为消息签名的 Bells 地址</translation>
+        <translation type="unfinished">用来为消息签名的 Bells 地址</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
-        <translation>输入的地址不对应旧式 (P2PKH) 密钥。此版本的 %1 不支持为隔离见证及其他非 P2PKH 地址类型进行消息签名。请检查地址后重试。</translation>
+        <translation type="unfinished">输入的地址不对应旧式 (P2PKH) 密钥。此版本的 %1 不支持为隔离见证及其他非 P2PKH 地址类型进行消息签名。请检查地址后重试。</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -3670,7 +3670,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation>验证消息，确保它是用指定的 Bells 地址签名的</translation>
+        <translation type="unfinished">验证消息，确保它是用指定的 Bells 地址签名的</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -3678,7 +3678,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>您可以用您的旧式 (P2PKH) 地址为消息/协议签名，以证明您可以接收发送到这些地址的 Bells 币。请小心，不要签署任何含糊或随意的内容，因为钓鱼攻击可能会试图诱骗您通过签名把自己的身份交给他们。只签署您同意的、内容详尽的声明。</translation>
+        <translation type="unfinished">您可以用您的旧式 (P2PKH) 地址为消息/协议签名，以证明您可以接收发送到这些地址的 Bells 币。请小心，不要签署任何含糊或随意的内容，因为钓鱼攻击可能会试图诱骗您通过签名把自己的身份交给他们。只签署您同意的、内容详尽的声明。</translation>
     </message>
 </context>
 <context>
@@ -4221,7 +4221,7 @@ Go to File &gt; Open Wallet to load a wallet.
     </message>
     <message>
         <source>Fee-bump PSBT copied to clipboard</source>
-        <translation>追加手续费的 PSBT 已复制到剪贴板</translation>
+        <translation type="unfinished">追加手续费的 PSBT 已复制到剪贴板</translation>
     </message>
     <message>
         <source>Increase:</source>

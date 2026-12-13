@@ -1889,7 +1889,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Cannot sign inputs while wallet is locked.</source>
-        <translation>Невозможно подписать входы, пока кошелёк заблокирован.</translation>
+        <translation type="unfinished">Невозможно подписать входы, пока кошелёк заблокирован.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1926,7 +1926,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Partially Signed Transaction (Binary)</source>
         <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
-        <translation>Частично подписанная транзакция (двоичный файл)</translation>
+        <translation type="unfinished">Частично подписанная транзакция (двоичный файл)</translation>
     </message>
     <message>
         <source>Pays transaction fee: </source>
@@ -1942,7 +1942,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Sends %1 to %2</source>
-        <translation>Отправляет %1 на %2</translation>
+        <translation type="unfinished">Отправляет %1 на %2</translation>
     </message>
     <message>
         <source>Sign Tx</source>
@@ -1950,7 +1950,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message numerus="yes">
         <source>Signed %n input(s), but more signatures are still required.</source>
-        <translation><numerusform>Подписан %n вход, но всё ещё требуются дополнительные подписи.</numerusform><numerusform>Подписано %n входа, но всё ещё требуются дополнительные подписи.</numerusform><numerusform>Подписано %n входов, но всё ещё требуются дополнительные подписи.</numerusform></translation>
+        <translation type="unfinished"><numerusform>Подписан %n вход, но всё ещё требуются дополнительные подписи.</numerusform><numerusform>Подписано %n входа, но всё ещё требуются дополнительные подписи.</numerusform><numerusform>Подписано %n входов, но всё ещё требуются дополнительные подписи.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1970,7 +1970,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message numerus="yes">
         <source>Transaction has %n unsigned input(s).</source>
-        <translation><numerusform>В транзакции %n неподписанный вход.</numerusform><numerusform>В транзакции %n неподписанных входа.</numerusform><numerusform>В транзакции %n неподписанных входов.</numerusform></translation>
+        <translation type="unfinished"><numerusform>В транзакции %n неподписанный вход.</numerusform><numerusform>В транзакции %n неподписанных входа.</numerusform><numerusform>В транзакции %n неподписанных входов.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -3251,7 +3251,7 @@ For more information on using this console, type %6.
     <message>
         <source>Do you want to create this transaction?</source>
         <extracomment>Message displayed when attempting to create a transaction. Cautionary text to prompt the user to verify that the displayed transaction details represent the transaction the user intends to create.</extracomment>
-        <translation>Вы хотите создать эту транзакцию?</translation>
+        <translation type="unfinished">Вы хотите создать эту транзакцию?</translation>
     </message>
     <message>
         <source>Duplicate address found: addresses should only be used once each.</source>
@@ -3316,17 +3316,17 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>Пожалуйста, проверьте черновик вашей транзакции. Будет создана частично подписанная транзакция Bells (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
+        <translation type="unfinished">Пожалуйста, проверьте черновик вашей транзакции. Будет создана частично подписанная транзакция Bells (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
         <extracomment>Text to prompt a user to review the details of the transaction they are attempting to send.</extracomment>
-        <translation>Пожалуйста, ещё раз просмотрите вашу транзакцией.</translation>
+        <translation type="unfinished">Пожалуйста, ещё раз просмотрите вашу транзакцию.</translation>
     </message>
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>Пожалуйста, проверьте вашу транзакцию. Вы можете создать и отправить эту транзакцию либо создать частично подписанную транзакцию Bells (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
+        <translation type="unfinished">Пожалуйста, проверьте вашу транзакцию. Вы можете создать и отправить эту транзакцию либо создать частично подписанную транзакцию Bells (PSBT), которую можно сохранить или скопировать, после чего подписать, например, офлайновым кошельком %1 или PSBT-совместимым аппаратным кошельком.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3364,7 +3364,7 @@ For more information on using this console, type %6.
     <message>
         <source>Sign on device</source>
         <extracomment>"device" usually means a hardware wallet.</extracomment>
-        <translation>Подписать на устройстве</translation>
+        <translation type="unfinished">Подписать на устройстве</translation>
     </message>
     <message>
         <source>Specify a custom fee per kB (1,000 bytes) of the transaction's virtual size.
@@ -3396,7 +3396,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>To review recipient list click "Show Details…"</source>
-        <translation>Чтобы просмотреть список получателей, нажмите «Показать подробности…»</translation>
+        <translation type="unfinished">Чтобы просмотреть список получателей, нажмите «Показать подробности…»</translation>
     </message>
     <message>
         <source>Total Amount</source>
@@ -3570,7 +3570,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Enter the receiver's address, message (ensure you copy line breaks, spaces, tabs, etc. exactly) and signature below to verify the message. Be careful not to read more into the signature than what is in the signed message itself, to avoid being tricked by a man-in-the-middle attack. Note that this only proves the signing party receives with the address, it cannot prove sendership of any transaction!</source>
-        <translation>Введите ниже адрес получателя, сообщение (убедитесь, что переводы строк, пробелы, знаки табуляции и т. п. скопированы в точности) и подпись, чтобы проверить сообщение. Будьте осторожны и не придавайте подписи большего смысла, чем содержится в самом подписанном сообщении, чтобы не стать жертвой атаки «человек посередине». Обратите внимание, что это доказывает лишь то, что подписавшая сторона получает монеты на этот адрес, но не может доказать, что она отправила какую-либо транзакцию!</translation>
+        <translation type="unfinished">Введите ниже адрес получателя, сообщение (убедитесь, что переводы строк, пробелы, знаки табуляции и т. п. скопированы в точности) и подпись, чтобы проверить сообщение. Будьте осторожны и не придавайте подписи большего смысла, чем содержится в самом подписанном сообщении, чтобы не стать жертвой атаки «человек посередине». Обратите внимание, что это доказывает лишь то, что подписавшая сторона получает монеты на этот адрес, но не может доказать, что она отправила какую-либо транзакцию!</translation>
     </message>
     <message>
         <source>Message signed.</source>
@@ -3622,7 +3622,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation>Подписать сообщение, чтобы доказать владение этим адресом Bells</translation>
+        <translation type="unfinished">Подписать сообщение, чтобы доказать владение этим адресом Bells</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -3634,11 +3634,11 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation>Адрес Bells, которым было подписано сообщение</translation>
+        <translation type="unfinished">Адрес Bells, которым было подписано сообщение</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation>Адрес Bells, которым нужно подписать сообщение</translation>
+        <translation type="unfinished">Адрес Bells, которым нужно подписать сообщение</translation>
     </message>
     <message>
         <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
@@ -3670,7 +3670,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation>Проверить сообщение, чтобы убедиться, что оно было подписано указанным адресом Bells</translation>
+        <translation type="unfinished">Проверить сообщение, чтобы убедиться, что оно было подписано указанным адресом Bells</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
@@ -3678,7 +3678,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>Вы можете подписывать сообщения/соглашения своими устаревшими (P2PKH) адресами, чтобы доказать, что вы можете получать отправленные на них монеты. Будьте осторожны и не подписывайте ничего расплывчатого или случайного, так как при фишинговых атаках вас могут попытаться обманом заставить подписью передать свою личность злоумышленникам. Подписывайте только полностью детализированные заявления, с которыми вы согласны.</translation>
+        <translation type="unfinished">Вы можете подписывать сообщения/соглашения своими устаревшими (P2PKH) адресами, чтобы доказать, что вы можете получать отправленные на них монеты. Будьте осторожны и не подписывайте ничего расплывчатого или случайного, так как при фишинговых атаках вас могут попытаться обманом заставить подписью передать свою личность злоумышленникам. Подписывайте только полностью детализированные заявления, с которыми вы согласны.</translation>
     </message>
 </context>
 <context>
@@ -4253,7 +4253,7 @@ Go to File &gt; Open Wallet to load a wallet.
     </message>
     <message>
         <source>Warning: This may pay the additional fee by reducing change outputs or adding inputs, when necessary. It may add a new change output if one does not already exist. These changes may potentially leak privacy.</source>
-        <translation>Предупреждение: при необходимости дополнительная комиссия может быть оплачена за счёт уменьшения выходов сдачи или добавления входов. Может быть добавлен новый выход сдачи, если его ещё нет. Эти изменения потенциально могут привести к утечке приватной информации.</translation>
+        <translation type="unfinished">Предупреждение: при необходимости дополнительная комиссия может быть оплачена за счёт уменьшения выходов сдачи или добавления входов. Может быть добавлен новый выход сдачи, если его ещё нет. Эти изменения потенциально могут привести к утечке приватной информации.</translation>
     </message>
 </context>
 <context>

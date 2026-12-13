@@ -79,6 +79,10 @@ def main():
     args = parser.parse_args()
 
     project = tslib.Project()
+    # Existing exact translations predate the reviewer rule. This frozen
+    # inventory grants no exemption to edits, drafts or other languages.
+    legacy = set((tslib.HERE / "legacy-sensitive.txt").read_text(encoding="utf8").split())
+    reviews = tslib.load_json(tslib.HERE / "reviews.json")
     errors = []
     warnings = []
     by_code = collections.Counter()
@@ -152,6 +156,12 @@ def main():
                 continue
             shipped += 1
             found, hints = tslib.check(project, language, src, entry.forms)
+            if project.is_sensitive(src):
+                digest = tslib.fingerprint(language, src.key, entry)
+                review = reviews.get(tslib.review_key(language, src), {})
+                if digest[:32] not in legacy and not (isinstance(review, dict) and tslib.reviewer(review.get("reviewer"))
+                                                     and review.get("sha256") == digest):
+                    found.append(("review", f"{src.id}: no review for this text, submit a draft or use apply.py --reviewed-by"))
             for code, text in found:
                 by_code[code] += 1
                 errors.append(f"{name}: [{code}] {short(src)}: {text}")

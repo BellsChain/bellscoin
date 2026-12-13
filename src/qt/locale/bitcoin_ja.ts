@@ -3112,7 +3112,7 @@ For more information on using this console, type %6.
     </message>
     <message>
         <source>%1 from wallet '%2'</source>
-        <translation>ウォレット '%2' から %1</translation>
+        <translation type="unfinished">ウォレット '%2' から %1</translation>
     </message>
     <message>
         <source>%1 kvB</source>
@@ -3316,7 +3316,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation>トランザクションの提案を確認してください。これにより、部分的に署名された Bells トランザクション（PSBT）が作成されます。これを保存またはコピーして、オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで署名できます。</translation>
+        <translation type="unfinished">トランザクションの提案を確認してください。これにより、部分的に署名された Bells トランザクション（PSBT）が作成されます。これを保存またはコピーして、オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで署名できます。</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3326,7 +3326,7 @@ For more information on using this console, type %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation>トランザクションを確認してください。このトランザクションを作成して送信するか、部分的に署名された Bells トランザクション（PSBT）を作成することができます。PSBT は保存またはコピーして、オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで署名できます。</translation>
+        <translation type="unfinished">トランザクションを確認してください。このトランザクションを作成して送信するか、部分的に署名された Bells トランザクション（PSBT）を作成することができます。PSBT は保存またはコピーして、オフラインの %1 ウォレットや PSBT に対応したハードウェアウォレットなどで署名できます。</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3678,7 +3678,7 @@ Note:  Since the fee is calculated on a per-byte basis, a fee rate of "100 satos
     </message>
     <message>
         <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
-        <translation>あなたのレガシー（P2PKH）アドレスでメッセージや合意書に署名することで、それらのアドレスに送られた Bells を受け取れることを証明できます。フィッシング攻撃では、あなたをだまして、身元を攻撃者に譲り渡すような署名をさせようとする場合があるため、曖昧なものやランダムなものには署名しないよう注意してください。あなたが同意する、詳細が完全に記された文言にのみ署名してください。</translation>
+        <translation type="unfinished">あなたのレガシー（P2PKH）アドレスでメッセージや合意書に署名することで、それらのアドレスに送られた Bells を受け取れることを証明できます。フィッシング攻撃では、あなたをだまして、身元を攻撃者に譲り渡すような署名をさせようとする場合があるため、曖昧なものやランダムなものには署名しないよう注意してください。あなたが同意する、詳細が完全に記された文言にのみ署名してください。</translation>
     </message>
 </context>
 <context>
