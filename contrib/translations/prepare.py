@@ -57,7 +57,7 @@ class Code:
 def memory(directory, language):
     """Entries of the same language in another tree, for instance in a checkout of the upstream project."""
     for path in sorted(Path(directory).glob(f"*_{language}.ts")):
-        return tslib.load_catalog(path)[0]
+        return tslib.read_unique(path)
     sys.exit(f"error: no catalog *_{language}.ts in {directory}")
 
 
@@ -81,10 +81,10 @@ def main():
         sys.exit(f"error: {language} is not a language of languages.json")
     sources = tslib.load_source(project.source_path)
     path = project.catalog_path(language)
-    entries = tslib.load_catalog(path)[0] if path.exists() else {}
+    entries = tslib.read_unique(path) if path.exists() else {}
 
     if args.format == "ts":
-        tslib.write_full(args.output, language, sources, entries, project.plural_forms(language))
+        tslib.write_full(args.output, language, sources, entries, project.plural_forms(language), export=True)
         print(f"{args.output}: {len(sources)} messages. Give the edited file to apply.py --ts.")
         return
 
@@ -112,7 +112,8 @@ def main():
         if args.sensitive and (args.sensitive == "only") != sensitive:
             continue
         entry = entries.get(src.key)
-        item = {"id": src.id, "context": src.context, "source": src.source}
+        item = {"id": src.id, "context": src.context, "source": src.source,
+                "base": tslib.fingerprint(language, src.key, entry)}
         if entry is not None and entry.finished:
             warnings = tslib.check(project, language, src, entry.forms)[1]
             if not (args.suspicious and warnings):
@@ -156,7 +157,7 @@ def main():
                 entry["translation"] = term["translations"][language]
             glossary.append(entry)
     batch = {
-        "format": 1,
+        "format": 2,
         "language": language,
         "language_name": project.languages[language]["name"],
         "plural_forms": project.plural_forms(language),

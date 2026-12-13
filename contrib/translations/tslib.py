@@ -46,8 +46,16 @@ CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 
 def load_json(path):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise Problem(f"{path}: duplicate JSON field {key!r}")
+            result[key] = value
+        return result
+
     with open(path, encoding="utf8") as f:
-        return json.load(f)
+        return json.load(f, object_pairs_hook=unique)
 
 
 @dataclass(frozen=True)
@@ -257,7 +265,7 @@ def _kind(message):
     return None if translation is None else translation.get("type")
 
 
-def load_catalog(path, gone=False):
+def load_catalog(path, gone=False, baselines=None):
     """The entries of a catalog by key, and the keys that occur more than once.
 
     Entries without text are left out. The keys are those of the file: they
@@ -266,13 +274,20 @@ def load_catalog(path, gone=False):
     """
     entries = {}
     duplicates = []
+    seen = set()
     for _, name, message in _messages(path):
         key = (name, _text(message, "source"), _text(message, "comment"))
         translation = message.find("translation")
-        if translation is None:
-            continue
-        kind = translation.get("type")
+        kind = _kind(message)
         if (kind in GONE) != gone:
+            continue
+        if key in seen:
+            duplicates.append(key)
+            continue
+        seen.add(key)
+        if baselines is not None:
+            baselines[key] = _text(message, "extra-bells-base")
+        if translation is None:
             continue
         if gone:
             kind = None
@@ -282,11 +297,22 @@ def load_catalog(path, gone=False):
             forms = ["".join(translation.itertext())]
         if not any(form.strip() for form in forms):
             continue
-        if key in entries:
-            duplicates.append(key)
-            continue
         entries[key] = Entry(forms, kind is None)
     return entries, duplicates
+
+
+def fingerprint(language, key, entry):
+    """Include the target state so that approving a draft counts as an edit."""
+    state = None if entry is None else [entry.finished, entry.forms]
+    payload = json.dumps([language, key, state], ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf8")).hexdigest()
+
+
+def read_unique(path, baselines=None):
+    entries, duplicates = load_catalog(path, baselines=baselines)
+    if duplicates:
+        raise Problem(f"{path.name}: duplicate message: {duplicates[0]}")
+    return entries
 
 
 # ---------------------------------------------------------------------------
@@ -300,7 +326,7 @@ def _escape_lupdate(text):
     return _escape(text).replace('"', "&quot;").replace("'", "&apos;")
 
 
-def _render(language, sources, entries, escape, every_message):
+def _render(language, sources, entries, escape, every_message, export=False):
     out = [f'<TS version="2.1" language="{language}">\n']
     by_context = collections.OrderedDict()
     for src in sources:
@@ -331,6 +357,9 @@ def _render(language, sources, entries, escape, every_message):
             else:
                 text = entry.forms[0] if entry is not None else ""
                 body.append(f"        <translation{attribute}>{escape(text)}</translation>\n")
+            if export:
+                base = fingerprint(language, src.key, entry)
+                body.append(f"        <extra-bells-base>{base}</extra-bells-base>\n")
             body.append("    </message>\n")
         if body:
             out.append(f"<context>\n    <name>{escape(context)}</name>\n")
@@ -350,9 +379,9 @@ def write_catalog(path, language, sources, entries):
     _write(path, _render(language, sources, entries, _escape, 0))
 
 
-def write_full(path, language, sources, entries, plural_forms):
+def write_full(path, language, sources, entries, plural_forms, *, export=False):
     """Write a file with every message, as lupdate does: the form that Qt Linguist works with."""
-    text = _render(language, sources, entries, _escape_lupdate, plural_forms)
+    text = _render(language, sources, entries, _escape_lupdate, plural_forms, export)
     _write(path, '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n' + text + "\n")
 
 
@@ -589,6 +618,26 @@ def merge(project, language, sources, entries, items, reviewed_by=""):
         result[src.key] = Entry(list(forms), True)
         report["accepted"].append((src, [text for _, text in warnings]))
     return result, report
+
+
+def review_key(language, src):
+    return f"{language}/{src.id}"
+
+
+def save_merge(project, language, sources, entries, report, reviewed_by):
+    """Record only explicit CLI attestations, bound to the exact accepted forms."""
+    name = reviewer(reviewed_by)
+    if name:
+        path = HERE / "reviews.json"
+        reviews = load_json(path)
+        for src, _ in report["accepted"]:
+            if project.is_sensitive(src):
+                reviews[review_key(language, src)] = {
+                    "reviewer": name,
+                    "sha256": fingerprint(language, src.key, entries[src.key]),
+                }
+        _write(path, json.dumps(reviews, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    write_catalog(project.catalog_path(language), language, sources, entries)
 
 
 def load_all(project):

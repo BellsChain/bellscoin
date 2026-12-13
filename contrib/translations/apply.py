@@ -17,7 +17,7 @@ A translation of a sensitive message (wallet encryption, backups, irreversible
 actions, post-quantum keys) is shipped only with --reviewed-by. The name is
 given on the command line by the person who runs the tool; nothing in a file
 stands for it. Without it the translation is kept in the catalog as a draft:
-users see the English text, and the draft waits for a reviewer.
+the base language or English is shown until review.
 
 The language is the one that the file declares. If -l is given as well, it
 must be the same: a file of one language does not go into the catalog of
@@ -48,45 +48,64 @@ def main():
     reviewed_by = tslib.reviewer(args.reviewed_by)
     if args.reviewed_by.strip() and not reviewed_by:
         parser.error("--reviewed-by needs the name of a person")
-    items = []
+    by_id = {src.id: src for src in sources}
+    proposals = {}
     if args.ts:
-        try:
-            language = tslib.read_language(Path(args.ts))
-            entries_in, _ = tslib.load_catalog(Path(args.ts))
-        except tslib.Problem as e:
-            sys.exit(f"error: {e}")
+        path = Path(args.ts)
+        language = tslib.read_language(path)
+        bases = {}
+        incoming = tslib.read_unique(path, baselines=bases)
         by_key = {src.key: src for src in sources}
-        for key, entry in entries_in.items():
-            if entry.finished and key in by_key:
-                items.append((by_key[key].id, key[1], entry.forms))
+        for key, entry in incoming.items():
+            if not entry.finished:
+                continue
+            if key not in by_key:
+                raise tslib.Problem(f"obsolete source {key}, prepare a fresh file")
+            proposals[by_key[key].id] = (key[1], entry.forms, bases[key])
     else:
         batch = tslib.load_json(args.batch)
-        language = batch.get("language", "")
+        if not isinstance(batch, dict) or batch.get("format") != 2 or not isinstance(batch.get("messages"), list):
+            raise tslib.Problem("expected a format 2 batch from prepare.py")
+        language = batch.get("language")
         if not isinstance(language, str):
-            sys.exit("error: \"language\" of the batch is not a text")
-        if batch.get("reviewed_by"):
-            print("note: \"reviewed_by\" in the batch is not read: the reviewer is named with --reviewed-by")
+            raise tslib.Problem("missing or invalid language")
+        seen = set()
         for message in batch["messages"]:
+            if not isinstance(message, dict) or not isinstance(message.get("id"), str):
+                raise tslib.Problem("missing or invalid message ID")
+            ident = message["id"]
+            if ident in seen:
+                raise tslib.Problem(f"duplicate message ID: {ident}")
+            seen.add(ident)
             translation = message.get("translation")
             forms = translation if isinstance(translation, list) else [translation]
-            if all(form is None or form == "" for form in forms):
-                continue
-            items.append((message["id"], message["source"], ["" if form is None else form for form in forms]))
+            if any(form is not None and not isinstance(form, str) for form in forms):
+                raise tslib.Problem(f"{ident}: expected text")
+            if any(forms):
+                proposals[ident] = (message.get("source"), [form or "" for form in forms], message.get("base"))
     if args.language and args.language != language:
         sys.exit(f"error: the file declares the language '{language}', not '{args.language}'")
     if language not in project.languages or language == project.source_language:
         sys.exit(f"error: '{language}' is not a language of languages.json")
 
     path = project.catalog_path(language)
-    entries = tslib.load_catalog(path)[0] if path.exists() else {}
-    current = {src.key for src in sources}
-    entries = {key: entry for key, entry in entries.items() if key in current}
-    if args.ts:
-        # A file of the whole language repeats what the catalog has: only what differs is new.
-        by_id = {src.id: src for src in sources}
-        items = [item for item in items
-                 if not (by_id[item[0]].key in entries and entries[by_id[item[0]].key].finished
-                         and entries[by_id[item[0]].key].forms == item[2])]
+    entries = tslib.read_unique(path) if path.exists() else {}
+    items = []
+    for ident, (text, forms, base) in proposals.items():
+        src = by_id.get(ident)
+        if src is None or src.source != text:
+            raise tslib.Problem(f"{ident}: source changed, prepare a fresh batch")
+        existing = entries.get(src.key)
+        proposal = tslib.Entry(forms, True)
+        if not base:
+            raise tslib.Problem(f"{ident}: missing export fingerprint, prepare a fresh batch")
+        # A full Linguist export repeats the original finished translations.
+        # Ignore those even if the repository has changed in the meantime.
+        if existing == proposal or tslib.fingerprint(language, src.key, proposal) == base:
+            continue
+        if tslib.fingerprint(language, src.key, existing) != base:
+            raise tslib.Problem(f"{ident}: catalog changed since export, prepare again and reconcile the edits")
+        items.append((ident, text, forms))
     result, report = tslib.merge(project, language, sources, entries, items, reviewed_by)
 
     def label(message):
@@ -104,11 +123,14 @@ def main():
     if report["rejected"] and not args.skip_invalid:
         print("Nothing was written. Correct the rejected translations, or use --skip-invalid.")
         sys.exit(1)
-    if not args.dry_run:
-        tslib.write_catalog(path, language, sources, result)
+    if not args.dry_run and result != entries:
+        tslib.save_merge(project, language, sources, result, report, reviewed_by)
     if report["rejected"]:
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (tslib.Problem, ValueError, OSError) as error:
+        sys.exit(f"error: {error}")

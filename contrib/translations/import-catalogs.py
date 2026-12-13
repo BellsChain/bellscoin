@@ -11,13 +11,13 @@
 
 Meant for the catalogs of the upstream project, whose translators have
 translated most of the texts that the two programs share. For every message
-that has no shipped translation here, the translation of the other tree is
+that has no local entry (even a draft), the translation of the other tree is
 taken if it has one for the same text, or for the text before the renames of
 project.json (the name is then changed in the translation as well; if that
 cannot be done by rule, the translation is kept as a draft).
 
 The translations pass the same gate as those of apply.py: one with an error
-is not taken, nothing that is shipped here is replaced, and a translation of
+is not taken, no local entry is replaced, and a translation of
 a sensitive message is kept as a draft unless --reviewed-by names a person
 who knows the language and has read these translations. A file that declares
 another language than its name says is refused.
@@ -63,18 +63,17 @@ def main():
             refused.append(f"{other_path}: declares the language '{declared}', not '{language}'")
             continue
         path = project.catalog_path(language)
-        own = {key: entry for key, entry in tslib.load_catalog(path)[0].items() if key in by_key} if path.exists() else {}
-        other = {key: entry for key, entry in tslib.load_catalog(other_path)[0].items() if entry.finished}
+        own = {key: entry for key, entry in tslib.read_unique(path).items() if key in by_key} if path.exists() else {}
+        other = {key: entry for key, entry in tslib.read_unique(other_path).items() if entry.finished}
         offered, _ = tslib.sync(project, language, sources, other)
         items = []
         drafts = 0
         for key, entry in offered.items():
-            mine = own.get(key)
-            if mine is not None and mine.finished:
+            if key in own:
                 continue
             if entry.finished:
                 items.append((by_key[key].id, key[1], entry.forms))
-            elif mine is None:
+            else:
                 own[key] = entry  # carried over by rule, a translator has to look
                 drafts += 1
         merged, report = tslib.merge(project, language, sources, own, items, args.reviewed_by)
@@ -85,7 +84,7 @@ def main():
         })
         if counts["shipped"] or counts["drafts"]:
             if not args.dry_run:
-                tslib.write_catalog(path, language, sources, merged)
+                tslib.save_merge(project, language, sources, merged, report, args.reviewed_by)
         if +counts:
             print(f"{path.name}: " + ", ".join(f"{count} {name}" for name, count in sorted((+counts).items())))
         total.update(counts)
@@ -97,4 +96,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except tslib.Problem as error:
+        sys.exit(f"error: {error}")

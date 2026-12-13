@@ -60,7 +60,7 @@ def main():
     total = collections.Counter()
     for language in project.catalog_languages():
         catalog = project.catalog_path(language)
-        old, _ = tslib.load_catalog(catalog)
+        old = tslib.read_unique(catalog)
         entries, counts = tslib.sync(project, language, sources, old)
         total.update(counts)
         write(catalog, tslib.write_catalog, language, sources, entries)

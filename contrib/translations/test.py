@@ -4,6 +4,10 @@
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 """Tests of the translation tools. Run by test/lint/lint-translations.py."""
 
+import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -387,6 +391,89 @@ class Workflow(Base):
         self.assertEqual(result[sensitive.key], tslib.Entry(["Wallet verschlüsseln"], True))
         self.assertEqual(result[asked.key], tslib.Entry(["Nochmal"], True))
 
+
+class CommandTests(unittest.TestCase):
+    """Run the actual commands on a tiny, isolated two-language project."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.tools = self.root / "contrib" / "translations"
+        self.tools.mkdir(parents=True)
+        for name in ("tslib", "prepare", "apply", "import-catalogs", "validate"):
+            shutil.copyfile(tslib.HERE / f"{name}.py", self.tools / f"{name}.py")
+        languages = {code: LANGUAGES[code] for code in ("en", "de")}
+        for name, data in (("project", PROJECT), ("glossary", GLOSSARY), ("reviews", {}), ("languages", {"languages": languages})):
+            (self.tools / f"{name}.json").write_text(json.dumps(data), encoding="utf8")
+        (self.tools / "legacy-sensitive.txt").write_text("", encoding="utf8")
+        self.project = tslib.Project(self.root, PROJECT, LANGUAGES, GLOSSARY)
+        self.project.locale_dir.mkdir()
+        self.project.cmake_list.write_text("app_en.ts\napp_de.ts\n", encoding="utf8")
+        self.project.resource_file.write_text(''.join(f'<file alias="{lang}">locale/app_{lang}.qm</file>' for lang in ("en", "de")),
+                                              encoding="utf8")
+        self.sources = [source("Gui", "Copy"), source("Gui", "Encrypt"), source("Gui", "Open")]
+        self.path = self.project.catalog_path("de")
+        self.batch = self.root / "de.json"
+        self.full = self.root / "de.ts"
+        tslib.write_full(self.project.source_path, "en", self.sources, {}, 2)
+        self.entries = {self.sources[0].key: tslib.Entry(["Kopieren"], True),
+                        self.sources[1].key: tslib.Entry(["Verschlüsseln"], False)}
+        tslib.write_catalog(self.path, "de", self.sources, self.entries)
+
+    def command(self, *args, error=None):
+        run = subprocess.run([sys.executable, "-B", self.tools / (args[0] + ".py"), *args[1:]], cwd=self.root,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8")
+        self.assertEqual(run.returncode, 1 if error else 0, run.stdout)
+        if error:
+            self.assertIn(error, run.stdout)
+
+    def test_import(self):
+        upstream = self.root / self.path.name
+        offers = {src.key: tslib.Entry(["Angebot"], True) for src in self.sources}
+        tslib.write_catalog(upstream, "de", self.sources, offers)
+        for _ in range(2):
+            self.command("import-catalogs", self.root, "-l", "de", "--reviewed-by", "Reviewer")
+            self.assertEqual(tslib.read_unique(self.path), {**self.entries, self.sources[2].key: tslib.Entry(["Angebot"], True)})
+        tslib.write_catalog(upstream, "de", self.sources * 2, offers)
+        self.command("import-catalogs", self.root, error="duplicate message")
+
+    def test_linguist(self):
+        self.command("prepare", "-l", "de", "--format", "ts", "-o", self.full)
+        exported = self.full.read_text(encoding="utf8")
+        self.entries[self.sources[0].key].forms = ["Neu"]
+        tslib.write_catalog(self.path, "de", self.sources, self.entries)
+        before = self.path.read_bytes()
+        self.command("apply", "--ts", self.full)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.full.write_text(exported.replace("Kopieren", "Alt"), encoding="utf8")
+        self.command("apply", "--ts", self.full, "--skip-invalid", error="changed since export")
+        self.assertEqual(self.path.read_bytes(), before)
+        tslib.write_full(self.full, "de", self.sources * 2, self.entries, 2, export=True)
+        self.command("apply", "--ts", self.full, error="duplicate message")
+        self.full.write_text(exported.replace(' type="unfinished"', ''), encoding="utf8")
+        self.command("apply", "--ts", self.full)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.command("apply", "--ts", self.full, "--reviewed-by", "Reviewer")
+        self.assertTrue(tslib.read_unique(self.path)[self.sources[1].key].finished)
+        self.command("validate")
+
+    def test_batch_conflict(self):
+        self.command("prepare", "-l", "de", "-o", self.batch)
+        batch = tslib.load_json(self.batch)
+        messages = batch["messages"]
+        for item in messages:
+            item["translation"] = "Text"
+        batch["messages"] = messages * 2
+        self.batch.write_text(json.dumps(batch), encoding="utf8")
+        self.command("apply", self.batch, "--skip-invalid", error="duplicate message ID")
+        self.assertEqual(tslib.read_unique(self.path), self.entries)
+        batch["messages"] = messages
+        self.batch.write_text(json.dumps(batch), encoding="utf8")
+        self.entries[self.sources[2].key] = tslib.Entry(["Neu"], True)
+        tslib.write_catalog(self.path, "de", self.sources, self.entries)
+        self.command("apply", self.batch, error="changed since export")
+        self.assertEqual(tslib.read_unique(self.path), self.entries)
 
 if __name__ == "__main__":
     unittest.main()
