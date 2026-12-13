@@ -103,7 +103,7 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     </message>
     <message>
         <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished">Dit zijn uw Bitcoinadressen om betalingen mee te verzenden. Controleer altijd het bedrag en het ontvangstadres voordat u uw bells verzendt.</translation>
+        <translation>Dit zijn uw Bells-adressen voor het verzenden van betalingen. Controleer altijd het bedrag en het ontvangstadres voordat u munten verstuurt.</translation>
     </message>
 </context>
 <context>
@@ -116,12 +116,20 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
         <source>Address</source>
         <translation>Adres</translation>
     </message>
+    <message>
+        <source>Label</source>
+        <translation>Label</translation>
+    </message>
 </context>
 <context>
     <name>AskPassphraseDialog</name>
     <message>
         <source>Are you sure you wish to encrypt your wallet?</source>
         <translation>Weet u zeker dat u uw portemonnee wilt versleutelen?</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished">Terug</translation>
     </message>
     <message>
         <source>Change passphrase</source>
@@ -189,11 +197,15 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     </message>
     <message>
         <source>Unlock wallet</source>
-        <translation type="unfinished">portemonnee ontgrendelen&lt;br&gt;&lt;br&gt;</translation>
+        <translation type="unfinished">Portemonnee ontgrendelen</translation>
     </message>
     <message>
         <source>Wallet encrypted</source>
         <translation>Portemonnee versleuteld</translation>
+    </message>
+    <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">Portemonnee versleuteld zonder nieuwe sleutels</translation>
     </message>
     <message>
         <source>Wallet encryption failed</source>
@@ -216,8 +228,12 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
         <translation>Portemonnee openen mislukt</translation>
     </message>
     <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">Portemonnee ontgrendeld</translation>
+    </message>
+    <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation type="unfinished">Waarschuwing: Als u uw portemonnee versleutelt en uw wachtwoord vergeet, zult u &lt;b&gt;AL UW BELLS VERLIEZEN&lt;/b&gt;!</translation>
+        <translation type="unfinished">Waarschuwing: als u uw portemonnee versleutelt en uw wachtwoordzin verliest, &lt;b&gt;VERLIEST U AL UW BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -271,6 +287,15 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     <message>
         <source>%1 behind</source>
         <translation>%1 achter</translation>
+    </message>
+    <message>
+        <source>%1 client</source>
+        <translation>%1-client</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n active connection(s) to Bells network.</source>
+        <extracomment>A substring of the tooltip.</extracomment>
+        <translation><numerusform>%n actieve verbinding met het Bells-netwerk.</numerusform><numerusform>%n actieve verbindingen met het Bells-netwerk.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -367,6 +392,10 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
 </translation>
     </message>
     <message>
+        <source>All Files</source>
+        <translation>Alle bestanden</translation>
+    </message>
+    <message>
         <source>Amount: %1
 </source>
         <translation>Aantal: %1
@@ -454,6 +483,22 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
         <translation>Fout: %1</translation>
     </message>
     <message>
+        <source>Export Error</source>
+        <translation>Exportfout</translation>
+    </message>
+    <message>
+        <source>Export Successful</source>
+        <translation>Exporteren geslaagd</translation>
+    </message>
+    <message>
+        <source>Export a watch-only version of the current wallet that can be restored onto another node.</source>
+        <translation type="unfinished">Exporteer een alleen-lezenversie van de huidige portemonnee die op een ander knooppunt kan worden hersteld.</translation>
+    </message>
+    <message>
+        <source>Export watch-only wallet</source>
+        <translation>Alleen-lezenportemonnee exporteren</translation>
+    </message>
+    <message>
         <source>HD key generation is &lt;b&gt;disabled&lt;/b&gt;</source>
         <translation>HD-sleutel voortbrenging is &lt;b&gt;uitgeschakeld&lt;/b&gt;</translation>
     </message>
@@ -476,6 +521,12 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     <message>
         <source>Invalid Wallet Name</source>
         <translation>Ongeldige Walletnaam</translation>
+    </message>
+    <message>
+        <source>Label: %1
+</source>
+        <translation>Label: %1
+</translation>
     </message>
     <message>
         <source>Last received block was generated %1 ago.</source>
@@ -616,8 +667,12 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
         <translation>&amp;Toon</translation>
     </message>
     <message>
+        <source>Save Watch-only Wallet Export</source>
+        <translation>Export van alleen-lezenportemonnee opslaan</translation>
+    </message>
+    <message>
         <source>Send coins to a Bells address</source>
-        <translation type="unfinished">Verstuur munten naar een Bitcoinadres</translation>
+        <translation>Verstuur munten naar een Bells-adres</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -658,7 +713,7 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
-        <translation type="unfinished">Onderteken berichten met uw Bitcoinadressen om te bewijzen dat u deze adressen bezit</translation>
+        <translation>Onderteken berichten met uw Bells-adressen om te bewijzen dat u deze adressen bezit</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -673,8 +728,18 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
         <translation>Tab-werkbalk</translation>
     </message>
     <message>
+        <source>The wallet has been exported to </source>
+        <translation>De portemonnee is geëxporteerd naar </translation>
+    </message>
+    <message>
         <source>Transactions after this will not yet be visible.</source>
         <translation>Transacties na dit moment zullen nu nog niet zichtbaar zijn.</translation>
+    </message>
+    <message>
+        <source>Type: %1
+</source>
+        <translation>Type: %1
+</translation>
     </message>
     <message>
         <source>Up to date</source>
@@ -682,7 +747,7 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     </message>
     <message>
         <source>Verify messages to ensure they were signed with specified Bells addresses</source>
-        <translation type="unfinished">Verifiëer handtekeningen om zeker te zijn dat de berichten zijn ondertekend met de gespecificeerde Bitcoinadressen</translation>
+        <translation>Controleer of de berichten met de opgegeven Bells-adressen zijn ondertekend</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -724,6 +789,10 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
         <source>Warning: %1</source>
         <translation>Waarschuwing: %1</translation>
     </message>
+    <message>
+        <source>Zoom</source>
+        <translation>Zoom</translation>
+    </message>
 </context>
 <context>
     <name>CoinControlDialog</name>
@@ -762,6 +831,10 @@ Ondertekenen is alleen mogelijk met adressen van het type 'legacy'.</translation
     <message>
         <source>Amount:</source>
         <translation>Bedrag:</translation>
+    </message>
+    <message>
+        <source>Bytes:</source>
+        <translation>Bytes:</translation>
     </message>
     <message>
         <source>Can vary +/- %1 satoshi(s) per input.</source>
@@ -961,6 +1034,10 @@ Dit is ideaal voor alleen-lezen portommonees.</translation>
         <translation>&amp;Adres</translation>
     </message>
     <message>
+        <source>&amp;Label</source>
+        <translation>&amp;Label</translation>
+    </message>
+    <message>
         <source>Address "%1" already exists as a receiving address with label "%2" and so cannot be added as a sending address.</source>
         <translation>Adres "%1" bestaat al als ontvang adres met label "%2" en kan dus niet toegevoegd worden als verzend adres.</translation>
     </message>
@@ -998,7 +1075,7 @@ Dit is ideaal voor alleen-lezen portommonees.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation type="unfinished">Het opgegeven adres "%1" is een ongeldig Bitcoinadres.</translation>
+        <translation type="unfinished">Het opgegeven adres "%1" is een ongeldig Bells-adres.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1065,6 +1142,11 @@ Dit is ideaal voor alleen-lezen portommonees.</translation>
         <source>(of %n GB needed)</source>
         <translation><numerusform>(van %n GB nodig)</numerusform><numerusform>(van %n GB nodig)</numerusform></translation>
     </message>
+    <message numerus="yes">
+        <source>(sufficient to restore backups %n day(s) old)</source>
+        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
+        <translation type="unfinished"><numerusform>(voldoende om back-ups van %n dag oud te herstellen)</numerusform><numerusform>(voldoende om back-ups van %n dagen oud te herstellen)</numerusform></translation>
+    </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
         <translation>Gemiddeld %1 GB aan data zal worden opgeslagen in deze map.</translation>
@@ -1076,6 +1158,10 @@ Dit is ideaal voor alleen-lezen portommonees.</translation>
     <message>
         <source>At least %1 GB of data will be stored in this directory, and it will grow over time.</source>
         <translation>Tenminste %1 GB aan data zal worden opgeslagen in deze map, en dit zal naarmate de tijd voortschrijdt groeien.</translation>
+    </message>
+    <message>
+        <source>Bells</source>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1154,6 +1240,14 @@ Dit is ideaal voor alleen-lezen portommonees.</translation>
         <translation>Weet je zeker dat je de wallet file &lt;i&gt;%1&lt;/i&gt; wilt herstellen naar &lt;i&gt;%2&lt;/i&gt; en het wilt migreren?</translation>
     </message>
     <message>
+        <source>If the node is pruned and the wallet was created before the pruned height, the migration process may fail trying to load the migrated wallet.</source>
+        <translation type="unfinished">Als het knooppunt is gesnoeid en de portemonnee vóór de snoeihoogte is aangemaakt, kan de migratie mislukken bij het laden van de gemigreerde portemonnee.</translation>
+    </message>
+    <message>
+        <source>Load wallet after migration</source>
+        <translation type="unfinished">Portemonnee na migratie laden</translation>
+    </message>
+    <message>
         <source>Migrate Wallet</source>
         <translation>Wallet migreren</translation>
     </message>
@@ -1225,6 +1319,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>The wallet '%1' was migrated successfully.</source>
         <translation>De wallet '%1' werd succesvol gemigreerd.</translation>
+    </message>
+    <message>
+        <source>The wallet was not loaded after migration. You can open it from the "File &gt; Open wallet" menu.</source>
+        <translation type="unfinished">De portemonnee is na de migratie niet geladen. U kunt deze openen via het menu ‘Bestand &gt; Portemonnee openen’.</translation>
     </message>
     <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
@@ -1301,6 +1399,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Plak adres vanuit klembord</translation>
     </message>
+    <message>
+        <source>URI:</source>
+        <translation>URI:</translation>
+    </message>
 </context>
 <context>
     <name>OpenWalletActivity</name>
@@ -1336,6 +1438,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>&amp;Display</source>
         <translation>&amp;Interface</translation>
+    </message>
+    <message>
+        <source>&amp;External signer script path</source>
+        <translation type="unfinished">Pad naar script voor &amp;externe ondertekenaar</translation>
     </message>
     <message>
         <source>&amp;Main</source>
@@ -1440,7 +1546,7 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     </message>
     <message>
         <source>Connect to the Bells network through a SOCKS5 proxy.</source>
-        <translation type="unfinished">Verbind met het Bitcoinnetwerk via een SOCKS5 proxy.</translation>
+        <translation>Maak via een SOCKS5-proxy verbinding met het Bells-netwerk.</translation>
     </message>
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
@@ -1451,17 +1557,43 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Doorgaan</translation>
     </message>
     <message>
+        <source>Could not unlock wallet.</source>
+        <translation>Kan de portemonnee niet ontgrendelen.</translation>
+    </message>
+    <message>
         <source>Current settings will be backed up at "%1".</source>
         <extracomment>Text explaining to the user that the client's current settings will be backed up at a specific location. %1 is a stand-in argument for the backup location's path.</extracomment>
         <translation>Huidige instellingen zullen worden opgeslagen op "%1".</translation>
+    </message>
+    <message>
+        <source>Enable &amp;PSBT controls</source>
+        <extracomment>An options window setting to enable PSBT controls.</extracomment>
+        <translation>&amp;PSBT-bediening inschakelen</translation>
+    </message>
+    <message>
+        <source>Enable R&amp;PC server</source>
+        <extracomment>An Options window setting to enable the RPC server.</extracomment>
+        <translation>R&amp;PC-server inschakelen</translation>
     </message>
     <message>
         <source>Enable coin &amp;control features</source>
         <translation>Coin &amp;control activeren</translation>
     </message>
     <message>
+        <source>Enabling pruning significantly reduces the disk space required to store transactions. All blocks are still fully validated. Wallets should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets that fall behind pruned data may require a reindex. Reverting this setting requires re-downloading the entire blockchain.</source>
+        <translation type="unfinished">Snoeien vermindert de benodigde schijfruimte voor het opslaan van transacties aanzienlijk. Alle blokken worden nog steeds volledig gevalideerd. Laad de portemonnees bij het opstarten en houd ze actief zolang snoeien is ingeschakeld. Zo blijven ze gesynchroniseerd voordat oude blokgegevens worden verwijderd. Als een portemonnee achterloopt en benodigde gegevens al zijn verwijderd, kan herindexering nodig zijn. Om deze instelling terug te draaien moet u de volledige blockchain opnieuw downloaden.</translation>
+    </message>
+    <message>
         <source>Error</source>
         <translation>Fout</translation>
+    </message>
+    <message>
+        <source>Expert</source>
+        <translation>Expert</translation>
+    </message>
+    <message>
+        <source>External Signer (e.g. hardware wallet)</source>
+        <translation type="unfinished">Externe ondertekenaar (bijv. een hardwareportemonnee)</translation>
     </message>
     <message>
         <source>Font in the Overview tab: </source>
@@ -1472,8 +1604,20 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Volledig pad naar een %1 compatibel script (bijv. C:\Downloads\hwi.exe of /Gebruikers/gebruikersnaam/Downloads/hwi.py). Pas op: malware kan je munten stelen!</translation>
     </message>
     <message>
+        <source>GB</source>
+        <translation>GB</translation>
+    </message>
+    <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
         <translation>IP-adres van de proxy (bijv. IPv4: 127.0.0.1 / IPv6: ::1)</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1491,6 +1635,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <source>Maximum database cache size. Make sure you have enough RAM. A larger cache can contribute to faster sync, after which the benefit is less pronounced for most use cases. Lowering the cache size will reduce memory usage. Unused mempool memory is shared for this cache.</source>
         <extracomment>Tooltip text for Options window setting that sets the size of the database cache. Explains the corresponding effects of increasing/decreasing this value.</extracomment>
         <translation>Maximale database cache-grootte. Zorg dat je genoeg RAM hebt. Een grotere cache kan bijdragen aan een snellere synchronisatie, waarna het voordeel in de meeste gevallen minder merkbaar is. De cache-grootte verkleinen beperkt het geheugengebruik. Ongebruikt mempoolgeheugen wordt gedeeld voor deze cache.</translation>
+    </message>
+    <message>
+        <source>MiB</source>
+        <translation>MiB</translation>
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
@@ -1521,6 +1669,18 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Poort van de proxy (bijv. 9050)</translation>
     </message>
     <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">Post&amp;kwantumadressen</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">&amp;Hybride postkwantumadressen</translation>
+    </message>
+    <message>
+        <source>Proxy &amp;IP:</source>
+        <translation>Proxy-&amp;IP:</translation>
+    </message>
+    <message>
         <source>Prune &amp;block storage to</source>
         <translation>Prune &amp; block opslag op</translation>
     </message>
@@ -1531,6 +1691,11 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Reverting this setting requires re-downloading the entire blockchain.</source>
         <translation>Deze instelling terugzetten vereist het opnieuw downloaden van de gehele blockchain.</translation>
+    </message>
+    <message>
+        <source>Set the number of script verification threads. Negative values correspond to the number of cores you want to leave free to the system.</source>
+        <extracomment>Tooltip text for Options window setting that sets the number of script verification threads. Explains that negative values mean to leave these many cores free to the system.</extracomment>
+        <translation>Stel het aantal scriptverificatiethreads in. Negatieve waarden komen overeen met het aantal cores dat u vrij wilt laten voor het systeem.</translation>
     </message>
     <message>
         <source>Show only a tray icon after minimizing the window.</source>
@@ -1545,8 +1710,21 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Toont aan of de aangeleverde standaard SOCKS5 proxy gebruikt wordt om peers te bereiken via dit netwerktype.</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Handtekeningschema</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">Handtekeningschema’s voor postkwantumadressen (huidige portemonnee)</translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation>Grootte van de &amp;databasecache</translation>
+    </message>
+    <message>
+        <source>Subtract &amp;fee from amount by default</source>
+        <extracomment>An Options window setting to set subtracting the fee from a sending amount as default.</extracomment>
+        <translation>Trek standaard de transactiekosten a&amp;f van het bedrag.</translation>
     </message>
     <message>
         <source>The configuration file could not be opened.</source>
@@ -1558,6 +1736,14 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Het configuratiebestand wordt gebruikt om geavanceerde gebruikersopties te specificeren welke de GUI instellingen overschrijd. Daarnaast, zullen alle command-line opties dit configuratiebestand overschrijven.</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Postkwantumhandtekeningschema voor de hybride adressen die de huidige portemonnee voortaan aanmaakt voor ontvangsten en wisselgeld. Eerder aangemaakte adressen blijven geldig. De sleutels van een schema worden bij de eerste keuze aangemaakt. Dit kan even duren.</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Handtekeningschema voor de postkwantumadressen die de huidige portemonnee voortaan aanmaakt voor ontvangsten en wisselgeld. Eerder aangemaakte adressen blijven geldig. De sleutels van een schema worden bij de eerste keuze aangemaakt. Dit kan even duren.</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>Het opgegeven proxyadres is ongeldig.</translation>
     </message>
@@ -1566,12 +1752,25 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>De taal van de gebruikersinterface kan hier ingesteld worden. Deze instelling zal pas van kracht worden nadat %1 herstart wordt.</translation>
     </message>
     <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>De portemonnee maakt sleutels aan. Probeer het daarna opnieuw.</translation>
+    </message>
+    <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
         <translation>URLs van derden (bijv. een blokexplorer) die in de tab transacties verschijnen als contextmenuelementen. %s in de URL is vervangen door transactiehash. Meerdere URLs worden gescheiden door sluisteken |.</translation>
     </message>
     <message>
+        <source>This allows you or a third party tool to communicate with the node through command-line and JSON-RPC commands.</source>
+        <extracomment>Tooltip text for Options window setting that enables the RPC server.</extracomment>
+        <translation>Hierdoor kunt u of een hulpprogramma van een derde partij communiceren met het knooppunt via opdrachtregel en JSON-RPC-opdrachten.</translation>
+    </message>
+    <message>
         <source>This change would require a client restart.</source>
         <translation>Om dit aan te passen moet de client opnieuw gestart worden.</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1584,6 +1783,20 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>User Interface &amp;language:</source>
         <translation>Taal &amp;gebruikersinterface:</translation>
+    </message>
+    <message>
+        <source>W&amp;allet</source>
+        <translation>&amp;Portemonnee</translation>
+    </message>
+    <message>
+        <source>Whether to set subtract fee from amount as default or not.</source>
+        <extracomment>Tooltip text for Options window setting that sets subtracting the fee from a sending amount as default.</extracomment>
+        <translation>Of de vergoeding standaard van het bedrag moet worden afgetrokken of niet.</translation>
+    </message>
+    <message>
+        <source>Whether to show PSBT controls.</source>
+        <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
+        <translation>Of de PSBT-bediening wordt weergegeven.</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1641,7 +1854,7 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     </message>
     <message>
         <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
-        <translation type="unfinished">De weergegeven informatie kan verouderd zijn. Uw portemonnee synchroniseert automatisch met het Bitcoinnetwerk nadat een verbinding is gelegd, maar dit proces is nog niet voltooid.</translation>
+        <translation>De weergegeven informatie kan verouderd zijn. Uw portemonnee synchroniseert automatisch met het Bells-netwerk nadat een verbinding is gelegd, maar dit proces is nog niet voltooid.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
@@ -1663,6 +1876,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
 <context>
     <name>PSBTOperationsDialog</name>
     <message>
+        <source>(But no wallet is loaded.)</source>
+        <translation>(Er is echter geen portemonnee geladen.)</translation>
+    </message>
+    <message>
         <source>(But this wallet cannot sign transactions.)</source>
         <translation>(Deze wallet kan geen transacties tekenen.)</translation>
     </message>
@@ -1673,6 +1890,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Broadcast Tx</source>
         <translation>Zend Tx uit</translation>
+    </message>
+    <message>
+        <source>Cannot sign inputs while wallet is locked.</source>
+        <translation type="unfinished">Kan geen invoer ondertekenen zolang de portemonnee vergrendeld is.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1695,12 +1916,21 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Tekenen transactie niet gelukt: %1</translation>
     </message>
     <message>
+        <source>PSBT Operations</source>
+        <translation>PSBT-bewerkingen</translation>
+    </message>
+    <message>
         <source>PSBT copied to clipboard.</source>
         <translation>PSBT gekopieerd naar klembord.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
         <translation>PSBT opgeslagen op de schijf</translation>
+    </message>
+    <message>
+        <source>Partially Signed Transaction (Binary)</source>
+        <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
+        <translation type="unfinished">Gedeeltelijk ondertekende transactie (binair)</translation>
     </message>
     <message>
         <source>Pays transaction fee: </source>
@@ -1711,8 +1941,20 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Transactiedata Opslaan</translation>
     </message>
     <message>
+        <source>Save…</source>
+        <translation>Opslaan…</translation>
+    </message>
+    <message>
+        <source>Sends %1 to %2</source>
+        <translation type="unfinished">Verstuurt %1 naar %2</translation>
+    </message>
+    <message>
         <source>Sign Tx</source>
         <translation>Signeer Tx</translation>
+    </message>
+    <message numerus="yes">
+        <source>Signed %n input(s), but more signatures are still required.</source>
+        <translation type="unfinished"><numerusform>%n invoer ondertekend, maar er zijn nog meer handtekeningen nodig.</numerusform><numerusform>%n invoeren ondertekend, maar er zijn nog meer handtekeningen nodig.</numerusform></translation>
     </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
@@ -1729,6 +1971,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>Transactie succesvol uitgezonden! Transactie-ID: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Transaction has %n unsigned input(s).</source>
+        <translation type="unfinished"><numerusform>De transactie bevat %n niet-ondertekende invoer.</numerusform><numerusform>De transactie bevat %n niet-ondertekende invoeren.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1770,9 +2016,17 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>'bells://' is niet een geldige URI. Gebruik 'bells:' in plaats daarvan.</translation>
     </message>
     <message>
+        <source>Cannot process payment request because BIP70 is not supported.
+Due to widespread security flaws in BIP70 it's strongly recommended that any merchant instructions to switch wallets be ignored.
+If you are receiving this error you should request the merchant provide a BIP21 compatible URI.</source>
+        <translation>Kan het betalingsverzoek niet verwerken omdat BIP70 niet wordt ondersteund.
+Vanwege de vele beveiligingsproblemen in BIP70 wordt het sterk aanbevolen instructies van verkopers om van portemonnee te wisselen te negeren.
+Als u deze foutmelding krijgt, vraag de verkoper dan om een URI die compatibel is met BIP21.</translation>
+    </message>
+    <message>
         <source>Cannot start bells: click-to-pay handler</source>
         <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
-        <translation type="unfinished">Kan bells niet starten: click-to-pay handler</translation>
+        <translation>Kan de handler voor ‘bells:’ (klikken om te betalen) niet starten</translation>
     </message>
     <message>
         <source>Payment request error</source>
@@ -1784,7 +2038,7 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation type="unfinished">URI kan niet verwerkt worden! Dit kan het gevolg zijn van een ongeldig Bells adres of misvormde URI parameters.</translation>
+        <translation type="unfinished">Kan de URI niet verwerken. Dit kan komen door een ongeldig Bells-adres of onjuist opgemaakte URI-parameters.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1799,9 +2053,39 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Adres</translation>
     </message>
     <message>
+        <source>Age</source>
+        <extracomment>Title of Peers Table column which indicates the duration (length of time) since the peer connection started.</extracomment>
+        <translation>Duur</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <extracomment>Title of Peers Table column which indicates the direction the peer connection was initiated from.</extracomment>
+        <translation>Richting</translation>
+    </message>
+    <message>
+        <source>Inbound</source>
+        <extracomment>An Inbound Connection from a Peer.</extracomment>
+        <translation>Inkomend</translation>
+    </message>
+    <message>
         <source>Network</source>
         <extracomment>Title of Peers Table column which states the network the peer connected through.</extracomment>
         <translation>Netwerk</translation>
+    </message>
+    <message>
+        <source>Outbound</source>
+        <extracomment>An Outbound Connection to a Peer.</extracomment>
+        <translation>Uitgaand</translation>
+    </message>
+    <message>
+        <source>Peer</source>
+        <extracomment>Title of Peers Table column which contains a unique number used to identify a connection.</extracomment>
+        <translation>Peer</translation>
+    </message>
+    <message>
+        <source>Ping</source>
+        <extracomment>Title of Peers Table column which indicates the current latency of the connection with the peer.</extracomment>
+        <translation>Ping</translation>
     </message>
     <message>
         <source>Received</source>
@@ -1813,16 +2097,38 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <extracomment>Title of Peers Table column which indicates the total amount of network information we have sent to the peer.</extracomment>
         <translation>Verstuurd</translation>
     </message>
+    <message>
+        <source>Type</source>
+        <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>User Agent</source>
+        <extracomment>Title of Peers Table column which contains the peer's User Agent string.</extracomment>
+        <translation>Gebruikersagent</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
+    <message>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
     <message>
         <source>%1 GB</source>
         <translation>%1 Gb</translation>
     </message>
     <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
+    <message>
         <source>%1 and %2</source>
         <translation>%1 en %2</translation>
+    </message>
+    <message>
+        <source>%1 d</source>
+        <translation>%1 d</translation>
     </message>
     <message>
         <source>%1 didn't yet exit safely…</source>
@@ -1831,6 +2137,22 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>%1 h</source>
         <translation>%1 uur</translation>
+    </message>
+    <message>
+        <source>%1 kB</source>
+        <translation>%1 kB</translation>
+    </message>
+    <message>
+        <source>%1 m</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
@@ -1862,8 +2184,24 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Er is een fatale fout opgetreden. Controleer of het instellingen bestand schrijfbaar is of probeer het uit te voeren met -nosettings.</translation>
     </message>
     <message>
+        <source>Address Fetch</source>
+        <extracomment>Short-lived peer connection type that solicits known addresses from a peer.</extracomment>
+        <translation>Adressen opvragen</translation>
+    </message>
+    <message>
         <source>Amount</source>
         <translation>Bedrag</translation>
+    </message>
+    <message>
+        <source>Block Relay</source>
+        <extracomment>Peer connection type that relays network information about blocks and not transactions or addresses.</extracomment>
+        <translation>Blokdoorgifte</translation>
+    </message>
+    <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -1884,11 +2222,49 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     </message>
     <message>
         <source>Enter a Bells address (e.g. %1)</source>
-        <translation type="unfinished">Voer een Bitcoinadres in (bijv. %1)</translation>
+        <translation>Voer een Bells-adres in (bijv. %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
         <translation>Fout: %1</translation>
+    </message>
+    <message>
+        <source>Feeler</source>
+        <extracomment>Short-lived peer connection type that tests the aliveness of known addresses.</extracomment>
+        <translation>Verbindingsproef</translation>
+    </message>
+    <message>
+        <source>Full Relay</source>
+        <extracomment>Peer connection type that relays all network information.</extracomment>
+        <translation>Volledige doorgifte</translation>
+    </message>
+    <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <source>Inbound</source>
+        <extracomment>An inbound connection from a peer. An inbound connection is a connection initiated by a peer.</extracomment>
+        <translation>Inkomend</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <extracomment>Peer connection type established manually through one of several methods.</extracomment>
+        <translation>Handmatig</translation>
     </message>
     <message>
         <source>N/A</source>
@@ -1899,9 +2275,24 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Geen</translation>
     </message>
     <message>
+        <source>Onion</source>
+        <comment>network name</comment>
+        <extracomment>Name of Tor network in peer info</extracomment>
+        <translation>Onion</translation>
+    </message>
+    <message>
+        <source>Outbound</source>
+        <extracomment>An outbound connection to a peer. An outbound connection is a connection initiated by us.</extracomment>
+        <translation>Uitgaand</translation>
+    </message>
+    <message>
         <source>Private Broadcast</source>
         <extracomment>Short-lived peer connection type that is used for broadcasting privacy-sensitive data.</extracomment>
         <translation>Privé Uitzending</translation>
+    </message>
+    <message>
+        <source>Unroutable</source>
+        <translation>Niet routeerbaar</translation>
     </message>
     <message>
         <source>default wallet</source>
@@ -1947,6 +2338,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
 <context>
     <name>RPCConsole</name>
     <message>
+        <source>&amp;Console</source>
+        <translation>&amp;Console</translation>
+    </message>
+    <message>
         <source>&amp;Copy IP/Netmask</source>
         <extracomment>Context menu action to copy the IP/Netmask of a banned peer. IP/Netmask is the combination of a peer's IP address and its Netmask. For IP address, see: https://en.wikipedia.org/wiki/IP_address.</extracomment>
         <translation>&amp;Kopieer IP/Netmask</translation>
@@ -1969,6 +2364,18 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>&amp;Netwerkverkeer</translation>
     </message>
     <message>
+        <source>&amp;Open</source>
+        <translation>&amp;Openen</translation>
+    </message>
+    <message>
+        <source>&amp;Peers</source>
+        <translation>&amp;Peers</translation>
+    </message>
+    <message>
+        <source>&amp;Reset</source>
+        <translation>&amp;Opnieuw instellen</translation>
+    </message>
+    <message>
         <source>&amp;Unban</source>
         <translation>&amp;Maak ban voor node ongedaan</translation>
     </message>
@@ -1977,8 +2384,16 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>(geen)</translation>
     </message>
     <message>
+        <source>(peer: %1)</source>
+        <translation>(peer: %1)</translation>
+    </message>
+    <message>
         <source>1 &amp;hour</source>
         <translation>1 &amp;uur</translation>
+    </message>
+    <message>
+        <source>1 &amp;week</source>
+        <translation>1 &amp;week</translation>
     </message>
     <message>
         <source>1 &amp;year</source>
@@ -1987,6 +2402,21 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>1 d&amp;ay</source>
         <translation>1 d&amp;ag</translation>
+    </message>
+    <message>
+        <source>Address Relay</source>
+        <extracomment>Text title for the Address Relay field in the peer details area, which displays whether we relay addresses to this peer (Yes/No).</extracomment>
+        <translation>Adresdoorgifte</translation>
+    </message>
+    <message>
+        <source>Addresses Processed</source>
+        <extracomment>Text title for the Addresses Processed field in the peer details area, which displays the total number of addresses received from this peer that were processed (excludes addresses that were dropped due to rate-limiting).</extracomment>
+        <translation>Verwerkte adressen</translation>
+    </message>
+    <message>
+        <source>Addresses Rate-Limited</source>
+        <extracomment>Text title for the Addresses Rate-Limited field in the peer details area, which displays the total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</extracomment>
+        <translation>Adressen geweigerd door snelheidslimiet</translation>
     </message>
     <message>
         <source>Ban for</source>
@@ -1999,6 +2429,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Block chain</source>
         <translation>Blokketen</translation>
+    </message>
+    <message>
+        <source>Blocksdir</source>
+        <translation>Blokkenmap</translation>
     </message>
     <message>
         <source>Clear console</source>
@@ -2033,6 +2467,19 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Verklein lettergrootte</translation>
     </message>
     <message>
+        <source>Direction/Type</source>
+        <translation>Richting/type</translation>
+    </message>
+    <message>
+        <source>Elapsed time since a novel block passing initial validity checks was received from this peer.</source>
+        <translation>Tijd sinds de ontvangst van een nieuw blok van deze peer dat de eerste geldigheidscontroles doorstond.</translation>
+    </message>
+    <message>
+        <source>Elapsed time since a novel transaction accepted into our mempool was received from this peer.</source>
+        <extracomment>Tooltip text for the Last Transaction field in the peer details area.</extracomment>
+        <translation>Tijd sinds de ontvangst van een nieuwe transactie van deze peer die in onze mempool is opgenomen.</translation>
+    </message>
+    <message>
         <source>Executing command using "%1" wallet</source>
         <translation>Uitvoeren van commando met portemonnee "%1"</translation>
     </message>
@@ -2046,12 +2493,41 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>In uitvoering...</translation>
     </message>
     <message>
+        <source>From</source>
+        <translation>Van</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Algemeen</translation>
     </message>
     <message>
+        <source>Hide Peers Detail</source>
+        <translation>Peergegevens verbergen</translation>
+    </message>
+    <message>
+        <source>High Bandwidth</source>
+        <translation>Hoge bandbreedte</translation>
+    </message>
+    <message>
+        <source>High bandwidth BIP152 compact block relay: %1</source>
+        <translation>Doorgifte van compacte BIP152-blokken met hoge bandbreedte: %1</translation>
+    </message>
+    <message>
+        <source>In:</source>
+        <translation>In:</translation>
+    </message>
+    <message>
+        <source>Inbound: initiated by peer</source>
+        <extracomment>Explanatory text for an inbound peer connection.</extracomment>
+        <translation>Inkomend: gestart door peer</translation>
+    </message>
+    <message>
         <source>Increase font size</source>
         <translation>Vergroot lettergrootte</translation>
+    </message>
+    <message>
+        <source>Last Block</source>
+        <translation>Laatste blok</translation>
     </message>
     <message>
         <source>Last Receive</source>
@@ -2062,8 +2538,16 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Laatst verstuurd</translation>
     </message>
     <message>
+        <source>Last Transaction</source>
+        <translation>Laatste transactie</translation>
+    </message>
+    <message>
         <source>Last block time</source>
         <translation>Tijd laatste blok</translation>
+    </message>
+    <message>
+        <source>Local Addresses</source>
+        <translation>Lokale adressen</translation>
     </message>
     <message>
         <source>Mapped AS</source>
@@ -2076,6 +2560,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Memory usage</source>
         <translation>Geheugengebruik</translation>
+    </message>
+    <message>
+        <source>Min Ping</source>
+        <translation>Laagste ping</translation>
     </message>
     <message>
         <source>N/A</source>
@@ -2092,6 +2580,10 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Network activity disabled</source>
         <translation>Netwerkactiviteit uitgeschakeld</translation>
+    </message>
+    <message>
+        <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
+        <translation>Netwerkadressen die uw Bells-knooppunt momenteel gebruikt voor communicatie met andere knooppunten.</translation>
     </message>
     <message>
         <source>Never</source>
@@ -2124,6 +2616,31 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
     <message>
         <source>Out:</source>
         <translation>Uit:</translation>
+    </message>
+    <message>
+        <source>Outbound Address Fetch: short-lived, for soliciting addresses</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to request addresses from a peer.</extracomment>
+        <translation>Uitgaand, adressen opvragen: kortstondige verbinding om adressen op te vragen</translation>
+    </message>
+    <message>
+        <source>Outbound Block Relay: does not relay transactions or addresses</source>
+        <extracomment>Explanatory text for an outbound peer connection that relays network information about blocks and not transactions or addresses.</extracomment>
+        <translation>Uitgaande blokdoorgifte: geeft geen transacties of adressen door</translation>
+    </message>
+    <message>
+        <source>Outbound Feeler: short-lived, for testing addresses</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to test the aliveness of known addresses.</extracomment>
+        <translation>Uitgaande verbindingsproef: kortstondige verbinding om adressen te testen</translation>
+    </message>
+    <message>
+        <source>Outbound Full Relay: default</source>
+        <extracomment>Explanatory text for an outbound peer connection that relays all network information. This is the default behavior for outbound connections.</extracomment>
+        <translation>Uitgaande volledige doorgifte: standaard</translation>
+    </message>
+    <message>
+        <source>Outbound Manual: added using RPC %1 or %2/%3 configuration options</source>
+        <extracomment>Explanatory text for an outbound peer connection that was established manually through one of several methods. The numbered arguments are stand-ins for the methods available to establish manual connections.</extracomment>
+        <translation>Handmatig uitgaand: toegevoegd via RPC %1 of de configuratieopties %2/%3</translation>
     </message>
     <message>
         <source>Permissions</source>
@@ -2175,6 +2692,14 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Gesynchroniseerde headers</translation>
     </message>
     <message>
+        <source>The BIP324 session ID string in hex.</source>
+        <translation>De BIP324-sessie-ID in hexadecimale notatie.</translation>
+    </message>
+    <message>
+        <source>The direction and type of peer connection: %1</source>
+        <translation>De richting en het type van de verbinding met de peer: %1</translation>
+    </message>
+    <message>
         <source>The duration of a currently outstanding ping.</source>
         <translation>De tijdsduur van een op het moment openstaande ping.</translation>
     </message>
@@ -2183,12 +2708,30 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Het in kaart gebrachte autonome systeem dat wordt gebruikt voor het diversifiëren van peer-selectie.</translation>
     </message>
     <message>
+        <source>The network protocol this peer is connected through: IPv4, IPv6, Onion, I2P, or CJDNS.</source>
+        <translation>Het netwerkprotocol waarmee deze peer verbonden is: IPv4, IPv6, Onion, I2P, of CJDNS.</translation>
+    </message>
+    <message>
+        <source>The total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</source>
+        <extracomment>Tooltip text for the Addresses Rate-Limited field in the peer details area, which displays the total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</extracomment>
+        <translation>Het totale aantal van deze peer ontvangen adressen dat wegens de snelheidslimiet is genegeerd en niet verwerkt.</translation>
+    </message>
+    <message>
+        <source>The total number of addresses received from this peer that were processed (excludes addresses that were dropped due to rate-limiting).</source>
+        <extracomment>Tooltip text for the Addresses Processed field in the peer details area, which displays the total number of addresses received from this peer that were processed (excludes addresses that were dropped due to rate-limiting).</extracomment>
+        <translation>Het totale aantal verwerkte adressen van deze peer, exclusief de adressen die wegens de snelheidslimiet zijn genegeerd.</translation>
+    </message>
+    <message>
         <source>The transport layer version: %1</source>
         <translation>De transport layer versie: %1</translation>
     </message>
     <message>
         <source>Time Offset</source>
         <translation>Tijdcompensatie</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>Aan</translation>
     </message>
     <message>
         <source>To specify a non-default location of the blocks directory use the '%1' option.</source>
@@ -2207,8 +2750,16 @@ Het migratieproces maakt eerst een back-up van de wallet voordat de migratie pla
         <translation>Transactie Doorgeven</translation>
     </message>
     <message>
+        <source>Transport</source>
+        <translation>Transport</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Onbekend</translation>
+    </message>
+    <message>
+        <source>User Agent</source>
+        <translation>Gebruikersagent</translation>
     </message>
     <message>
         <source>Version</source>
@@ -2234,6 +2785,11 @@ Type %5 voor een overzicht van beschikbare commando's.
 Voor meer informatie over het gebruik van deze console, type %6.
 
 %7WAARSCHUWING: Er zijn oplichters actief, die gebruikers overhalen om hier commando's te typen, teneinde de inhoud van hun wallet te stelen. Gebruik de console niet, zonder de gevolgen van een commando volledig te begrijpen.%8</translation>
+    </message>
+    <message>
+        <source>Whether we relay addresses to this peer.</source>
+        <extracomment>Tooltip text for the Address Relay field in the peer details area, which displays whether we relay addresses to this peer (Yes/No).</extracomment>
+        <translation>Of we adressen doorgeven aan deze peer.</translation>
     </message>
     <message>
         <source>Whether we relay transactions to this peer.</source>
@@ -2267,6 +2823,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
         <translation>v2: BIP324 versleuteld transportprotocol</translation>
     </message>
     <message>
+        <source>via %1</source>
+        <translation>via %1</translation>
+    </message>
+    <message>
         <source>we selected the peer for high bandwidth relay</source>
         <translation>we selecteerden de peer voor relayen met hoge bandbreedte</translation>
     </message>
@@ -2284,6 +2844,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
     <message>
         <source>&amp;Create new receiving address</source>
         <translation>&amp;Creëer een nieuw ontvangstadres</translation>
+    </message>
+    <message>
+        <source>&amp;Label:</source>
+        <translation>&amp;Label:</translation>
     </message>
     <message>
         <source>&amp;Message:</source>
@@ -2307,11 +2871,27 @@ Voor meer informatie over het gebruik van deze console, type %6.
     </message>
     <message>
         <source>An optional message to attach to the payment request, which will be displayed when the request is opened. Note: The message will not be sent with the payment over the Bells network.</source>
-        <translation type="unfinished">Een optioneel bericht om bij te voegen aan het betalingsverzoek, welke zal getoond worden wanneer het verzoek is geopend. Opmerking: Het bericht zal niet worden verzonden met de betaling over het Bitcoinnetwerk.</translation>
+        <translation>Een optioneel bericht dat bij het openen van het betalingsverzoek wordt getoond. Let op: dit bericht wordt niet met de betaling over het Bells-netwerk verzonden.</translation>
+    </message>
+    <message>
+        <source>Base58 (Legacy)</source>
+        <translation>Base58 (klassiek)</translation>
+    </message>
+    <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (SegWit)</translation>
     </message>
     <message>
         <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
         <translation>Bech32m (BIP-350) is een upgrade van Bech32, portemonnee ondersteuning is nog steeds beperkt.</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2354,8 +2934,24 @@ Voor meer informatie over het gebruik van deze console, type %6.
         <translation>Genereert een adres dat compatibel is met oudere portemonnees.</translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">Maakt een adres aan waarvan de munten met een postkwantumhandtekening worden uitgegeven.</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">Maakt een adres aan waarvoor zowel een ECDSA-handtekening als een postkwantumhandtekening nodig is om de munten uit te geven.</translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
         <translation>Niet aanbevolen vanwege hogere kosten en minder bescherming tegen typefouten.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">Postkwantum</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">Hybride postkwantum</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2378,8 +2974,20 @@ Voor meer informatie over het gebruik van deze console, type %6.
         <translation>Toon het geselecteerde verzoek (doet hetzelfde als dubbelklikken)</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">Handtekeningschema voor het nieuwe postkwantumadres. Een ander schema dan dat van de portemonnee krijgt eigen sleutels. Het aanmaken hiervan kan even duren.</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>Gebruik dit formulier om te verzoeken tot betaling. Alle velden zijn &lt;b&gt;optioneel&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>Standaard van portemonnee</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>Standaard van portemonnee (%1)</translation>
     </message>
 </context>
 <context>
@@ -2409,6 +3017,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
         <translation>Kopieer &amp;URI</translation>
     </message>
     <message>
+        <source>Label:</source>
+        <translation>Label:</translation>
+    </message>
+    <message>
         <source>Message:</source>
         <translation>Bericht:</translation>
     </message>
@@ -2423,6 +3035,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
     <message>
         <source>Request payment to …</source>
         <translation>Betalingsverzoek aan ...</translation>
+    </message>
+    <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">Handtekeningschema:</translation>
     </message>
     <message>
         <source>Verify this address on e.g. a hardware wallet screen</source>
@@ -2450,6 +3066,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
     <message>
         <source>Date</source>
         <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>Label</translation>
     </message>
     <message>
         <source>Message</source>
@@ -2502,12 +3122,22 @@ Voor meer informatie over het gebruik van deze console, type %6.
         <translation>%1 van wallet '%2'</translation>
     </message>
     <message>
+        <source>%1 kvB</source>
+        <comment>PSBT transaction creation</comment>
+        <extracomment>When reviewing a newly created PSBT (via Send flow), the transaction fee is shown, with "virtual size" of the transaction displayed for context</extracomment>
+        <translation>%1 kvB</translation>
+    </message>
+    <message>
         <source>%1 to %2</source>
         <translation>%1 tot %2</translation>
     </message>
     <message>
         <source>%1 to '%2'</source>
         <translation>%1 naar %2</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
     </message>
     <message>
         <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
@@ -2540,6 +3170,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
     <message>
         <source>Balance:</source>
         <translation>Saldo:</translation>
+    </message>
+    <message>
+        <source>Bytes:</source>
+        <translation>Bytes:</translation>
     </message>
     <message>
         <source>Change:</source>
@@ -2665,6 +3299,10 @@ Voor meer informatie over het gebruik van deze console, type %6.
         <translation>Als dit is geactiveerd, maar het wisselgeldadres is leeg of ongeldig, dan wordt het wisselgeld verstuurd naar een nieuw gegenereerd adres.</translation>
     </message>
     <message>
+        <source>Inputs…</source>
+        <translation>Invoer…</translation>
+    </message>
+    <message>
         <source>Insufficient funds!</source>
         <translation>Onvoldoende fonds!</translation>
     </message>
@@ -2676,6 +3314,11 @@ Voor meer informatie over het gebruik van deze console, type %6.
     <message>
         <source>PSBT saved to disk</source>
         <translation>PSBT opgeslagen op schijf</translation>
+    </message>
+    <message>
+        <source>Partially Signed Transaction (Binary)</source>
+        <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
+        <translation>Gedeeltelijk ondertekende transactie (binair)</translation>
     </message>
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
@@ -2795,7 +3438,7 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
-        <translation type="unfinished">Waarschuwing: Ongeldig Bitcoinadres</translation>
+        <translation type="unfinished">Waarschuwing: Ongeldig Bells-adres</translation>
     </message>
     <message>
         <source>Warning: Unknown change address</source>
@@ -2803,7 +3446,11 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
-        <translation type="unfinished">De minimale toeslag betalen is prima mits het transactievolume kleiner is dan de ruimte in de blokken. Let wel op dat dit tot gevolg kan hebben dat een transactie nooit wordt bevestigd als er meer vraag is naar bitcointransacties dan het netwerk kan verwerken.</translation>
+        <translation>Wanneer er minder transacties zijn dan er in de blokken passen, kunnen zowel miners als doorsturende knooppunten minimumkosten afdwingen. U kunt gerust alleen dit minimum betalen. Houd er echter rekening mee dat een transactie mogelijk nooit wordt bevestigd zodra de vraag naar Bells-transacties de capaciteit van het netwerk overstijgt.</translation>
+    </message>
+    <message>
+        <source>You can increase the fee later.</source>
+        <translation>U kunt de kosten later verhogen.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2813,12 +3460,20 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
         <source>or</source>
         <translation>of</translation>
     </message>
+    <message>
+        <source>per kilobyte</source>
+        <translation>per kilobyte</translation>
+    </message>
 </context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
+        <source>&amp;Label:</source>
+        <translation>&amp;Label:</translation>
+    </message>
+    <message>
         <source>A message that was attached to the bells: URI which will be stored with the transaction for your reference. Note: This message will not be sent over the Bells network.</source>
-        <translation type="unfinished">Een bericht dat werd toegevoegd aan de bells: URI welke wordt opgeslagen met de transactie ter referentie. Opmerking: Dit bericht zal niet worden verzonden over het Bitcoinnetwerk.</translation>
+        <translation>Een bericht uit de bells:-URI dat ter informatie bij de transactie wordt opgeslagen. Let op: dit bericht wordt niet via het Bells-netwerk verzonden.</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
@@ -2854,7 +3509,7 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>The Bells address to send the payment to</source>
-        <translation type="unfinished">Het Bitcoinadres om betaling aan te versturen</translation>
+        <translation>Het Bells-adres waarnaar de betaling moet worden verstuurd</translation>
     </message>
     <message>
         <source>The amount to send in the selected unit</source>
@@ -2862,11 +3517,22 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation type="unfinished">De transactiekosten zal worden afgetrokken van het bedrag dat verstuurd wordt. De ontvangers zullen minder bells ontvangen dan ingevoerd is in het hoeveelheidsveld. Als er meerdere ontvangers geselecteerd zijn, dan worden de transactiekosten gelijk verdeeld.</translation>
+        <translation type="unfinished">De kosten worden afgetrokken van het te versturen bedrag. De ontvanger krijgt minder bells dan u in het bedragveld hebt ingevuld. Bij meerdere ontvangers worden de kosten gelijk verdeeld.</translation>
     </message>
     <message>
         <source>Use available balance</source>
         <translation>Gebruik beschikbaar saldo</translation>
+    </message>
+</context>
+<context>
+    <name>SendConfirmationDialog</name>
+    <message>
+        <source>Create Unsigned</source>
+        <translation>Zonder ondertekening aanmaken</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Verstuur</translation>
     </message>
 </context>
 <context>
@@ -2964,7 +3630,7 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>Sign the message to prove you own this Bells address</source>
-        <translation type="unfinished">Onderteken een bericht om te bewijzen dat u een bepaald Bitcoinadres bezit</translation>
+        <translation type="unfinished">Onderteken het bericht om te bewijzen dat u eigenaar bent van dit Bells-adres</translation>
     </message>
     <message>
         <source>Signature</source>
@@ -2976,11 +3642,15 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>The Bells address the message was signed with</source>
-        <translation type="unfinished">Het Bitcoinadres waarmee het bericht ondertekend is</translation>
+        <translation type="unfinished">Het Bells-adres waarmee het bericht ondertekend is</translation>
     </message>
     <message>
         <source>The Bells address to sign the message with</source>
-        <translation type="unfinished">Het Bitcoinadres om bericht mee te ondertekenen</translation>
+        <translation type="unfinished">Het Bells-adres waarmee u het bericht wilt ondertekenen</translation>
+    </message>
+    <message>
+        <source>The entered address does not refer to a legacy (P2PKH) key. Message signing for SegWit and other non-P2PKH address types is not supported in this version of %1. Please check the address and try again.</source>
+        <translation type="unfinished">Het ingevoerde adres verwijst niet naar een klassieke sleutel (P2PKH). Deze versie van %1 ondersteunt geen berichtondertekening voor SegWit of andere adrestypen dan P2PKH. Controleer het adres en probeer het opnieuw.</translation>
     </message>
     <message>
         <source>The entered address is invalid.</source>
@@ -3008,11 +3678,33 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     </message>
     <message>
         <source>Verify the message to ensure it was signed with the specified Bells address</source>
-        <translation type="unfinished">Controleer een bericht om te verifiëren dat het gespecificeerde Bitcoinadres het bericht heeft ondertekend.</translation>
+        <translation type="unfinished">Controleer of het bericht met het opgegeven Bells-adres is ondertekend</translation>
     </message>
     <message>
         <source>Wallet unlock was cancelled.</source>
         <translation>Portemonnee-ontsleuteling is geannuleerd.</translation>
+    </message>
+    <message>
+        <source>You can sign messages/agreements with your legacy (P2PKH) addresses to prove you can receive bells sent to them. Be careful not to sign anything vague or random, as phishing attacks may try to trick you into signing your identity over to them. Only sign fully-detailed statements you agree to.</source>
+        <translation type="unfinished">Met uw klassieke adressen (P2PKH) kunt u berichten en overeenkomsten ondertekenen om aan te tonen dat u de daarheen verzonden bells kunt ontvangen. Onderteken geen vage of willekeurige tekst. Via phishing kan men u proberen te verleiden om uw identiteit aan iemand anders over te dragen. Onderteken alleen volledig uitgewerkte verklaringen waarmee u instemt.</translation>
+    </message>
+</context>
+<context>
+    <name>SplashScreen</name>
+    <message>
+        <source>(press q to shutdown and continue later)</source>
+        <translation>(druk op q voor afsluiten en later doorgaan)</translation>
+    </message>
+    <message>
+        <source>press q to shutdown</source>
+        <translation>druk op q om af te sluiten</translation>
+    </message>
+</context>
+<context>
+    <name>TrafficGraphWidget</name>
+    <message>
+        <source>kB/s</source>
+        <translation>kB/s</translation>
     </message>
 </context>
 <context>
@@ -3032,12 +3724,26 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
         <translation>%1/onbevestigd</translation>
     </message>
     <message>
+        <source>0/unconfirmed, in memory pool</source>
+        <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents an unconfirmed transaction that is in the memory pool.</extracomment>
+        <translation>0/onbevestigd, in mempool</translation>
+    </message>
+    <message>
+        <source>0/unconfirmed, not in memory pool</source>
+        <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents an unconfirmed transaction that is not in the memory pool.</extracomment>
+        <translation>0/onbevestigd, niet in mempool</translation>
+    </message>
+    <message>
         <source>Amount</source>
         <translation>Bedrag</translation>
     </message>
     <message>
         <source>Comment</source>
         <translation>Opmerking</translation>
+    </message>
+    <message>
+        <source>Credit</source>
+        <translation>Bijgeschreven</translation>
     </message>
     <message>
         <source>Date</source>
@@ -3064,6 +3770,10 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
         <translation>Gegenereerde munten moeten %1 blokken rijpen voordat ze kunnen worden besteed. Toen dit blok gegenereerd werd, werd het uitgezonden naar het netwerk om aan de blokketen toegevoegd te worden. Als het niet lukt om in de keten toegevoegd te worden, zal de status te veranderen naar "niet geaccepteerd" en zal het niet besteedbaar zijn. Dit kan soms gebeuren als een ander node een blok genereert binnen een paar seconden na die van u.</translation>
     </message>
     <message>
+        <source>Inputs</source>
+        <translation>Invoer</translation>
+    </message>
+    <message>
         <source>Merchant</source>
         <translation>Handelaar</translation>
     </message>
@@ -3076,8 +3786,16 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
         <translation>Netto bedrag</translation>
     </message>
     <message>
+        <source>Output index</source>
+        <translation>Uitvoerindex</translation>
+    </message>
+    <message>
         <source>Source</source>
         <translation>Bron</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
     </message>
     <message>
         <source>To</source>
@@ -3124,6 +3842,10 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     <message>
         <source>false</source>
         <translation>onwaar</translation>
+    </message>
+    <message>
+        <source>label</source>
+        <translation>label</translation>
     </message>
     <message numerus="yes">
         <source>matures in %n more block(s)</source>
@@ -3204,6 +3926,10 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
         <translation>Niet beschikbaar (%1 bevestigingen, zal beschikbaar zijn na %2)</translation>
     </message>
     <message>
+        <source>Label</source>
+        <translation>Label</translation>
+    </message>
+    <message>
         <source>Mined</source>
         <translation>Gedolven</translation>
     </message>
@@ -3222,6 +3948,10 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     <message>
         <source>Transaction status. Hover over this field to show number of confirmations.</source>
         <translation>Transactiestatus. Houd de cursor boven dit veld om het aantal bevestigingen te laten zien.</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
     </message>
     <message>
         <source>Type of transaction.</source>
@@ -3312,8 +4042,16 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
         <translation>Export succesvol</translation>
     </message>
     <message>
+        <source>ID</source>
+        <translation>ID</translation>
+    </message>
+    <message>
         <source>Increase transaction &amp;fee</source>
         <translation>Verhoog transactiekosten</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>Label</translation>
     </message>
     <message>
         <source>Last month</source>
@@ -3375,6 +4113,10 @@ Notitie: Omdat de vergoeding per byte wordt gerekend, zal een vergoeding van "10
     <message>
         <source>Today</source>
         <translation>Vandaag</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
     </message>
     <message>
         <source>to</source>
@@ -3486,6 +4228,10 @@ Ga naar Bestand &gt; Open portemonee om er één te openen.
         <translation>Vergoedingsverhoging fout</translation>
     </message>
     <message>
+        <source>Fee-bump PSBT copied to clipboard</source>
+        <translation type="unfinished">PSBT voor kostenverhoging naar het klembord gekopieerd</translation>
+    </message>
+    <message>
         <source>Increase:</source>
         <translation>Toename:</translation>
     </message>
@@ -3504,6 +4250,14 @@ Ga naar Bestand &gt; Open portemonee om er één te openen.
     <message>
         <source>Send Coins</source>
         <translation>Verstuur munten</translation>
+    </message>
+    <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Handtekeningschema</translation>
+    </message>
+    <message>
+        <source>Signer error</source>
+        <translation>Fout bij ondertekenaar</translation>
     </message>
     <message>
         <source>Warning: This may pay the additional fee by reducing change outputs or adding inputs, when necessary. It may add a new change output if one does not already exist. These changes may potentially leak privacy.</source>
@@ -3554,9 +4308,21 @@ Ga naar Bestand &gt; Open portemonee om er één te openen.
     <name>bitcoin-core</name>
     <message>
         <source>
+Consider modifying %s (%s) or %s (%s).</source>
+        <translation>
+Overweeg %s (%s) of %s (%s) te wijzigen.</translation>
+    </message>
+    <message>
+        <source>
 Unable to cleanup failed migration</source>
         <translation>
 Kan mislukte migratie niet opschonen</translation>
+    </message>
+    <message>
+        <source>
+Unable to restore backup of wallet.</source>
+        <translation type="unfinished">
+Kan de back-up van de portemonnee niet herstellen.</translation>
     </message>
     <message>
         <source>%s failed to validate the -assumeutxo snapshot state. This indicates a hardware problem, or a bug in the software, or a bad software modification that allowed an invalid snapshot to be loaded. As a result of this, the node will shut down and stop using any state that was built on the snapshot, resetting the chain height from %d to %d. On the next restart, the node will resume syncing from %d without using any snapshot data. Please report this incident to %s, including how you obtained the snapshot. The invalid snapshot chainstate will be left on disk in case it is helpful in diagnosing the issue that caused this error.</source>
@@ -3572,15 +4338,35 @@ Kan mislukte migratie niet opschonen</translation>
     </message>
     <message>
         <source>%s request to listen on port %u. This port is considered "bad" and thus it is unlikely that any peer will connect to it. See doc/p2p-bad-ports.md for details and a full list.</source>
-        <translation type="unfinished">%s verzoekt om te luisteren op poort %u. Deze poort wordt als "slecht" beschouwd en het is daarom onwaarschijnlijk dat Bitcoin Core peers er verbinding mee maken. Zie doc/p2p-bad-ports.md voor details en een volledige lijst.</translation>
+        <translation>%s vraagt om op poort %u te luisteren. Deze poort wordt als ongeschikt beschouwd, waardoor het onwaarschijnlijk is dat peers ermee verbinding maken. Zie doc/p2p-bad-ports.md voor meer informatie en de volledige lijst.</translation>
     </message>
     <message>
         <source>-maxmempool must be at least %d MB</source>
         <translation>-maxmempool moet minstens %d MB zijn</translation>
     </message>
     <message>
+        <source>-walletrbf is deprecated and will be fully removed in the next release.</source>
+        <translation>-walletrbf is verouderd en wordt in de volgende versie volledig verwijderd.</translation>
+    </message>
+    <message>
         <source>A %zu MiB dbcache may be too large for a system memory of only %zu MiB.</source>
         <translation>Een dbcache van %zu MiB kan te groot zijn voor een systeemgeheugen van slechts %zu MiB.</translation>
+    </message>
+    <message>
+        <source>A fatal internal error occurred, see %s for details: %s</source>
+        <translation>Er is een fatale interne fout opgetreden. Zie %s voor meer informatie: %s</translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">Alleen voor postkwantumadrestypen wordt een handtekeningschema gekozen</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>Pas de rechten van de map of het bestand aan en probeer het opnieuw.</translation>
+    </message>
+    <message>
+        <source>Assumeutxo data not found for the given blockhash '%s'.</source>
+        <translation>Geen assumeutxo-gegevens gevonden voor de opgegeven blokhash ‘%s’.</translation>
     </message>
     <message>
         <source>Block verification was interrupted</source>
@@ -3625,6 +4411,10 @@ Kan mislukte migratie niet opschonen</translation>
     <message>
         <source>Copyright (C) %i-%i</source>
         <translation>Auteursrecht (C) %i-%i</translation>
+    </message>
+    <message>
+        <source>Corrupt block found indicating potential hardware failure.</source>
+        <translation>Beschadigd blok gevonden. Dit kan wijzen op een hardwarefout.</translation>
     </message>
     <message>
         <source>Corrupted block database detected</source>
@@ -3677,6 +4467,10 @@ Kan mislukte migratie niet opschonen</translation>
     <message>
         <source>Duplicate binding configuration for address %s. Please check your -bind, -bind=...=onion and -whitebind settings.</source>
         <translation>Dubbele bindingsconfiguratie voor adres %s. Controleer je instellingen voor -bind, -bind=...=onion en -whitebind.</translation>
+    </message>
+    <message>
+        <source>Elliptic curve cryptography sanity check failure. %s is shutting down.</source>
+        <translation>Controle van de elliptische-krommecryptografie mislukt. %s wordt afgesloten.</translation>
     </message>
     <message>
         <source>Embedded asmap data not available</source>
@@ -3763,8 +4557,16 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Fout: Kan de bestemming niet extraheren uit de gegenereerde scriptpubkey</translation>
     </message>
     <message>
+        <source>Error: Could not add tx %s to watchonly wallet</source>
+        <translation>Fout: Kan transactie %s niet toevoegen aan de alleen-lezenportemonnee</translation>
+    </message>
+    <message>
         <source>Error: Could not add watchonly tx %s to watchonly wallet</source>
         <translation>Fout: Kon alleen lezen tx %s niet toevoegen aan alleen lezen wallet</translation>
+    </message>
+    <message>
+        <source>Error: Could not create file '%s'</source>
+        <translation>Fout: Kan bestand ‘%s’ niet aanmaken</translation>
     </message>
     <message>
         <source>Error: Could not delete watchonly transactions. </source>
@@ -3796,11 +4598,27 @@ Kan mislukte migratie niet opschonen</translation>
     </message>
     <message>
         <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
-        <translation type="unfinished">Fout: Dumpbestandsversie wordt niet ondersteund. Deze versie bitcoinwallet ondersteunt alleen versie 1 dumpbestanden. Dumpbestand met versie %s gekregen</translation>
+        <translation>Fout: De versie van het dumpbestand wordt niet ondersteund. Deze versie van bells-wallet ondersteunt alleen dumpbestanden van versie 1. De versie van het ontvangen dumpbestand is %s</translation>
     </message>
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
         <translation>Fout: Dubbele descriptors gemaakt tijdens migratie. Uw portemonnee is mogelijk beschadigd.</translation>
+    </message>
+    <message>
+        <source>Error: Export destination '%s' already exists</source>
+        <translation>Fout: De exportbestemming ‘%s’ bestaat al</translation>
+    </message>
+    <message>
+        <source>Error: Export destination cannot be empty</source>
+        <translation>Fout: De exportbestemming mag niet leeg zijn</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>Fout: Kan de nieuwe portemonnee ‘%s’ niet aanmaken</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new watchonly wallet. %s</source>
+        <translation>Fout: Kan geen nieuwe alleen-lezenportemonnee aanmaken. %s</translation>
     </message>
     <message>
         <source>Error: Got key that was not hex: %s</source>
@@ -3831,6 +4649,38 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Fout: Niet alle transactierecords zijn gemigreerd</translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Fout: Er worden geen postkwantumadressen aangemaakt zolang quantum_bells niet actief is op de blockchain. Tot die tijd zou iedereen de munten die naar deze adressen worden gestuurd kunnen uitgeven</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">Fout: De postkwantumsleutels in het portemonneebestand horen niet bij de seed van de portemonnee. Het bestand is mogelijk beschadigd.</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">Fout: Kan het adres niet opslaan in het portemonneebestand</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Fout: De portemonnee betaalt niet aan postkwantumadressen zolang quantum_bells niet actief is op de blockchain. Tot die tijd zou iedereen de munten die naar deze adressen worden gestuurd kunnen uitgeven</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">Fout: Kan niet naar het portemonneebestand schrijven. Er is niets gewijzigd.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">Fout: De ingevoerde wachtwoordzin voor de portemonnee is onjuist. Deze bevat een nulteken (een byte met waarde nul). Als u de wachtwoordzin hebt ingesteld met een versie van deze software ouder dan 25.0, probeer het dan opnieuw met alleen de tekens vóór het eerste nulteken, zonder dat nulteken. Als dit lukt, stel dan een nieuwe wachtwoordzin in om dit probleem voortaan te voorkomen.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">Fout: De ingevoerde wachtwoordzin voor de portemonnee was onjuist.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">Fout: Geen wachtwoordzin voor de portemonnee opgegeven</translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation>Fout: deze portemonnee gebruikt al SQLite</translation>
     </message>
@@ -3847,8 +4697,32 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Fout: Kan niet beginnen met het lezen van alle records in de database</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>Fout: Kan de nieuwe database voor portemonnee ‘%s’ niet aanmaken.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>Fout: Kan de nieuwe database voor portemonnee ‘%s’ niet aanmaken. Het tijdelijke pad ‘%s’ bestaat al.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>Fout: Kan de portemonneemap %s niet aanmaken: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">Fout: Kan de versleutelingssleutel niet met de nieuwe wachtwoordzin versleutelen</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>Fout: Kan geen back-up maken van uw portemonnee</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">Fout: Kan de nieuwe portemonneedatabase niet van %s naar %s verplaatsen: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">Fout: Kan de portemonneedatabase niet verplaatsen. Op de bestemming staat een onverwacht bestand %s. Verplaats het naar een andere locatie en probeer het opnieuw.</translation>
     </message>
     <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
@@ -3879,20 +4753,48 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Fout: Kan record niet naar nieuwe wallet schrijven</translation>
     </message>
     <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>Fout: Kan de records niet naar de nieuwe database van portemonnee ‘%s’ schrijven</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>Fout: Kan beste block locatie aanduiding niet opslaan in wallet</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write the exported wallet</source>
+        <translation>Fout: Kan de geëxporteerde portemonnee niet wegschrijven</translation>
     </message>
     <message>
         <source>Error: Unable to write watchonly wallet best block locator record</source>
         <translation>Fout: Kan beste block locatie aanduiding niet opslaan in alleen lezen wallet</translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">Fout: Kan het databasebestand van de portemonnee niet wijzigen. Pad: %s, fout: %s.</translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation>Fout: Wallet bestaat niet</translation>
     </message>
     <message>
+        <source>Error: Wallet has no descriptors to export</source>
+        <translation>Fout: De portemonnee bevat geen descriptors om te exporteren</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">Fout: Kan de nieuwe versleutelingssleutel niet naar de portemonneedatabase schrijven</translation>
+    </message>
+    <message>
+        <source>Error: cannot commit db transaction for watchonly wallet export</source>
+        <translation>Fout: Kan de databasetransactie voor het exporteren van de alleen-lezenportemonnee niet vastleggen</translation>
+    </message>
+    <message>
         <source>Error: cannot remove legacy wallet records</source>
         <translation>Fout: Kan verouderde walletgegevens niet verwijderen</translation>
+    </message>
+    <message>
+        <source>Error: database transaction cannot be executed for new watchonly wallet %s</source>
+        <translation>Fout: Kan de databasetransactie voor de nieuwe alleen-lezenportemonnee %s niet uitvoeren</translation>
     </message>
     <message>
         <source>Error: database transaction cannot be executed for wallet %s</source>
@@ -3915,8 +4817,26 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Kon bestand niet sluiten tijdens het schrijven van een blok.</translation>
     </message>
     <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>Kan de nieuwe portemonnee ‘%s’ niet aanmaken. Fout: %s</translation>
+    </message>
+    <message>
+        <source>Failed to disconnect block.</source>
+        <translation>Kan het blok niet loskoppelen.</translation>
+    </message>
+    <message>
         <source>Failed to listen on any port. Use -listen=0 if you want this.</source>
         <translation>Mislukt om op welke poort dan ook te luisteren. Gebruik -listen=0 as u dit wilt.</translation>
+    </message>
+    <message>
+        <source>Failed to read block.</source>
+        <translation>Kan het blok niet lezen.</translation>
+    </message>
+    <message>
+        <source>Failed to remove snapshot chainstate dir (%s). Manually remove it before restarting.
+</source>
+        <translation>Kan de map met de ketenstatus van de momentopname (%s) niet verwijderen. Verwijder deze handmatig voordat u opnieuw opstart.
+</translation>
     </message>
     <message>
         <source>Failed to rename invalid peers.dat file. Please move or delete it and try again.</source>
@@ -3935,6 +4855,14 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Mislukt om de databank te controleren</translation>
     </message>
     <message>
+        <source>Failed to write block.</source>
+        <translation>Kan het blok niet schrijven.</translation>
+    </message>
+    <message>
+        <source>Failed to write undo data.</source>
+        <translation>Kan de herstelgegevens niet schrijven.</translation>
+    </message>
+    <message>
         <source>Failure removing transaction: %s</source>
         <translation>Verwijderen transactie mislukt: %s</translation>
     </message>
@@ -3943,8 +4871,24 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Kostenschatting mislukt. Terugval vergoeding is uitgeschakeld. Wacht een paar blokken of schakel %s in.</translation>
     </message>
     <message>
+        <source>Fee rate (%s) is lower than the minimum fee rate setting (%s).</source>
+        <translation>Het kostentarief (%s) is lager dan het ingestelde minimumtarief (%s).</translation>
+    </message>
+    <message>
         <source>File %s already exists. If you are sure this is what you want, move it out of the way first.</source>
         <translation>Bestand %s bestaat al. Als je er zeker van bent dat dit de bedoeling is, haal deze dan eerst weg.</translation>
+    </message>
+    <message>
+        <source>Flushing block file to disk failed. This is likely the result of an I/O error.</source>
+        <translation>Kan het blokbestand niet naar schijf wegschrijven. Dit komt waarschijnlijk door een I/O-fout.</translation>
+    </message>
+    <message>
+        <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
+        <translation>Kan het herstelbestand niet naar schijf wegschrijven. Dit komt waarschijnlijk door een I/O-fout.</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">Postkwantumsleutels aanmaken…</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
@@ -4043,6 +4987,18 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Wallet laden...</translation>
     </message>
     <message>
+        <source>Maximum transaction weight is less than transaction weight without inputs</source>
+        <translation>Het maximale transactiegewicht is lager dan het gewicht van de transactie zonder invoer</translation>
+    </message>
+    <message>
+        <source>Maximum transaction weight is too low, can not accommodate change output</source>
+        <translation>Het maximale transactiegewicht is te laag om een uitvoer voor wisselgeld toe te voegen</translation>
+    </message>
+    <message>
+        <source>Maximum transaction weight must be between %d and %d</source>
+        <translation>Het maximale transactiegewicht moet tussen %d en %d liggen</translation>
+    </message>
+    <message>
         <source>Missing amount</source>
         <translation>Ontbrekend bedrag</translation>
     </message>
@@ -4075,12 +5031,20 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Niet genoeg file descriptors beschikbaar.. %d beschikbaar, %d vereist.</translation>
     </message>
     <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>Onvoldoende bestandsdescriptors beschikbaar. Verlaag -rpcmaxconnections of gebruik de standaardwaarde %d</translation>
+    </message>
+    <message>
         <source>Not found pre-selected input %s</source>
         <translation>Voorgeselecteerde invoer %s niet gevonden</translation>
     </message>
     <message>
         <source>Not solvable pre-selected input %s</source>
         <translation>Niet oplosbare voorgeselecteerde invoer %s</translation>
+    </message>
+    <message>
+        <source>Only direction was set, no permissions: '%s'</source>
+        <translation>Alleen de richting is ingesteld, geen rechten: ‘%s’</translation>
     </message>
     <message>
         <source>Option '-checkpoints' is set but checkpoints were removed. This option has no effect.</source>
@@ -4113,6 +5077,22 @@ Kan mislukte migratie niet opschonen</translation>
     <message>
         <source>Please contribute if you find %s useful. Visit %s for further information about the software.</source>
         <translation>Gelieve bij te dragen als je %s nuttig vindt. Bezoek %s voor meer informatie over de software.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">Kan de postkwantumsleutels niet toevoegen aan portemonnee ‘%s’ (%s). De portemonnee is ongewijzigd.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">Er zijn postkwantumsleutels toegevoegd aan portemonnee ‘%s’. Maak een nieuwe back-up, want eerdere back-ups bevatten deze sleutels niet. Bells Core 3.x kan de portemonnee niet meer openen. Een kopie van het oorspronkelijke portemonneebestand staat in ‘%s’.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">Er zijn geen postkwantumsleutels toegevoegd aan portemonnee ‘%s’ omdat er geen kopie van het portemonneebestand kon worden gemaakt in ‘%s’.</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>Privéverspreiding van eigen transacties is aangevraagd (-privatebroadcast) en -proxyrandomize is uitgeschakeld. Tor-circuits voor privéverspreiding kunnen aan andere verbindingen via Tor worden gekoppeld. Stel -proxyrandomize=1 in om dit risico te beperken.</translation>
     </message>
     <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
@@ -4153,6 +5133,14 @@ Kan mislukte migratie niet opschonen</translation>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
         <translation>Verminder -maxconnections van %d naar %d, vanwege systeembeperkingen.</translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>-maxconnections wordt verlaagd van %d naar %d.</translation>
+    </message>
+    <message>
+        <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
+        <translation>Hernoemen van ‘%s’ naar ‘%s’ mislukt. Kan de LevelDB-map voor de ketenstatus op de achtergrond niet opschonen.</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. You should resolve this by manually moving or deleting the invalid snapshot directory %s, otherwise you will encounter the same error again on the next startup.</source>
@@ -4199,6 +5187,18 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Instelling bestand kan niet opgeschreven worden</translation>
     </message>
     <message>
+        <source>Signer did not echo address</source>
+        <translation>De ondertekenaar heeft het adres niet teruggestuurd</translation>
+    </message>
+    <message>
+        <source>Signer echoed unexpected address %s</source>
+        <translation>De ondertekenaar heeft een onverwacht adres teruggestuurd: %s</translation>
+    </message>
+    <message>
+        <source>Signer returned error: %s</source>
+        <translation>De ondertekenaar gaf een fout: %s</translation>
+    </message>
+    <message>
         <source>Signing transaction failed</source>
         <translation>Ondertekenen van transactie mislukt</translation>
     </message>
@@ -4227,6 +5227,18 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Netwerkthreads starten...</translation>
     </message>
     <message>
+        <source>System error while flushing: %s</source>
+        <translation>Systeemfout bij het wegschrijven: %s</translation>
+    </message>
+    <message>
+        <source>System error while loading external block file: %s</source>
+        <translation>Systeemfout bij het laden van een extern blokbestand: %s</translation>
+    </message>
+    <message>
+        <source>System error while saving block to disk: %s</source>
+        <translation>Systeemfout bij het opslaan van een blok op schijf: %s</translation>
+    </message>
+    <message>
         <source>The %s developers</source>
         <translation>De %s ontwikkelaars</translation>
     </message>
@@ -4235,8 +5247,20 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Het pad %s gebruikt exFAT, waarvan bekend is dat het op macOS af en toe corruptieproblemen veroorzaakt. Verplaats deze map naar een ander bestandssysteem om gegevensverlies te voorkomen.</translation>
     </message>
     <message>
+        <source>The -testactivationheight option may not be used on mainnet.</source>
+        <translation>De optie -testactivationheight mag niet worden gebruikt op het hoofdnetwerk.</translation>
+    </message>
+    <message>
+        <source>The -vbparams option may not be used on mainnet.</source>
+        <translation>De optie -vbparams mag niet worden gebruikt op het hoofdnetwerk.</translation>
+    </message>
+    <message>
         <source>The block database contains a block which appears to be from the future. This may be due to your computer's date and time being set incorrectly. Only rebuild the block database if you are sure that your computer's date and time are correct</source>
         <translation>De blokdatabase bevat een blok dat lijkt uit de toekomst te komen. Dit kan gebeuren omdat de datum en tijd van uw computer niet goed staat. Herbouw de blokdatabase pas nadat u de datum en tijd van uw computer correct heeft ingesteld.</translation>
+    </message>
+    <message>
+        <source>The combination of the pre-selected inputs and the wallet automatic inputs selection exceeds the transaction maximum weight. Please try sending a smaller amount or manually consolidating your wallet's UTXOs</source>
+        <translation>De combinatie van de vooraf geselecteerde invoer en de automatisch door de portemonnee geselecteerde invoer overschrijdt het maximale transactiegewicht. Probeer een kleiner bedrag te versturen of voeg de UTXO’s van uw portemonnee handmatig samen</translation>
     </message>
     <message>
         <source>The inputs size exceeds the maximum weight. Please try sending a smaller amount or manually consolidating your wallet's UTXOs</source>
@@ -4247,12 +5271,20 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Het vooraf geselecteerde totale aantal munten dekt niet het transactiedoel. Laat andere invoeren automatisch selecteren of voeg handmatig meer munten toe</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">Onbekend handtekeningschema</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>De broncode is beschikbaar van %s.</translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
         <translation>Het opgegeven configuratiebestand %s bestaat niet</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>Kan de tijdelijke database op %s niet verwijderen.</translation>
     </message>
     <message>
         <source>The total exceeds your balance when the %s transaction fee is included.</source>
@@ -4267,12 +5299,20 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Het transactiebedrag is te klein om te versturen nadat de transactievergoeding in mindering is gebracht</translation>
     </message>
     <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">De transactie geeft postkwantummunten uit en de portemonnee heeft geen postkwantumadres voor het wisselgeld. Maak er een aan met createwalletdescriptor of kies het wisselgeldadres of het wisselgeldtype voor deze transactie</translation>
+    </message>
+    <message>
         <source>The transactions removal process can only be executed within a db txn</source>
         <translation>Het transactie verwijderproces kan alleen binnen een db txn uitgevoerd worden</translation>
     </message>
     <message>
         <source>The wallet will avoid paying less than the minimum relay fee.</source>
         <translation>De portemonnee vermijdt minder te betalen dan de minimale doorgeef vergoeding.</translation>
+    </message>
+    <message>
+        <source>There is no ScriptPubKeyManager for this address</source>
+        <translation>Er is geen ScriptPubKeyManager voor dit adres</translation>
     </message>
     <message>
         <source>This is a pre-release test build - use at your own risk - do not use for mining or merchant applications</source>
@@ -4303,12 +5343,28 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Totale lengte van netwerkversiestring (%i) overschrijdt maximale lengte (%i). Verminder het aantal of grootte van uacomments.</translation>
     </message>
     <message>
+        <source>Transaction %s does not belong to this wallet</source>
+        <translation>Transactie %s hoort niet bij deze portemonnee</translation>
+    </message>
+    <message>
         <source>Transaction amount too small</source>
         <translation>Transactiebedrag te klein</translation>
     </message>
     <message>
+        <source>Transaction change output index out of range</source>
+        <translation>De wisselgelduitvoer van de transactie valt buiten het bereik</translation>
+    </message>
+    <message>
         <source>Transaction must have at least one recipient</source>
         <translation>Transactie moet ten minste één ontvanger hebben</translation>
+    </message>
+    <message>
+        <source>Transaction needs a change address, but we can't generate it.</source>
+        <translation type="unfinished">De transactie vereist een wisselgeldadres, maar er kan geen adres worden aangemaakt.</translation>
+    </message>
+    <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>Het bedrag van de transactie-uitvoer moet geldig zijn</translation>
     </message>
     <message>
         <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
@@ -4335,6 +5391,10 @@ Kan mislukte migratie niet opschonen</translation>
         <translation>Kan de PID file niet creëren. '%s': %s</translation>
     </message>
     <message>
+        <source>Unable to find UTXO for external input</source>
+        <translation>Kan UTXO niet vinden voor externe invoer</translation>
+    </message>
+    <message>
         <source>Unable to open %s for writing</source>
         <translation>Kan %s niet openen voor schrijfbewerking</translation>
     </message>
@@ -4349,6 +5409,14 @@ Kan mislukte migratie niet opschonen</translation>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
         <translation>Niet mogelijk ok HTTP-server te starten. Zie debuglogboek voor details.</translation>
+    </message>
+    <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>Kan het dumpbestand %s niet volledig schrijven.</translation>
+    </message>
+    <message>
+        <source>Unable to write descriptor cache</source>
+        <translation>Kan de descriptorcache niet wegschrijven</translation>
     </message>
     <message>
         <source>Unconfirmed UTXOs are available, but spending them creates a chain of transactions that will be rejected by the mempool</source>
@@ -4383,6 +5451,10 @@ Er is mogelijk met de portemonnee geknoeid of deze is met kwade bedoelingen gema
     <message>
         <source>Unknown new rules activated (versionbit %i)</source>
         <translation>Onbekende nieuwe regels geactiveerd (versionbit %i)</translation>
+    </message>
+    <message>
+        <source>Unrecognised option "%s" provided in -test=&lt;option&gt;.</source>
+        <translation>Onbekende optie "%s" opgegeven in -test=&lt;option&gt;.</translation>
     </message>
     <message>
         <source>Unrecognized descriptor found. Loading wallet %s
@@ -4449,12 +5521,20 @@ Probeer de nieuwste softwareversie uit te voeren.
         <translation>U moet de database herbouwen met -reindex om terug te gaan naar de niet-prune modus. Dit zal de gehele blokketen opnieuw downloaden.</translation>
     </message>
     <message>
+        <source>Your computer's date and time appear to be more than %d minutes out of sync with the network, this may lead to consensus failure. After you've confirmed your computer's clock, this message should no longer appear when you restart your node. Without a restart, it should stop showing automatically after you've connected to a sufficient number of new outbound peers, which may take some time. You can inspect the `timeoffset` field of the `getpeerinfo` and `getnetworkinfo` RPC methods to get more info.</source>
+        <translation>De datum en tijd van uw computer lijken meer dan %d minuten af te wijken van het netwerk. Dit kan tot consensusproblemen leiden. Nadat u de klok van uw computer hebt gecontroleerd, zou dit bericht bij het opnieuw opstarten van uw knooppunt niet meer moeten verschijnen. Zonder herstart zou het automatisch moeten verdwijnen zodra u met voldoende nieuwe uitgaande peers bent verbonden. Dit kan enige tijd duren. Raadpleeg voor meer informatie het veld ‘timeoffset’ van de RPC-methoden ‘getpeerinfo’ en ‘getnetworkinfo’.</translation>
+    </message>
+    <message>
         <source>acceptstalefeeestimates is not supported on %s chain.</source>
         <translation>acceptstalefeeestimates worden niet ondersteund in de %s keten.</translation>
     </message>
     <message>
         <source>default wallet</source>
         <translation>standaard portemonnee</translation>
+    </message>
+    <message>
+        <source>whitebind may only be used for incoming connections ("out" was passed)</source>
+        <translation>whitebind mag alleen worden gebruikt voor inkomende verbindingen (‘out’ is opgegeven)</translation>
     </message>
 </context>
 </TS>
