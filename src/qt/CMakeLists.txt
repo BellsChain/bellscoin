@@ -57,10 +57,30 @@ set(CMAKE_AUTORCC OFF)
 configure_file(bells_locale.qrc bells_locale.qrc USE_SOURCE_PERMISSIONS COPYONLY)
 qt6_add_resources(BITCOIN_QRC bells.qrc)
 qt6_add_resources(BITCOIN_LOCALE_QRC ${CMAKE_CURRENT_BINARY_DIR}/bells_locale.qrc)
+
+# Bells: Qt's own texts, such as the buttons of a message box, are translated
+# by files of Qt. A program that has Qt linked in finds no installed Qt to read
+# them from on the user's machine, so the files of the Qt base modules go into
+# the program. QT_TRANSLATIONS_DIR is set by the toolchain file of depends.
+set(QT_TRANSLATIONS_QRC "")
+if(qt_lib_type STREQUAL "STATIC_LIBRARY" AND QT_TRANSLATIONS_DIR)
+  file(GLOB qt_base_translations LIST_DIRECTORIES false "${QT_TRANSLATIONS_DIR}/qtbase_*.qm")
+  list(SORT qt_base_translations)
+  if(qt_base_translations)
+    set(qt_translations_qrc "<!DOCTYPE RCC><RCC version=\"1.0\">\n<qresource prefix=\"/qt_translations\">\n")
+    foreach(qt_translation IN LISTS qt_base_translations)
+      get_filename_component(qt_translation_name ${qt_translation} NAME)
+      string(APPEND qt_translations_qrc "    <file alias=\"${qt_translation_name}\">${qt_translation}</file>\n")
+    endforeach()
+    string(APPEND qt_translations_qrc "</qresource>\n</RCC>\n")
+    file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/qt_translations.qrc CONTENT "${qt_translations_qrc}" @ONLY)
+    qt6_add_resources(QT_TRANSLATIONS_QRC ${CMAKE_CURRENT_BINARY_DIR}/qt_translations.qrc)
+  endif()
+endif()
 # See: https://bugreports.qt.io/browse/QTBUG-141858.
 get_target_property(warn_flags warn_interface INTERFACE_COMPILE_OPTIONS)
 if("-Wtrailing-whitespace=any" IN_LIST warn_flags)
-  set_source_files_properties(${BITCOIN_QRC} ${BITCOIN_LOCALE_QRC} PROPERTIES COMPILE_OPTIONS -Wno-trailing-whitespace)
+  set_source_files_properties(${BITCOIN_QRC} ${BITCOIN_LOCALE_QRC} ${QT_TRANSLATIONS_QRC} PROPERTIES COMPILE_OPTIONS -Wno-trailing-whitespace)
 endif()
 unset(warn_flags)
 
@@ -129,7 +149,11 @@ add_library(bitcoinqt STATIC EXCLUDE_FROM_ALL
   $<$<PLATFORM_ID:Windows>:winshutdownmonitor.h>
   ${BITCOIN_QRC}
   ${BITCOIN_LOCALE_QRC}
+  ${QT_TRANSLATIONS_QRC}
 )
+if(QT_TRANSLATIONS_QRC)
+  target_compile_definitions(bitcoinqt PUBLIC BELLS_QT_TRANSLATIONS)
+endif()
 target_compile_definitions(bitcoinqt
   PUBLIC
     QT_NO_KEYWORDS

@@ -4,13 +4,18 @@
 
 #include <qt/test/translationtests.h>
 
+#include <qt/guiutil.h>
+
+#include <QApplication>
 #include <QByteArray>
 #include <QCoreApplication>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPushButton>
 #include <QRegularExpression>
 #include <QString>
 #include <QStringList>
@@ -122,4 +127,48 @@ void TranslationTests::catalogs()
         QVERIFY(QCoreApplication::removeTranslator(&translator));
     }
     QVERIFY(checked > 1000);
+}
+
+// Qt's own texts, such as the buttons of a message box. A program with Qt linked
+// in has the translations of the Qt base modules built in, and shows them.
+void TranslationTests::qtTexts()
+{
+#ifdef BELLS_QT_TRANSLATIONS
+    Q_INIT_RESOURCE(qt_translations);
+
+    // Every file that is built in is one that Qt can read.
+    const QStringList files{QDir(":/qt_translations").entryList()};
+    QVERIFY(files.size() >= 30);
+    for (const QString& file : files) {
+        QTranslator translator;
+        QVERIFY2(translator.load(file, ":/qt_translations/"), qPrintable(file));
+    }
+
+    // German, as the program loads it, and what a message box shows with it.
+    QTranslator german;
+    QVERIFY(GUIUtil::LoadQtTranslation(german, "de"));
+    QCOMPARE(german.translate("QPlatformTheme", "Cancel"), QString("Abbrechen"));
+    {
+        const QDialogButtonBox english{QDialogButtonBox::Yes | QDialogButtonBox::Cancel};
+        QCOMPARE(english.button(QDialogButtonBox::Cancel)->text(), QString("Cancel"));
+    }
+    QApplication::installTranslator(&german);
+    {
+        const QDialogButtonBox box{QDialogButtonBox::Yes | QDialogButtonBox::Cancel};
+        QCOMPARE(box.button(QDialogButtonBox::Cancel)->text(), QString("Abbrechen"));
+        QCOMPARE(box.button(QDialogButtonBox::Yes)->text(), QString("&Ja"));
+    }
+    QApplication::removeTranslator(&german);
+
+    // A language with a territory. The program asks for "pt" first, which Qt does not have.
+    QTranslator base, territory;
+    QVERIFY(!GUIUtil::LoadQtTranslation(base, "pt"));
+    QVERIFY(GUIUtil::LoadQtTranslation(territory, "pt_BR"));
+    QCOMPARE(territory.translate("QPlatformTheme", "Cancel"), QString("Cancelar"));
+    QTranslator chinese;
+    QVERIFY(GUIUtil::LoadQtTranslation(chinese, "zh_CN"));
+    QVERIFY(chinese.translate("QPlatformTheme", "Cancel") != QString("Cancel"));
+#else
+    QSKIP("Qt's translations are not built into this program: it uses an installed Qt.");
+#endif
 }

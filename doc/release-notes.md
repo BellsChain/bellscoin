@@ -168,6 +168,11 @@ Programs, files and build
   the portable code, which other processors use.
 - The icon files of the GUI are `src/qt/res/icons/bells*`. The Windows icons
   of the test networks showed the Bitcoin logo; they show the Bells image.
+- GUI: Qt's own texts, such as the Yes, No and Cancel buttons of a message
+  box and the menu of a text field, are shown in the language of the GUI, in
+  the 32 languages Qt has them in. The release programs have Qt's
+  translations built in (about 2 MB); before, they looked for them in a
+  directory that only the build machine has.
 - `contrib/verify-binaries` is removed. It verified downloads of Bitcoin Core.
 
 Changes inherited from Bitcoin Core

@@ -15,6 +15,7 @@ class TranslationTests : public QObject
 
 private Q_SLOTS:
     void catalogs();
+    void qtTexts();
 };
 
 #endif // BITCOIN_QT_TEST_TRANSLATIONTESTS_H

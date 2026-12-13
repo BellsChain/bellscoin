@@ -50,6 +50,7 @@
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QLatin1String>
+#include <QLibraryInfo>
 #include <QLineEdit>
 #include <QList>
 #include <QLocale>
@@ -66,6 +67,7 @@
 #include <QString>
 #include <QTextDocument>
 #include <QThread>
+#include <QTranslator>
 #include <QUrlQuery>
 #include <QtGlobal>
 
@@ -425,6 +427,16 @@ void bringToFront(QWidget* w)
 void handleCloseWindowShortcut(QWidget* w)
 {
     QObject::connect(new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_W), w), &QShortcut::activated, w, &QWidget::close);
+}
+
+bool LoadQtTranslation(QTranslator& translator, const QString& language)
+{
+#ifdef BELLS_QT_TRANSLATIONS
+    // The files of the Qt base modules, e.g. qtbase_de.qm, that are built into the program.
+    if (translator.load("qtbase_" + language, ":/qt_translations/")) return true;
+#endif
+    // An installed Qt, e.g. its qt_de.qm, which names the files of all its modules.
+    return translator.load("qt_" + language, QLibraryInfo::path(QLibraryInfo::TranslationsPath));
 }
 
 void openDebugLogfile()

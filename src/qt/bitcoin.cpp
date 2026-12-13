@@ -51,7 +51,6 @@
 #include <QApplication>
 #include <QDebug>
 #include <QLatin1String>
-#include <QLibraryInfo>
 #include <QLocale>
 #include <QMessageBox>
 #include <QSettings>
@@ -129,14 +128,13 @@ static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTrans
     // - First load the translator for the base language, without territory
     // - Then load the more specific locale translator
 
-    const QString translation_path{QLibraryInfo::path(QLibraryInfo::TranslationsPath)};
-    // Load e.g. qt_de.qm
-    if (qtTranslatorBase.load("qt_" + lang, translation_path)) {
+    // Qt's own texts, e.g. those of "de"
+    if (GUIUtil::LoadQtTranslation(qtTranslatorBase, lang)) {
         QApplication::installTranslator(&qtTranslatorBase);
     }
 
-    // Load e.g. qt_de_DE.qm
-    if (qtTranslator.load("qt_" + lang_territory, translation_path)) {
+    // Qt's own texts, e.g. those of "de_DE"
+    if (GUIUtil::LoadQtTranslation(qtTranslator, lang_territory)) {
         QApplication::installTranslator(&qtTranslator);
     }
 
@@ -494,6 +492,9 @@ int GuiMain(int argc, char* argv[])
     /// 1. Basic Qt initialization (not dependent on parameters or configuration)
     Q_INIT_RESOURCE(bells);
     Q_INIT_RESOURCE(bells_locale);
+#ifdef BELLS_QT_TRANSLATIONS
+    Q_INIT_RESOURCE(qt_translations);
+#endif
 
 #if defined(QT_QPA_PLATFORM_ANDROID)
     QApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);

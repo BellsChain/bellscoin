@@ -48,6 +48,7 @@ class QLineEdit;
 class QMenu;
 class QPoint;
 class QProgressDialog;
+class QTranslator;
 class QUrl;
 class QWidget;
 QT_END_NAMESPACE
@@ -173,6 +174,12 @@ namespace GUIUtil
 
     // Set shortcut to close window
     void handleCloseWindowShortcut(QWidget* w);
+
+    /** Bells: loads Qt's own texts (the buttons of a message box, the menu of a text
+     *  field) for a language such as "de" or "pt_BR". The files that are built into
+     *  the program come first; a program that uses an installed Qt reads that one's.
+     *  @return whether the translator has the texts of the language */
+    bool LoadQtTranslation(QTranslator& translator, const QString& language);
 
     // Open debug.log
     void openDebugLogfile();
