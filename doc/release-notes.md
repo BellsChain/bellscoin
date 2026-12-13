@@ -173,10 +173,10 @@ Programs, files and build
   too. Before, they were English in every language. This concerns only
   these few texts of Qt, not the translations of Bells Core itself, which
   exist for 100 languages. The Qt project has translated its texts into
-  fewer languages: they appear translated in 27 of the 100, among them
-  German, French, Spanish, Russian, Japanese, Korean and Chinese, and stay
-  English in the others. The translations are built into the program
-  (about 2 MB).
+  fewer languages, and not every text in each: they appear translated in
+  German, French, Spanish, Russian, Japanese, Korean, Chinese and about
+  twenty more, and stay English in the others. The translations are built
+  into the program (about 2 MB).
 - `contrib/verify-binaries` is removed. It verified downloads of Bitcoin Core.
 
 Changes inherited from Bitcoin Core

@@ -66,10 +66,27 @@ set(QT_TRANSLATIONS_QRC "")
 if(qt_lib_type STREQUAL "STATIC_LIBRARY" AND QT_TRANSLATIONS_DIR)
   file(GLOB qt_base_translations LIST_DIRECTORIES false "${QT_TRANSLATIONS_DIR}/qtbase_*.qm")
   list(SORT qt_base_translations)
-  if(NOT qt_base_translations)
-    # Without this the program would be built without them, and nobody would see it.
-    message(FATAL_ERROR "No qtbase_*.qm files in QT_TRANSLATIONS_DIR (${QT_TRANSLATIONS_DIR}). "
-                        "The GUI builds Qt's translations into the program when Qt is linked in.")
+  # The languages Qt 6.8 has its base texts in. A release is built without the
+  # tests, so a file that is missing is found here and not only by the test
+  # (src/qt/test/translationtests.cpp has the same list). When a new version
+  # of Qt has another language, both lists get it.
+  set(qt_base_translation_languages
+    ar bg ca cs da de en es fa fi fr gd he hr hu it ja ka ko lg lv nl nn pl pt_BR ru sk sv tr uk zh_CN zh_TW
+  )
+  set(qt_base_translations_expected "")
+  foreach(qt_translation_language IN LISTS qt_base_translation_languages)
+    list(APPEND qt_base_translations_expected "${QT_TRANSLATIONS_DIR}/qtbase_${qt_translation_language}.qm")
+  endforeach()
+  list(SORT qt_base_translations_expected)
+  if(NOT qt_base_translations STREQUAL qt_base_translations_expected)
+    set(qt_base_translations_missing ${qt_base_translations_expected})
+    list(REMOVE_ITEM qt_base_translations_missing ${qt_base_translations} "")
+    set(qt_base_translations_unknown ${qt_base_translations})
+    list(REMOVE_ITEM qt_base_translations_unknown ${qt_base_translations_expected})
+    message(FATAL_ERROR "The qtbase_*.qm files in QT_TRANSLATIONS_DIR (${QT_TRANSLATIONS_DIR}) are not the "
+                        "ones the GUI builds into the program when Qt is linked in.\n"
+                        "  missing: ${qt_base_translations_missing}\n"
+                        "  not in the list of src/qt/CMakeLists.txt: ${qt_base_translations_unknown}")
   endif()
   if(qt_base_translations)
     set(qt_translations_qrc "<!DOCTYPE RCC><RCC version=\"1.0\">\n<qresource prefix=\"/qt_translations\">\n")
