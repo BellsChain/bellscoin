@@ -1319,10 +1319,6 @@ Proces migrace vytvoří zálohu peněženky před samotnou migrací. Tento zál
         <translation type="unfinished">Utrácení bitcoinů, které už utratily zatím nezobrazené transakce, nebude bitcoinovou sítí umožněno.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc - úniková klávesa</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Odhadovaný zbývající čas</translation>
     </message>

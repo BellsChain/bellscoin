@@ -1111,10 +1111,6 @@ Proses migrasi akan mencadangkan dompet sebelum melakukan pemindahan. Fail cadan
         <translation>Usaha untuk menggunakan bells yang dipengaruhi oleh transaksi yang belum terlihat tidak akan diterima oleh jaringan.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Keluar</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Estimasi waktu tersisa sampai tersinkronisasi</translation>
     </message>

@@ -1172,10 +1172,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>使用還沒顯示出來的交易所影響到的 bells 可能會不被網路所接受。</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>離開鍵</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>預估完成同步所需時間</translation>
     </message>

@@ -1161,10 +1161,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation type="unfinished">Покушај трошења биткоина на које утичу још увек неприказане трансакције мрежа неће прихватити.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Есц</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Оквирно време до краја синхронизације</translation>
     </message>

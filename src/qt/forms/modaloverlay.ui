@@ -342,7 +342,7 @@ QLabel { color: rgb(40,40,40);  }</string>
               <string>Hide</string>
              </property>
              <property name="shortcut">
-              <string>Esc</string>
+              <string notr="true">Esc</string>
              </property>
              <property name="focusPolicy">
               <enum>Qt::StrongFocus</enum>

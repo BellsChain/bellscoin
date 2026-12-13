@@ -1307,10 +1307,6 @@ Proces migrácie vytvorí zálohu peňaženky pred samotnou migráciou. Tento z�
         <translation type="unfinished">Pokus o minutie bitcoinov, ktoré sú ovplyvnené ešte nezobrazenými transakciami, nebude sieťou akceptovaný.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc - úniková klávesa</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Odhadovaný čas do ukončenia synchronizácie</translation>
     </message>

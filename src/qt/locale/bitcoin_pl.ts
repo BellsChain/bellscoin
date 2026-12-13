@@ -1311,10 +1311,6 @@ Proces migracji utworzy kopię zapasową portfela przed rozpoczęciem migracji. 
         <translation type="unfinished">Próba wydania bitcoinów które nie są jeszcze wyświetlone jako transakcja zostanie odrzucona przez sieć.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Wyjdź</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Przewidywany czas zakończenia synchronizacji</translation>
     </message>

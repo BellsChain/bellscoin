@@ -1161,10 +1161,6 @@ Semnarea este posibilă numai cu adrese de tip "legacy".</translation>
         <translation type="unfinished">Incercarea de a cheltui bitcoini care sunt afectati de tranzactii ce inca nu sunt afisate nu va fi acceptata de retea.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Iesire</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Timp estimat pana la sincronizare</translation>
     </message>

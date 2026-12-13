@@ -1282,10 +1282,6 @@ A migrálási folyamat a migrálás előtt biztonsági mentést készít a tárc
         <translation type="unfinished">A hálózat nem fogadja el azoknak a bitcoinoknak az elköltését, amelyek érintettek a még nem látszódó tranzakciókban.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Kilépés</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Hozzávetőlegesen a hátralévő idő a szinkronizáció befejezéséig</translation>
     </message>

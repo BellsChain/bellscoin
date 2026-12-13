@@ -1068,10 +1068,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation type="unfinished">لن تقبل الشبكة محاولة إنفاق البتكوين المتأثرة بالمعاملات التي لم يتم عرضها بعد.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>خروج</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>الوقت المتبقي للمزامنة</translation>
     </message>

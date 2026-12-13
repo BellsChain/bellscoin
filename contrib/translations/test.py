@@ -165,6 +165,21 @@ class Checks(Base):
         for text in ("Press Ctrl+W to close", "Alt", "Onion", "+"):
             self.assertFalse(tslib.KEY_SEQUENCE.fullmatch(text), text)
 
+    def test_form_shortcuts(self):
+        form = ('<ui version="4.0"><widget class="QDialog" name="D">'
+                '<widget class="QPushButton" name="hide"><property name="shortcut"><string>Esc</string></property></widget>'
+                '<widget class="QPushButton" name="clear"><property name="shortcut">\n <string notr="true">Ctrl+L</string>\n</property></widget>'
+                "<widget class='QPushButton' name='paste'><property name='shortcut'><string  notr='false' >Alt+P</string></property></widget>"
+                '<widget class="QPushButton" name="none"><property name="shortcut"><string/></property>'
+                '<property name="text"><string>Esc</string></property></widget>'
+                '</widget></ui>')
+        with tempfile.TemporaryDirectory() as directory:
+            forms = Path(directory) / "src" / "forms"
+            forms.mkdir(parents=True)
+            (forms / "a.ui").write_text(form, encoding="utf-8")
+            self.assertEqual(tslib.form_shortcuts_for_translators(directory, ["src"]),
+                             [(forms / "a.ui", "hide", "Esc"), (forms / "a.ui", "paste", "Alt+P")])
+
     def test_sensitive(self):
         self.assertTrue(self.project.is_sensitive(source("Gui", "You will lose your coins")))
         self.assertTrue(self.project.is_sensitive(source("Gui", "&Encrypt Wallet…")))

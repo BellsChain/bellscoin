@@ -461,10 +461,6 @@ Signing is only possible with addresses of the type 'legacy'.</translation>
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Esc</source>
-        <translation>Achp</translation>
-    </message>
-    <message>
         <source>Form</source>
         <translation>Furmskrid</translation>
     </message>

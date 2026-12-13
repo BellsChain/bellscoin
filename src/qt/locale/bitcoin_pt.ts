@@ -1262,10 +1262,6 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Tentar enviar bells que estão afetadas por transações ainda não exibidas não será aceite pela rede.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Sair</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>tempo restante estimado até à sincronização</translation>
     </message>

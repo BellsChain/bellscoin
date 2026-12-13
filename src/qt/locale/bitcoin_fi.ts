@@ -1250,10 +1250,6 @@ Siirtoprosessi luo varmuuskopion lompakosta ennen siirtoa. Tämä varmuuskopioti
         <translation type="unfinished">Verkko ei tule hyväksymään sellaisten bitcoinien käyttämistä, jotka liittyvät vielä näkymättömissä oleviin siirtoihin.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Poistu</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Arvioitu jäljellä oleva aika, kunnes synkronoitu</translation>
     </message>

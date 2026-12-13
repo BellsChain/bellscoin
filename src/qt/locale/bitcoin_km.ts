@@ -938,10 +938,6 @@
         <translation type="unfinished">ព្យាយាមក្នុងការចំណាយប៊ីតខញដែលទទួលរងឥទ្ឋិពលពីប្រត្តិបត្តិការមិនទាន់ធ្វើការបង្ហាញ នឹងមិនត្រូវទទួលស្គាល់ពីបណ្តាញ។</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>ចាកចេញ</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>ពេលវេលាដែលរំពឹងទុកនៅសល់រហូតដល់បានធ្វើសមកាលកម្ម</translation>
     </message>

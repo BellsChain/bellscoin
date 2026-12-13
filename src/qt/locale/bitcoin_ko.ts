@@ -1334,10 +1334,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>아직 표시되지 않은 거래의 영향을 받는 코인을 사용하려는 시도는 네트워크에서 받아들여지지 않습니다.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>동기화 완료까지 예상 시간</translation>
     </message>

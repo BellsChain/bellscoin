@@ -1304,10 +1304,6 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Toute tentative de dépense de bells affectés par des transactions qui ne sont pas encore affichées ne sera pas acceptée par le réseau.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Échap</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Temps estimé avant la fin de la synchronisation</translation>
     </message>

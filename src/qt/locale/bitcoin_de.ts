@@ -1336,10 +1336,6 @@ Der Migrationsprozess erstellt vor der Migration ein Backup der Wallet. Diese Si
         <translation>Versuche, Bells auszugeben, die von noch nicht angezeigten Transaktionen betroffen sind, werden vom Netzwerk nicht akzeptiert.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Geschätzte verbleibende Zeit bis zur Synchronisierung</translation>
     </message>

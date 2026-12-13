@@ -771,10 +771,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation>%1 sinkronigadas. Ĝi elŝutos kapaĵojn kaj blokojn de samtavolanoj, kaj validigos ilin, ĝis ĝi atingas la pinton de la blokĉeno.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esk</translation>
-    </message>
-    <message>
         <source>Form</source>
         <translation>Formularo</translation>
     </message>

@@ -816,10 +816,6 @@
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Esc</source>
-        <translation>Шығу</translation>
-    </message>
-    <message>
         <source>Form</source>
         <translation>Нысан</translation>
     </message>

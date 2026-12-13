@@ -1336,10 +1336,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>まだ表示されていない取引が関係する Bells の使用を試みた場合、ネットワークから認証を受けられません。</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>同期完了までの推定時間</translation>
     </message>

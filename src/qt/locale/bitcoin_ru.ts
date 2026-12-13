@@ -1336,10 +1336,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Попытка потратить монеты, затронутые ещё не отображёнными транзакциями, не будет принята сетью.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Выйти</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Расчётное время до завершения синхронизации</translation>
     </message>

@@ -1145,10 +1145,6 @@ Diňe "miras" görnüşli salgylar bilen gol çekmek mümkin.</translation>
         <translation type="unfinished">Entek görkezilmedik geleşikleriň täsirine düşen bitkoinleri sarp etmek synanyşygy ulgam tarapyndan kabul edilmez.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Aýyr</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Sinhronlaşdyrmaga çenli takmynan galan wagt</translation>
     </message>

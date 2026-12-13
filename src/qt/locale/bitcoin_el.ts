@@ -1204,10 +1204,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>Η προσπάθεια να δαπανήσετε bells που επηρεάζονται από τις μη εμφανιζόμενες ακόμη συναλλαγές δεν θα γίνει αποδεκτή από το δίκτυο.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Πλήκτρο Esc</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Εκτιμώμενος χρόνος μέχρι να συγχρονιστεί</translation>
     </message>

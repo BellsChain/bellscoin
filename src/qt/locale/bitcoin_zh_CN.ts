@@ -1336,10 +1336,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>尝试花费受尚未显示的交易影响的 Bells 币，将不会被网络接受。</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>预计剩余同步时间</translation>
     </message>

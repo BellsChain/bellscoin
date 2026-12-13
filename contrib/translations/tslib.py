@@ -202,6 +202,26 @@ def read_language(path):
         raise Problem(f"{path.name}: not well-formed XML: {e}") from None
 
 
+def form_shortcuts_for_translators(root, code_dirs):
+    """Shortcuts in forms that are texts for translators: (file, widget, key).
+
+    A form gives the shortcut of a widget as a text, and uic passes it to
+    translators unless it has notr="true". A translation of it ("Keluar" for
+    "Esc") is no key, and the shortcut is gone in that language.
+    """
+    found = []
+    for code_dir in code_dirs:
+        for path in sorted((Path(root) / code_dir).rglob("*.ui")):
+            for widget in ET.parse(path).getroot().iter("widget"):
+                for prop in widget.findall("property"):
+                    if prop.get("name") != "shortcut":
+                        continue
+                    for string in prop.findall("string"):
+                        if string.get("notr") != "true" and (string.text or "").strip():
+                            found.append((path, widget.get("name", ""), string.text.strip()))
+    return found
+
+
 def load_source(path):
     """The messages of the English source file, in the order of the file."""
     sources = []

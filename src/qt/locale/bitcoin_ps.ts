@@ -1214,10 +1214,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation>%1اوس مهال همغږي کیږي. دا به له همکارانو څخه سرلیکونه او بلاکونه ډاونلوډ کړي او تر هغې پورې به یې تایید کړي تر څو د بلاک چین سر ته ورسیږي."</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>فرار</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>د همغږۍ تر ترسره کیدو پورې اټکلی وخت</translation>
     </message>

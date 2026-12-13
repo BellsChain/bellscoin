@@ -1050,10 +1050,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
 <context>
     <name>ModalOverlay</name>
     <message>
-        <source>Esc</source>
-        <translation>خروج</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>زمان تقریبی باقی‌مانده تا همگام شدن</translation>
     </message>

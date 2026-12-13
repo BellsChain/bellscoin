@@ -1216,10 +1216,6 @@ The migration process will create a backup of the wallet before migrating. This 
         <translation type="unfinished">હજુ સુધી પ્રદર્શિત ન થયેલા વ્યવહારોથી પ્રભાવિત બિટકોઇન્સનો ખર્ચ કરવાનો પ્રયાસ નેટવર્ક દ્વારા સ્વીકારવામાં આવશે નહીં.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>Esc (બહાર)</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>સમન્વયિત થવામાં અંદાજિત સમય બાકી છે</translation>
     </message>

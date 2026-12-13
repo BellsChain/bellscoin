@@ -1188,10 +1188,6 @@ Signing is only possible with addresses of the type 'legacy'.</source>
         <translation type="unfinished">Опитът да се изразходват биткойни, които са засегнати от все още показаните трансакции, няма да бъдат приети от мрежата.</translation>
     </message>
     <message>
-        <source>Esc</source>
-        <translation>избягай</translation>
-    </message>
-    <message>
         <source>Estimated time left until synced</source>
         <translation>Прогнозираното време остава до синхронизиране</translation>
     </message>
