@@ -204,6 +204,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Le portefeuille est chiffré</translation>
     </message>
     <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">Portefeuille chiffré sans nouvelles clés</translation>
+    </message>
+    <message>
         <source>Wallet encryption failed</source>
         <translation>Échec de chiffrement du portefeuille</translation>
     </message>
@@ -222,6 +226,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message>
         <source>Wallet unlock failed</source>
         <translation>Échec de déverrouillage du portefeuille</translation>
+    </message>
+    <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">Portefeuille déverrouillé</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
@@ -323,7 +331,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     </message>
     <message>
         <source>&amp;Load PSBT from file…</source>
-        <translation type="unfinished">&amp;Charger la TBSP d’un fichier…</translation>
+        <translation>&amp;Charger une PSBT à partir d’un fichier…</translation>
     </message>
     <message>
         <source>&amp;Mask values</source>
@@ -332,6 +340,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message>
         <source>&amp;Minimize</source>
         <translation>&amp;Réduire</translation>
+    </message>
+    <message>
+        <source>&amp;Options…</source>
+        <translation>&amp;Options…</translation>
     </message>
     <message>
         <source>&amp;Overview</source>
@@ -356,6 +368,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message>
         <source>&amp;Settings</source>
         <translation>&amp;Paramètres</translation>
+    </message>
+    <message>
+        <source>&amp;Transactions</source>
+        <translation>&amp;Transactions</translation>
     </message>
     <message>
         <source>&amp;Verify message…</source>
@@ -518,7 +534,7 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation type="unfinished">Charger la TBSP du &amp;presse-papiers…</translation>
+        <translation>Charger une PSBT à partir du &amp;presse-papiers…</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
@@ -833,6 +849,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <translation>Choix des pièces</translation>
     </message>
     <message>
+        <source>Confirmations</source>
+        <translation>Confirmations</translation>
+    </message>
+    <message>
         <source>Confirmed</source>
         <translation>Confirmée</translation>
     </message>
@@ -871,6 +891,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message>
         <source>Copy transaction &amp;ID and output index</source>
         <translation>Copier l’&amp;ID de la transaction et l’index des sorties</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Fee:</source>
@@ -1090,6 +1114,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
         <source>Command-line options</source>
         <translation>Options de ligne de commande</translation>
     </message>
+    <message>
+        <source>version</source>
+        <translation>version</translation>
+    </message>
 </context>
 <context>
     <name>Intro</name>
@@ -1129,6 +1157,10 @@ Il n’est possible de signer qu’avec les adresses de type « legacy ».</tr
     <message>
         <source>At least %1 GB of data will be stored in this directory, and it will grow over time.</source>
         <translation>Au moins %1 Go de données seront stockés dans ce dossier et sa taille augmentera avec le temps.</translation>
+    </message>
+    <message>
+        <source>Bells</source>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1521,6 +1553,10 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Poursuivre</translation>
     </message>
     <message>
+        <source>Could not unlock wallet.</source>
+        <translation>Impossible de déverrouiller le portefeuille.</translation>
+    </message>
+    <message>
         <source>Current settings will be backed up at "%1".</source>
         <extracomment>Text explaining to the user that the client's current settings will be backed up at a specific location. %1 is a stand-in argument for the backup location's path.</extracomment>
         <translation>Les paramètres actuels seront sauvegardés à « %1 ».</translation>
@@ -1528,7 +1564,7 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation type="unfinished">Activer les contrôles &amp;TBSP</translation>
+        <translation>Activer les commandes &amp;PSBT</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>
@@ -1546,6 +1582,10 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>Error</source>
         <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>Expert</source>
+        <translation>Expert</translation>
     </message>
     <message>
         <source>External Signer (e.g. hardware wallet)</source>
@@ -1566,6 +1606,14 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
         <translation>Adresse IP du mandataire (p. ex. IPv4 : 127.0.0.1 / IPv6 : ::1)</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1605,12 +1653,24 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Ouvrir le fichier de configuration %1 du dossier de travail.</translation>
     </message>
     <message>
+        <source>Options</source>
+        <translation>Options</translation>
+    </message>
+    <message>
         <source>Options set in this dialog are overridden by the command line:</source>
         <translation>Les options définies dans cette boîte de dialogue sont remplacées par la ligne de commande :</translation>
     </message>
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
         <translation>Port du mandataire (p. ex. 9050)</translation>
+    </message>
+    <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">Adresses post-&amp;quantiques</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">Adresses &amp;hybrides post-quantiques</translation>
     </message>
     <message>
         <source>Proxy &amp;IP:</source>
@@ -1646,6 +1706,14 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Indique si le mandataire SOCKS5 par défaut fourni est utilisé pour atteindre des pairs par ce type de réseau.</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Schéma de signature</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">Schémas de signature des adresses post-quantiques (portefeuille actuel)</translation>
+    </message>
+    <message>
         <source>Size of &amp;database cache</source>
         <translation>Taille du cache de la base de &amp;données</translation>
     </message>
@@ -1664,12 +1732,24 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
         <translation>Le fichier de configuration est utilisé pour indiquer aux utilisateurs experts quelles options remplacent les paramètres de l’IUG. De plus, toute option de ligne de commande remplacera ce fichier de configuration.</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Schéma de signature post-quantique des adresses hybrides que le portefeuille actuel générera désormais pour la réception et la monnaie. Les adresses précédentes restent valides. Les clés d’un schéma sont générées lors de sa première sélection, ce qui peut prendre un certain temps.</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Schéma de signature des adresses post-quantiques que le portefeuille actuel générera désormais pour la réception et la monnaie. Les adresses précédentes restent valides. Les clés d’un schéma sont générées lors de sa première sélection, ce qui peut prendre un certain temps.</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>L’adresse de mandataire fournie est invalide.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
         <translation>La langue de l’interface utilisateur peut être définie ici. Ce réglage sera pris en compte après redémarrage de %1.</translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>Le portefeuille génère des clés. Réessayez une fois la génération terminée.</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1683,6 +1763,10 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>This change would require a client restart.</source>
         <translation>Ce changement demanderait un redémarrage du client.</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1708,7 +1792,7 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation type="unfinished">Afficher ou non les contrôles TBSP.</translation>
+        <translation>Afficher ou masquer les commandes PSBT.</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1829,15 +1913,15 @@ Le processus de migration crée une sauvegarde du portefeuille avant migration. 
     </message>
     <message>
         <source>PSBT Operations</source>
-        <translation type="unfinished">Opérations TBSP</translation>
+        <translation>Opérations PSBT</translation>
     </message>
     <message>
         <source>PSBT copied to clipboard.</source>
-        <translation type="unfinished">La TBSP a été copiée dans le presse-papiers.</translation>
+        <translation>PSBT copiée dans le presse-papiers.</translation>
     </message>
     <message>
         <source>PSBT saved to disk.</source>
-        <translation type="unfinished">La TBSP a été enregistrée sur le disque.</translation>
+        <translation>PSBT enregistrée sur le disque.</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -1968,6 +2052,11 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Âge</translation>
     </message>
     <message>
+        <source>Direction</source>
+        <extracomment>Title of Peers Table column which indicates the direction the peer connection was initiated from.</extracomment>
+        <translation>Sens</translation>
+    </message>
+    <message>
         <source>Inbound</source>
         <extracomment>An Inbound Connection from a Peer.</extracomment>
         <translation>Entrant</translation>
@@ -1988,6 +2077,11 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Pair</translation>
     </message>
     <message>
+        <source>Ping</source>
+        <extracomment>Title of Peers Table column which indicates the current latency of the connection with the peer.</extracomment>
+        <translation>Ping</translation>
+    </message>
+    <message>
         <source>Received</source>
         <extracomment>Title of Peers Table column which indicates the total amount of network information we have received from the peer.</extracomment>
         <translation>Reçus</translation>
@@ -1996,6 +2090,11 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Sent</source>
         <extracomment>Title of Peers Table column which indicates the total amount of network information we have sent to the peer.</extracomment>
         <translation>Envoyé</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
+        <translation>Type</translation>
     </message>
     <message>
         <source>User Agent</source>
@@ -2030,12 +2129,24 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>%1 ne s’est pas encore fermer en toute sécurité…</translation>
     </message>
     <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
         <source>%1 kB</source>
         <translation>%1 ko</translation>
     </message>
     <message>
         <source>%1 m</source>
         <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
@@ -2081,6 +2192,12 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Relais de blocs</translation>
     </message>
     <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>Personnalisée…</translation>
     </message>
@@ -2114,6 +2231,24 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <source>Full Relay</source>
         <extracomment>Peer connection type that relays all network information.</extracomment>
         <translation>Relais intégral</translation>
+    </message>
+    <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -2196,6 +2331,10 @@ If you are receiving this error you should request the merchant provide a BIP21 
 </context>
 <context>
     <name>RPCConsole</name>
+    <message>
+        <source>&amp;Console</source>
+        <translation>&amp;Console</translation>
+    </message>
     <message>
         <source>&amp;Copy IP/Netmask</source>
         <extracomment>Context menu action to copy the IP/Netmask of a banned peer. IP/Netmask is the combination of a peer's IP address and its Netmask. For IP address, see: https://en.wikipedia.org/wiki/IP_address.</extracomment>
@@ -2527,6 +2666,10 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Envoyé</translation>
     </message>
     <message>
+        <source>Services</source>
+        <translation>Services</translation>
+    </message>
+    <message>
         <source>Session ID</source>
         <translation>ID de la session</translation>
     </message>
@@ -2601,12 +2744,20 @@ If you are receiving this error you should request the merchant provide a BIP21 
         <translation>Relais de transactions</translation>
     </message>
     <message>
+        <source>Transport</source>
+        <translation>Transport</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Inconnu</translation>
     </message>
     <message>
         <source>User Agent</source>
         <translation>Agent utilisateur</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
     </message>
     <message>
         <source>Wallet: </source>
@@ -2720,8 +2871,20 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Base58 (ancien)</translation>
     </message>
     <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (SegWit)</translation>
+    </message>
+    <message>
         <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
         <translation>Bech32m (BIP-350) est une évolution de Bech32. La prise en charge par les portefeuille est encore limitée.</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2764,8 +2927,24 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Génère une adresse compatible avec les anciens portefeuilles.</translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">Génère une adresse dont les fonds se dépensent avec une signature post-quantique.</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">Génère une adresse dont les fonds se dépensent avec une signature ECDSA et une signature post-quantique utilisées conjointement.</translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
         <translation>Non recommandé en raison de frais élevés et d’une protection moindre contre les fautes de frappe.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">Post-quantique</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">Hybride post-quantique</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2788,8 +2967,20 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Afficher la demande choisie (comme double-cliquer sur une entrée)</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">Schéma de signature de la nouvelle adresse post-quantique. Un schéma différent de celui du portefeuille reçoit ses propres clés, dont la génération peut prendre un certain temps.</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>Utiliser ce formulaire pour demander des paiements. Tous les champs sont  &lt;b&gt;facultatifs&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>Par défaut du portefeuille</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>Par défaut du portefeuille (%1)</translation>
     </message>
 </context>
 <context>
@@ -2839,6 +3030,10 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Demander un paiement à…</translation>
     </message>
     <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">Schéma de signature :</translation>
+    </message>
+    <message>
         <source>Verify this address on e.g. a hardware wallet screen</source>
         <translation>Vérifier cette adresse, p. ex. sur l’écran d’un portefeuille matériel</translation>
     </message>
@@ -2862,8 +3057,16 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>(aucun message)</translation>
     </message>
     <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
         <source>Label</source>
         <translation>Étiquette</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Message</translation>
     </message>
     <message>
         <source>Requested</source>
@@ -2921,6 +3124,10 @@ Pour plus de précisions sur cette console, tapez %6.
     <message>
         <source>%1 to '%2'</source>
         <translation>%1 à « %2 ».</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
     </message>
     <message>
         <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
@@ -3028,7 +3235,7 @@ Pour plus de précisions sur cette console, tapez %6.
     </message>
     <message>
         <source>Creates a Partially Signed Bells Transaction (PSBT) for use with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
-        <translation type="unfinished">Crée une transaction Bells signée partiellement (TBSP) à utiliser, par exemple, avec un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation>Crée une transaction Bells partiellement signée (PSBT) à utiliser par exemple avec un portefeuille %1 hors ligne ou un portefeuille matériel compatible avec les PSBT.</translation>
     </message>
     <message>
         <source>Custom change address</source>
@@ -3082,17 +3289,21 @@ Pour plus de précisions sur cette console, tapez %6.
         <translation>Si cette option est activée et l’adresse de monnaie est vide ou invalide, la monnaie sera envoyée vers une adresse nouvellement générée.</translation>
     </message>
     <message>
+        <source>Inputs…</source>
+        <translation>Entrées…</translation>
+    </message>
+    <message>
         <source>Insufficient funds!</source>
         <translation>Les fonds sont insuffisants</translation>
     </message>
     <message>
         <source>PSBT saved</source>
         <extracomment>Popup message when a PSBT has been saved to a file</extracomment>
-        <translation type="unfinished">La TBSP a été enregistrée</translation>
+        <translation>PSBT enregistrée</translation>
     </message>
     <message>
         <source>PSBT saved to disk</source>
-        <translation type="unfinished">La TBSP a été enregistrée sur le disque</translation>
+        <translation>PSBT enregistrée sur le disque</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (Binary)</source>
@@ -3102,7 +3313,7 @@ Pour plus de précisions sur cette console, tapez %6.
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can only create a PSBT. This string is displayed when private keys are disabled and an external signer is not available.</extracomment>
-        <translation type="unfinished">Vérifiez votre proposition de transaction. Une transaction Bells partiellement signée (TBSP) sera produite, que vous pourrez enregistrer ou copier puis signer avec, par exemple, un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Veuillez vérifier votre proposition de transaction. Une transaction Bells partiellement signée (PSBT) sera créée. Vous pourrez l’enregistrer ou la copier, puis la signer, par exemple avec un portefeuille %1 hors ligne ou un portefeuille matériel compatible avec les PSBT.</translation>
     </message>
     <message>
         <source>Please, review your transaction.</source>
@@ -3112,7 +3323,7 @@ Pour plus de précisions sur cette console, tapez %6.
     <message>
         <source>Please, review your transaction. You can create and send this transaction or create a Partially Signed Bells Transaction (PSBT), which you can save or copy and then sign with, e.g., an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
         <extracomment>Text to inform a user attempting to create a transaction of their current options. At this stage, a user can send their transaction or create a PSBT. This string is displayed when both private keys and PSBT controls are enabled.</extracomment>
-        <translation type="unfinished">Révisez votre transaction. Vous pouvez créer et envoyer cette transaction ou créer une transaction Bells partiellement signée (TBSP), que vous pouvez enregistrer ou copier, et ensuite avec laquelle signer, par ex., un portefeuille %1 hors ligne ou avec un portefeuille matériel compatible TBSP.</translation>
+        <translation type="unfinished">Veuillez vérifier votre transaction. Vous pouvez la créer et l’envoyer ou créer une transaction Bells partiellement signée (PSBT), l’enregistrer ou la copier, puis la signer, par exemple avec un portefeuille %1 hors ligne ou un portefeuille matériel compatible avec les PSBT.</translation>
     </message>
     <message>
         <source>Quantity:</source>
@@ -3162,7 +3373,7 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     </message>
     <message>
         <source>The PSBT has been copied to the clipboard. You can also save it.</source>
-        <translation type="unfinished">La TBSP a été copiée dans le presse-papiers. Vous pouvez aussi l’enregistrer.</translation>
+        <translation>La PSBT a été copiée dans le presse-papiers. Vous pouvez aussi l’enregistrer.</translation>
     </message>
     <message>
         <source>The address you selected for change is not part of this wallet. Any or all funds in your wallet may be sent to this address. Are you sure?</source>
@@ -3411,6 +3622,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Signer le message afin de prouver que vous détenez cette adresse Bells</translation>
     </message>
     <message>
+        <source>Signature</source>
+        <translation type="unfinished">Signature</translation>
+    </message>
+    <message>
         <source>Signatures - Sign / Verify a Message</source>
         <translation>Signatures – Signer ou vérifier un message</translation>
     </message>
@@ -3488,6 +3703,11 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>%1 (le certificat n’a pas été confirmé)</translation>
     </message>
     <message>
+        <source>%1 confirmations</source>
+        <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents a transaction confirmed in 6 or more blocks.</extracomment>
+        <translation>%1 confirmations</translation>
+    </message>
+    <message>
         <source>%1/unconfirmed</source>
         <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents a transaction confirmed in at least one block, but less than 6 blocks.</extracomment>
         <translation>%1/non confirmée</translation>
@@ -3513,6 +3733,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     <message>
         <source>Credit</source>
         <translation>Crédit</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Date</translation>
     </message>
     <message>
         <source>Debit</source>
@@ -3543,12 +3767,20 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Marchand</translation>
     </message>
     <message>
+        <source>Message</source>
+        <translation>Message</translation>
+    </message>
+    <message>
         <source>Net amount</source>
         <translation>Montant net</translation>
     </message>
     <message>
         <source>Output index</source>
         <translation>Index des sorties</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Source</translation>
     </message>
     <message>
         <source>Status</source>
@@ -3565,6 +3797,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     <message>
         <source>Total debit</source>
         <translation>Débit total</translation>
+    </message>
+    <message>
+        <source>Transaction</source>
+        <translation>Transaction</translation>
     </message>
     <message>
         <source>Transaction ID</source>
@@ -3663,6 +3899,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>En conflit</translation>
     </message>
     <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
         <source>Date and time that the transaction was received.</source>
         <translation>Date et heure de réception de la transaction.</translation>
     </message>
@@ -3697,6 +3937,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     <message>
         <source>Transaction status. Hover over this field to show number of confirmations.</source>
         <translation>État de la transaction. Survoler ce champ avec la souris pour afficher le nombre de confirmations.</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
     </message>
     <message>
         <source>Type of transaction.</source>
@@ -3767,6 +4011,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Copier l’&amp;ID de la transaction</translation>
     </message>
     <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
         <source>Enter address, transaction id, or label to search</source>
         <translation>Saisir l’adresse, l’ID de transaction ou l’étiquette à chercher</translation>
     </message>
@@ -3781,6 +4029,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
     <message>
         <source>Exporting Successful</source>
         <translation>L’exportation est réussie</translation>
+    </message>
+    <message>
+        <source>ID</source>
+        <translation>ID</translation>
     </message>
     <message>
         <source>Increase transaction &amp;fee</source>
@@ -3852,6 +4104,10 @@ Note : Les frais étant calculés par octet, un taux de frais de « 100 satoshi
         <translation>Aujourd’hui</translation>
     </message>
     <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
         <source>to</source>
         <translation>à</translation>
     </message>
@@ -3910,7 +4166,7 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>PSBT file must be smaller than 100 MiB</source>
-        <translation type="unfinished">Le fichier TBSP doit être inférieur à 100 Mio</translation>
+        <translation>Le fichier PSBT doit faire moins de 100 Mio</translation>
     </message>
     <message>
         <source>Partially Signed Transaction (*.psbt)</source>
@@ -3918,11 +4174,11 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>Unable to decode PSBT</source>
-        <translation type="unfinished">Impossible de décoder la TBSP</translation>
+        <translation>Impossible de décoder la PSBT</translation>
     </message>
     <message>
         <source>Unable to decode PSBT from clipboard (invalid base64)</source>
-        <translation type="unfinished">Impossible de décoder la TBSP du presse-papiers (le Base64 est invalide)</translation>
+        <translation>Impossible de décoder la PSBT du presse-papiers (base64 invalide)</translation>
     </message>
 </context>
 <context>
@@ -3962,7 +4218,7 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>Fee-bump PSBT copied to clipboard</source>
-        <translation type="unfinished">La TBSP des augmentations de frais a été copiée dans le presse-papiers.</translation>
+        <translation type="unfinished">PSBT d’augmentation des frais copiée dans le presse-papiers</translation>
     </message>
     <message>
         <source>Increase:</source>
@@ -3978,11 +4234,15 @@ Accédez à Fichier &gt; Ouvrir un portefeuille pour en charger un.
     </message>
     <message>
         <source>PSBT copied</source>
-        <translation type="unfinished">La TBSP a été copiée</translation>
+        <translation>PSBT copiée</translation>
     </message>
     <message>
         <source>Send Coins</source>
         <translation>Envoyer des pièces</translation>
+    </message>
+    <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Schéma de signature</translation>
     </message>
     <message>
         <source>Signer error</source>
@@ -4084,6 +4344,14 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>A fatal internal error occurred, see %s for details: %s</source>
         <translation>Une erreur interne fatale est survenue. Pour plus de précisions, consultez %s : %s</translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">Le choix du schéma de signature ne s’applique qu’aux types d’adresses post-quantiques</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>Modifiez les permissions du répertoire ou du fichier et réessayez.</translation>
     </message>
     <message>
         <source>Assumeutxo data not found for the given blockhash '%s'.</source>
@@ -4334,6 +4602,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Erreur : La destination d’exportation ne peut pas être vide</translation>
     </message>
     <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>Erreur : Échec de la création du portefeuille « %s »</translation>
+    </message>
+    <message>
         <source>Error: Failed to create new watchonly wallet. %s</source>
         <translation>Erreur : Échec de création du nouveau portefeuille juste-regarder. %s</translation>
     </message>
@@ -4366,6 +4638,38 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Erreur : Toutes les transactions n’ont pas été migrées</translation>
     </message>
     <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Erreur : Les adresses post-quantiques ne sont pas générées tant que quantum_bells n’est pas actif sur la chaîne de blocs. D’ici là, n’importe qui pourrait dépenser les fonds envoyés à ces adresses</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">Erreur : Les clés post-quantiques du fichier du portefeuille ne correspondent pas à sa graine. Le fichier est peut-être endommagé.</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">Erreur : Impossible d’enregistrer l’adresse dans le fichier du portefeuille</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Erreur : Le portefeuille n’effectue aucun paiement vers des adresses post-quantiques tant que quantum_bells n’est pas actif sur la chaîne de blocs. D’ici là, n’importe qui pourrait dépenser les fonds envoyés à ces adresses</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">Erreur : Impossible d’écrire dans le fichier du portefeuille. Rien n’a été modifié.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">Erreur : La phrase de passe saisie pour le portefeuille est incorrecte. Elle contient un caractère nul (un octet de valeur zéro). Si elle a été définie avec une version de ce logiciel antérieure à 25.0, réessayez en ne saisissant que les caractères précédant le premier caractère nul, sans l’inclure. En cas de succès, définissez une nouvelle phrase de passe pour éviter ce problème à l’avenir.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">Erreur : La phrase de passe saisie pour le portefeuille était incorrecte.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">Erreur : La phrase de passe du portefeuille n’a pas été fournie</translation>
+    </message>
+    <message>
         <source>Error: This wallet already uses SQLite</source>
         <translation>Erreur : Ce portefeuille utilise déjà SQLite</translation>
     </message>
@@ -4382,8 +4686,32 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Erreur : Impossible de commencer à lire tous les enregistrements de la base de données</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>Erreur : Impossible de créer la nouvelle base de données du portefeuille « %s ».</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>Erreur : Impossible de créer la nouvelle base de données du portefeuille « %s ». Le chemin temporaire « %s » existe déjà.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>Erreur : Impossible de créer le répertoire du portefeuille %s : %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">Erreur : Impossible de chiffrer la clé de chiffrement avec la nouvelle phrase de passe</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>Erreur : Impossible d’effectuer une sauvegarde de votre portefeuille</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">Erreur : Impossible de déplacer la nouvelle base de données du portefeuille de %s vers %s : %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">Erreur : Impossible de déplacer la base de données du portefeuille. Un fichier inattendu %s se trouve à destination. Déplacez-le ailleurs et réessayez.</translation>
     </message>
     <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
@@ -4414,6 +4742,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Erreur : Impossible d’écrire l’enregistrement dans le nouveau portefeuille</translation>
     </message>
     <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>Erreur : Impossible d’écrire les enregistrements dans la nouvelle base de données du portefeuille « %s »</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>Erreur : Impossible d’écrire l’enregistrement du localisateur du meilleur bloc pour le portefeuille soluble</translation>
     </message>
@@ -4426,12 +4758,20 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Erreur : Impossible d’écrire l’enregistrement du localisateur du meilleur bloc du portefeuille juste-regarder</translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">Erreur : Impossible de modifier le fichier de base de données du portefeuille. Chemin : %s, erreur : %s.</translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation>Erreur : Le portefeuille n’existe pas</translation>
     </message>
     <message>
         <source>Error: Wallet has no descriptors to export</source>
         <translation>Erreur : Le portefeuille ne comporte aucun descripteur à exporter</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">Erreur : Échec de l’écriture de la nouvelle clé de chiffrement dans la base de données du portefeuille</translation>
     </message>
     <message>
         <source>Error: cannot commit db transaction for watchonly wallet export</source>
@@ -4465,6 +4805,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>Failed to close file when writing block.</source>
         <translation>Échec de fermeture du fichier pendant l’écriture du bloc.</translation>
+    </message>
+    <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>Échec de la création du portefeuille « %s ». Erreur : %s</translation>
     </message>
     <message>
         <source>Failed to disconnect block.</source>
@@ -4530,6 +4874,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
         <translation>Échec de vidage du fichier d’annulation sur le disque, probablement à cause d’une erreur d’E/S.</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">Génération des clés post-quantiques…</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
@@ -4672,6 +5020,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Le nombre de descripteurs de fichiers est insuffisant. %d libres, %d nécessaires</translation>
     </message>
     <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>Descripteurs de fichiers disponibles insuffisants. Essayez de réduire -rpcmaxconnections ou d’utiliser sa valeur par défaut de %d</translation>
+    </message>
+    <message>
         <source>Not found pre-selected input %s</source>
         <translation>L’entrée présélectionnée %s est introuvable</translation>
     </message>
@@ -4716,6 +5068,22 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Si vous trouvez %s utile, vous pouvez y contribuer. Pour de plus de précisions sur le logiciel, rendez-vous sur %s.</translation>
     </message>
     <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">Impossible d’ajouter les clés post-quantiques au portefeuille « %s » (%s). Le portefeuille reste inchangé.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">Des clés post-quantiques ont été ajoutées au portefeuille « %s ». Faites une nouvelle sauvegarde, car les précédentes ne contiennent pas ces clés. Bells Core 3.x ne peut plus ouvrir ce portefeuille. Une copie de l’ancien fichier se trouve dans « %s ».</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">Les clés post-quantiques n’ont pas été ajoutées au portefeuille « %s », car une copie du fichier du portefeuille n’a pas pu être créée dans « %s ».</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>La diffusion privée de vos transactions a été demandée (-privatebroadcast) et -proxyrandomize est désactivé. Les circuits Tor des connexions de diffusion privée pourraient être associés à d’autres connexions via Tor. Pour réduire ce risque, définissez -proxyrandomize=1.</translation>
+    </message>
+    <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
         <translation>Une diffusion privée des vos propres transactions a été demandée (-privatebroadcast), mais -connect est aussi configuré. Ces arguments sont incompatibles, car la diffusion privée nécessite d’ouvrir de nouvelles connexions vers des pairs Tor ou I2P choisis au hasard. Envisagez de plutôt utiliser -maxconnections=0 -addnode=...</translation>
     </message>
@@ -4754,6 +5122,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
         <translation>Réduction de -maxconnections de %d à %d, due aux restrictions du système.</translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>Réduction de -maxconnections de %d à %d.</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
@@ -4888,12 +5260,20 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Le montant total des pièces présélectionnées ne couvre pas l’objectif de la transaction. Permettez la sélection automatique d’autres entrées ou ajoutez d’autres pièces manuellement</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">Schéma de signature inconnu</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>Le code source est publié sur %s.</translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
         <translation>Le fichier de configuration indiqué %s n’existe pas</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>Impossible de supprimer la base de données temporaire située dans %s.</translation>
     </message>
     <message>
         <source>The total exceeds your balance when the %s transaction fee is included.</source>
@@ -4906,6 +5286,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>The transaction amount is too small to send after the fee has been deducted</source>
         <translation>Le montant de la transaction est trop bas pour être envoyé une fois que les frais ont été déduits</translation>
+    </message>
+    <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">La transaction dépense des fonds post-quantiques et le portefeuille n’a pas d’adresse de monnaie post-quantique pour le reliquat. Créez-en une avec createwalletdescriptor ou choisissez l’adresse ou le type de monnaie de cette transaction</translation>
     </message>
     <message>
         <source>The transactions removal process can only be executed within a db txn</source>
@@ -4968,6 +5352,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
         <translation>Une adresse de monnaie est nécessaire à la transaction, mais nous ne pouvons pas la générer.</translation>
     </message>
     <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>Le montant de la sortie de transaction doit être valide</translation>
+    </message>
+    <message>
         <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
         <translation>Cette transaction demande une destination d’une valeur non nulle, un taux de frais non nul ou une entrée présélectionnée</translation>
     </message>
@@ -5010,6 +5398,10 @@ Impossible de restaurer la sauvegarde du portefeuille</translation>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
         <translation>Impossible de démarrer le serveur HTTP. Consulter le journal de débogage pour plus de précisions.</translation>
+    </message>
+    <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>Impossible d’écrire la totalité du fichier de vidage %s.</translation>
     </message>
     <message>
         <source>Unable to write descriptor cache</source>
