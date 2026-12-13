@@ -477,11 +477,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
-        <translation type="unfinished">Qisman signlangan Bitkoin tranzaksiyasini yuklash</translation>
+        <translation>Qisman imzolangan Bells tranzaksiyasini yuklash</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction from clipboard</source>
-        <translation type="unfinished">Nusxalanganlar qisman signlangan Bitkoin tranzaksiyalarini yuklash</translation>
+        <translation>Qisman imzolangan Bells tranzaksiyasini almashuv buferidan yuklash</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -627,7 +627,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Sign &amp;message…</source>
-        <translation>Xabarni &amp;signlash...</translation>
+        <translation>Xabarni &amp;imzolash…</translation>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
@@ -944,7 +944,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Address "%1" already exists as a receiving address with label "%2" and so cannot be added as a sending address.</source>
-        <translation>Yuboruvchi(%1manzil) va  qabul qiluvchi(%2manzil) bir xil bo'lishi mumkin emas</translation>
+        <translation>“%1” manzili “%2” yorligʻi bilan qabul qilish manzili sifatida allaqachon mavjud. Uni yuborish manzili sifatida qoʻshib boʻlmaydi.</translation>
     </message>
     <message>
         <source>Could not unlock wallet.</source>
@@ -976,7 +976,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>The entered address "%1" is already in the address book with label "%2".</source>
-        <translation>Kiritilgan %1manzil allaqachon %2yorlig'i bilan manzillar kitobida</translation>
+        <translation>Kiritilgan “%1” manzili manzillar kitobida “%2” yorligʻi bilan allaqachon mavjud.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
@@ -1033,7 +1033,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>%1 will download and store a copy of the Bells block chain.</source>
-        <translation> Bells blok zanjirining%1 nusxasini yuklab oladi va saqlaydi</translation>
+        <translation>%1 Bells blok zanjirining nusxasini yuklab oladi va saqlaydi.</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
@@ -1041,7 +1041,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(To'liq zanjir uchun%n GB kerak)</numerusform></translation>
+        <translation><numerusform>(Toʻliq zanjir uchun %n GB kerak)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
@@ -1109,7 +1109,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>When you click OK, %1 will begin to download and process the full %4 block chain (%2 GB) starting with the earliest transactions in %3 when %4 initially launched.</source>
-        <translation>OK ni bosganingizda, %1to'liq blok zanjirini (%2GB) yuklab olish%4 va qayta ishlash boshlanadi, %3birinchi boshlangan%4 tranzaksiyalardan boshlab.</translation>
+        <translation>OK tugmasini bosganingizda, %1 toʻliq %4 blok zanjirini (%2 GB) yuklab olish va qayta ishlashni %3 yilda %4 ilk bor ishga tushgandagi eng birinchi tranzaksiyalardan boshlaydi.</translation>
     </message>
 </context>
 <context>
@@ -1318,7 +1318,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Show tray icon</source>
-        <translation> belgisini ko'rsatish</translation>
+        <translation>Tizim panelida belgini &amp;koʻrsatish</translation>
     </message>
     <message>
         <source>&amp;Spend unconfirmed change</source>
@@ -1499,7 +1499,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Set the number of script verification threads. Negative values correspond to the number of cores you want to leave free to the system.</source>
         <extracomment>Tooltip text for Options window setting that sets the number of script verification threads. Explains that negative values mean to leave these many cores free to the system.</extracomment>
-        <translation>Skriptni tekshirish ip lari sonini belgilang. </translation>
+        <translation>Skriptlarni tekshirish uchun oqimlar sonini belgilang. Manfiy qiymat tizim uchun boʻsh qoldiriladigan yadrolar sonini bildiradi.</translation>
     </message>
     <message>
         <source>Show only a tray icon after minimizing the window.</source>
@@ -1537,7 +1537,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
-        <translation>Bu yerda foydalanuvchi interfeysi tilini sozlash mumkin. Ushbu sozlama qayta ishga tushirilgandan so'ng kuchga kiradi%1</translation>
+        <translation>Bu yerda interfeys tilini tanlashingiz mumkin. Sozlama %1 qayta ishga tushirilgach kuchga kiradi.</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1778,7 +1778,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
         <extracomment>Explanatory text shown on startup when the settings file could not be written. Prompts user to check that we have the ability to write to the file. Explains that the user has the option of running without a settings file.</extracomment>
-        <translation>Fatal xatolik yuz berdi. Sozlamalar fayli tahrirlashga yaroqliligini tekshiring yoki -nosettings bilan davom etishga harakat qiling.</translation>
+        <translation>Jiddiy xato yuz berdi. Sozlamalar fayliga yozish mumkinligini tekshiring yoki dasturni -nosettings bilan ishga tushirib koʻring.</translation>
     </message>
     <message>
         <source>Amount</source>
@@ -2078,7 +2078,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Request payment to %1</source>
-        <translation> %1 dan Toʻlovni soʻrash</translation>
+        <translation>%1 manziliga toʻlov soʻrash</translation>
     </message>
     <message>
         <source>Wallet:</source>

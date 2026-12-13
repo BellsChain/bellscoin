@@ -477,11 +477,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
-        <translation type="unfinished">Qisman signlangan Bitkoin tranzaksiyasini yuklash</translation>
+        <translation>Қисман имзоланган Bells транзакциясини юклаш</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction from clipboard</source>
-        <translation type="unfinished">Nusxalanganlar qisman signlangan Bitkoin tranzaksiyalarini yuklash</translation>
+        <translation>Қисман имзоланган Bells транзакциясини алмашув буферидан юклаш</translation>
     </message>
     <message>
         <source>Load Wallet Backup</source>
@@ -627,7 +627,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Sign &amp;message…</source>
-        <translation>Хабарни &amp;сигнлаш…</translation>
+        <translation>Хабарни &amp;имзолаш…</translation>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
@@ -944,7 +944,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Address "%1" already exists as a receiving address with label "%2" and so cannot be added as a sending address.</source>
-        <translation>Юборувчи(%1манзил) ва  қабул қилувчи(%2манзил) бир хил бўлиши мумкин эмас</translation>
+        <translation>«%1» манзили «%2» ёрлиғи билан қабул қилиш манзили сифатида аллақачон мавжуд. Уни юбориш манзили сифатида қўшиб бўлмайди.</translation>
     </message>
     <message>
         <source>Could not unlock wallet.</source>
@@ -976,7 +976,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is already in the address book with label "%2".</source>
-        <translation>Киритилган %1манзил аллақачон %2ёрлиғи билан манзиллар китобида</translation>
+        <translation>Киритилган «%1» манзили манзиллар китобида «%2» ёрлиғи билан аллақачон мавжуд.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
@@ -1175,15 +1175,15 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Solvable but not watched scripts have been migrated to a new wallet named '%1'.</source>
-        <translation type="unfinished">Ечиш мумкин бўлган, лекин кўрилмаган скриптлар номли янги ҳамёнга ўтказилди%1</translation>
+        <translation type="unfinished">Ечиш мумкин бўлган, аммо кузатилмайдиган скриптлар «%1» номли янги ҳамёнга кўчирилди.</translation>
     </message>
     <message>
         <source>The wallet '%1' was migrated successfully.</source>
-        <translation type="unfinished">ҳамён ъ%1ъ муваффақиятли кўчирилди.</translation>
+        <translation type="unfinished">«%1» ҳамёни муваффақиятли кўчирилди.</translation>
     </message>
     <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
-        <translation type="unfinished">Фақат кузатиш скриптлари номли янги ҳамёнга кўчирилди%1</translation>
+        <translation type="unfinished">Фақат кузатиш учун скриптлар «%1» номли янги ҳамёнга кўчирилди.</translation>
     </message>
 </context>
 <context>
@@ -1318,7 +1318,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>&amp;Show tray icon</source>
-        <translation> белгисини кўрсатиш</translation>
+        <translation>Тизим панелида белгини &amp;кўрсатиш</translation>
     </message>
     <message>
         <source>&amp;Spend unconfirmed change</source>
@@ -1499,7 +1499,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>Set the number of script verification threads. Negative values correspond to the number of cores you want to leave free to the system.</source>
         <extracomment>Tooltip text for Options window setting that sets the number of script verification threads. Explains that negative values mean to leave these many cores free to the system.</extracomment>
-        <translation>Скриптни текшириш ип лари сонини белгиланг.</translation>
+        <translation>Скриптларни текшириш учун оқимлар сонини белгиланг. Манфий қиймат тизим учун бўш қолдириладиган ядролар сонини билдиради.</translation>
     </message>
     <message>
         <source>Show only a tray icon after minimizing the window.</source>
@@ -1537,7 +1537,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
-        <translation>Бу ерда фойдаланувчи интерфейси тилини созлаш мумкин. Ушбу созлама қайта ишга туширилгандан сўнг кучга киради%1</translation>
+        <translation>Бу ерда интерфейс тилини танлашингиз мумкин. Созлама %1 қайта ишга туширилгач кучга киради.</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1778,7 +1778,7 @@ The migration process will create a backup of the wallet before migrating. This 
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
         <extracomment>Explanatory text shown on startup when the settings file could not be written. Prompts user to check that we have the ability to write to the file. Explains that the user has the option of running without a settings file.</extracomment>
-        <translation>Фатал хатолик юз берди. Созламалар файли таҳрирлашга яроқлилигини текширинг ёки -носеттингс билан давом этишга ҳаракат қилинг.</translation>
+        <translation>Жиддий хато юз берди. Созламалар файлига ёзиш мумкинлигини текширинг ёки дастурни -nosettings билан ишга тушириб кўринг.</translation>
     </message>
     <message>
         <source>Amount</source>
@@ -2078,7 +2078,7 @@ The migration process will create a backup of the wallet before migrating. This 
     </message>
     <message>
         <source>Request payment to %1</source>
-        <translation> %1 дан Тўловни сўраш</translation>
+        <translation>%1 манзилига тўлов сўраш</translation>
     </message>
     <message>
         <source>Wallet:</source>
