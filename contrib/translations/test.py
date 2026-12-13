@@ -172,13 +172,18 @@ class Checks(Base):
                 "<widget class='QPushButton' name='paste'><property name='shortcut'><string  notr='false' >Alt+P</string></property></widget>"
                 '<widget class="QPushButton" name="none"><property name="shortcut"><string/></property>'
                 '<property name="text"><string>Esc</string></property></widget>'
+                '<widget class="QPushButton" name="close"><property name="text"><string>Hide</string></property>'
+                '<property name="shortcut"><string notr="true">Esc</string></property></widget>'
+                '<widget class="QToolButton" name="book"><property name="text"><string/></property>'
+                '<property name="shortcut"><string notr="true">Alt+A</string></property></widget>'
                 '</widget></ui>')
         with tempfile.TemporaryDirectory() as directory:
             forms = Path(directory) / "src" / "forms"
             forms.mkdir(parents=True)
             (forms / "a.ui").write_text(form, encoding="utf-8")
-            self.assertEqual(tslib.form_shortcuts_for_translators(directory, ["src"]),
-                             [(forms / "a.ui", "hide", "Esc"), (forms / "a.ui", "paste", "Alt+P")])
+            self.assertEqual(tslib.form_shortcut_problems(directory, ["src"]),
+                             [(forms / "a.ui", "hide", "Esc", "translatable"), (forms / "a.ui", "paste", "Alt+P", "translatable"),
+                              (forms / "a.ui", "close", "Esc", "text")])
 
     def test_sensitive(self):
         self.assertTrue(self.project.is_sensitive(source("Gui", "You will lose your coins")))

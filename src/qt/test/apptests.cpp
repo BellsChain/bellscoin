@@ -14,8 +14,10 @@
 #include <test/util/setup_common.h>
 #include <validation.h>
 
+#include <QAbstractButton>
 #include <QAction>
 #include <QApplication>
+#include <QKeySequence>
 #include <QLineEdit>
 #include <QList>
 #include <QMetaObject>
@@ -128,6 +130,9 @@ void AppTests::consoleTests(RPCConsole* console)
 {
     HandleCallback callback{"consoleTests", *this};
     TestRpcCommand(console);
+    // Bells: the keys that the form gives to two buttons of the window.
+    QCOMPARE(console->findChild<QAbstractButton*>("clearButton")->shortcut(), QKeySequence(Qt::CTRL | Qt::Key_L));
+    QCOMPARE(console->findChild<QAbstractButton*>("hidePeersDetailButton")->shortcut(), QKeySequence(Qt::CTRL | Qt::Key_X));
 }
 
 //! Destructor to shut down after the last expected callback completes.

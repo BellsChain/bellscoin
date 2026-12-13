@@ -11,6 +11,7 @@
 #include <qt/guiutil.h>
 
 #include <QEasingCurve>
+#include <QKeySequence>
 #include <QPropertyAnimation>
 #include <QResizeEvent>
 
@@ -20,6 +21,10 @@ ModalOverlay::ModalOverlay(bool enable_wallet, QWidget* parent)
       bestHeaderDate(QDateTime())
 {
     ui->setupUi(this);
+    // The key of the Hide button. Not in the form: a key that is no text for translators
+    // is set there before the text of the button, and Qt gives a button the key of its
+    // text ("&Hide" is Alt+H, "Hide" is none) whenever the text is set.
+    ui->closeButton->setShortcut(QKeySequence(Qt::Key_Escape));
     connect(ui->closeButton, &QPushButton::clicked, this, &ModalOverlay::closeClicked);
     if (parent) {
         parent->installEventFilter(this);

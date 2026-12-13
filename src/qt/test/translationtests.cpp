@@ -2,9 +2,17 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <bitcoin-build-config.h> // IWYU pragma: keep
+
 #include <qt/test/translationtests.h>
 
 #include <qt/guiutil.h>
+#include <qt/modaloverlay.h>
+#include <qt/platformstyle.h>
+#ifdef ENABLE_WALLET
+#include <qt/sendcoinsentry.h>
+#include <qt/signverifymessagedialog.h>
+#endif // ENABLE_WALLET
 
 #include <QApplication>
 #include <QByteArray>
@@ -15,11 +23,15 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeySequence>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QString>
 #include <QStringList>
+#include <QToolButton>
 #include <QTranslator>
+
+#include <memory>
 
 namespace {
 /** A null pointer for a message without a disambiguation, as tr() passes it. */
@@ -142,7 +154,8 @@ void TranslationTests::qtTexts()
     const char* const cancel{"Cancel"};
 
     // The languages Qt 6.8 has its base texts in. A file that is missing from the build is
-    // noticed here; when a new version of Qt has another language, this list gets it.
+    // noticed here; when a new version of Qt has another language, this list gets it, and
+    // the one in src/qt/CMakeLists.txt.
     const QStringList languages{"ar", "bg", "ca", "cs", "da", "de", "en", "es", "fa", "fi", "fr", "gd", "he", "hr", "hu", "it",
                                 "ja", "ka", "ko", "lg", "lv", "nl", "nn", "pl", "pt_BR", "ru", "sk", "sv", "tr", "uk", "zh_CN", "zh_TW"};
     QStringList expected;
@@ -152,11 +165,14 @@ void TranslationTests::qtTexts()
     expected.sort();
     QCOMPARE(files, expected);
 
-    // Every file is one that Qt can read, and the program finds it by the name of the language.
+    // Every file is one that Qt can read. Read from the program itself, and not as the
+    // program does: on a machine that has the Qt directory, a file that is broken here
+    // would be made up for by the one there.
     // English and Slovak have no text for the Cancel button; the others show it translated.
     for (const QString& language : languages) {
         QTranslator translator;
-        QVERIFY2(GUIUtil::LoadQtTranslation(translator, language), qPrintable(language));
+        QVERIFY2(translator.load("qtbase_" + language, ":/qt_translations/"), qPrintable(language));
+        QCOMPARE(translator.filePath(), ":/qt_translations/qtbase_" + language + ".qm");
         const bool translated{!translator.translate(theme, cancel).isEmpty()};
         QVERIFY2(translated == (language != "en" && language != "sk"), qPrintable(language));
     }
@@ -188,4 +204,53 @@ void TranslationTests::qtTexts()
 #else
     QSKIP("Qt's translations are not built into this program: it uses an installed Qt.");
 #endif
+}
+
+// The keys that the forms and the constructors give to buttons. They are no texts for
+// translators, so they are the same in every language; what is checked is that the widget
+// has its key once it is built, and that the key works.
+void TranslationTests::shortcuts()
+{
+    Q_INIT_RESOURCE(bells_locale);
+    QStringList languages{QDir(":/translations").entryList()};
+    languages.sort();
+    QVERIFY(languages.size() >= 100);
+    const std::unique_ptr<const PlatformStyle> platform_style{PlatformStyle::instantiate("other")};
+
+    for (const QString& language : languages) {
+        const QByteArray name{language.toUtf8()};
+        QTranslator translator;
+        QVERIFY2(translator.load(language, ":/translations/"), name.constData());
+        QApplication::installTranslator(&translator);
+        {
+            // The Hide button of the synchronization overlay: Esc. The button has a text, and
+            // Qt takes the key of a button away when its text is set after the key.
+            QWidget window;
+            window.resize(640, 480);
+            ModalOverlay overlay{/*enable_wallet=*/true, &window};
+            QPushButton* hide{overlay.findChild<QPushButton*>("closeButton")};
+            QVERIFY2(hide->shortcut() == QKeySequence(Qt::Key_Escape), name.constData());
+
+            window.show();
+            window.activateWindow();
+            QVERIFY2(QTest::qWaitForWindowActive(&window), name.constData());
+            overlay.showHide(/*hide=*/false, /*userRequested=*/true);
+            QVERIFY2(overlay.isLayerVisible(), name.constData());
+            QTest::keyClick(&window, Qt::Key_Escape);
+            // The button is pressed a moment after its key.
+            QTRY_VERIFY2(!overlay.isLayerVisible(), name.constData());
+        }
+#ifdef ENABLE_WALLET
+        {
+            const SendCoinsEntry entry{platform_style.get()};
+            QVERIFY2(entry.findChild<QToolButton*>("addressBookButton")->shortcut() == QKeySequence(Qt::ALT | Qt::Key_A), name.constData());
+            QVERIFY2(entry.findChild<QToolButton*>("pasteButton")->shortcut() == QKeySequence(Qt::ALT | Qt::Key_P), name.constData());
+            const SignVerifyMessageDialog sign{platform_style.get(), nullptr};
+            QVERIFY2(sign.findChild<QPushButton*>("addressBookButton_SM")->shortcut() == QKeySequence(Qt::ALT | Qt::Key_A), name.constData());
+            QVERIFY2(sign.findChild<QPushButton*>("pasteButton_SM")->shortcut() == QKeySequence(Qt::ALT | Qt::Key_P), name.constData());
+            QVERIFY2(sign.findChild<QPushButton*>("addressBookButton_VM")->shortcut() == QKeySequence(Qt::ALT | Qt::Key_A), name.constData());
+        }
+#endif // ENABLE_WALLET
+        QApplication::removeTranslator(&translator);
+    }
 }

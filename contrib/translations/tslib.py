@@ -202,23 +202,32 @@ def read_language(path):
         raise Problem(f"{path.name}: not well-formed XML: {e}") from None
 
 
-def form_shortcuts_for_translators(root, code_dirs):
-    """Shortcuts in forms that are texts for translators: (file, widget, key).
+def form_shortcut_problems(root, code_dirs):
+    """Shortcuts in forms that do not work: (file, widget, key, problem).
 
-    A form gives the shortcut of a widget as a text, and uic passes it to
-    translators unless it has notr="true". A translation of it ("Keluar" for
-    "Esc") is no key, and the shortcut is gone in that language.
+    "translatable": a form gives the shortcut of a widget as a text, and uic
+    passes it to translators unless it has notr="true". A translation of it
+    ("Keluar" for "Esc") is no key, and the shortcut is gone in that language.
+
+    "text": the widget has a text as well. uic sets a shortcut with
+    notr="true" before the texts, and Qt gives a button the key of its text
+    (none for "Hide") whenever the text is set: the shortcut is gone in every
+    language. Such a key is set in the code, after setupUi().
     """
     found = []
     for code_dir in code_dirs:
         for path in sorted((Path(root) / code_dir).rglob("*.ui")):
             for widget in ET.parse(path).getroot().iter("widget"):
-                for prop in widget.findall("property"):
-                    if prop.get("name") != "shortcut":
-                        continue
-                    for string in prop.findall("string"):
-                        if string.get("notr") != "true" and (string.text or "").strip():
-                            found.append((path, widget.get("name", ""), string.text.strip()))
+                texts = {prop.get("name"): "".join(prop.find("string").itertext()).strip()
+                         for prop in widget.findall("property") if prop.find("string") is not None}
+                key = texts.get("shortcut")
+                if not key:
+                    continue
+                string = next(prop for prop in widget.findall("property") if prop.get("name") == "shortcut").find("string")
+                if string.get("notr") != "true":
+                    found.append((path, widget.get("name", ""), key, "translatable"))
+                elif texts.get("text"):
+                    found.append((path, widget.get("name", ""), key, "text"))
     return found
 
 

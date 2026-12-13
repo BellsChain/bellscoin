@@ -90,9 +90,10 @@ def main():
         sys.exit(f"error: {e}")
     if sources != tslib.sort_sources(sources):
         errors.append(f"{project.source_path.name}: not sorted: run update-source.py")
-    for path, widget, key in tslib.form_shortcuts_for_translators(project.root, project.code_dirs):
-        errors.append(f"{path.relative_to(project.root)}: the shortcut {key} of {widget} is a text for translators: "
-                      "give it notr=\"true\"")
+    for path, widget, key, problem in tslib.form_shortcut_problems(project.root, project.code_dirs):
+        reason = ("is a text for translators: give it notr=\"true\"" if problem == "translatable" else
+                  "is lost when Qt sets the text of the widget: set the key in the code, after setupUi()")
+        errors.append(f"{path.relative_to(project.root)}: the shortcut {key} of {widget} {reason}")
     # The English file is a catalog as well: its entries are shipped, and its
     # plural forms are what a user of the English program reads.
     for src in sources:
