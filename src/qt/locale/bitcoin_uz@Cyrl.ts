@@ -129,7 +129,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Continue</source>
-        <translation>Davom etish</translation>
+        <translation type="unfinished">Davom etish</translation>
     </message>
     <message>
         <source>Encrypt wallet</source>
@@ -141,11 +141,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Enter the new passphrase for the wallet.&lt;br/&gt;Please use a passphrase of &lt;b&gt;ten or more random characters&lt;/b&gt;, or &lt;b&gt;eight or more words&lt;/b&gt;.</source>
-        <translation>Hamyon uchun yangi maxfiy so'zni kiriting. &lt;br/&gt;Iltimos, &lt;b&gt;10 va undan ortiq istalgan&lt;/b&gt; yoki &lt;b&gt;8 va undan ortiq so'zlardan&lt;/b&gt; iborat maxfiy so'zdan foydalaning.</translation>
+        <translation type="unfinished">Hamyon uchun yangi maxfiy so'zni kiriting. &lt;br/&gt;Iltimos, &lt;b&gt;10 va undan ortiq istalgan&lt;/b&gt; yoki &lt;b&gt;8 va undan ortiq so'zlardan&lt;/b&gt; iborat maxfiy so'zdan foydalaning.</translation>
     </message>
     <message>
         <source>Enter the old passphrase and new passphrase for the wallet.</source>
-        <translation>Hamyonning oldingi va yangi maxfiy so'zlarini kiriting</translation>
+        <translation type="unfinished">Hamyonning oldingi va yangi maxfiy so'zlarini kiriting</translation>
     </message>
     <message>
         <source>IMPORTANT: Any previous backups you have made of your wallet file should be replaced with the newly generated, encrypted wallet file. For security reasons, previous backups of the unencrypted wallet file will become useless as soon as you start using the new, encrypted wallet.</source>
@@ -161,7 +161,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Passphrase change failed</source>
-        <translation>Parolni o‘zgartirib bo‘lmadi</translation>
+        <translation type="unfinished">Parolni o‘zgartirib bo‘lmadi</translation>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
@@ -232,26 +232,26 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <name>BanTableModel</name>
     <message>
         <source>Banned Until</source>
-        <translation>gacha kirish taqiqlanadi</translation>
+        <translation type="unfinished">gacha kirish taqiqlanadi</translation>
     </message>
 </context>
 <context>
     <name>BitcoinApplication</name>
     <message>
         <source>A fatal error occurred. %1 can no longer continue safely and will quit.</source>
-        <translation>Fatal xatolik yuz berdi. %1 xavfsiz ravishda davom eta olmaydi va tizimni tark etadi. </translation>
+        <translation type="unfinished">Fatal xatolik yuz berdi. %1 xavfsiz ravishda davom eta olmaydi va tizimni tark etadi. </translation>
     </message>
     <message>
         <source>An internal error occurred. %1 will attempt to continue safely. This is an unexpected bug which can be reported as described below.</source>
-        <translation>Ichki xatolik yuzaga keldi. %1 xavfsiz protsessni davom ettirishga harakat qiladi. Bu kutilmagan xato boʻlib, uni quyida tavsiflanganidek xabar qilish mumkin.</translation>
+        <translation type="unfinished">Ichki xatolik yuzaga keldi. %1 xavfsiz protsessni davom ettirishga harakat qiladi. Bu kutilmagan xato boʻlib, uni quyida tavsiflanganidek xabar qilish mumkin.</translation>
     </message>
     <message>
         <source>Internal error</source>
-        <translation>Ichki xatolik</translation>
+        <translation type="unfinished">Ichki xatolik</translation>
     </message>
     <message>
         <source>Runaway exception</source>
-        <translation>qo'shimcha istisno</translation>
+        <translation type="unfinished">qo'shimcha istisno</translation>
     </message>
 </context>
 <context>
@@ -270,11 +270,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Backup Wallet…</source>
-        <translation>&amp;Hamyon nusxasi...</translation>
+        <translation type="unfinished">&amp;Hamyon nusxasi...</translation>
     </message>
     <message>
         <source>&amp;Change Passphrase…</source>
-        <translation>&amp;Maxfiy so'zni o'zgartirish...</translation>
+        <translation type="unfinished">&amp;Maxfiy so'zni o'zgartirish...</translation>
     </message>
     <message>
         <source>&amp;Command-line options</source>
@@ -282,7 +282,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Encrypt Wallet…</source>
-        <translation>&amp;Hamyonni shifrlash...</translation>
+        <translation type="unfinished">&amp;Hamyonni shifrlash...</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -298,15 +298,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Load PSBT from file…</source>
-        <translation>&amp;PSBT ni fayldan yuklash...</translation>
+        <translation type="unfinished">&amp;PSBT ni fayldan yuklash...</translation>
     </message>
     <message>
         <source>&amp;Minimize</source>
-        <translation>&amp;Kichraytirish</translation>
+        <translation type="unfinished">&amp;Kichraytirish</translation>
     </message>
     <message>
         <source>&amp;Options…</source>
-        <translation>&amp;Sozlamalar...</translation>
+        <translation type="unfinished">&amp;Sozlamalar...</translation>
     </message>
     <message>
         <source>&amp;Overview</source>
@@ -318,7 +318,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Receiving addresses</source>
-        <translation>&amp;Qabul qilish manzillari</translation>
+        <translation type="unfinished">&amp;Qabul qilish manzillari</translation>
     </message>
     <message>
         <source>&amp;Send</source>
@@ -326,7 +326,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Sending addresses</source>
-        <translation>&amp;Yuborish manzillari</translation>
+        <translation type="unfinished">&amp;Yuborish manzillari</translation>
     </message>
     <message>
         <source>&amp;Settings</source>
@@ -338,7 +338,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>&amp;Verify message…</source>
-        <translation>&amp;Xabarni tasdiqlash...</translation>
+        <translation type="unfinished">&amp;Xabarni tasdiqlash...</translation>
     </message>
     <message>
         <source>&amp;Window</source>
@@ -370,7 +370,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Catching up…</source>
-        <translation>Yetkazilmoqda...</translation>
+        <translation type="unfinished">Yetkazilmoqda...</translation>
     </message>
     <message>
         <source>Change the passphrase used for wallet encryption</source>
@@ -379,35 +379,35 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Click for more actions.</source>
         <extracomment>A substring of the tooltip. "More actions" are available via the context menu.</extracomment>
-        <translation>Ko'proq sozlamalar uchun bosing.</translation>
+        <translation type="unfinished">Ko'proq sozlamalar uchun bosing.</translation>
     </message>
     <message>
         <source>Close All Wallets…</source>
-        <translation>Barcha hamyonlarni yopish...</translation>
+        <translation type="unfinished">Barcha hamyonlarni yopish...</translation>
     </message>
     <message>
         <source>Close Wallet…</source>
-        <translation>Hamyonni yopish</translation>
+        <translation type="unfinished">Hamyonni yopish</translation>
     </message>
     <message>
         <source>Close all wallets</source>
-        <translation>Barcha hamyonlarni yopish</translation>
+        <translation type="unfinished">Barcha hamyonlarni yopish</translation>
     </message>
     <message>
         <source>Close wallet</source>
-        <translation>Hamyonni yopish</translation>
+        <translation type="unfinished">Hamyonni yopish</translation>
     </message>
     <message>
         <source>Connecting to peers…</source>
-        <translation>Pirlarga ulanish...</translation>
+        <translation type="unfinished">Pirlarga ulanish...</translation>
     </message>
     <message>
         <source>Create Wallet…</source>
-        <translation>Hamyonni yaratish...</translation>
+        <translation type="unfinished">Hamyonni yaratish...</translation>
     </message>
     <message>
         <source>Create a new wallet</source>
-        <translation>Yangi hamyon yaratish</translation>
+        <translation type="unfinished">Yangi hamyon yaratish</translation>
     </message>
     <message>
         <source>Date: %1
@@ -418,7 +418,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Disable network activity</source>
         <extracomment>A context menu item.</extracomment>
-        <translation>Ijtimoiy tarmoq faoliyatini cheklash</translation>
+        <translation type="unfinished">Ijtimoiy tarmoq faoliyatini cheklash</translation>
     </message>
     <message>
         <source>E&amp;xit</source>
@@ -427,7 +427,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Enable network activity</source>
         <extracomment>A context menu item. The network activity was disabled previously.</extracomment>
-        <translation>Ijtimoiy tarmoq faoliyatini yoqish</translation>
+        <translation type="unfinished">Ijtimoiy tarmoq faoliyatini yoqish</translation>
     </message>
     <message>
         <source>Encrypt the private keys that belong to your wallet</source>
@@ -443,11 +443,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>HD key generation is &lt;b&gt;disabled&lt;/b&gt;</source>
-        <translation>HD kalit yaratish &lt;b&gt;imkonsiz&lt;/b&gt;</translation>
+        <translation type="unfinished">HD kalit yaratish &lt;b&gt;imkonsiz&lt;/b&gt;</translation>
     </message>
     <message>
         <source>HD key generation is &lt;b&gt;enabled&lt;/b&gt;</source>
-        <translation>HD kalit yaratish &lt;b&gt;yoqilgan&lt;/b&gt;</translation>
+        <translation type="unfinished">HD kalit yaratish &lt;b&gt;yoqilgan&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Incoming transaction</source>
@@ -455,7 +455,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Indexing blocks on disk…</source>
-        <translation>Diskdagi bloklarni indekslash...</translation>
+        <translation type="unfinished">Diskdagi bloklarni indekslash...</translation>
     </message>
     <message>
         <source>Information</source>
@@ -473,7 +473,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
-        <translation>&amp;Nusxalanganlar dan PSBT ni yuklash</translation>
+        <translation type="unfinished">&amp;Nusxalanganlar dan PSBT ni yuklash</translation>
     </message>
     <message>
         <source>Load Partially Signed Bells Transaction</source>
@@ -486,48 +486,48 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Load Wallet Backup</source>
         <extracomment>The title for Restore Wallet File Windows</extracomment>
-        <translation>Hamyon zahira nusxasini yuklang</translation>
+        <translation type="unfinished">Hamyon zahira nusxasini yuklang</translation>
     </message>
     <message>
         <source>Main Window</source>
-        <translation>Asosiy Oyna</translation>
+        <translation type="unfinished">Asosiy Oyna</translation>
     </message>
     <message>
         <source>Mask the values in the Overview tab</source>
-        <translation>Umumiy ko'rinish menyusidagi qiymatlarni maskirovka qilish</translation>
+        <translation type="unfinished">Umumiy ko'rinish menyusidagi qiymatlarni maskirovka qilish</translation>
     </message>
     <message>
         <source>Migrate Wallet</source>
-        <translation>dudlangan cho'chqa go'shti koʻchirish</translation>
+        <translation type="unfinished">dudlangan cho'chqa go'shti koʻchirish</translation>
     </message>
     <message>
         <source>Migrate a wallet</source>
-        <translation>Hamyonni koʻchiring</translation>
+        <translation type="unfinished">Hamyonni koʻchiring</translation>
     </message>
     <message>
         <source>Modify configuration options for %1</source>
-        <translation>%1 konfiguratsiya sozlamalarini o'zgartirish</translation>
+        <translation type="unfinished">%1 konfiguratsiya sozlamalarini o'zgartirish</translation>
     </message>
     <message>
         <source>Network activity disabled.</source>
         <extracomment>A substring of the tooltip.</extracomment>
-        <translation>Mobil tarmoq faoliyati o'chirilgan</translation>
+        <translation type="unfinished">Mobil tarmoq faoliyati o'chirilgan</translation>
     </message>
     <message>
         <source>No wallets available</source>
-        <translation>Hamyonlar mavjud emas</translation>
+        <translation type="unfinished">Hamyonlar mavjud emas</translation>
     </message>
     <message>
         <source>Node window</source>
-        <translation>Node oynasi</translation>
+        <translation type="unfinished">Node oynasi</translation>
     </message>
     <message>
         <source>Open &amp;URI…</source>
-        <translation>&amp;URL manzilni ochish</translation>
+        <translation type="unfinished">&amp;URL manzilni ochish</translation>
     </message>
     <message>
         <source>Open Wallet</source>
-        <translation>Hamyonni ochish</translation>
+        <translation type="unfinished">Hamyonni ochish</translation>
     </message>
     <message>
         <source>Open a bells: URI</source>
@@ -535,11 +535,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Open a wallet</source>
-        <translation>Hamyonni ochish</translation>
+        <translation type="unfinished">Hamyonni ochish</translation>
     </message>
     <message>
         <source>Open node debugging and diagnostic console</source>
-        <translation>Node debuglash va tahlil konsolini ochish</translation>
+        <translation type="unfinished">Node debuglash va tahlil konsolini ochish</translation>
     </message>
     <message>
         <source>Original message:</source>
@@ -547,19 +547,19 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Pre-syncing Headers (%1%)…</source>
-        <translation>Sarlavhalarni oldindan sinxronlash (%1%)…</translation>
+        <translation type="unfinished">Sarlavhalarni oldindan sinxronlash (%1%)…</translation>
     </message>
     <message>
         <source>Private key &lt;b&gt;disabled&lt;/b&gt;</source>
-        <translation>Maxfiy kalit &lt;b&gt;o'chiq&lt;/b&gt;</translation>
+        <translation type="unfinished">Maxfiy kalit &lt;b&gt;o'chiq&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Processing blocks on disk…</source>
-        <translation>Diskdagi bloklarni protsesslash...</translation>
+        <translation type="unfinished">Diskdagi bloklarni protsesslash...</translation>
     </message>
     <message>
         <source>Proxy is &lt;b&gt;enabled&lt;/b&gt;: %1</source>
-        <translation>Proksi &lt;b&gt;yoqildi&lt;/b&gt;: %1</translation>
+        <translation type="unfinished">Proksi &lt;b&gt;yoqildi&lt;/b&gt;: %1</translation>
     </message>
     <message>
         <source>Quit application</source>
@@ -572,17 +572,17 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Restore Wallet</source>
         <extracomment>Title of pop-up window shown when the user is attempting to restore a wallet.</extracomment>
-        <translation>Hamyonni tiklash</translation>
+        <translation type="unfinished">Hamyonni tiklash</translation>
     </message>
     <message>
         <source>Restore Wallet…</source>
         <extracomment>Name of the menu item that restores wallet from a backup file.</extracomment>
-        <translation>Hamyonni tiklash</translation>
+        <translation type="unfinished">Hamyonni tiklash</translation>
     </message>
     <message>
         <source>Restore a wallet from a backup file</source>
         <extracomment>Status tip for Restore Wallet menu item</extracomment>
-        <translation>Zahira faylidan hamyonni tiklash</translation>
+        <translation type="unfinished">Zahira faylidan hamyonni tiklash</translation>
     </message>
     <message>
         <source>S&amp;how</source>
@@ -599,7 +599,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Show Peers tab</source>
         <extracomment>A context menu item. The "Peers tab" is an element of the "Node window".</extracomment>
-        <translation>Pirlar oynasini ko'rsatish</translation>
+        <translation type="unfinished">Pirlar oynasini ko'rsatish</translation>
     </message>
     <message>
         <source>Show general overview of wallet</source>
@@ -607,7 +607,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Show information about %1</source>
-        <translation>%1 haqida axborotni ko'rsatish</translation>
+        <translation type="unfinished">%1 haqida axborotni ko'rsatish</translation>
     </message>
     <message>
         <source>Show information about Qt</source>
@@ -627,7 +627,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Sign &amp;message…</source>
-        <translation>Xabarni &amp;signlash...</translation>
+        <translation type="unfinished">Xabarni &amp;signlash...</translation>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
@@ -635,11 +635,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Synchronizing with network…</source>
-        <translation>Internet bilan sinxronlash...</translation>
+        <translation type="unfinished">Internet bilan sinxronlash...</translation>
     </message>
     <message>
         <source>Syncing Headers (%1%)…</source>
-        <translation>Sarlavhalar sinxronlashtirilmoqda (%1%)...</translation>
+        <translation type="unfinished">Sarlavhalar sinxronlashtirilmoqda (%1%)...</translation>
     </message>
     <message>
         <source>Tabs toolbar</source>
@@ -666,12 +666,12 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Wallet Data</source>
         <extracomment>Name of the wallet data file format.</extracomment>
-        <translation>Hamyon maʼlumotlari</translation>
+        <translation type="unfinished">Hamyon maʼlumotlari</translation>
     </message>
     <message>
         <source>Wallet Name</source>
         <extracomment>Label of the input field where the name of the wallet is entered.</extracomment>
-        <translation>Hamyon nomi</translation>
+        <translation type="unfinished">Hamyon nomi</translation>
     </message>
     <message>
         <source>Wallet is &lt;b&gt;encrypted&lt;/b&gt; and currently &lt;b&gt;locked&lt;/b&gt;</source>
@@ -697,22 +697,22 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Warning: %1</source>
-        <translation>Ogohlantirish: %1</translation>
+        <translation type="unfinished">Ogohlantirish: %1</translation>
     </message>
     <message>
         <source>Zoom</source>
-        <translation>Kattalashtirish</translation>
+        <translation type="unfinished">Kattalashtirish</translation>
     </message>
 </context>
 <context>
     <name>CoinControlDialog</name>
     <message>
         <source>&amp;Copy address</source>
-        <translation>&amp;Manzilni nusxalash</translation>
+        <translation type="unfinished">&amp;Manzilni nusxalash</translation>
     </message>
     <message>
         <source>&amp;Unlock unspent</source>
-        <translation>Sarflanmaqan tranzaksiyalarni &amp;qulfdan chiqarish</translation>
+        <translation type="unfinished">Sarflanmaqan tranzaksiyalarni &amp;qulfdan chiqarish</translation>
     </message>
     <message>
         <source>(%1 locked)</source>
@@ -756,7 +756,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Coin Selection</source>
-        <translation>Coin tanlash</translation>
+        <translation type="unfinished">Coin tanlash</translation>
     </message>
     <message>
         <source>Confirmations</source>
@@ -768,11 +768,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Copy &amp;amount</source>
-        <translation>&amp;Miqdorni nusxalash</translation>
+        <translation type="unfinished">&amp;Miqdorni nusxalash</translation>
     </message>
     <message>
         <source>Copy &amp;label</source>
-        <translation>&amp;Yorliqni nusxalash</translation>
+        <translation type="unfinished">&amp;Yorliqni nusxalash</translation>
     </message>
     <message>
         <source>Copy after fee</source>
@@ -800,7 +800,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Copy transaction &amp;ID and output index</source>
-        <translation>Tranzaksiya &amp;IDsi ni va chiquvchi indeksni nusxalash</translation>
+        <translation type="unfinished">Tranzaksiya &amp;IDsi ni va chiquvchi indeksni nusxalash</translation>
     </message>
     <message>
         <source>Date</source>
@@ -812,7 +812,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>L&amp;ock unspent</source>
-        <translation>Sarflanmagan miqdorlarni q&amp;ulflash</translation>
+        <translation type="unfinished">Sarflanmagan miqdorlarni q&amp;ulflash</translation>
     </message>
     <message>
         <source>List mode</source>
@@ -824,11 +824,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Received with address</source>
-        <translation>Manzil orqali qabul qilingan</translation>
+        <translation type="unfinished">Manzil orqali qabul qilingan</translation>
     </message>
     <message>
         <source>Received with label</source>
-        <translation>Yorliq orqali qabul qilingan</translation>
+        <translation type="unfinished">Yorliq orqali qabul qilingan</translation>
     </message>
     <message>
         <source>Tree mode</source>
@@ -843,41 +843,41 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <name>CreateWalletActivity</name>
     <message>
         <source>Can't list signers</source>
-        <translation>Signerlarni ro'yxat shakliga keltirib bo'lmaydi</translation>
+        <translation type="unfinished">Signerlarni ro'yxat shakliga keltirib bo'lmaydi</translation>
     </message>
     <message>
         <source>Create Wallet</source>
         <extracomment>Title of window indicating the progress of creation of a new wallet.</extracomment>
-        <translation>Hamyon yaratish</translation>
+        <translation type="unfinished">Hamyon yaratish</translation>
     </message>
     <message>
         <source>Create wallet failed</source>
-        <translation>Hamyon yaratilishi amalga oshmadi</translation>
+        <translation type="unfinished">Hamyon yaratilishi amalga oshmadi</translation>
     </message>
     <message>
         <source>Create wallet warning</source>
-        <translation>Hamyon yaratish ogohlantirishi</translation>
+        <translation type="unfinished">Hamyon yaratish ogohlantirishi</translation>
     </message>
     <message>
         <source>Creating Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
         <extracomment>Descriptive text of the create wallet progress window which indicates to the user which wallet is currently being created.</extracomment>
-        <translation>Hamyon yaratilmoqda &lt;b&gt;%1&lt;/b&gt;...</translation>
+        <translation type="unfinished">Hamyon yaratilmoqda &lt;b&gt;%1&lt;/b&gt;...</translation>
     </message>
     <message>
         <source>Too many external signers found</source>
-        <translation>Juda koʻp tashqi imzo qoʻyuvchilar topildi</translation>
+        <translation type="unfinished">Juda koʻp tashqi imzo qoʻyuvchilar topildi</translation>
     </message>
 </context>
 <context>
     <name>CreateWalletDialog</name>
     <message>
         <source>Advanced Options</source>
-        <translation>Qo'shimcha sozlamalar</translation>
+        <translation type="unfinished">Qo'shimcha sozlamalar</translation>
     </message>
     <message>
         <source>Compiled without external signing support (required for external signing)</source>
         <extracomment>"External signing" means using devices such as hardware wallets.</extracomment>
-        <translation>Tashqi signing yordamisiz tuzilgan (tashqi signing uchun zarur)</translation>
+        <translation type="unfinished">Tashqi signing yordamisiz tuzilgan (tashqi signing uchun zarur)</translation>
     </message>
     <message>
         <source>Create</source>
@@ -885,39 +885,39 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Create Wallet</source>
-        <translation>Hamyon yaratish</translation>
+        <translation type="unfinished">Hamyon yaratish</translation>
     </message>
     <message>
         <source>Disable Private Keys</source>
-        <translation>Maxfiy kalitlarni faolsizlantirish</translation>
+        <translation type="unfinished">Maxfiy kalitlarni faolsizlantirish</translation>
     </message>
     <message>
         <source>Disable private keys for this wallet. Wallets with private keys disabled will have no private keys and cannot have an HD seed or imported private keys. This is ideal for watch-only wallets.</source>
-        <translation>Ushbu hamyon uchun maxfiy kalitlarni o'chirish. Maxfiy kalitsiz hamyonlar maxfiy kalitlar yoki import qilingan maxfiy kalitlar, shuningdek, HD seedlarga ega bo'la olmaydi.</translation>
+        <translation type="unfinished">Ushbu hamyon uchun maxfiy kalitlarni o'chirish. Maxfiy kalitsiz hamyonlar maxfiy kalitlar yoki import qilingan maxfiy kalitlar, shuningdek, HD seedlarga ega bo'la olmaydi.</translation>
     </message>
     <message>
         <source>Encrypt Wallet</source>
-        <translation>Hamyonni shifrlash</translation>
+        <translation type="unfinished">Hamyonni shifrlash</translation>
     </message>
     <message>
         <source>Encrypt the wallet. The wallet will be encrypted with a passphrase of your choice.</source>
-        <translation>Hamyonni shifrlash. Hamyon siz tanlagan maxfiy so'z bilan shifrlanadi</translation>
+        <translation type="unfinished">Hamyonni shifrlash. Hamyon siz tanlagan maxfiy so'z bilan shifrlanadi</translation>
     </message>
     <message>
         <source>External signer</source>
-        <translation>Tashqi signer</translation>
+        <translation type="unfinished">Tashqi signer</translation>
     </message>
     <message>
         <source>Make Blank Wallet</source>
-        <translation>Bo'sh hamyon yaratish</translation>
+        <translation type="unfinished">Bo'sh hamyon yaratish</translation>
     </message>
     <message>
         <source>Please provide a name and, if desired, enable any advanced options</source>
-        <translation>Iltimos, nom kiriting va agar xohlasangiz, kengaytirilgan variantlarni yoqing</translation>
+        <translation type="unfinished">Iltimos, nom kiriting va agar xohlasangiz, kengaytirilgan variantlarni yoqing</translation>
     </message>
     <message>
         <source>Use an external signing device such as a hardware wallet. Configure the external signer script in wallet preferences first.</source>
-        <translation>Uskuna hamyoni kabi tashqi signing qurilmasidan foydalaning. Avval hamyon sozlamalarida tashqi signer skriptini sozlang.</translation>
+        <translation type="unfinished">Uskuna hamyoni kabi tashqi signing qurilmasidan foydalaning. Avval hamyon sozlamalarida tashqi signer skriptini sozlang.</translation>
     </message>
     <message>
         <source>Wallet</source>
@@ -925,11 +925,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Wallet Name</source>
-        <translation>Hamyon nomi</translation>
+        <translation type="unfinished">Hamyon nomi</translation>
     </message>
     <message>
         <source>You are one step away from creating your new wallet!</source>
-        <translation>Siz yangi hamyonni yaratishga bir qadam qoldi!</translation>
+        <translation type="unfinished">Siz yangi hamyonni yaratishga bir qadam qoldi!</translation>
     </message>
 </context>
 <context>
@@ -944,7 +944,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Address "%1" already exists as a receiving address with label "%2" and so cannot be added as a sending address.</source>
-        <translation>Yuboruvchi(%1manzil) va  qabul qiluvchi(%2manzil) bir xil bo'lishi mumkin emas</translation>
+        <translation type="unfinished">Yuboruvchi(%1manzil) va  qabul qiluvchi(%2manzil) bir xil bo'lishi mumkin emas</translation>
     </message>
     <message>
         <source>Could not unlock wallet.</source>
@@ -976,7 +976,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>The entered address "%1" is already in the address book with label "%2".</source>
-        <translation>Kiritilgan %1manzil allaqachon %2yorlig'i bilan manzillar kitobida</translation>
+        <translation type="unfinished">Kiritilgan %1manzil allaqachon %2yorlig'i bilan manzillar kitobida</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
@@ -1033,15 +1033,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>%1 will download and store a copy of the Bells block chain.</source>
-        <translation> Bells blok zanjirining%1 nusxasini yuklab oladi va saqlaydi</translation>
+        <translation type="unfinished"> Bells blok zanjirining%1 nusxasini yuklab oladi va saqlaydi</translation>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>%nGb bo'sh joy mavjud</numerusform></translation>
+        <translation type="unfinished"><numerusform>%nGb bo'sh joy mavjud</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(To'liq zanjir uchun%n GB kerak)</numerusform></translation>
+        <translation type="unfinished"><numerusform>(To'liq zanjir uchun%n GB kerak)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
@@ -1049,19 +1049,19 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
-        <translation>Bu katalogda %1  GB ma'lumot saqlanadi</translation>
+        <translation type="unfinished">Bu katalogda %1  GB ma'lumot saqlanadi</translation>
     </message>
     <message>
         <source>As this is the first time the program is launched, you can choose where %1 will store its data.</source>
-        <translation>Birinchi marta dastur ishga tushirilganda, siz %1 o'z ma'lumotlarini qayerda saqlashini tanlashingiz mumkin</translation>
+        <translation type="unfinished">Birinchi marta dastur ishga tushirilganda, siz %1 o'z ma'lumotlarini qayerda saqlashini tanlashingiz mumkin</translation>
     </message>
     <message>
         <source>At least %1 GB of data will be stored in this directory, and it will grow over time.</source>
-        <translation>Kamida %1 GB ma'lumot bu yerda saqlanadi va vaqtlar davomida o'sib boradi</translation>
+        <translation type="unfinished">Kamida %1 GB ma'lumot bu yerda saqlanadi va vaqtlar davomida o'sib boradi</translation>
     </message>
     <message>
         <source>Choose data directory</source>
-        <translation>Ma'lumotlar katalogini tanlang</translation>
+        <translation type="unfinished">Ma'lumotlar katalogini tanlang</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1073,23 +1073,23 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>If you have chosen to limit block chain storage (pruning), the historical data must still be downloaded and processed, but will be deleted afterward to keep your disk usage low.</source>
-        <translation>Agar siz blok zanjirini saqlashni cheklashni tanlagan bo'lsangiz (pruning), eski ma'lumotlar hali ham yuklab olinishi va qayta ishlanishi kerak, ammo diskdan kamroq foydalanish uchun keyin o'chiriladi.</translation>
+        <translation type="unfinished">Agar siz blok zanjirini saqlashni cheklashni tanlagan bo'lsangiz (pruning), eski ma'lumotlar hali ham yuklab olinishi va qayta ishlanishi kerak, ammo diskdan kamroq foydalanish uchun keyin o'chiriladi.</translation>
     </message>
     <message>
         <source>Limit block chain storage to</source>
-        <translation>Blok zanjiri xotirasini bungacha cheklash:</translation>
+        <translation type="unfinished">Blok zanjiri xotirasini bungacha cheklash:</translation>
     </message>
     <message>
         <source>Reverting this setting requires re-downloading the entire blockchain. It is faster to download the full chain first and prune it later. Disables some advanced features.</source>
-        <translation>Bu sozlamani qaytarish butun blok zanjirini qayta yuklab olishni talab qiladi. Avval to'liq zanjirni yuklab olish va keyinroq kesish kamroq vaqt oladi. Ba'zi qo'shimcha funksiyalarni cheklaydi.</translation>
+        <translation type="unfinished">Bu sozlamani qaytarish butun blok zanjirini qayta yuklab olishni talab qiladi. Avval to'liq zanjirni yuklab olish va keyinroq kesish kamroq vaqt oladi. Ba'zi qo'shimcha funksiyalarni cheklaydi.</translation>
     </message>
     <message>
         <source>The wallet will also be stored in this directory.</source>
-        <translation>Hamyon ham ushbu katalogda saqlanadi.</translation>
+        <translation type="unfinished">Hamyon ham ushbu katalogda saqlanadi.</translation>
     </message>
     <message>
         <source>This initial synchronisation is very demanding, and may expose hardware problems with your computer that had previously gone unnoticed. Each time you run %1, it will continue downloading where it left off.</source>
-        <translation>Ushbu dastlabki sinxronlash juda qiyin va kompyuteringiz bilan ilgari sezilmagan apparat muammolarini yuzaga keltirishi mumkin. Har safar %1 ni ishga tushirganingizda, u yuklab olish jarayonini qayerda to'xtatgan bo'lsa, o'sha yerdan boshlab davom ettiradi.</translation>
+        <translation type="unfinished">Ushbu dastlabki sinxronlash juda qiyin va kompyuteringiz bilan ilgari sezilmagan apparat muammolarini yuzaga keltirishi mumkin. Har safar %1 ni ishga tushirganingizda, u yuklab olish jarayonini qayerda to'xtatgan bo'lsa, o'sha yerdan boshlab davom ettiradi.</translation>
     </message>
     <message>
         <source>Use a custom data directory:</source>
@@ -1105,11 +1105,11 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Welcome to %1.</source>
-        <translation>%1 ga xush kelibsiz</translation>
+        <translation type="unfinished">%1 ga xush kelibsiz</translation>
     </message>
     <message>
         <source>When you click OK, %1 will begin to download and process the full %4 block chain (%2 GB) starting with the earliest transactions in %3 when %4 initially launched.</source>
-        <translation>OK ni bosganingizda, %1to'liq blok zanjirini (%2GB) yuklab olish%4 va qayta ishlash boshlanadi, %3birinchi boshlangan%4 tranzaksiyalardan boshlab.</translation>
+        <translation type="unfinished">OK ni bosganingizda, %1to'liq blok zanjirini (%2GB) yuklab olish%4 va qayta ishlash boshlanadi, %3birinchi boshlangan%4 tranzaksiyalardan boshlab.</translation>
     </message>
 </context>
 <context>
@@ -1117,31 +1117,31 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Load Wallets</source>
         <extracomment>Title of progress window which is displayed when wallets are being loaded.</extracomment>
-        <translation>Hamyonni yuklash</translation>
+        <translation type="unfinished">Hamyonni yuklash</translation>
     </message>
     <message>
         <source>Loading wallets…</source>
         <extracomment>Descriptive text of the load wallets progress window which indicates to the user that wallets are currently being loaded.</extracomment>
-        <translation>Hamyonlar yuklanmoqda...</translation>
+        <translation type="unfinished">Hamyonlar yuklanmoqda...</translation>
     </message>
 </context>
 <context>
     <name>MigrateWalletActivity</name>
     <message>
         <source>Are you sure you wish to migrate the wallet &lt;i&gt;%1&lt;/i&gt;?</source>
-        <translation>Hamyonni ko'chirmoqchi ekanligingizga ishonchingiz komilmi?&lt;i&gt;%1&lt;/i&gt;</translation>
+        <translation type="unfinished">Hamyonni ko'chirmoqchi ekanligingizga ishonchingiz komilmi?&lt;i&gt;%1&lt;/i&gt;</translation>
     </message>
     <message>
         <source>Migrate Wallet</source>
-        <translation>dudlangan cho'chqa go'shti koʻchirish</translation>
+        <translation type="unfinished">dudlangan cho'chqa go'shti koʻchirish</translation>
     </message>
     <message>
         <source>Migrate wallet</source>
-        <translation>Hamyonni ko'chirish</translation>
+        <translation type="unfinished">Hamyonni ko'chirish</translation>
     </message>
     <message>
         <source>Migrating Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
-        <translation>Hamyonni koʻchirish&lt;b&gt;%1&lt;/b&gt;</translation>
+        <translation type="unfinished">Hamyonni koʻchirish&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Migrating the wallet will convert this wallet to one or more descriptor wallets. A new wallet backup will need to be made.
@@ -1149,7 +1149,7 @@ If this wallet contains any watchonly scripts, a new wallet will be created whic
 If this wallet contains any solvable but not watched scripts, a different and new wallet will be created which contains those scripts.
 
 The migration process will create a backup of the wallet before migrating. This backup file will be named &lt;wallet name&gt;-&lt;timestamp&gt;.legacy.bak and can be found in the directory for this wallet. In the event of an incorrect migration, the backup can be restored with the "Restore Wallet" functionality.</source>
-        <translation>Hamyonni ko'chirish ushbu hamyonni bir yoki bir nechta deskriptor hamyonga aylantiradi. Hamyonning yangi zaxira nusxasini yaratish kerak bo'ladi.
+        <translation type="unfinished">Hamyonni ko'chirish ushbu hamyonni bir yoki bir nechta deskriptor hamyonga aylantiradi. Hamyonning yangi zaxira nusxasini yaratish kerak bo'ladi.
 Agar bu hamyonda faqat tomosha skriptlari mavjud bo'lsa, yangi hamyon yaratiladi, unda faqat tomosha qilish uchun skriptlar mavjud.
 Agar bu hamyonda echilishi mumkin bo'lgan, lekin tomosha qilinmagan skriptlar bo'lsa, ushbu skriptlarni o'z ichiga olgan boshqa va yangi hamyon yaratiladi.
 
@@ -1157,40 +1157,40 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Migration Successful</source>
-        <translation>Migratsiya muvaffaqiyatli amalga oshirildi</translation>
+        <translation type="unfinished">Migratsiya muvaffaqiyatli amalga oshirildi</translation>
     </message>
     <message>
         <source>Migration failed</source>
-        <translation>Migratsiya amalga oshmadi</translation>
+        <translation type="unfinished">Migratsiya amalga oshmadi</translation>
     </message>
     <message>
         <source>Restore Wallet</source>
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
-        <translation>Hamyonni tiklash</translation>
+        <translation type="unfinished">Hamyonni tiklash</translation>
     </message>
     <message>
         <source>Restoring Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
         <extracomment>Descriptive text of the restore wallets progress window which indicates to the user that wallets are currently being restored.</extracomment>
-        <translation>Wallet tiklanmoqda&lt;b&gt;%1&lt;/b&gt;</translation>
+        <translation type="unfinished">Wallet tiklanmoqda&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Solvable but not watched scripts have been migrated to a new wallet named '%1'.</source>
-        <translation>Yechish mumkin bo'lgan, lekin ko'rilmagan skriptlar nomli yangi hamyonga o'tkazildi%1</translation>
+        <translation type="unfinished">Yechish mumkin bo'lgan, lekin ko'rilmagan skriptlar nomli yangi hamyonga o'tkazildi%1</translation>
     </message>
     <message>
         <source>The wallet '%1' was migrated successfully.</source>
-        <translation>hamyon '%1' muvaffaqiyatli ko'chirildi.</translation>
+        <translation type="unfinished">hamyon '%1' muvaffaqiyatli ko'chirildi.</translation>
     </message>
     <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
-        <translation>Watchonly skriptlari nomli yangi hamyonga ko'chirildi%1</translation>
+        <translation type="unfinished">Watchonly skriptlari nomli yangi hamyonga ko'chirildi%1</translation>
     </message>
 </context>
 <context>
     <name>ModalOverlay</name>
     <message>
         <source>%1 is currently syncing.  It will download headers and blocks from peers and validate them until reaching the tip of the block chain.</source>
-        <translation>%1 sinxronlanmoqda. U pirlardan sarlavhalar va bloklarni yuklab oladi va ularni blok zanjirining uchiga yetguncha tasdiqlaydi.</translation>
+        <translation type="unfinished">%1 sinxronlanmoqda. U pirlardan sarlavhalar va bloklarni yuklab oladi va ularni blok zanjirining uchiga yetguncha tasdiqlaydi.</translation>
     </message>
     <message>
         <source>Attempting to spend bells that are affected by not-yet-displayed transactions will not be accepted by the network.</source>
@@ -1198,7 +1198,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Estimated time left until synced</source>
-        <translation>Sinxronizatsiya yakunlanishiga taxminan qolgan vaqt</translation>
+        <translation type="unfinished">Sinxronizatsiya yakunlanishiga taxminan qolgan vaqt</translation>
     </message>
     <message>
         <source>Form</source>
@@ -1214,7 +1214,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Number of blocks left</source>
-        <translation>qolgan bloklar soni</translation>
+        <translation type="unfinished">qolgan bloklar soni</translation>
     </message>
     <message>
         <source>Progress</source>
@@ -1222,7 +1222,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Progress increase per hour</source>
-        <translation>Harakatning soatiga o'sishi</translation>
+        <translation type="unfinished">Harakatning soatiga o'sishi</translation>
     </message>
     <message>
         <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
@@ -1230,11 +1230,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
-        <translation>Noma'lum. Sarlavhalarni oldindan sinxronlash (, %1%2%)…</translation>
+        <translation type="unfinished">Noma'lum. Sarlavhalarni oldindan sinxronlash (, %1%2%)…</translation>
     </message>
     <message>
         <source>Unknown. Syncing Headers (%1, %2%)…</source>
-        <translation>Noma'lum. Sarlavhalarni sinxronlash(%1, %2%)...</translation>
+        <translation type="unfinished">Noma'lum. Sarlavhalarni sinxronlash(%1, %2%)...</translation>
     </message>
     <message>
         <source>Unknown…</source>
@@ -1242,7 +1242,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>calculating…</source>
-        <translation>hisoblanmoqda...</translation>
+        <translation type="unfinished">hisoblanmoqda...</translation>
     </message>
 </context>
 <context>
@@ -1262,20 +1262,20 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Open Wallet</source>
         <extracomment>Title of window indicating the progress of opening of a wallet.</extracomment>
-        <translation>Hamyonni ochish</translation>
+        <translation type="unfinished">Hamyonni ochish</translation>
     </message>
     <message>
         <source>Open wallet failed</source>
-        <translation>Hamyonni ochib bo'lmaydi</translation>
+        <translation type="unfinished">Hamyonni ochib bo'lmaydi</translation>
     </message>
     <message>
         <source>Open wallet warning</source>
-        <translation>Hamyonni ochish ogohlantirishi</translation>
+        <translation type="unfinished">Hamyonni ochish ogohlantirishi</translation>
     </message>
     <message>
         <source>Opening Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
         <extracomment>Descriptive text of the open wallet progress window which indicates to the user which wallet is currently being opened.</extracomment>
-        <translation>Hamyonni ochish &lt;b&gt;%1&lt;/b&gt;...</translation>
+        <translation type="unfinished">Hamyonni ochish &lt;b&gt;%1&lt;/b&gt;...</translation>
     </message>
 </context>
 <context>
@@ -1286,7 +1286,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Connect through SOCKS5 proxy (default proxy):</source>
-        <translation>SOCKS5 proksi-server orqali ulaning (standart proksi-server):</translation>
+        <translation type="unfinished">SOCKS5 proksi-server orqali ulaning (standart proksi-server):</translation>
     </message>
     <message>
         <source>&amp;Display</source>
@@ -1294,7 +1294,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;External signer script path</source>
-        <translation>&amp;Tashqi signer skripti yo'li</translation>
+        <translation type="unfinished">&amp;Tashqi signer skripti yo'li</translation>
     </message>
     <message>
         <source>&amp;Main</source>
@@ -1314,23 +1314,23 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Reset Options</source>
-        <translation>Sozlamalarni &amp;qayta o'rnatish</translation>
+        <translation type="unfinished">Sozlamalarni &amp;qayta o'rnatish</translation>
     </message>
     <message>
         <source>&amp;Show tray icon</source>
-        <translation> belgisini ko'rsatish</translation>
+        <translation type="unfinished"> belgisini ko'rsatish</translation>
     </message>
     <message>
         <source>&amp;Spend unconfirmed change</source>
-        <translation>Tasdiqlanmagan oʻzgarishlarni &amp;sarflash</translation>
+        <translation type="unfinished">Tasdiqlanmagan oʻzgarishlarni &amp;sarflash</translation>
     </message>
     <message>
         <source>&amp;Start %1 on system login</source>
-        <translation>%1 ni sistemaga kirish paytida &amp;ishga tushirish</translation>
+        <translation type="unfinished">%1 ni sistemaga kirish paytida &amp;ishga tushirish</translation>
     </message>
     <message>
         <source>&amp;Third-party transaction URLs</source>
-        <translation>&amp;Uchinchi tomon tranzaksiyalari URL manzillari</translation>
+        <translation type="unfinished">&amp;Uchinchi tomon tranzaksiyalari URL manzillari</translation>
     </message>
     <message>
         <source>&amp;Unit to show amounts in:</source>
@@ -1342,27 +1342,27 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>(0 = auto, &lt;0 = leave that many cores free)</source>
-        <translation>(0 = avtomatik, &lt;0 = bu yadrolarni bo'sh qoldirish)</translation>
+        <translation type="unfinished">(0 = avtomatik, &lt;0 = bu yadrolarni bo'sh qoldirish)</translation>
     </message>
     <message>
         <source>Accept connections from outside.</source>
-        <translation>Tashqaridan ulanishlarni qabul qiling.</translation>
+        <translation type="unfinished">Tashqaridan ulanishlarni qabul qiling.</translation>
     </message>
     <message>
         <source>Allow incomin&amp;g connections</source>
-        <translation>Kiruvchi va kirish ulanishlariga ruxsat bering</translation>
+        <translation type="unfinished">Kiruvchi va kirish ulanishlariga ruxsat bering</translation>
     </message>
     <message>
         <source>Automatically start %1 after logging in to the system.</source>
-        <translation>%1 ni sistemaga kirilishi bilanoq avtomatik ishga tushirish.</translation>
+        <translation type="unfinished">%1 ni sistemaga kirilishi bilanoq avtomatik ishga tushirish.</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation>Bekor qilish</translation>
+        <translation type="unfinished">Bekor qilish</translation>
     </message>
     <message>
         <source>Choose the default subdivision unit to show in the interface and when sending coins.</source>
-        <translation>Interfeysda va tangalarni yuborishda ko'rsatish uchun standart bo'linma birligini tanlang.</translation>
+        <translation type="unfinished">Interfeysda va tangalarni yuborishda ko'rsatish uchun standart bo'linma birligini tanlang.</translation>
     </message>
     <message>
         <source>Client restart required to activate changes.</source>
@@ -1372,17 +1372,17 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Client will be shut down. Do you want to proceed?</source>
         <extracomment>Text asking the user to confirm if they would like to proceed with a client shutdown.</extracomment>
-        <translation>Mijoz yopiladi. Davom etishni xohlaysizmi?</translation>
+        <translation type="unfinished">Mijoz yopiladi. Davom etishni xohlaysizmi?</translation>
     </message>
     <message>
         <source>Compiled without external signing support (required for external signing)</source>
         <extracomment>"External signing" means using devices such as hardware wallets.</extracomment>
-        <translation>Tashqi signing yordamisiz tuzilgan (tashqi signing uchun zarur)</translation>
+        <translation type="unfinished">Tashqi signing yordamisiz tuzilgan (tashqi signing uchun zarur)</translation>
     </message>
     <message>
         <source>Configuration options</source>
         <extracomment>Window title text of pop-up box that allows opening up of configuration file.</extracomment>
-        <translation>Konfiguratsiya imkoniyatlari</translation>
+        <translation type="unfinished">Konfiguratsiya imkoniyatlari</translation>
     </message>
     <message>
         <source>Confirm options reset</source>
@@ -1391,34 +1391,34 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Connect to the Bells network through a SOCKS5 proxy.</source>
-        <translation>SOCKS5 proksi-server orqali Bells tarmog'iga ulaning.</translation>
+        <translation type="unfinished">SOCKS5 proksi-server orqali Bells tarmog'iga ulaning.</translation>
     </message>
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
-        <translation>Tor onion xizmatlari uchun alohida SOCKS5 proksi-server orqali Bells tarmog'iga ulaning.</translation>
+        <translation type="unfinished">Tor onion xizmatlari uchun alohida SOCKS5 proksi-server orqali Bells tarmog'iga ulaning.</translation>
     </message>
     <message>
         <source>Continue</source>
-        <translation>Davom etish</translation>
+        <translation type="unfinished">Davom etish</translation>
     </message>
     <message>
         <source>Current settings will be backed up at "%1".</source>
         <extracomment>Text explaining to the user that the client's current settings will be backed up at a specific location. %1 is a stand-in argument for the backup location's path.</extracomment>
-        <translation>Joriy sozlamalar "%1" da zaxiralanadi.</translation>
+        <translation type="unfinished">Joriy sozlamalar "%1" da zaxiralanadi.</translation>
     </message>
     <message>
         <source>Enable &amp;PSBT controls</source>
         <extracomment>An options window setting to enable PSBT controls.</extracomment>
-        <translation>&amp;PSBT nazoratini yoqish</translation>
+        <translation type="unfinished">&amp;PSBT nazoratini yoqish</translation>
     </message>
     <message>
         <source>Enable R&amp;PC server</source>
         <extracomment>An Options window setting to enable the RPC server.</extracomment>
-        <translation>R&amp;PC serverni yoqish</translation>
+        <translation type="unfinished">R&amp;PC serverni yoqish</translation>
     </message>
     <message>
         <source>Enable coin &amp;control features</source>
-        <translation>Tangalarni &amp;nazorat qilish funksiyasini yoqish</translation>
+        <translation type="unfinished">Tangalarni &amp;nazorat qilish funksiyasini yoqish</translation>
     </message>
     <message>
         <source>Error</source>
@@ -1430,15 +1430,15 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>External Signer (e.g. hardware wallet)</source>
-        <translation>Tashqi Signer(masalan: hamyon apparati)</translation>
+        <translation type="unfinished">Tashqi Signer(masalan: hamyon apparati)</translation>
     </message>
     <message>
         <source>Font in the Overview tab: </source>
-        <translation>Umumiy ko‘rinish oynasidagi shrift:</translation>
+        <translation type="unfinished">Umumiy ko‘rinish oynasidagi shrift:</translation>
     </message>
     <message>
         <source>Full path to a %1 compatible script (e.g. C:\Downloads\hwi.exe or /Users/you/Downloads/hwi.py). Beware: malware can steal your coins!</source>
-        <translation>Mos skriptga toʻliq yoʻl %1(masalan, C:\Downloads\hwi.exe yoki /Users/you/Downloads/hwi.py). Ehtiyot bo'ling: zararli dastur tangalaringizni o'g'irlashi mumkin!</translation>
+        <translation type="unfinished">Mos skriptga toʻliq yoʻl %1(masalan, C:\Downloads\hwi.exe yoki /Users/you/Downloads/hwi.py). Ehtiyot bo'ling: zararli dastur tangalaringizni o'g'irlashi mumkin!</translation>
     </message>
     <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
@@ -1446,7 +1446,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
-        <translation>Tasdiqlanmagan oʻzgarishlarni sarflashni oʻchirib qoʻysangiz, tranzaksiyadagi oʻzgarishlardan kamida bitta tasdiq boʻlmaguncha foydalanilmaydi. Bu sizning balansingiz qanday hisoblanishiga ham ta'sir qiladi.</translation>
+        <translation type="unfinished">Tasdiqlanmagan oʻzgarishlarni sarflashni oʻchirib qoʻysangiz, tranzaksiyadagi oʻzgarishlardan kamida bitta tasdiq boʻlmaguncha foydalanilmaydi. Bu sizning balansingiz qanday hisoblanishiga ham ta'sir qiladi.</translation>
     </message>
     <message>
         <source>M&amp;inimize on close</source>
@@ -1454,7 +1454,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
-        <translation>Oyna yopilganda dasturdan chiqish o'rniga minimallashtirish. Ushbu parametr yoqilganda, dastur faqat menyuda Chiqish ni tanlagandan keyin yopiladi.</translation>
+        <translation type="unfinished">Oyna yopilganda dasturdan chiqish o'rniga minimallashtirish. Ushbu parametr yoqilganda, dastur faqat menyuda Chiqish ni tanlagandan keyin yopiladi.</translation>
     </message>
     <message>
         <source>Number of script &amp;verification threads</source>
@@ -1462,11 +1462,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Open Configuration File</source>
-        <translation>Konfiguratsion faylni ochish</translation>
+        <translation type="unfinished">Konfiguratsion faylni ochish</translation>
     </message>
     <message>
         <source>Open the %1 configuration file from the working directory.</source>
-        <translation>%1 konfiguratsion faylini ishlash katalogidan ochish.</translation>
+        <translation type="unfinished">%1 konfiguratsion faylini ishlash katalogidan ochish.</translation>
     </message>
     <message>
         <source>Options</source>
@@ -1474,7 +1474,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Options set in this dialog are overridden by the command line:</source>
-        <translation>Ushbu dialog oynasida o'rnatilgan parametrlar buyruq qatori tomonidan bekor qilinadi:</translation>
+        <translation type="unfinished">Ushbu dialog oynasida o'rnatilgan parametrlar buyruq qatori tomonidan bekor qilinadi:</translation>
     </message>
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
@@ -1486,20 +1486,20 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Prune &amp;block storage to</source>
-        <translation>&amp;Blok xotirasini bunga kesish:</translation>
+        <translation type="unfinished">&amp;Blok xotirasini bunga kesish:</translation>
     </message>
     <message>
         <source>Reset all client options to default.</source>
-        <translation>Barcha mijoz sozlamalarini asl holiga qaytarish.</translation>
+        <translation type="unfinished">Barcha mijoz sozlamalarini asl holiga qaytarish.</translation>
     </message>
     <message>
         <source>Reverting this setting requires re-downloading the entire blockchain.</source>
-        <translation>Bu sozlamani qaytarish butun blok zanjirini qayta yuklab olishni talab qiladi.</translation>
+        <translation type="unfinished">Bu sozlamani qaytarish butun blok zanjirini qayta yuklab olishni talab qiladi.</translation>
     </message>
     <message>
         <source>Set the number of script verification threads. Negative values correspond to the number of cores you want to leave free to the system.</source>
         <extracomment>Tooltip text for Options window setting that sets the number of script verification threads. Explains that negative values mean to leave these many cores free to the system.</extracomment>
-        <translation>Skriptni tekshirish ip lari sonini belgilang. </translation>
+        <translation type="unfinished">Skriptni tekshirish ip lari sonini belgilang. </translation>
     </message>
     <message>
         <source>Show only a tray icon after minimizing the window.</source>
@@ -1507,11 +1507,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Show the icon in the system tray.</source>
-        <translation>Tizim tepsisidagi belgini ko'rsating.</translation>
+        <translation type="unfinished">Tizim tepsisidagi belgini ko'rsating.</translation>
     </message>
     <message>
         <source>Shows if the supplied default SOCKS5 proxy is used to reach peers via this network type.</source>
-        <translation>Taqdim etilgan standart SOCKS5 proksi-serveridan ushbu tarmoq turi orqali pirlar bilan bog‘lanish uchun foydalanilganini ko'rsatadi.</translation>
+        <translation type="unfinished">Taqdim etilgan standart SOCKS5 proksi-serveridan ushbu tarmoq turi orqali pirlar bilan bog‘lanish uchun foydalanilganini ko'rsatadi.</translation>
     </message>
     <message>
         <source>Size of &amp;database cache</source>
@@ -1520,16 +1520,16 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Subtract &amp;fee from amount by default</source>
         <extracomment>An Options window setting to set subtracting the fee from a sending amount as default.</extracomment>
-        <translation>Standart bo'yicha chegirma belgilash</translation>
+        <translation type="unfinished">Standart bo'yicha chegirma belgilash</translation>
     </message>
     <message>
         <source>The configuration file could not be opened.</source>
-        <translation>Konfiguratsiya faylini ochib bo'lmadi.</translation>
+        <translation type="unfinished">Konfiguratsiya faylini ochib bo'lmadi.</translation>
     </message>
     <message>
         <source>The configuration file is used to specify advanced user options which override GUI settings. Additionally, any command-line options will override this configuration file.</source>
         <extracomment>Explanatory text about the priority order of instructions considered by client. The order from high to low being: command-line, configuration file, GUI settings.</extracomment>
-        <translation>Konfiguratsiya fayli GUI sozlamalarini bekor qiluvchi ilg'or foydalanuvchi parametrlarini belgilash uchun ishlatiladi. Bundan tashqari, har qanday buyruq qatori parametrlari ushbu konfiguratsiya faylini bekor qiladi.</translation>
+        <translation type="unfinished">Konfiguratsiya fayli GUI sozlamalarini bekor qiluvchi ilg'or foydalanuvchi parametrlarini belgilash uchun ishlatiladi. Bundan tashqari, har qanday buyruq qatori parametrlari ushbu konfiguratsiya faylini bekor qiladi.</translation>
     </message>
     <message>
         <source>The supplied proxy address is invalid.</source>
@@ -1537,16 +1537,16 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
-        <translation>Bu yerda foydalanuvchi interfeysi tilini sozlash mumkin. Ushbu sozlama qayta ishga tushirilgandan so'ng kuchga kiradi%1</translation>
+        <translation type="unfinished">Bu yerda foydalanuvchi interfeysi tilini sozlash mumkin. Ushbu sozlama qayta ishga tushirilgandan so'ng kuchga kiradi%1</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
-        <translation>Tranzaktsiyalar yorlig'ida kontekst menyusi elementlari sifatida paydo bo'ladigan uchinchi tomon URL manzillari (masalan, blok tadqiqotchisi). %sURL manzili tranzaksiya xeshi bilan almashtiriladi. Bir nechta URL-manzillar vertikal chiziq bilan ajratilgan |.</translation>
+        <translation type="unfinished">Tranzaktsiyalar yorlig'ida kontekst menyusi elementlari sifatida paydo bo'ladigan uchinchi tomon URL manzillari (masalan, blok tadqiqotchisi). %sURL manzili tranzaksiya xeshi bilan almashtiriladi. Bir nechta URL-manzillar vertikal chiziq bilan ajratilgan |.</translation>
     </message>
     <message>
         <source>This allows you or a third party tool to communicate with the node through command-line and JSON-RPC commands.</source>
         <extracomment>Tooltip text for Options window setting that enables the RPC server.</extracomment>
-        <translation>Bu sizga yoki uchinchi tomon vositasiga command-line va JSON-RPC buyruqlari orqali node bilan bog'lanish imkonini beradi.</translation>
+        <translation type="unfinished">Bu sizga yoki uchinchi tomon vositasiga command-line va JSON-RPC buyruqlari orqali node bilan bog'lanish imkonini beradi.</translation>
     </message>
     <message>
         <source>This change would require a client restart.</source>
@@ -1554,11 +1554,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
-        <translation>Tor onion xizmatlari orqali tengdoshlar bilan bog'lanish uchun alohida SOCKS&amp;5 proksi-serveridan foydalaning:</translation>
+        <translation type="unfinished">Tor onion xizmatlari orqali tengdoshlar bilan bog'lanish uchun alohida SOCKS&amp;5 proksi-serveridan foydalaning:</translation>
     </message>
     <message>
         <source>Used for reaching peers via:</source>
-        <translation>Tengdoshlar bilan bog'lanish uchun ishlatiladi:</translation>
+        <translation type="unfinished">Tengdoshlar bilan bog'lanish uchun ishlatiladi:</translation>
     </message>
     <message>
         <source>User Interface &amp;language:</source>
@@ -1571,16 +1571,16 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Whether to set subtract fee from amount as default or not.</source>
         <extracomment>Tooltip text for Options window setting that sets subtracting the fee from a sending amount as default.</extracomment>
-        <translation>Chegirma to'lovini standart qilib belgilash kerakmi yoki yo'qmi?</translation>
+        <translation type="unfinished">Chegirma to'lovini standart qilib belgilash kerakmi yoki yo'qmi?</translation>
     </message>
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation>PSBT boshqaruvlarini ko'rsatish kerakmi?</translation>
+        <translation type="unfinished">PSBT boshqaruvlarini ko'rsatish kerakmi?</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
-        <translation>Tangani boshqarish xususiyatlarini ko'rsatish yoki ko'rsatmaslik.</translation>
+        <translation type="unfinished">Tangani boshqarish xususiyatlarini ko'rsatish yoki ko'rsatmaslik.</translation>
     </message>
     <message>
         <source>default</source>
@@ -1595,7 +1595,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>OptionsModel</name>
     <message>
         <source>Could not read setting "%1", %2.</source>
-        <translation>Sozlamani o'qib bo'lmadi "%1", %2.</translation>
+        <translation type="unfinished">Sozlamani o'qib bo'lmadi "%1", %2.</translation>
     </message>
 </context>
 <context>
@@ -1626,7 +1626,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Privacy mode activated for the Overview tab. To unmask the values, uncheck Settings-&gt;Mask values.</source>
-        <translation>"Umumiy ko'rinish" yorlig'i uchun maxfiylik rejimi faollashtirilgan. Qiymatlarni qaytarish uchun Sozlamalar-&gt;Qiymatlar.</translation>
+        <translation type="unfinished">"Umumiy ko'rinish" yorlig'i uchun maxfiylik rejimi faollashtirilgan. Qiymatlarni qaytarish uchun Sozlamalar-&gt;Qiymatlar.</translation>
     </message>
     <message>
         <source>Recent transactions</source>
@@ -1657,7 +1657,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>PSBTOperationsDialog</name>
     <message>
         <source>Cannot sign inputs while wallet is locked.</source>
-        <translation>Hamyon maʼlumotlarga imzo qoʻyib boʻlmaydi.</translation>
+        <translation type="unfinished">Hamyon maʼlumotlarga imzo qoʻyib boʻlmaydi.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1665,15 +1665,15 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Copy to Clipboard</source>
-        <translation>"Clipboard"ga nusxa olish</translation>
+        <translation type="unfinished">"Clipboard"ga nusxa olish</translation>
     </message>
     <message>
         <source>Failed to sign transaction: %1</source>
-        <translation>Tranzaksiyani muhirlab bo'lmadi: %1</translation>
+        <translation type="unfinished">Tranzaksiyani muhirlab bo'lmadi: %1</translation>
     </message>
     <message>
         <source>PSBT Operations</source>
-        <translation>PSBT Operatsiyalari</translation>
+        <translation type="unfinished">PSBT Operatsiyalari</translation>
     </message>
     <message>
         <source>Save…</source>
@@ -1681,7 +1681,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Sign Tx</source>
-        <translation>Muhirlash Tx</translation>
+        <translation type="unfinished">Muhirlash Tx</translation>
     </message>
     <message>
         <source>or</source>
@@ -1761,7 +1761,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>%1 didn't yet exit safely…</source>
-        <translation>%1 hali tizimni xavfsiz ravishda tark etgani yo'q...</translation>
+        <translation type="unfinished">%1 hali tizimni xavfsiz ravishda tark etgani yo'q...</translation>
     </message>
     <message>
         <source>%1 m</source>
@@ -1778,7 +1778,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
         <extracomment>Explanatory text shown on startup when the settings file could not be written. Prompts user to check that we have the ability to write to the file. Explains that the user has the option of running without a settings file.</extracomment>
-        <translation>Fatal xatolik yuz berdi. Sozlamalar fayli tahrirlashga yaroqliligini tekshiring yoki -nosettings bilan davom etishga harakat qiling.</translation>
+        <translation type="unfinished">Fatal xatolik yuz berdi. Sozlamalar fayli tahrirlashga yaroqliligini tekshiring yoki -nosettings bilan davom etishga harakat qiling.</translation>
     </message>
     <message>
         <source>Amount</source>
@@ -1786,20 +1786,20 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Custom…</source>
-        <translation>Alohida moslashtirilgan...</translation>
+        <translation type="unfinished">Alohida moslashtirilgan...</translation>
     </message>
     <message>
         <source>Default system font "%1"</source>
-        <translation>Standart tizim shrifti "%1"</translation>
+        <translation type="unfinished">Standart tizim shrifti "%1"</translation>
     </message>
     <message>
         <source>Do you want to reset settings to default values, or to abort without making changes?</source>
         <extracomment>Explanatory text shown on startup when the settings file cannot be read. Prompts user to make a choice between resetting or aborting.</extracomment>
-        <translation>Sozlamalarni asliga qaytarishni xohlaysizmi yoki o'zgartirishlar saqlanmasinmi?</translation>
+        <translation type="unfinished">Sozlamalarni asliga qaytarishni xohlaysizmi yoki o'zgartirishlar saqlanmasinmi?</translation>
     </message>
     <message>
         <source>Embedded "%1"</source>
-        <translation>O'rnatilgan "%1"</translation>
+        <translation type="unfinished">O'rnatilgan "%1"</translation>
     </message>
     <message>
         <source>Enter a Bells address (e.g. %1)</source>
@@ -1829,7 +1829,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>default wallet</source>
-        <translation>standart hamyon</translation>
+        <translation type="unfinished">standart hamyon</translation>
     </message>
     <message>
         <source>unknown</source>
@@ -1856,7 +1856,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>&amp;Copy address</source>
         <extracomment>Context menu action to copy the address of a peer.</extracomment>
-        <translation>&amp;Manzilni nusxalash</translation>
+        <translation type="unfinished">&amp;Manzilni nusxalash</translation>
     </message>
     <message>
         <source>&amp;Information</source>
@@ -1932,7 +1932,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Node window</source>
-        <translation>Node oynasi</translation>
+        <translation type="unfinished">Node oynasi</translation>
     </message>
     <message>
         <source>None</source>
@@ -1995,7 +1995,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Copy address</source>
-        <translation>&amp;Manzilni nusxalash</translation>
+        <translation type="unfinished">&amp;Manzilni nusxalash</translation>
     </message>
     <message>
         <source>&amp;Label:</source>
@@ -2023,11 +2023,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Copy &amp;amount</source>
-        <translation>&amp;Miqdorni nusxalash</translation>
+        <translation type="unfinished">&amp;Miqdorni nusxalash</translation>
     </message>
     <message>
         <source>Copy &amp;label</source>
-        <translation>&amp;Yorliqni nusxalash</translation>
+        <translation type="unfinished">&amp;Yorliqni nusxalash</translation>
     </message>
     <message>
         <source>Could not unlock wallet.</source>
@@ -2113,27 +2113,27 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Restore Wallet</source>
         <extracomment>Title of progress window which is displayed when wallets are being restored.</extracomment>
-        <translation>Hamyonni tiklash</translation>
+        <translation type="unfinished">Hamyonni tiklash</translation>
     </message>
     <message>
         <source>Restore wallet failed</source>
         <extracomment>Title of message box which is displayed when the wallet could not be restored.</extracomment>
-        <translation>Hamyonni tiklash amalga oshmadi</translation>
+        <translation type="unfinished">Hamyonni tiklash amalga oshmadi</translation>
     </message>
     <message>
         <source>Restore wallet message</source>
         <extracomment>Title of message box which is displayed when the wallet is successfully restored.</extracomment>
-        <translation>Hamyon xabarini tiklash</translation>
+        <translation type="unfinished">Hamyon xabarini tiklash</translation>
     </message>
     <message>
         <source>Restore wallet warning</source>
         <extracomment>Title of message box which is displayed when the wallet is restored with some warning.</extracomment>
-        <translation>Hamyonni tiklash haqida ogohlantirish</translation>
+        <translation type="unfinished">Hamyonni tiklash haqida ogohlantirish</translation>
     </message>
     <message>
         <source>Restoring Wallet &lt;b&gt;%1&lt;/b&gt;…</source>
         <extracomment>Descriptive text of the restore wallets progress window which indicates to the user that wallets are currently being restored.</extracomment>
-        <translation>Wallet tiklanmoqda&lt;b&gt;%1&lt;/b&gt;</translation>
+        <translation type="unfinished">Wallet tiklanmoqda&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -2314,11 +2314,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>ShutdownWindow</name>
     <message>
         <source>%1 is shutting down…</source>
-        <translation>%1 yopilmoqda...</translation>
+        <translation type="unfinished">%1 yopilmoqda...</translation>
     </message>
     <message>
         <source>Do not shut down the computer until this window disappears.</source>
-        <translation>Bu oyna paydo bo'lmagunicha kompyuterni o'chirmang.</translation>
+        <translation type="unfinished">Bu oyna paydo bo'lmagunicha kompyuterni o'chirmang.</translation>
     </message>
 </context>
 <context>
@@ -2515,7 +2515,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>TransactionView</name>
     <message>
         <source>&amp;Copy address</source>
-        <translation>&amp;Manzilni nusxalash</translation>
+        <translation type="unfinished">&amp;Manzilni nusxalash</translation>
     </message>
     <message>
         <source>Address</source>
@@ -2536,11 +2536,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Copy &amp;amount</source>
-        <translation>&amp;Miqdorni nusxalash</translation>
+        <translation type="unfinished">&amp;Miqdorni nusxalash</translation>
     </message>
     <message>
         <source>Copy &amp;label</source>
-        <translation>&amp;Yorliqni nusxalash</translation>
+        <translation type="unfinished">&amp;Yorliqni nusxalash</translation>
     </message>
     <message>
         <source>Date</source>
@@ -2619,37 +2619,37 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>UnitDisplayStatusBarControl</name>
     <message>
         <source>Unit to show amounts in. Click to select another unit.</source>
-        <translation>Miqdorlarni ko'rsatish birligi. Boshqa birlik tanlash uchun bosing.</translation>
+        <translation type="unfinished">Miqdorlarni ko'rsatish birligi. Boshqa birlik tanlash uchun bosing.</translation>
     </message>
 </context>
 <context>
     <name>WalletController</name>
     <message>
         <source>Are you sure you wish to close all wallets?</source>
-        <translation>Hamma hamyonlarni yopmoqchimisiz?</translation>
+        <translation type="unfinished">Hamma hamyonlarni yopmoqchimisiz?</translation>
     </message>
     <message>
         <source>Are you sure you wish to close the wallet &lt;i&gt;%1&lt;/i&gt;?</source>
-        <translation>Ushbu hamyonni&lt;i&gt;%1&lt;/i&gt; yopmoqchi ekaningizga ishonchingiz komilmi?</translation>
+        <translation type="unfinished">Ushbu hamyonni&lt;i&gt;%1&lt;/i&gt; yopmoqchi ekaningizga ishonchingiz komilmi?</translation>
     </message>
     <message>
         <source>Close all wallets</source>
-        <translation>Barcha hamyonlarni yopish</translation>
+        <translation type="unfinished">Barcha hamyonlarni yopish</translation>
     </message>
     <message>
         <source>Close wallet</source>
-        <translation>Hamyonni yopish</translation>
+        <translation type="unfinished">Hamyonni yopish</translation>
     </message>
     <message>
         <source>Closing the wallet for too long can result in having to resync the entire chain if pruning is enabled.</source>
-        <translation>Agar 'pruning' funksiyasi o'chirilgan bo'lsa, hamyondan uzoq vaqt foydalanmaslik butun zanjirnni qayta sinxronlashga olib kelishi mumkin.</translation>
+        <translation type="unfinished">Agar 'pruning' funksiyasi o'chirilgan bo'lsa, hamyondan uzoq vaqt foydalanmaslik butun zanjirnni qayta sinxronlashga olib kelishi mumkin.</translation>
     </message>
 </context>
 <context>
     <name>WalletFrame</name>
     <message>
         <source>Create a new wallet</source>
-        <translation>Yangi hamyon yaratish</translation>
+        <translation type="unfinished">Yangi hamyon yaratish</translation>
     </message>
     <message>
         <source>Error</source>
@@ -2671,7 +2671,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Cancel</source>
-        <translation>Bekor qilish</translation>
+        <translation type="unfinished">Bekor qilish</translation>
     </message>
     <message>
         <source>Export the data in the current tab to a file</source>
@@ -2680,7 +2680,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Wallet Data</source>
         <extracomment>Name of the wallet data file format.</extracomment>
-        <translation>Hamyon maʼlumotlari</translation>
+        <translation type="unfinished">Hamyon maʼlumotlari</translation>
     </message>
 </context>
 <context>
@@ -2695,27 +2695,27 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Settings file could not be read</source>
-        <translation>Sozlamalar fayli o'qishga yaroqsiz</translation>
+        <translation type="unfinished">Sozlamalar fayli o'qishga yaroqsiz</translation>
     </message>
     <message>
         <source>Settings file could not be written</source>
-        <translation>Sozlamalar fayli yaratish uchun yaroqsiz</translation>
+        <translation type="unfinished">Sozlamalar fayli yaratish uchun yaroqsiz</translation>
     </message>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
-        <translation>HTTP serverni ishga tushirib bo'lmadi. Tafsilotlar uchun disk raskadrovka jurnaliga qarang.</translation>
+        <translation type="unfinished">HTTP serverni ishga tushirib bo'lmadi. Tafsilotlar uchun disk raskadrovka jurnaliga qarang.</translation>
     </message>
     <message>
         <source>Verifying blocks…</source>
-        <translation>Bloklar tekshirilmoqda…</translation>
+        <translation type="unfinished">Bloklar tekshirilmoqda…</translation>
     </message>
     <message>
         <source>Verifying wallet(s)…</source>
-        <translation>Hamyon(lar) tekshirilmoqda…</translation>
+        <translation type="unfinished">Hamyon(lar) tekshirilmoqda…</translation>
     </message>
     <message>
         <source>default wallet</source>
-        <translation>standart hamyon</translation>
+        <translation type="unfinished">standart hamyon</translation>
     </message>
 </context>
 </TS>

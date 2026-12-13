@@ -151,13 +151,18 @@ class Project:
         in a catalog of a language that is not written in the same script.
         Names of options and programs stay in Latin letters in every
         language, so a share of them says nothing, and a short text
-        ("PSBT", "Ctrl+Q", "MiB") is not judged. The names that the glossary
+        ("PSBT", "Ctrl+Q", "MiB") is usually not judged. Latin variants
+        reject Cyrillic letters even in short labels. The names that the glossary
         lists as written in Latin letters everywhere ("latin_names") do not
         count: "Bech32m (Taproot)" is the same text in every language.
         """
         if self.latin_name is not None:
             text = self.latin_name.sub("", text)
         letters = [char for char in text if char.isalpha()]
+        if language.endswith(("@latin", "@ijekavianlatin", "@Latn")):
+            # Even a short label in Cyrillic is wrong for a Latin variant.
+            if any(unicodedata.name(char, "").startswith("CYRILLIC ") for char in letters):
+                return True
         if len(letters) < 10:
             return False
         scripts = set(self.languages[language]["scripts"])
@@ -465,7 +470,7 @@ def check(project, language, src, forms):
         if CONTROL.search(form):
             errors.append(("control", "a control character"))
         if project.wrong_script(language, form):
-            errors.append(("script", f"not written in the script of the language ({', '.join(project.languages[language]['scripts']).lower()})"))
+            errors.append(("script", f"unexpected script for the language (expected {', '.join(project.languages[language]['scripts']).lower()})"))
         qt, printf, lone = _percent(form, printf_style)
         # An argument of the source behind a percent sign that Qt does not read: the
         # reader sees it as it is. Also in a form that may leave the argument out.

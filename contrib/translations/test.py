@@ -99,6 +99,13 @@ class Checks(Base):
         self.assertEqual(self.errors(source("Gui", "%1%2"), "%1%2"), [])
         self.assertEqual(self.errors(source("Gui", "%n day(s)", numerus=True), "1%n Tag", "%n Tage"), ["placeholder-digit"])
 
+    def test_scripts_of_variants(self):
+        project = tslib.Project()
+        for lang in ("sr@latin", "sr@ijekavianlatin", "kk@latin", "uz@Latn"):
+            self.assertTrue(project.wrong_script(lang, "Копирај"))
+            self.assertFalse(project.wrong_script(lang, "PSBT"))
+        self.assertTrue(project.wrong_script("uz@Cyrl", "Lotin yozuvidagi matn"))
+
     def test_plural_forms(self):
         src = source("Gui", "%n block(s)", numerus=True)
         self.assertEqual(self.errors(src, "%n Block", "%n Blöcke"), [])
