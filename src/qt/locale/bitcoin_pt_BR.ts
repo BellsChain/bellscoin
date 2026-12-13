@@ -35,11 +35,11 @@
     </message>
     <message>
         <source>Choose the address to receive coins with</source>
-        <translation type="unfinished">Escolha o endereço para receber BitCoins</translation>
+        <translation>Escolha o endereço para receber moedas</translation>
     </message>
     <message>
         <source>Choose the address to send coins to</source>
-        <translation type="unfinished">Escolha o endereço para enviar BitCoins</translation>
+        <translation>Escolha o endereço para enviar moedas</translation>
     </message>
     <message>
         <source>Comma separated file</source>
@@ -103,7 +103,7 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     </message>
     <message>
         <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished">Estes são os seus endereços para enviar pagamentos. Sempre cheque a quantia e o endereço do destinatário antes de enviar BitCoins.</translation>
+        <translation>Estes são os seus endereços Bells para enviar pagamentos. Sempre confira o valor e o endereço do destinatário antes de enviar moedas.</translation>
     </message>
 </context>
 <context>
@@ -140,6 +140,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Confirmar criptografia da carteira</translation>
     </message>
     <message>
+        <source>Continue</source>
+        <translation type="unfinished">Continuar</translation>
+    </message>
+    <message>
         <source>Encrypt wallet</source>
         <translation>Criptografar carteira</translation>
     </message>
@@ -173,7 +177,7 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     </message>
     <message>
         <source>Remember that encrypting your wallet cannot fully protect your bells from being stolen by malware infecting your computer.</source>
-        <translation type="unfinished">Lembre-se que sua carteira criptografada não poderá proteger totalmente os seus bells de serem roubados por softwares maldosos que infectem seu computador.</translation>
+        <translation type="unfinished">Lembre-se de que criptografar sua carteira não protege totalmente seus bells contra roubo por programas maliciosos que infectem seu computador.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
@@ -200,6 +204,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Carteira criptografada</translation>
     </message>
     <message>
+        <source>Wallet encrypted without new keys</source>
+        <translation type="unfinished">Carteira criptografada sem novas chaves</translation>
+    </message>
+    <message>
         <source>Wallet encryption failed</source>
         <translation>Falha ao criptografar a carteira</translation>
     </message>
@@ -220,8 +228,12 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Falha ao desbloquear carteira</translation>
     </message>
     <message>
+        <source>Wallet unlocked</source>
+        <translation type="unfinished">Carteira desbloqueada</translation>
+    </message>
+    <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
-        <translation type="unfinished">Aviso: Se você criptografar sua carteira e perder sua frase de segurança, você vai &lt;b&gt;PERDER TODOS OS SEUS BELLS&lt;/b&gt;!</translation>
+        <translation type="unfinished">Aviso: se você criptografar sua carteira e perder a frase de segurança, &lt;b&gt;PERDERÁ TODOS OS SEUS BELLS&lt;/b&gt;!</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
@@ -262,6 +274,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Erro interno</translation>
     </message>
     <message>
+        <source>Runaway exception</source>
+        <translation>Exceção não tratada</translation>
+    </message>
+    <message>
         <source>Settings file %1 might be corrupt or invalid.</source>
         <translation>Arquivos de configurações %1 podem estar corrompidos ou inválidos</translation>
     </message>
@@ -275,6 +291,11 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     <message>
         <source>%1 client</source>
         <translation>Cliente %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n active connection(s) to Bells network.</source>
+        <extracomment>A substring of the tooltip.</extracomment>
+        <translation><numerusform>%n conexão ativa com a rede Bells.</numerusform><numerusform>%n conexões ativas com a rede Bells.</numerusform></translation>
     </message>
     <message>
         <source>&amp;About %1</source>
@@ -371,6 +392,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
 </translation>
     </message>
     <message>
+        <source>All Files</source>
+        <translation>Todos os arquivos</translation>
+    </message>
+    <message>
         <source>Amount: %1
 </source>
         <translation>Quantidade: %1
@@ -456,6 +481,22 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     <message>
         <source>Error: %1</source>
         <translation>Erro: %1</translation>
+    </message>
+    <message>
+        <source>Export Error</source>
+        <translation>Erro na exportação</translation>
+    </message>
+    <message>
+        <source>Export Successful</source>
+        <translation>Exportação concluída</translation>
+    </message>
+    <message>
+        <source>Export a watch-only version of the current wallet that can be restored onto another node.</source>
+        <translation type="unfinished">Exporte uma versão somente para observação da carteira atual que possa ser restaurada em outro nó.</translation>
+    </message>
+    <message>
+        <source>Export watch-only wallet</source>
+        <translation>Exportar carteira somente para observação</translation>
     </message>
     <message>
         <source>HD key generation is &lt;b&gt;disabled&lt;/b&gt;</source>
@@ -626,8 +667,12 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Mo&amp;strar</translation>
     </message>
     <message>
+        <source>Save Watch-only Wallet Export</source>
+        <translation>Salvar exportação da carteira somente para observação</translation>
+    </message>
+    <message>
         <source>Send coins to a Bells address</source>
-        <translation type="unfinished">Enviar moedas para um endereço bells</translation>
+        <translation>Enviar moedas para um endereço Bells</translation>
     </message>
     <message>
         <source>Sent transaction</source>
@@ -683,6 +728,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Barra de ferramentas</translation>
     </message>
     <message>
+        <source>The wallet has been exported to </source>
+        <translation>A carteira foi exportada para </translation>
+    </message>
+    <message>
         <source>Transactions after this will not yet be visible.</source>
         <translation>Transações após isso ainda não estão visíveis.</translation>
     </message>
@@ -699,6 +748,11 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     <message>
         <source>Verify messages to ensure they were signed with specified Bells addresses</source>
         <translation>Verificar mensagens para se assegurar que elas foram assinadas pelo dono de Endereços Bells específicos</translation>
+    </message>
+    <message>
+        <source>Wallet Data</source>
+        <extracomment>Name of the wallet data file format.</extracomment>
+        <translation>Dados da carteira</translation>
     </message>
     <message>
         <source>Wallet Name</source>
@@ -747,6 +801,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>&amp;Copiar endereço</translation>
     </message>
     <message>
+        <source>&amp;Unlock unspent</source>
+        <translation>&amp;Desbloquear saídas não gastas</translation>
+    </message>
+    <message>
         <source>(%1 locked)</source>
         <translation>(%1 bloqueada)</translation>
     </message>
@@ -773,6 +831,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     <message>
         <source>Amount:</source>
         <translation>Quantia:</translation>
+    </message>
+    <message>
+        <source>Bytes:</source>
+        <translation>Bytes:</translation>
     </message>
     <message>
         <source>Can vary +/- %1 satoshi(s) per input.</source>
@@ -839,6 +901,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Taxa:</translation>
     </message>
     <message>
+        <source>L&amp;ock unspent</source>
+        <translation>B&amp;loquear saídas não gastas</translation>
+    </message>
+    <message>
         <source>List mode</source>
         <translation>Modo lista</translation>
     </message>
@@ -899,6 +965,11 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Opções Avançadas</translation>
     </message>
     <message>
+        <source>Compiled without external signing support (required for external signing)</source>
+        <extracomment>"External signing" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Compilado sem suporte à assinatura externa (necessário para assinar externamente)</translation>
+    </message>
+    <message>
         <source>Create</source>
         <translation>Criar</translation>
     </message>
@@ -923,6 +994,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Criptografar a carteira. A carteira será criptografada com uma senha de sua escolha.</translation>
     </message>
     <message>
+        <source>External signer</source>
+        <translation type="unfinished">Assinador externo</translation>
+    </message>
+    <message>
         <source>Make Blank Wallet</source>
         <translation>Criar Carteira Vazia</translation>
     </message>
@@ -933,6 +1008,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     <message>
         <source>Please provide a name and, if desired, enable any advanced options</source>
         <translation>Forneça um nome e, se desejar, ative quaisquer opções avançadas</translation>
+    </message>
+    <message>
+        <source>Use an external signing device such as a hardware wallet. Configure the external signer script in wallet preferences first.</source>
+        <translation type="unfinished">Use um dispositivo de assinatura externo, como uma carteira de hardware. Configure primeiro o script do assinador externo nas preferências da carteira.</translation>
     </message>
     <message>
         <source>Wallet</source>
@@ -995,7 +1074,7 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     </message>
     <message>
         <source>The entered address "%1" is not a valid Bells address.</source>
-        <translation type="unfinished">O endereço digitado "%1" não é um endereço válido.</translation>
+        <translation type="unfinished">O endereço informado “%1” não é um endereço Bells válido.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
@@ -1062,6 +1141,11 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <source>(of %n GB needed)</source>
         <translation><numerusform>(de %n GB necessário)</numerusform><numerusform>(de %n GB necessário)</numerusform></translation>
     </message>
+    <message numerus="yes">
+        <source>(sufficient to restore backups %n day(s) old)</source>
+        <extracomment>Explanatory text on the capability of the current prune target.</extracomment>
+        <translation type="unfinished"><numerusform>(suficiente para restaurar backup de %n dia atrás)</numerusform><numerusform>(suficiente para restaurar backups de %n dias atrás)</numerusform></translation>
+    </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>
         <translation>Aproximadamente %1 GB de dados serão armazenados neste diretório.</translation>
@@ -1073,6 +1157,10 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
     <message>
         <source>At least %1 GB of data will be stored in this directory, and it will grow over time.</source>
         <translation>No mínimo %1 GB de dados serão armazenados neste diretório, e isso irá crescer com o tempo.</translation>
+    </message>
+    <message>
+        <source>Bells</source>
+        <translation>Bells</translation>
     </message>
     <message>
         <source>Choose data directory</source>
@@ -1151,6 +1239,14 @@ Somente é possível assinar com endereços do tipo 'legado'.</translation>
         <translation>Tem a certeza de que deseja restaurar o ficheiro da carteira &lt;i&gt;%1&lt;/i&gt; para &lt;i&gt;%2&lt;/i&gt; e migrá-lo?</translation>
     </message>
     <message>
+        <source>If the node is pruned and the wallet was created before the pruned height, the migration process may fail trying to load the migrated wallet.</source>
+        <translation type="unfinished">Se o nó estiver podado e a carteira tiver sido criada antes da altura de poda, a migração poderá falhar ao tentar carregar a carteira migrada.</translation>
+    </message>
+    <message>
+        <source>Load wallet after migration</source>
+        <translation type="unfinished">Carregar carteira após a migração</translation>
+    </message>
+    <message>
         <source>Migrate Wallet</source>
         <translation>Migrar carteira</translation>
     </message>
@@ -1221,6 +1317,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>A carteira '%1' foi migrada com sucesso.</translation>
     </message>
     <message>
+        <source>The wallet was not loaded after migration. You can open it from the "File &gt; Open wallet" menu.</source>
+        <translation type="unfinished">A carteira não foi carregada após a migração. Você pode abri-la pelo menu “Arquivo &gt; Abrir carteira”.</translation>
+    </message>
+    <message>
         <source>Watchonly scripts have been migrated to a new wallet named '%1'.</source>
         <translation>Os scripts watchonly foram migrados para uma nova pasta chamada '%1'.</translation>
     </message>
@@ -1265,7 +1365,7 @@ O processo de migração criará um backup da carteira antes da migração. Este
     </message>
     <message>
         <source>Recent transactions may not yet be visible, and therefore your wallet's balance might be incorrect. This information will be correct once your wallet has finished synchronizing with the bells network, as detailed below.</source>
-        <translation type="unfinished">Transações recentes podem não estar visíveis ainda, portanto o seu saldo pode estar incorreto. Esta informação será corrigida assim que sua carteira for sincronizada com a rede, como detalhado abaixo.</translation>
+        <translation>As transações recentes podem ainda não estar visíveis e, por isso, o saldo da sua carteira pode estar incorreto. As informações estarão corretas quando sua carteira terminar a sincronização com a rede Bells, conforme detalhado abaixo.</translation>
     </message>
     <message>
         <source>Unknown. Pre-syncing Headers (%1, %2%)…</source>
@@ -1294,6 +1394,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
         <translation>Colar o endereço da área de transferência</translation>
+    </message>
+    <message>
+        <source>URI:</source>
+        <translation>URI:</translation>
     </message>
 </context>
 <context>
@@ -1332,6 +1436,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>&amp;Mostrar</translation>
     </message>
     <message>
+        <source>&amp;External signer script path</source>
+        <translation type="unfinished">Caminho do script do assinador &amp;externo</translation>
+    </message>
+    <message>
         <source>&amp;Main</source>
         <translation>Principal</translation>
     </message>
@@ -1344,12 +1452,20 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Rede</translation>
     </message>
     <message>
+        <source>&amp;OK</source>
+        <translation>&amp;OK</translation>
+    </message>
+    <message>
         <source>&amp;Port:</source>
         <translation>&amp;Porta:</translation>
     </message>
     <message>
         <source>&amp;Reset Options</source>
         <translation>&amp;Redefinir opções</translation>
+    </message>
+    <message>
+        <source>&amp;Show tray icon</source>
+        <translation>&amp;Mostrar ícone na bandeja</translation>
     </message>
     <message>
         <source>&amp;Spend unconfirmed change</source>
@@ -1410,6 +1526,11 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>O programa será encerrado. Deseja continuar?</translation>
     </message>
     <message>
+        <source>Compiled without external signing support (required for external signing)</source>
+        <extracomment>"External signing" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Compilado sem suporte à assinatura externa (necessário para assinar externamente)</translation>
+    </message>
+    <message>
         <source>Configuration options</source>
         <extracomment>Window title text of pop-up box that allows opening up of configuration file.</extracomment>
         <translation>Opções de configuração</translation>
@@ -1426,6 +1547,14 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Connect to the Bells network through a separate SOCKS5 proxy for Tor onion services.</source>
         <translation>Conectar à rede Bells através de um proxy SOCKS5 separado para serviços Tor onion.</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Could not unlock wallet.</source>
+        <translation>Não foi possível desbloquear a carteira.</translation>
     </message>
     <message>
         <source>Current settings will be backed up at "%1".</source>
@@ -1447,6 +1576,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Habilitar opções de &amp;controle de moedas</translation>
     </message>
     <message>
+        <source>Enabling pruning significantly reduces the disk space required to store transactions. All blocks are still fully validated. Wallets should be loaded at startup and kept active while pruning is enabled so they stay synchronized before old block data is deleted; wallets that fall behind pruned data may require a reindex. Reverting this setting requires re-downloading the entire blockchain.</source>
+        <translation type="unfinished">Ativar a poda reduz significativamente o espaço em disco necessário para armazenar transações. Todos os blocos continuam sendo validados por completo. Enquanto a poda estiver ativa, as carteiras devem ser carregadas na inicialização e mantidas ativas para que estejam sincronizadas antes que dados de blocos antigos sejam excluídos. Se uma carteira ficar atrasada e os dados necessários forem podados, poderá ser preciso reindexar. Para reverter essa configuração, será necessário baixar toda a cadeia de blocos novamente.</translation>
+    </message>
+    <message>
         <source>Error</source>
         <translation>Erro</translation>
     </message>
@@ -1455,16 +1588,32 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Avançado</translation>
     </message>
     <message>
+        <source>External Signer (e.g. hardware wallet)</source>
+        <translation type="unfinished">Assinador externo (por exemplo, uma carteira de hardware)</translation>
+    </message>
+    <message>
         <source>Font in the Overview tab: </source>
         <translation>Fonte no painel de visualização:</translation>
     </message>
     <message>
         <source>Full path to a %1 compatible script (e.g. C:\Downloads\hwi.exe or /Users/you/Downloads/hwi.py). Beware: malware can steal your coins!</source>
-        <translation type="unfinished">Caminho completo para %1 um script compatível com Bitcoin Core (exemplo: C: \ Downloads \ hwi.exe ou /Users/you/Downloads/hwi.py). Cuidado: um malware pode roubar suas moedas!</translation>
+        <translation type="unfinished">Caminho completo para um script compatível com %1 (por exemplo, C:\Downloads\hwi.exe ou /Users/you/Downloads/hwi.py). Atenção: programas maliciosos podem roubar suas moedas!</translation>
+    </message>
+    <message>
+        <source>GB</source>
+        <translation>GB</translation>
     </message>
     <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
         <translation>Endereço de IP do proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1483,6 +1632,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <source>Maximum database cache size. Make sure you have enough RAM. A larger cache can contribute to faster sync, after which the benefit is less pronounced for most use cases. Lowering the cache size will reduce memory usage. Unused mempool memory is shared for this cache.</source>
         <extracomment>Tooltip text for Options window setting that sets the size of the database cache. Explains the corresponding effects of increasing/decreasing this value.</extracomment>
         <translation>Tamanho máximo da cache da base de dados. Certifica-te de que tens RAM suficiente. Uma cache maior pode contribuir para uma sincronização mais rápida, embora, após isso, o benefício seja menos significativo na maioria dos casos. Reduzir o tamanho da cache diminuirá o uso de memória. A memória não utilizada do mempool é partilhada com esta cache.</translation>
+    </message>
+    <message>
+        <source>MiB</source>
+        <translation>MiB</translation>
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
@@ -1513,6 +1666,14 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Porta do serviço de proxy (ex. 9050)</translation>
     </message>
     <message>
+        <source>Post-&amp;quantum addresses</source>
+        <translation type="unfinished">Endereços pós-&amp;quânticos</translation>
+    </message>
+    <message>
+        <source>Post-quantum &amp;hybrid addresses</source>
+        <translation type="unfinished">Endereços &amp;híbridos pós-quânticos</translation>
+    </message>
+    <message>
         <source>Proxy &amp;IP:</source>
         <translation>&amp;IP do proxy:</translation>
     </message>
@@ -1538,8 +1699,20 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Mostrar apenas um ícone na bandeja ao minimizar a janela.</translation>
     </message>
     <message>
+        <source>Show the icon in the system tray.</source>
+        <translation>Mostrar o ícone na bandeja do sistema.</translation>
+    </message>
+    <message>
         <source>Shows if the supplied default SOCKS5 proxy is used to reach peers via this network type.</source>
         <translation>Mostra se o proxy padrão fornecido SOCKS5 é utilizado para encontrar participantes por este tipo de rede.</translation>
+    </message>
+    <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Esquema de assinatura</translation>
+    </message>
+    <message>
+        <source>Signature schemes of post-quantum addresses (current wallet)</source>
+        <translation type="unfinished">Esquemas de assinatura dos endereços pós-quânticos (carteira atual)</translation>
     </message>
     <message>
         <source>Size of &amp;database cache</source>
@@ -1560,12 +1733,24 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>O arquivo de configuração é usado para especificar opções de usuário avançadas que substituem as configurações de GUI. Além disso, quaisquer opções de linha de comando substituirão esse arquivo de configuração.</translation>
     </message>
     <message>
+        <source>The post-quantum signature scheme of the hybrid addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Esquema de assinatura pós-quântica dos endereços híbridos que a carteira atual passará a gerar para recebimentos e troco. Os endereços anteriores continuam válidos. As chaves de cada esquema são geradas na primeira vez que ele é selecionado, o que pode levar algum tempo.</translation>
+    </message>
+    <message>
+        <source>The signature scheme of the post-quantum addresses that the current wallet gives from now on, for receiving and for change. Addresses given before stay valid. The keys of a scheme are made when it is first chosen, which can take a while.</source>
+        <translation type="unfinished">Esquema de assinatura dos endereços pós-quânticos que a carteira atual passará a gerar para recebimentos e troco. Os endereços anteriores continuam válidos. As chaves de cada esquema são geradas na primeira vez que ele é selecionado, o que pode levar algum tempo.</translation>
+    </message>
+    <message>
         <source>The supplied proxy address is invalid.</source>
         <translation>O endereço proxy fornecido é inválido.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
         <translation>O idioma da interface pode ser definido aqui. Essa configuração terá efeito após reiniciar o %1.</translation>
+    </message>
+    <message>
+        <source>The wallet is making keys. Try again when it is done.</source>
+        <translation>A carteira está gerando chaves. Tente novamente quando terminar.</translation>
     </message>
     <message>
         <source>Third-party URLs (e.g. a block explorer) that appear in the transactions tab as context menu items. %s in the URL is replaced by transaction hash. Multiple URLs are separated by vertical bar |.</source>
@@ -1579,6 +1764,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>This change would require a client restart.</source>
         <translation>Essa mudança requer uma reinicialização do aplicativo.</translation>
+    </message>
+    <message>
+        <source>Tor</source>
+        <translation>Tor</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1604,7 +1793,7 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Whether to show PSBT controls.</source>
         <extracomment>Tooltip text for options window setting that enables PSBT controls.</extracomment>
-        <translation type="unfinished">Mostrar os controles de PSBT (Transação de Bitcoin Parcialmente Assinada).</translation>
+        <translation>Se os controles PSBT devem ser exibidos.</translation>
     </message>
     <message>
         <source>Whether to show coin control features or not.</source>
@@ -1667,6 +1856,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
         <translation>Total de transações que ainda têm de ser confirmados, e ainda não estão disponíveis para gasto</translation>
+    </message>
+    <message>
+        <source>Total:</source>
+        <translation>Total:</translation>
     </message>
     <message>
         <source>Your current spendable balance</source>
@@ -1732,6 +1925,11 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>PSBT salvo no disco.</translation>
     </message>
     <message>
+        <source>Partially Signed Transaction (Binary)</source>
+        <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
+        <translation type="unfinished">Transação parcialmente assinada (binária)</translation>
+    </message>
+    <message>
         <source>Pays transaction fee: </source>
         <translation>Paga taxa de transação:</translation>
     </message>
@@ -1751,6 +1949,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <source>Sign Tx</source>
         <translation>Assinar Tx</translation>
     </message>
+    <message numerus="yes">
+        <source>Signed %n input(s), but more signatures are still required.</source>
+        <translation type="unfinished"><numerusform>%n entrada assinada, mas ainda são necessárias mais assinaturas.</numerusform><numerusform>%n entradas assinadas, mas ainda são necessárias mais assinaturas.</numerusform></translation>
+    </message>
     <message>
         <source>Signed transaction successfully. Transaction is ready to broadcast.</source>
         <translation>Transação assinada com sucesso. Transação está pronta para ser transmitida.</translation>
@@ -1766,6 +1968,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Transaction broadcast successfully! Transaction ID: %1</source>
         <translation>Transação transmitida com sucesso! ID da Transação: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Transaction has %n unsigned input(s).</source>
+        <translation type="unfinished"><numerusform>A transação tem %n entrada não assinada.</numerusform><numerusform>A transação tem %n entradas não assinadas.</numerusform></translation>
     </message>
     <message>
         <source>Transaction is fully signed and ready for broadcast.</source>
@@ -1807,6 +2013,14 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>'bells://' não é um URI válido. Use 'bells:'.</translation>
     </message>
     <message>
+        <source>Cannot process payment request because BIP70 is not supported.
+Due to widespread security flaws in BIP70 it's strongly recommended that any merchant instructions to switch wallets be ignored.
+If you are receiving this error you should request the merchant provide a BIP21 compatible URI.</source>
+        <translation>Não é possível processar a solicitação de pagamento porque o BIP70 não é compatível.
+Devido às falhas de segurança generalizadas no BIP70, é altamente recomendável ignorar quaisquer instruções de comerciantes para trocar de carteira.
+Se estiver recebendo este erro, peça ao comerciante um URI compatível com o BIP21.</translation>
+    </message>
+    <message>
         <source>Cannot start bells: click-to-pay handler</source>
         <extracomment>"bells:" is the scheme of payment links. The handler for such links could not be started; the program itself runs.</extracomment>
         <translation>Não foi possível iniciar bells: manipulador click-to-pay</translation>
@@ -1821,7 +2035,7 @@ O processo de migração criará um backup da carteira antes da migração. Este
     </message>
     <message>
         <source>URI cannot be parsed! This can be caused by an invalid Bells address or malformed URI parameters.</source>
-        <translation type="unfinished">A URI não pode ser analisada! Isto pode ser causado por um endereço inválido ou um parâmetro URI malformado.</translation>
+        <translation type="unfinished">Não foi possível interpretar o URI! Isso pode ser causado por um endereço Bells inválido ou por parâmetros de URI malformados.</translation>
     </message>
     <message>
         <source>URI handling</source>
@@ -1866,6 +2080,11 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Nós</translation>
     </message>
     <message>
+        <source>Ping</source>
+        <extracomment>Title of Peers Table column which indicates the current latency of the connection with the peer.</extracomment>
+        <translation>Ping</translation>
+    </message>
+    <message>
         <source>Received</source>
         <extracomment>Title of Peers Table column which indicates the total amount of network information we have received from the peer.</extracomment>
         <translation>Recebido</translation>
@@ -1880,16 +2099,57 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
         <translation>Tipo</translation>
     </message>
+    <message>
+        <source>User Agent</source>
+        <extracomment>Title of Peers Table column which contains the peer's User Agent string.</extracomment>
+        <translation>Agente de usuário</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
+    <message>
+        <source>%1 B</source>
+        <translation>%1 B</translation>
+    </message>
+    <message>
+        <source>%1 GB</source>
+        <translation>%1 GB</translation>
+    </message>
+    <message>
+        <source>%1 MB</source>
+        <translation>%1 MB</translation>
+    </message>
     <message>
         <source>%1 and %2</source>
         <translation>%1 e %2</translation>
     </message>
     <message>
+        <source>%1 d</source>
+        <translation>%1 d</translation>
+    </message>
+    <message>
         <source>%1 didn't yet exit safely…</source>
         <translation>%1 ainda não terminou com segurança...</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 h</translation>
+    </message>
+    <message>
+        <source>%1 kB</source>
+        <translation>%1 kB</translation>
+    </message>
+    <message>
+        <source>%1 m</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
     </message>
     <message numerus="yes">
         <source>%n day(s)</source>
@@ -1921,8 +2181,24 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Ocorreu um erro fatal. Verifique se o arquivo de configurações é editável ou tente rodar com -nosettings.</translation>
     </message>
     <message>
+        <source>Address Fetch</source>
+        <extracomment>Short-lived peer connection type that solicits known addresses from a peer.</extracomment>
+        <translation>Busca de endereços</translation>
+    </message>
+    <message>
         <source>Amount</source>
         <translation>Quantidade</translation>
+    </message>
+    <message>
+        <source>Block Relay</source>
+        <extracomment>Peer connection type that relays network information about blocks and not transactions or addresses.</extracomment>
+        <translation>Retransmissão de blocos</translation>
+    </message>
+    <message>
+        <source>CJDNS</source>
+        <comment>network name</comment>
+        <extracomment>Name of CJDNS network in peer info</extracomment>
+        <translation>CJDNS</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -1950,13 +2226,56 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Erro: %1</translation>
     </message>
     <message>
+        <source>Feeler</source>
+        <extracomment>Short-lived peer connection type that tests the aliveness of known addresses.</extracomment>
+        <translation>Sondagem</translation>
+    </message>
+    <message>
+        <source>Full Relay</source>
+        <extracomment>Peer connection type that relays all network information.</extracomment>
+        <translation>Retransmissão completa</translation>
+    </message>
+    <message>
+        <source>I2P</source>
+        <comment>network name</comment>
+        <extracomment>Name of I2P network in peer info</extracomment>
+        <translation>I2P</translation>
+    </message>
+    <message>
+        <source>IPv4</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv4 network in peer info</extracomment>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6</source>
+        <comment>network name</comment>
+        <extracomment>Name of IPv6 network in peer info</extracomment>
+        <translation>IPv6</translation>
+    </message>
+    <message>
         <source>Inbound</source>
         <extracomment>An inbound connection from a peer. An inbound connection is a connection initiated by a peer.</extracomment>
         <translation>Entrada</translation>
     </message>
     <message>
+        <source>Manual</source>
+        <extracomment>Peer connection type established manually through one of several methods.</extracomment>
+        <translation>Manual</translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>Nenhum</translation>
+    </message>
+    <message>
+        <source>Onion</source>
+        <comment>network name</comment>
+        <extracomment>Name of Tor network in peer info</extracomment>
+        <translation>Onion</translation>
     </message>
     <message>
         <source>Outbound</source>
@@ -1967,6 +2286,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <source>Private Broadcast</source>
         <extracomment>Short-lived peer connection type that is used for broadcasting privacy-sensitive data.</extracomment>
         <translation>Transmissão privada</translation>
+    </message>
+    <message>
+        <source>Unroutable</source>
+        <translation>Não roteável</translation>
     </message>
     <message>
         <source>default wallet</source>
@@ -1992,6 +2315,11 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Erro ao codificar o URI em código QR</translation>
     </message>
     <message>
+        <source>PNG Image</source>
+        <extracomment>Expanded name of the PNG file format. See: https://en.wikipedia.org/wiki/Portable_Network_Graphics.</extracomment>
+        <translation>Imagem PNG</translation>
+    </message>
+    <message>
         <source>QR code support not available.</source>
         <translation>Suporte a QR code não disponível</translation>
     </message>
@@ -2006,6 +2334,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
 </context>
 <context>
     <name>RPCConsole</name>
+    <message>
+        <source>&amp;Console</source>
+        <translation>&amp;Console</translation>
+    </message>
     <message>
         <source>&amp;Copy IP/Netmask</source>
         <extracomment>Context menu action to copy the IP/Netmask of a banned peer. IP/Netmask is the combination of a peer's IP address and its Netmask. For IP address, see: https://en.wikipedia.org/wiki/IP_address.</extracomment>
@@ -2049,6 +2381,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>(nada)</translation>
     </message>
     <message>
+        <source>(peer: %1)</source>
+        <translation>(par: %1)</translation>
+    </message>
+    <message>
         <source>1 &amp;hour</source>
         <translation>1 &amp;hora</translation>
     </message>
@@ -2059,6 +2395,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>1 &amp;year</source>
         <translation>1 &amp;ano</translation>
+    </message>
+    <message>
+        <source>1 d&amp;ay</source>
+        <translation>1 &amp;dia</translation>
     </message>
     <message>
         <source>Address Relay</source>
@@ -2124,6 +2464,19 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Diminuir o tamanho da fonte</translation>
     </message>
     <message>
+        <source>Direction/Type</source>
+        <translation>Direção/tipo</translation>
+    </message>
+    <message>
+        <source>Elapsed time since a novel block passing initial validity checks was received from this peer.</source>
+        <translation>Tempo decorrido desde o recebimento, deste par, de um bloco inédito que passou pelas verificações iniciais de validade.</translation>
+    </message>
+    <message>
+        <source>Elapsed time since a novel transaction accepted into our mempool was received from this peer.</source>
+        <extracomment>Tooltip text for the Last Transaction field in the peer details area.</extracomment>
+        <translation>Tempo decorrido desde o recebimento, deste par, de uma transação inédita aceita na nossa mempool.</translation>
+    </message>
+    <message>
         <source>Executing command using "%1" wallet</source>
         <translation>Executando comando usando a carteira "%1"</translation>
     </message>
@@ -2149,12 +2502,29 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Ocultar detalhes dos pares</translation>
     </message>
     <message>
+        <source>High Bandwidth</source>
+        <translation>Alta largura de banda</translation>
+    </message>
+    <message>
+        <source>High bandwidth BIP152 compact block relay: %1</source>
+        <translation>Retransmissão de blocos compactos BIP152 com alta largura de banda: %1</translation>
+    </message>
+    <message>
         <source>In:</source>
         <translation>Entrada:</translation>
     </message>
     <message>
+        <source>Inbound: initiated by peer</source>
+        <extracomment>Explanatory text for an inbound peer connection.</extracomment>
+        <translation>Entrada: iniciada pelo par</translation>
+    </message>
+    <message>
         <source>Increase font size</source>
         <translation>Aumentar o tamanho da fonte</translation>
+    </message>
+    <message>
+        <source>Last Block</source>
+        <translation>Último bloco</translation>
     </message>
     <message>
         <source>Last Receive</source>
@@ -2193,6 +2563,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Ping minímo</translation>
     </message>
     <message>
+        <source>N/A</source>
+        <translation>N/D</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
@@ -2207,6 +2581,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Network addresses that your Bells node is currently using to communicate with other nodes.</source>
         <translation>Endereços de rede que seu nó Bells está usando atualmente para se comunicar com outros nós.</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Nunca</translation>
     </message>
     <message>
         <source>No</source>
@@ -2235,6 +2613,31 @@ O processo de migração criará um backup da carteira antes da migração. Este
     <message>
         <source>Out:</source>
         <translation>Saída:</translation>
+    </message>
+    <message>
+        <source>Outbound Address Fetch: short-lived, for soliciting addresses</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to request addresses from a peer.</extracomment>
+        <translation>Saída para busca de endereços: conexão de curta duração para solicitar endereços</translation>
+    </message>
+    <message>
+        <source>Outbound Block Relay: does not relay transactions or addresses</source>
+        <extracomment>Explanatory text for an outbound peer connection that relays network information about blocks and not transactions or addresses.</extracomment>
+        <translation>Saída para retransmissão de blocos: não retransmite transações nem endereços</translation>
+    </message>
+    <message>
+        <source>Outbound Feeler: short-lived, for testing addresses</source>
+        <extracomment>Explanatory text for a short-lived outbound peer connection that is used to test the aliveness of known addresses.</extracomment>
+        <translation>Saída para sondagem: conexão de curta duração para testar endereços</translation>
+    </message>
+    <message>
+        <source>Outbound Full Relay: default</source>
+        <extracomment>Explanatory text for an outbound peer connection that relays all network information. This is the default behavior for outbound connections.</extracomment>
+        <translation>Saída para retransmissão completa: padrão</translation>
+    </message>
+    <message>
+        <source>Outbound Manual: added using RPC %1 or %2/%3 configuration options</source>
+        <extracomment>Explanatory text for an outbound peer connection that was established manually through one of several methods. The numbered arguments are stand-ins for the methods available to establish manual connections.</extracomment>
+        <translation>Saída manual: adicionada por meio da RPC %1 ou das opções de configuração %2/%3</translation>
     </message>
     <message>
         <source>Permissions</source>
@@ -2290,12 +2693,20 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>A cadeia de ID da sessão BIP324 em hexadecimal.</translation>
     </message>
     <message>
+        <source>The direction and type of peer connection: %1</source>
+        <translation>A direção e o tipo de conexão com o par: %1</translation>
+    </message>
+    <message>
         <source>The duration of a currently outstanding ping.</source>
         <translation>A duração atual de um ping excepcional.</translation>
     </message>
     <message>
         <source>The mapped Autonomous System used for diversifying peer selection.</source>
         <translation>O sistema autônomo delineado usado para a diversificação de seleção de nós.</translation>
+    </message>
+    <message>
+        <source>The network protocol this peer is connected through: IPv4, IPv6, Onion, I2P, or CJDNS.</source>
+        <translation>Protocolo de rede usado na conexão com este par: IPv4, IPv6, Onion, I2P ou CJDNS.</translation>
     </message>
     <message>
         <source>The total number of addresses received from this peer that were dropped (not processed) due to rate-limiting.</source>
@@ -2344,6 +2755,10 @@ O processo de migração criará um backup da carteira antes da migração. Este
         <translation>Desconhecido</translation>
     </message>
     <message>
+        <source>User Agent</source>
+        <translation>Agente de usuário</translation>
+    </message>
+    <message>
         <source>Version</source>
         <translation>Versão</translation>
     </message>
@@ -2387,6 +2802,14 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>detectando: o par pode ser v1 ou v2</translation>
     </message>
     <message>
+        <source>no high bandwidth relay selected</source>
+        <translation>nenhuma retransmissão de alta largura de banda selecionada</translation>
+    </message>
+    <message>
+        <source>the peer selected us for high bandwidth relay</source>
+        <translation>o par nos selecionou para retransmissão de alta largura de banda</translation>
+    </message>
+    <message>
         <source>v1: unencrypted, plaintext transport protocol</source>
         <extracomment>Explanatory text for v1 transport type.</extracomment>
         <translation>v1: protocolo de transporte de texto simples não criptografado</translation>
@@ -2399,6 +2822,10 @@ Para mais informações sobre a utilização desse console. digite %6.
     <message>
         <source>via %1</source>
         <translation>por %1</translation>
+    </message>
+    <message>
+        <source>we selected the peer for high bandwidth relay</source>
+        <translation>selecionamos o par para retransmissão de alta largura de banda</translation>
     </message>
 </context>
 <context>
@@ -2444,8 +2871,24 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>Uma mensagem opcional que será anexada na cobrança e será mostrada quando ela for aberta. Nota: A mensagem não será enviada com o pagamento pela rede Bells.</translation>
     </message>
     <message>
+        <source>Base58 (Legacy)</source>
+        <translation>Base58 (legado)</translation>
+    </message>
+    <message>
+        <source>Base58 (P2SH-SegWit)</source>
+        <translation>Base58 (P2SH-SegWit)</translation>
+    </message>
+    <message>
+        <source>Bech32 (SegWit)</source>
+        <translation>Bech32 (SegWit)</translation>
+    </message>
+    <message>
         <source>Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited.</source>
         <translation>Bech32m (BIP-350) é uma atualização para o Bech32,</translation>
+    </message>
+    <message>
+        <source>Bech32m (Taproot)</source>
+        <translation>Bech32m (Taproot)</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2468,6 +2911,10 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>&amp;Copiar etiqueta</translation>
     </message>
     <message>
+        <source>Copy &amp;message</source>
+        <translation>Copiar &amp;mensagem</translation>
+    </message>
+    <message>
         <source>Could not generate new %1 address</source>
         <translation>Não foi possível gerar novo endereço %1 </translation>
     </message>
@@ -2484,8 +2931,24 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>Gera um endereço compatível com carteiras mais antigas.</translation>
     </message>
     <message>
+        <source>Generates an address whose coins are spent with a post-quantum signature.</source>
+        <translation type="unfinished">Gera um endereço cujas moedas são gastas com uma assinatura pós-quântica.</translation>
+    </message>
+    <message>
+        <source>Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together.</source>
+        <translation type="unfinished">Gera um endereço cujas moedas só podem ser gastas com uma assinatura ECDSA e uma assinatura pós-quântica em conjunto.</translation>
+    </message>
+    <message>
         <source>Not recommended due to higher fees and less protection against typos.</source>
         <translation>Não recomendado devido a taxas mais altas e menor proteção contra erros de digitação.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">Pós-quântico</translation>
+    </message>
+    <message>
+        <source>Post-quantum hybrid</source>
+        <translation type="unfinished">Híbrido pós-quântico</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -2508,8 +2971,20 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>Mostra a cobrança selecionada (o mesmo que clicar duas vezes em um registro)</translation>
     </message>
     <message>
+        <source>The signature scheme of the new post-quantum address. A scheme other than the one the wallet uses gets keys of its own, which can take a while to make.</source>
+        <translation type="unfinished">Esquema de assinatura do novo endereço pós-quântico. Um esquema diferente do usado pela carteira recebe chaves próprias, cuja geração pode levar algum tempo.</translation>
+    </message>
+    <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
         <translation>Use esse formulário para fazer cobranças. Todos os campos são &lt;b&gt;opcionais&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <source>Wallet default</source>
+        <translation>Padrão da carteira</translation>
+    </message>
+    <message>
+        <source>Wallet default (%1)</source>
+        <translation>Padrão da carteira (%1)</translation>
     </message>
 </context>
 <context>
@@ -2517,6 +2992,10 @@ Para mais informações sobre a utilização desse console. digite %6.
     <message>
         <source>&amp;Save Image…</source>
         <translation>&amp;Salvar Imagem...</translation>
+    </message>
+    <message>
+        <source>&amp;Verify</source>
+        <translation>&amp;Verificar</translation>
     </message>
     <message>
         <source>Address:</source>
@@ -2553,6 +3032,14 @@ Para mais informações sobre a utilização desse console. digite %6.
     <message>
         <source>Request payment to …</source>
         <translation>Solicite pagamento para ...</translation>
+    </message>
+    <message>
+        <source>Signature scheme:</source>
+        <translation type="unfinished">Esquema de assinatura:</translation>
+    </message>
+    <message>
+        <source>Verify this address on e.g. a hardware wallet screen</source>
+        <translation>Verifique este endereço, por exemplo, na tela de uma carteira de hardware</translation>
     </message>
     <message>
         <source>Wallet:</source>
@@ -2629,12 +3116,22 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>%1 da pasta "%2</translation>
     </message>
     <message>
+        <source>%1 kvB</source>
+        <comment>PSBT transaction creation</comment>
+        <extracomment>When reviewing a newly created PSBT (via Send flow), the transaction fee is shown, with "virtual size" of the transaction displayed for context</extracomment>
+        <translation>%1 kvB</translation>
+    </message>
+    <message>
         <source>%1 to %2</source>
         <translation>%1 a %2</translation>
     </message>
     <message>
         <source>%1 to '%2'</source>
         <translation>%1 para '%2'</translation>
+    </message>
+    <message>
+        <source>%1/kvB</source>
+        <translation>%1/kvB</translation>
     </message>
     <message>
         <source>(Smart fee not initialized yet. This usually takes a few blocks…)</source>
@@ -2667,6 +3164,10 @@ Para mais informações sobre a utilização desse console. digite %6.
     <message>
         <source>Balance:</source>
         <translation>Saldo:</translation>
+    </message>
+    <message>
+        <source>Bytes:</source>
+        <translation>Bytes:</translation>
     </message>
     <message>
         <source>Change:</source>
@@ -2703,6 +3204,10 @@ Para mais informações sobre a utilização desse console. digite %6.
     <message>
         <source>Confirmation time target:</source>
         <translation>Tempo alvo de confirmação:</translation>
+    </message>
+    <message>
+        <source>Connect your hardware wallet first.</source>
+        <translation>Conecte sua carteira de hardware primeiro.</translation>
     </message>
     <message>
         <source>Copy after fee</source>
@@ -2758,6 +3263,20 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation><numerusform>Confirmação em %n bloco.</numerusform><numerusform>Início estimado para confirmação em %n blocos.</numerusform></translation>
     </message>
     <message>
+        <source>External balance:</source>
+        <translation>Saldo externo:</translation>
+    </message>
+    <message>
+        <source>External signer failure</source>
+        <extracomment>"External signer" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Falha do assinador externo</translation>
+    </message>
+    <message>
+        <source>External signer not found</source>
+        <extracomment>"External signer" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Assinador externo não encontrado</translation>
+    </message>
+    <message>
         <source>Fee:</source>
         <translation>Taxa:</translation>
     </message>
@@ -2789,6 +3308,11 @@ Para mais informações sobre a utilização desse console. digite %6.
     <message>
         <source>PSBT saved to disk</source>
         <translation>PSBT salvo no disco.</translation>
+    </message>
+    <message>
+        <source>Partially Signed Transaction (Binary)</source>
+        <extracomment>Expanded name of the binary PSBT file format. See: BIP 174.</extracomment>
+        <translation>Transação parcialmente assinada (binária)</translation>
     </message>
     <message>
         <source>Please, review your transaction proposal. This will produce a Partially Signed Bells Transaction (PSBT) which you can save or copy and then sign with e.g. an offline %1 wallet, or a PSBT-compatible hardware wallet.</source>
@@ -2830,8 +3354,18 @@ Para mais informações sobre a utilização desse console. digite %6.
         <translation>Enviar para vários destinatários de uma só vez</translation>
     </message>
     <message>
+        <source>Set external signer script path in Options -&gt; Wallet</source>
+        <extracomment>"External signer" means using devices such as hardware wallets.</extracomment>
+        <translation type="unfinished">Defina o caminho do script do assinador externo em Opções -&gt; Carteira</translation>
+    </message>
+    <message>
         <source>Sign failed</source>
         <translation>Assinatura falhou</translation>
+    </message>
+    <message>
+        <source>Sign on device</source>
+        <extracomment>"device" usually means a hardware wallet.</extracomment>
+        <translation type="unfinished">Assinar no dispositivo</translation>
     </message>
     <message>
         <source>Specify a custom fee per kB (1,000 bytes) of the transaction's virtual size.
@@ -2905,7 +3439,11 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
     </message>
     <message>
         <source>When there is less transaction volume than space in the blocks, miners as well as relaying nodes may enforce a minimum fee. Paying only this minimum fee is just fine, but be aware that this can result in a never confirming transaction once there is more demand for bells transactions than the network can process.</source>
-        <translation type="unfinished">Quando o volume de transações é maior que o espaço nos blocos, os mineradores, bem como os nós de retransmissão, podem impor uma taxa mínima. Pagando apenas esta taxa mínima é muito bom, mas esteja ciente de que isso pode resultar em uma transação nunca confirmada, uma vez que há mais demanda por transações do que a rede pode processar.</translation>
+        <translation>Quando o volume de transações é menor que o espaço disponível nos blocos, tanto os mineradores quanto os nós de retransmissão podem exigir uma taxa mínima. É possível pagar apenas esse mínimo, mas a transação poderá nunca ser confirmada se a demanda por transações de Bells superar a capacidade de processamento da rede.</translation>
+    </message>
+    <message>
+        <source>You can increase the fee later.</source>
+        <translation>Você pode aumentar a taxa mais tarde.</translation>
     </message>
     <message>
         <source>automatically selected</source>
@@ -2972,7 +3510,7 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
     </message>
     <message>
         <source>The fee will be deducted from the amount being sent. The recipient will receive less bells than you enter in the amount field. If multiple recipients are selected, the fee is split equally.</source>
-        <translation type="unfinished">A taxa será deduzida da quantia que está sendo enviada. O destinatário receberá menos bells do que você colocou no campo de quantidade. Se vários destinatários estão selecionados, a taxa é dividida igualmente.</translation>
+        <translation type="unfinished">A taxa será deduzida do valor enviado. O destinatário receberá menos bells do que você informou no campo de valor. Se houver vários destinatários, a taxa será dividida igualmente.</translation>
     </message>
     <message>
         <source>Use available balance</source>
@@ -3022,6 +3560,10 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
     <message>
         <source>Click "Sign Message" to generate signature</source>
         <translation>Clique em "Assinar mensagem" para gerar a assinatura</translation>
+    </message>
+    <message>
+        <source>Copy the current signature to the clipboard</source>
+        <translation type="unfinished">Copiar a assinatura atual para a área de transferência</translation>
     </message>
     <message>
         <source>Enter the message you want to sign here</source>
@@ -3152,6 +3694,13 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
     </message>
 </context>
 <context>
+    <name>TrafficGraphWidget</name>
+    <message>
+        <source>kB/s</source>
+        <translation>kB/s</translation>
+    </message>
+</context>
+<context>
     <name>TransactionDesc</name>
     <message>
         <source>%1 (Certificate was not verified)</source>
@@ -3239,6 +3788,10 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
         <translation>Fonte</translation>
     </message>
     <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
         <source>To</source>
         <translation>Para</translation>
     </message>
@@ -3322,6 +3875,10 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
 </context>
 <context>
     <name>TransactionTableModel</name>
+    <message>
+        <source>(n/a)</source>
+        <translation>(n/d)</translation>
+    </message>
     <message>
         <source>(no label)</source>
         <translation>(sem rótulo)</translation>
@@ -3410,6 +3967,18 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
         <translation>&amp;Copiar endereço</translation>
     </message>
     <message>
+        <source>&amp;Edit address label</source>
+        <translation>&amp;Editar rótulo do endereço</translation>
+    </message>
+    <message>
+        <source>&amp;Show transaction details</source>
+        <translation>&amp;Mostrar detalhes da transação</translation>
+    </message>
+    <message>
+        <source>A&amp;bandon transaction</source>
+        <translation>A&amp;bandonar transação</translation>
+    </message>
+    <message>
         <source>Address</source>
         <translation>Endereço</translation>
     </message>
@@ -3435,6 +4004,18 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
         <translation>&amp;Copiar etiqueta</translation>
     </message>
     <message>
+        <source>Copy &amp;raw transaction</source>
+        <translation>Copiar transação &amp;bruta</translation>
+    </message>
+    <message>
+        <source>Copy full transaction &amp;details</source>
+        <translation>Copiar &amp;detalhes completos da transação</translation>
+    </message>
+    <message>
+        <source>Copy transaction &amp;ID</source>
+        <translation>Copiar &amp;ID da transação</translation>
+    </message>
+    <message>
         <source>Date</source>
         <translation>Data</translation>
     </message>
@@ -3453,6 +4034,14 @@ Nota: Como a taxa é calculada por byte, uma taxa de "100 satoshis por kvB" para
     <message>
         <source>Exporting Successful</source>
         <translation>Exportação feita com êxito</translation>
+    </message>
+    <message>
+        <source>ID</source>
+        <translation>ID</translation>
+    </message>
+    <message>
+        <source>Increase transaction &amp;fee</source>
+        <translation>Aumentar &amp;taxa da transação</translation>
     </message>
     <message>
         <source>Label</source>
@@ -3598,6 +4187,10 @@ Go to File &gt; Open Wallet to load a wallet.
 <context>
     <name>WalletModel</name>
     <message>
+        <source>Can't display address</source>
+        <translation>Não foi possível exibir o endereço</translation>
+    </message>
+    <message>
         <source>Can't draft transaction.</source>
         <translation>Não foi possível criar o rascunho da transação.</translation>
     </message>
@@ -3651,8 +4244,16 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Enviar moedas</translation>
     </message>
     <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished">Esquema de assinatura</translation>
+    </message>
+    <message>
         <source>Signer error</source>
         <translation>Erro do signatário</translation>
+    </message>
+    <message>
+        <source>Warning: This may pay the additional fee by reducing change outputs or adding inputs, when necessary. It may add a new change output if one does not already exist. These changes may potentially leak privacy.</source>
+        <translation type="unfinished">Aviso: para pagar a taxa adicional, o valor das saídas de troco poderá ser reduzido ou novas entradas poderão ser adicionadas, se necessário. Uma nova saída de troco poderá ser criada se ainda não houver uma. Essas alterações podem comprometer sua privacidade.</translation>
     </message>
 </context>
 <context>
@@ -3689,9 +4290,20 @@ Go to File &gt; Open Wallet to load a wallet.
         <source>There was an error trying to save the wallet data to %1.</source>
         <translation>Ocorreu um erro ao tentar salvar os dados da carteira em %1.</translation>
     </message>
+    <message>
+        <source>Wallet Data</source>
+        <extracomment>Name of the wallet data file format.</extracomment>
+        <translation>Dados da carteira</translation>
+    </message>
 </context>
 <context>
     <name>bitcoin-core</name>
+    <message>
+        <source>
+Consider modifying %s (%s) or %s (%s).</source>
+        <translation>
+Considere modificar %s (%s) ou %s (%s).</translation>
+    </message>
     <message>
         <source>
 Unable to cleanup failed migration</source>
@@ -3725,8 +4337,24 @@ Impossível restaurar backup da carteira.</translation>
         <translation>-maxmempool deve ser pelo menos %d MB</translation>
     </message>
     <message>
+        <source>-walletrbf is deprecated and will be fully removed in the next release.</source>
+        <translation>-walletrbf está obsoleto e será removido por completo na próxima versão.</translation>
+    </message>
+    <message>
         <source>A %zu MiB dbcache may be too large for a system memory of only %zu MiB.</source>
         <translation>Um %zu MiB dbcache pode ser demasiado grande para uma memória de sistema de apenas %zu MiB.</translation>
+    </message>
+    <message>
+        <source>A fatal internal error occurred, see %s for details: %s</source>
+        <translation>Ocorreu um erro interno fatal. Consulte %s para mais detalhes: %s</translation>
+    </message>
+    <message>
+        <source>A signature scheme is chosen for the post-quantum address types only</source>
+        <translation type="unfinished">O esquema de assinatura só é selecionado para tipos de endereço pós-quânticos</translation>
+    </message>
+    <message>
+        <source>Adjust directory or file permissions and try again.</source>
+        <translation>Ajuste as permissões do diretório ou arquivo e tente novamente.</translation>
     </message>
     <message>
         <source>Assumeutxo data not found for the given blockhash '%s'.</source>
@@ -3773,6 +4401,10 @@ Impossível restaurar backup da carteira.</translation>
         <translation>A configuração %s somente é aplicada na rede %s quando na sessão [%s].</translation>
     </message>
     <message>
+        <source>Copyright (C) %i-%i</source>
+        <translation>Copyright (C) %i-%i</translation>
+    </message>
+    <message>
         <source>Corrupt block found indicating potential hardware failure.</source>
         <translation>Bloco corrompido encontrado indicando possível falha de hardware.</translation>
     </message>
@@ -3783,6 +4415,10 @@ Impossível restaurar backup da carteira.</translation>
     <message>
         <source>Could not find asmap file %s</source>
         <translation>O arquivo asmap %s não pode ser encontrado </translation>
+    </message>
+    <message>
+        <source>Could not generate scriptPubKeys (cache is empty)</source>
+        <translation>Não foi possível gerar scriptPubKeys (cache vazio)</translation>
     </message>
     <message>
         <source>Could not parse asmap file %s</source>
@@ -3817,6 +4453,10 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Carregamento terminado!</translation>
     </message>
     <message>
+        <source>Dump file %s does not exist.</source>
+        <translation>O arquivo de despejo %s não existe.</translation>
+    </message>
+    <message>
         <source>Duplicate binding configuration for address %s. Please check your -bind, -bind=...=onion and -whitebind settings.</source>
         <translation>Configuração de ligação duplicada para o endereço %s. Verifique as suas definições -bind, -bind=...=onion e -whitebind.</translation>
     </message>
@@ -3847,6 +4487,10 @@ Impossível restaurar backup da carteira.</translation>
     <message>
         <source>Error loading %s: Wallet corrupted</source>
         <translation>Erro ao carregar %s Carteira corrompida</translation>
+    </message>
+    <message>
+        <source>Error loading %s: Wallet is a legacy wallet. Please migrate to a descriptor wallet using the migration tool (migratewallet RPC).</source>
+        <translation type="unfinished">Erro ao carregar %s: a carteira é do tipo legado. Migre para uma carteira de descritores com a ferramenta de migração (RPC migratewallet).</translation>
     </message>
     <message>
         <source>Error loading %s: Wallet requires newer version of %s</source>
@@ -3890,6 +4534,10 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Erro ao ler o banco de dados. Encerrando.</translation>
     </message>
     <message>
+        <source>Error reading next record from wallet database</source>
+        <translation type="unfinished">Erro ao ler o próximo registro do banco de dados da carteira</translation>
+    </message>
+    <message>
         <source>Error starting/committing db txn for wallet transactions removal process</source>
         <translation>Erro ao iniciar/concluir a transação da base de dados para o processo de remoção de transações da carteira.</translation>
     </message>
@@ -3902,24 +4550,128 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Erro: não é possível extrair a destinação do scriptpubkey gerado</translation>
     </message>
     <message>
+        <source>Error: Could not add tx %s to watchonly wallet</source>
+        <translation>Erro: Não foi possível adicionar a transação %s à carteira somente para observação</translation>
+    </message>
+    <message>
         <source>Error: Could not add watchonly tx %s to watchonly wallet</source>
         <translation>Erro: Não foi possível adicionar tx %s de vigilância à pasta de vigilância</translation>
+    </message>
+    <message>
+        <source>Error: Could not create file '%s'</source>
+        <translation>Erro: Não foi possível criar o arquivo “%s”</translation>
     </message>
     <message>
         <source>Error: Could not delete watchonly transactions. </source>
         <translation>Erro: Impossível excluir transações apenas-visualização.</translation>
     </message>
     <message>
+        <source>Error: Couldn't create cursor into database</source>
+        <translation>Erro: não foi possível criar um cursor no banco de dados</translation>
+    </message>
+    <message>
         <source>Error: Disk space is low for %s</source>
         <translation>Erro: Espaço em disco menor que %s</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile checksum does not match. Computed %s, expected %s</source>
+        <translation>Erro: a soma de verificação do arquivo de despejo não confere. Calculada: %s, esperada: %s</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile format record is incorrect. Got "%s", expected "format".</source>
+        <translation>Erro: o registro de formato do arquivo de despejo está incorreto. Recebido "%s", esperado "format".</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile identifier record is incorrect. Got "%s", expected "%s".</source>
+        <translation>Erro: o registro de identificação do arquivo de despejo está incorreto. Recebido "%s", esperado "%s".</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile specifies an unsupported database format (%s). Only sqlite database dumps are supported</source>
+        <translation>Erro: o arquivo de despejo especifica um formato de banco de dados incompatível (%s). Apenas despejos de bancos de dados sqlite são aceitos</translation>
+    </message>
+    <message>
+        <source>Error: Dumpfile version is not supported. This version of bells-wallet only supports version 1 dumpfiles. Got dumpfile with version %s</source>
+        <translation>Erro: A versão do arquivo de despejo não é compatível. Esta versão do bells-wallet só oferece suporte a arquivos de despejo da versão 1. O arquivo recebido tem a versão %s</translation>
     </message>
     <message>
         <source>Error: Duplicate descriptors created during migration. Your wallet may be corrupted.</source>
         <translation>Erro: Descritores duplicados criados durante a migração. Sua carteira pode estar corrompida.</translation>
     </message>
     <message>
+        <source>Error: Export destination '%s' already exists</source>
+        <translation>Erro: O destino de exportação “%s” já existe</translation>
+    </message>
+    <message>
+        <source>Error: Export destination cannot be empty</source>
+        <translation>Erro: O destino da exportação não pode estar vazio</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new wallet '%s'</source>
+        <translation>Erro: Não foi possível criar a nova carteira “%s”</translation>
+    </message>
+    <message>
+        <source>Error: Failed to create new watchonly wallet. %s</source>
+        <translation>Erro: Não foi possível criar a nova carteira somente para observação. %s</translation>
+    </message>
+    <message>
+        <source>Error: Got key that was not hex: %s</source>
+        <translation>Erro: foi recebida uma chave que não está em hexadecimal: %s</translation>
+    </message>
+    <message>
+        <source>Error: Got value that was not hex: %s</source>
+        <translation>Erro: foi recebido um valor que não está em hexadecimal: %s</translation>
+    </message>
+    <message>
         <source>Error: Keypool ran out, please call keypoolrefill first</source>
         <translation>Keypool exaurida, por gentileza execute keypoolrefill primeiro</translation>
+    </message>
+    <message>
+        <source>Error: Missing checksum</source>
+        <translation>Erro: falta a soma de verificação</translation>
+    </message>
+    <message>
+        <source>Error: No %s addresses available.</source>
+        <translation>Erro: não há endereços %s disponíveis.</translation>
+    </message>
+    <message>
+        <source>Error: Not all address book records were migrated</source>
+        <translation type="unfinished">Erro: nem todos os registros do catálogo de endereços foram migrados</translation>
+    </message>
+    <message>
+        <source>Error: Not all transaction records were migrated</source>
+        <translation type="unfinished">Erro: nem todos os registros de transações foram migrados</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Erro: Os endereços pós-quânticos não são gerados até que quantum_bells esteja ativo na cadeia de blocos. Até lá, qualquer pessoa poderá gastar as moedas enviadas a esses endereços</translation>
+    </message>
+    <message>
+        <source>Error: Post-quantum keys kept in the wallet file are not the keys of its seed. The wallet file may be damaged.</source>
+        <translation type="unfinished">Erro: As chaves pós-quânticas salvas no arquivo da carteira não correspondem à sua semente. O arquivo pode estar danificado.</translation>
+    </message>
+    <message>
+        <source>Error: The address could not be recorded in the wallet file</source>
+        <translation type="unfinished">Erro: Não foi possível registrar o endereço no arquivo da carteira</translation>
+    </message>
+    <message>
+        <source>Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
+        <translation type="unfinished">Erro: A carteira não faz pagamentos para endereços pós-quânticos até que quantum_bells esteja ativo na cadeia de blocos. Até lá, qualquer pessoa poderá gastar as moedas enviadas a esses endereços</translation>
+    </message>
+    <message>
+        <source>Error: The wallet file could not be written. Nothing was changed.</source>
+        <translation type="unfinished">Erro: Não foi possível gravar no arquivo da carteira. Nada foi alterado.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered is incorrect. It contains a null character (ie - a zero byte). If the passphrase was set with a version of this software prior to 25.0, please try again with only the characters up to — but not including — the first null character. If this is successful, please set a new passphrase to avoid this issue in the future.</source>
+        <translation type="unfinished">Erro: A frase de segurança informada para a carteira está incorreta. Ela contém um caractere nulo (um byte de valor zero). Se ela foi definida em uma versão deste software anterior à 25.0, tente novamente usando apenas os caracteres anteriores ao primeiro caractere nulo, sem incluí-lo. Se funcionar, defina uma nova frase de segurança para evitar esse problema no futuro.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase entered was incorrect.</source>
+        <translation type="unfinished">Erro: A frase de segurança informada para a carteira estava incorreta.</translation>
+    </message>
+    <message>
+        <source>Error: The wallet passphrase was not provided</source>
+        <translation type="unfinished">Erro: A frase de segurança da carteira não foi informada</translation>
     </message>
     <message>
         <source>Error: This wallet already uses SQLite</source>
@@ -3938,8 +4690,32 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Erro: impossível ler todos os registros no banco de dados</translation>
     </message>
     <message>
+        <source>Error: Unable to create the new database for wallet '%s'.</source>
+        <translation>Erro: Não foi possível criar o novo banco de dados da carteira “%s”.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create the new database for wallet '%s'. Temporary path '%s' already exists.</source>
+        <translation>Erro: Não foi possível criar o novo banco de dados da carteira “%s”. O caminho temporário “%s” já existe.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to create wallet directory %s: %s.</source>
+        <translation>Erro: Não foi possível criar o diretório da carteira %s: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to encrypt encryption key with new passphrase</source>
+        <translation type="unfinished">Erro: Não foi possível criptografar a chave de criptografia com a nova frase de segurança</translation>
+    </message>
+    <message>
         <source>Error: Unable to make a backup of your wallet</source>
         <translation>Erro: Impossível efetuar backup da carteira</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the new wallet db from %s to %s: %s.</source>
+        <translation type="unfinished">Erro: Não foi possível mover o novo banco de dados da carteira de %s para %s: %s.</translation>
+    </message>
+    <message>
+        <source>Error: Unable to move the wallet db, unexpected file %s found at the destination. Move it elsewhere and try again.</source>
+        <translation type="unfinished">Erro: Não foi possível mover o banco de dados da carteira. Foi encontrado um arquivo inesperado %s no destino. Mova-o para outro local e tente novamente.</translation>
     </message>
     <message>
         <source>Error: Unable to parse version %u as a uint32_t</source>
@@ -3966,24 +4742,76 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Erro: não é possível escrever dados no disco da carteira %s</translation>
     </message>
     <message>
+        <source>Error: Unable to write record to new wallet</source>
+        <translation>Erro: não foi possível gravar o registro na nova carteira</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write records into the new database for wallet '%s'</source>
+        <translation>Erro: Não foi possível gravar registros no novo banco de dados da carteira “%s”</translation>
+    </message>
+    <message>
         <source>Error: Unable to write solvable wallet best block locator record</source>
         <translation>Erro: Não foi possível escrever o registo do melhor localizador de bloqueio da pasta solvível</translation>
+    </message>
+    <message>
+        <source>Error: Unable to write the exported wallet</source>
+        <translation>Erro: Não foi possível gravar a carteira exportada</translation>
     </message>
     <message>
         <source>Error: Unable to write watchonly wallet best block locator record</source>
         <translation>Erro: Não é possível escrever o registo do melhor localizador de blocos da pasta watchonly</translation>
     </message>
     <message>
+        <source>Error: Wallet db file cannot be modified. Path: %s, Error: %s.</source>
+        <translation type="unfinished">Erro: Não é possível modificar o arquivo do banco de dados da carteira. Caminho: %s, erro: %s.</translation>
+    </message>
+    <message>
         <source>Error: Wallet does not exist</source>
         <translation>Erro: A carteira não existe.</translation>
+    </message>
+    <message>
+        <source>Error: Wallet has no descriptors to export</source>
+        <translation>Erro: A carteira não tem descritores para exportar</translation>
+    </message>
+    <message>
+        <source>Error: Writing the new encryption key to the wallet database failed</source>
+        <translation type="unfinished">Erro: Falha ao gravar a nova chave de criptografia no banco de dados da carteira</translation>
+    </message>
+    <message>
+        <source>Error: cannot commit db transaction for watchonly wallet export</source>
+        <translation>Erro: Não foi possível confirmar a transação do banco de dados para exportar a carteira somente para observação</translation>
     </message>
     <message>
         <source>Error: cannot remove legacy wallet records</source>
         <translation>Erro: não é possível remover registros de carteira antiga</translation>
     </message>
     <message>
+        <source>Error: database transaction cannot be executed for new watchonly wallet %s</source>
+        <translation>Erro: Não é possível executar a transação do banco de dados para a nova carteira somente para observação %s</translation>
+    </message>
+    <message>
         <source>Error: database transaction cannot be executed for wallet %s</source>
         <translation>Erro: a transação do banco de dados não pode ser executada para a carteira %s</translation>
+    </message>
+    <message>
+        <source>Failed to acquire rescan reserver during wallet initialization</source>
+        <translation>Não foi possível reservar uma nova varredura durante a inicialização da carteira</translation>
+    </message>
+    <message>
+        <source>Failed to calculate bump fees, because unconfirmed UTXOs depend on an enormous cluster of unconfirmed transactions.</source>
+        <translation>Não foi possível calcular o aumento das taxas porque as UTXOs não confirmadas dependem de um grupo enorme de transações não confirmadas.</translation>
+    </message>
+    <message>
+        <source>Failed to close block undo file.</source>
+        <translation>Falha ao fechar o arquivo de desfazer alterações de blocos.</translation>
+    </message>
+    <message>
+        <source>Failed to close file when writing block.</source>
+        <translation>Falha ao fechar o arquivo durante a gravação do bloco.</translation>
+    </message>
+    <message>
+        <source>Failed to create new wallet '%s'. Error: %s</source>
+        <translation>Não foi possível criar a nova carteira “%s”. Erro: %s</translation>
     </message>
     <message>
         <source>Failed to disconnect block.</source>
@@ -4012,6 +4840,10 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Falha ao escanear novamente a carteira durante a inicialização</translation>
     </message>
     <message>
+        <source>Failed to start indexes, shutting down…</source>
+        <translation>Falha ao iniciar os índices. Encerrando…</translation>
+    </message>
+    <message>
         <source>Failed to verify database</source>
         <translation>Falha ao verificar a base de dados</translation>
     </message>
@@ -4032,12 +4864,24 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Falha na estimativa de taxa. Fallbackfee desativada. Espere alguns blocos ou ative %s.</translation>
     </message>
     <message>
+        <source>Fee rate (%s) is lower than the minimum fee rate setting (%s).</source>
+        <translation>A taxa por unidade (%s) é inferior à taxa mínima configurada (%s).</translation>
+    </message>
+    <message>
+        <source>File %s already exists. If you are sure this is what you want, move it out of the way first.</source>
+        <translation>O arquivo %s já existe. Se tiver certeza de que é isso que deseja, mova-o primeiro para outro local.</translation>
+    </message>
+    <message>
         <source>Flushing block file to disk failed. This is likely the result of an I/O error.</source>
         <translation>Falha ao transferir o ficheiro de bloco para o disco. Isto é provavelmente o resultado de um erro de E/S.</translation>
     </message>
     <message>
         <source>Flushing undo file to disk failed. This is likely the result of an I/O error.</source>
         <translation>Falha ao transferir o ficheiro undo para o disco. Isto é provavelmente o resultado de um erro de E/S.</translation>
+    </message>
+    <message>
+        <source>Generating post-quantum keys…</source>
+        <translation type="unfinished">Gerando chaves pós-quânticas…</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
@@ -4068,8 +4912,16 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Saldo insuficiente</translation>
     </message>
     <message>
+        <source>Invalid -i2psam address or hostname: '%s'</source>
+        <translation type="unfinished">Endereço ou nome de host inválido para -i2psam: '%s'</translation>
+    </message>
+    <message>
         <source>Invalid -onion address or hostname: '%s'</source>
         <translation>Endereço -onion ou nome do servidor inválido: '%s'</translation>
+    </message>
+    <message>
+        <source>Invalid -proxy address or hostname, ends with '=': '%s'</source>
+        <translation type="unfinished">Endereço ou nome de host inválido para -proxy, termina em '=': '%s'</translation>
     </message>
     <message>
         <source>Invalid -proxy address or hostname: '%s'</source>
@@ -4160,8 +5012,20 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Nenhum endereço disponível</translation>
     </message>
     <message>
+        <source>No dump file provided. To use createfromdump, -dumpfile=&lt;filename&gt; must be provided.</source>
+        <translation>Nenhum arquivo de despejo informado. Para usar createfromdump, é necessário fornecer -dumpfile=&lt;filename&gt;.</translation>
+    </message>
+    <message>
+        <source>No dump file provided. To use dump, -dumpfile=&lt;filename&gt; must be provided.</source>
+        <translation>Nenhum arquivo de despejo informado. Para usar dump, é necessário fornecer -dumpfile=&lt;filename&gt;.</translation>
+    </message>
+    <message>
         <source>Not enough file descriptors available. %d available, %d required.</source>
         <translation>Não estão disponíveis descritores de ficheiros suficientes. %d disponíveis, %d necessários.</translation>
+    </message>
+    <message>
+        <source>Not enough file descriptors available. Try reducing -rpcmaxconnections or using the default value of %d</source>
+        <translation>Não há descritores de arquivo suficientes. Tente reduzir -rpcmaxconnections ou usar o valor padrão de %d</translation>
     </message>
     <message>
         <source>Not found pre-selected input %s</source>
@@ -4174,6 +5038,10 @@ Impossível restaurar backup da carteira.</translation>
     <message>
         <source>Only direction was set, no permissions: '%s'</source>
         <translation>Apenas a direção foi definida, sem permissões: '%s'</translation>
+    </message>
+    <message>
+        <source>Option '-checkpoints' is set but checkpoints were removed. This option has no effect.</source>
+        <translation>A opção '-checkpoints' foi definida, mas os pontos de verificação foram removidos. Essa opção não tem efeito.</translation>
     </message>
     <message>
         <source>Option '-limitancestorsize' is given but ancestor size limits have been replaced with cluster size limits (see -limitclustersize). This option has no effect.</source>
@@ -4204,6 +5072,22 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Por favor contribua se você entender que %s é útil. Visite %s para mais informações sobre o software.</translation>
     </message>
     <message>
+        <source>Post-quantum keys could not be added to the wallet "%s" (%s). The wallet is unchanged.</source>
+        <translation type="unfinished">Não foi possível adicionar as chaves pós-quânticas à carteira “%s” (%s). A carteira permanece inalterada.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were added to the wallet "%s". Make a new backup of it: earlier backups do not contain these keys. Bells Core 3.x cannot open the wallet any more; a copy of the wallet file as it was before is at "%s".</source>
+        <translation type="unfinished">As chaves pós-quânticas foram adicionadas à carteira “%s”. Faça um novo backup, pois os anteriores não contêm essas chaves. O Bells Core 3.x não consegue mais abrir a carteira. Uma cópia do arquivo anterior está em “%s”.</translation>
+    </message>
+    <message>
+        <source>Post-quantum keys were not added to the wallet "%s", because a copy of the wallet file could not be made at "%s".</source>
+        <translation type="unfinished">As chaves pós-quânticas não foram adicionadas à carteira “%s” porque não foi possível criar uma cópia do arquivo da carteira em “%s”.</translation>
+    </message>
+    <message>
+        <source>Private broadcast of own transactions requested (-privatebroadcast) and -proxyrandomize is disabled. Tor circuits for private broadcast connections may be correlated to other connections over Tor. To reduce this risk, set -proxyrandomize=1.</source>
+        <translation>Foi solicitada a transmissão privada das próprias transações (-privatebroadcast) e -proxyrandomize está desativado. Os circuitos Tor das conexões de transmissão privada podem ser associados a outras conexões via Tor. Para reduzir esse risco, defina -proxyrandomize=1.</translation>
+    </message>
+    <message>
         <source>Private broadcast of own transactions requested (-privatebroadcast), but -connect is also configured. They are incompatible because the private broadcast needs to open new connections to randomly chosen Tor or I2P peers. Consider using -maxconnections=0 -addnode=... instead</source>
         <translation>Transmissão privada das próprias transações solicitada (-privatebroadcast), mas -connect também está configurado. Eles são incompatíveis porque a transmissão privada precisa abrir novas conexões com pares Tor ou I2P escolhidos aleatoriamente. Considere usar -maxconnections=0 -addnode=... em vez disso</translation>
     </message>
@@ -4232,12 +5116,20 @@ Impossível restaurar backup da carteira.</translation>
         <translation>O modo prune é incompatível com -txospenderindex.</translation>
     </message>
     <message>
+        <source>Prune: last wallet synchronisation goes beyond pruned data. You need to -reindex (download the whole blockchain again in case of a pruned node)</source>
+        <translation>Poda: a última sincronização da carteira é anterior aos dados disponíveis após a poda. É necessário usar -reindex (em um nó podado, isso exige baixar novamente toda a cadeia de blocos)</translation>
+    </message>
+    <message>
         <source>Pruning blockstore…</source>
         <translation>Prunando os blocos existentes...</translation>
     </message>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
         <translation>Reduzindo -maxconnections de %d para %d, devido a limitações do sistema.</translation>
+    </message>
+    <message>
+        <source>Reducing -maxconnections from %d to %d.</source>
+        <translation>Reduzindo -maxconnections de %d para %d.</translation>
     </message>
     <message>
         <source>Rename of '%s' -&gt; '%s' failed. Cannot clean up the background chainstate leveldb directory.</source>
@@ -4349,6 +5241,14 @@ Impossível restaurar backup da carteira.</translation>
         <translation>O caminho %s utiliza exFAT, que é conhecido por ter problemas intermitentes de corrupção no macOS. Mova esta diretoria para um sistema de ficheiros diferente para evitar a perda de dados.</translation>
     </message>
     <message>
+        <source>The -testactivationheight option may not be used on mainnet.</source>
+        <translation>A opção -testactivationheight não pode ser usada na rede principal.</translation>
+    </message>
+    <message>
+        <source>The -vbparams option may not be used on mainnet.</source>
+        <translation>A opção -vbparams não pode ser usada na rede principal.</translation>
+    </message>
+    <message>
         <source>The block database contains a block which appears to be from the future. This may be due to your computer's date and time being set incorrectly. Only rebuild the block database if you are sure that your computer's date and time are correct</source>
         <translation>O banco de dados de blocos contém um bloco que parece ser do futuro. Isso pode ser devido à data e hora do seu computador estarem configuradas incorretamente. Apenas reconstrua o banco de dados de blocos se você estiver certo de que a data e hora de seu computador estão corretas.</translation>
     </message>
@@ -4365,8 +5265,20 @@ Impossível restaurar backup da carteira.</translation>
         <translation>O montante total das moedas pré-selecionadas não cobre a meta da transação. Permita que outras entradas sejam selecionadas automaticamente ou inclua mais moedas manualmente</translation>
     </message>
     <message>
+        <source>The signature scheme is not known</source>
+        <translation type="unfinished">Esquema de assinatura desconhecido</translation>
+    </message>
+    <message>
         <source>The source code is available from %s.</source>
         <translation>O código fonte está disponível pelo %s.</translation>
+    </message>
+    <message>
+        <source>The specified config file %s does not exist</source>
+        <translation>O arquivo de configuração especificado %s não existe</translation>
+    </message>
+    <message>
+        <source>The temporary database at %s could not be removed.</source>
+        <translation>Não foi possível remover o banco de dados temporário em %s.</translation>
     </message>
     <message>
         <source>The total exceeds your balance when the %s transaction fee is included.</source>
@@ -4379,6 +5291,10 @@ Impossível restaurar backup da carteira.</translation>
     <message>
         <source>The transaction amount is too small to send after the fee has been deducted</source>
         <translation>A quantia da transação é muito pequena para mandar depois de deduzida a taxa</translation>
+    </message>
+    <message>
+        <source>The transaction spends post-quantum coins, and the wallet has no post-quantum change address for what is left of them. Create one with createwalletdescriptor, or choose the change address or the change type of this transaction</source>
+        <translation type="unfinished">A transação gasta moedas pós-quânticas e a carteira não tem um endereço de troco pós-quântico para as moedas restantes. Crie um com createwalletdescriptor ou escolha o endereço ou o tipo de troco desta transação</translation>
     </message>
     <message>
         <source>The transactions removal process can only be executed within a db txn</source>
@@ -4441,6 +5357,14 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Transação necessita de um endereço de troco, mas não conseguimos gera-lo. </translation>
     </message>
     <message>
+        <source>Transaction output amount must be valid</source>
+        <translation>O valor da saída da transação deve ser válido</translation>
+    </message>
+    <message>
+        <source>Transaction requires one destination of non-zero value, a non-zero feerate, or a pre-selected input</source>
+        <translation>A transação exige um destino com valor diferente de zero, uma taxa por unidade diferente de zero ou uma entrada pré-selecionada</translation>
+    </message>
+    <message>
         <source>Transaction too large</source>
         <translation>Transação muito grande</translation>
     </message>
@@ -4465,6 +5389,10 @@ Impossível restaurar backup da carteira.</translation>
         <translation>Impossível localizar e entrada externa UTXO</translation>
     </message>
     <message>
+        <source>Unable to open %s for writing</source>
+        <translation>Não foi possível abrir %s para gravação</translation>
+    </message>
+    <message>
         <source>Unable to parse -maxuploadtarget: '%s'</source>
         <translation>Impossível analisar -maxuploadtarget: '%s'</translation>
     </message>
@@ -4475,6 +5403,14 @@ Impossível restaurar backup da carteira.</translation>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
         <translation>Não foi possível iniciar o servidor HTTP. Veja o log de depuração para detaihes.</translation>
+    </message>
+    <message>
+        <source>Unable to write complete dump file %s.</source>
+        <translation>Não foi possível gravar o arquivo de despejo %s por completo.</translation>
+    </message>
+    <message>
+        <source>Unable to write descriptor cache</source>
+        <translation>Não foi possível gravar o cache de descritores</translation>
     </message>
     <message>
         <source>Unconfirmed UTXOs are available, but spending them creates a chain of transactions that will be rejected by the mempool</source>
@@ -4507,8 +5443,28 @@ A carteira pode ter sido adulterada ou criada com intenção maliciosa.
         <translation>Rede desconhecida especificada em -onlynet: '%s'</translation>
     </message>
     <message>
+        <source>Unknown new rules activated (versionbit %i)</source>
+        <translation>Novas regras desconhecidas ativadas (bit de versão %i)</translation>
+    </message>
+    <message>
         <source>Unrecognised option "%s" provided in -test=&lt;option&gt;.</source>
         <translation>Opção não reconhecida "%s" fornecido em -test=&lt;option&gt;.</translation>
+    </message>
+    <message>
+        <source>Unrecognized descriptor found. Loading wallet %s
+
+The wallet might have been created on a newer version.
+Please try running the latest software version.
+</source>
+        <translation>Foi encontrado um descritor desconhecido. Carregando a carteira %s
+
+A carteira pode ter sido criada em uma versão mais recente.
+Tente executar a versão mais recente do software.
+</translation>
+    </message>
+    <message>
+        <source>Unrecognized network in -proxy='%s': '%s'</source>
+        <translation>Rede desconhecida em -proxy='%s': '%s'</translation>
     </message>
     <message>
         <source>Unsupported category-specific logging level %1$s=%2$s. Expected %1$s=&lt;category&gt;:&lt;loglevel&gt;. Valid categories: %3$s. Valid loglevels: %4$s.</source>
