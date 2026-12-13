@@ -81,13 +81,16 @@ class SignRawTransactionQuantumTest(BitcoinTestFramework):
         schnorr = [Key(schnorr=True) for _ in range(2)]
 
         self.log.info("One key")
-        for key, sig_sizes in ((ecdsa[0], (71, 72, 73)), (schnorr[0], (65,))):
+        # DER uses minimally encoded integers. Including the sighash byte,
+        # IsValidSignatureEncoding permits 9 to 73 bytes. The node verifies
+        # the signature when we submit and mine the transaction below.
+        for key, sig_sizes in ((ecdsa[0], range(9, 74)), (schnorr[0], (65,))):
             prevout = self.fund(CScript([key.script_key, OP_CHECKSIG]))
             result = self.node.signrawtransactionwithkey(self.spend_hex(prevout), [key.wif], [prevout])
             assert_equal(result["complete"], True)
             witness = tx_from_hex(result["hex"]).wit.vtxinwit[0].scriptWitness.stack
             assert_equal(len(witness), 2)
-            assert len(witness[0]) in sig_sizes
+            assert len(witness[0]) in sig_sizes, f"Unexpected signature size: {len(witness[0])}"
             assert_equal(witness[0][-1], 1)
             assert_equal(witness[1].hex(), prevout["witnessScript"])
             self.accept(result["hex"])
