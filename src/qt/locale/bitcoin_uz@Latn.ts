@@ -15,11 +15,11 @@
     </message>
     <message>
         <source>&amp;Edit</source>
-        <translation type="unfinished">&amp;Таҳрирлаш</translation>
+        <translation>&amp;Tahrirlash</translation>
     </message>
     <message>
         <source>&amp;Export</source>
-        <translation type="unfinished">&amp;Экспорт</translation>
+        <translation>&amp;Eksport</translation>
     </message>
     <message>
         <source>&amp;New</source>
@@ -27,7 +27,7 @@
     </message>
     <message>
         <source>C&amp;hoose</source>
-        <translation type="unfinished">&amp;Танлаш</translation>
+        <translation>&amp;Tanlash</translation>
     </message>
     <message>
         <source>C&amp;lose</source>
@@ -35,11 +35,11 @@
     </message>
     <message>
         <source>Choose the address to receive coins with</source>
-        <translation type="unfinished">Тангаларни қабул қилиш учун манзилни танланг</translation>
+        <translation>Tangalarni qabul qilish uchun manzilni tanlang</translation>
     </message>
     <message>
         <source>Choose the address to send coins to</source>
-        <translation type="unfinished">Тангаларни жўнатиш учун манзилни танланг</translation>
+        <translation>Tangalarni joʻnatish uchun manzilni tanlang</translation>
     </message>
     <message>
         <source>Comma separated file</source>
@@ -48,7 +48,7 @@
     </message>
     <message>
         <source>Copy &amp;Label</source>
-        <translation type="unfinished">Нусха олиш ва ёрлиқ</translation>
+        <translation>&amp;Yorliqdan nusxa olish</translation>
     </message>
     <message>
         <source>Create a new address</source>
@@ -56,23 +56,23 @@
     </message>
     <message>
         <source>Delete the currently selected address from the list</source>
-        <translation type="unfinished">Жорий танланган манзилни рўйхатдан ўчириш</translation>
+        <translation>Joriy tanlangan manzilni roʻyxatdan oʻchirish</translation>
     </message>
     <message>
         <source>Enter address or label to search</source>
-        <translation type="unfinished">Излаш учун манзил ёки ёрлиқни киритинг</translation>
+        <translation>Izlash uchun manzil yoki yorliqni kiriting</translation>
     </message>
     <message>
         <source>Export Address List</source>
-        <translation type="unfinished">Манзил рўйхатини экспорт қилиш</translation>
+        <translation>Manzil roʻyxatini eksport qilish</translation>
     </message>
     <message>
         <source>Export the data in the current tab to a file</source>
-        <translation type="unfinished">Жорий ички ойна ичидаги маълумотларни файлга экспорт қилиш</translation>
+        <translation>Joriy ichki oyna ichidagi maʼlumotlarni faylga eksport qilish</translation>
     </message>
     <message>
         <source>Exporting Failed</source>
-        <translation type="unfinished">Экспорт қилиб бўлмади</translation>
+        <translation>Eksport qilib boʻlmadi</translation>
     </message>
     <message>
         <source>Right-click to edit address or label</source>
@@ -81,7 +81,7 @@
     <message>
         <source>There was an error trying to save the address list to %1. Please try again.</source>
         <extracomment>An error message. %1 is a stand-in argument for the name of the file we attempted to save to.</extracomment>
-        <translation type="unfinished">Манзил рўйхатини %1.га сақлашда хатолик юз берди. Яна уриниб кўринг.</translation>
+        <translation>Manzillar roʻyxatini %1 ga saqlashda xatolik yuz berdi. Yana urinib koʻring.</translation>
     </message>
     <message>
         <source>These are your Bells addresses for receiving payments. Use the 'Create new receiving address' button in the receive tab to create new addresses.
@@ -91,14 +91,14 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>These are your Bells addresses for sending payments. Always check the amount and the receiving address before sending coins.</source>
-        <translation type="unfinished">Улар тўловларни жўнатиш учун сизнинг Bells манзилларингиз. Доимо тангаларни жўнатишдан олдин сумма ва қабул қилувчи манзилни текшириб кўринг. </translation>
+        <translation>Ular toʻlovlarni joʻnatish uchun sizning Bells manzillaringiz. Doimo tangalarni joʻnatishdan oldin summa va qabul qiluvchi manzilni tekshirib koʻring.</translation>
     </message>
 </context>
 <context>
     <name>AddressTableModel</name>
     <message>
         <source>(no label)</source>
-        <translation type="unfinished">(Ёрлиқ мавжуд эмас)</translation>
+        <translation>(Yorliq mavjud emas)</translation>
     </message>
     <message>
         <source>Address</source>
@@ -113,7 +113,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     <name>AskPassphraseDialog</name>
     <message>
         <source>Are you sure you wish to encrypt your wallet?</source>
-        <translation type="unfinished">Ҳамёнингизни кодлашни ростдан хоҳлайсизми?</translation>
+        <translation type="unfinished">Hamyoningizni kodlashni rostdan xohlaysizmi?</translation>
     </message>
     <message>
         <source>Back</source>
@@ -121,11 +121,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Change passphrase</source>
-        <translation type="unfinished">Махфий сузни узгартириш</translation>
+        <translation type="unfinished">Maxfiy suzni uzgartirish</translation>
     </message>
     <message>
         <source>Confirm wallet encryption</source>
-        <translation type="unfinished">Ҳамённи кодлашни тасдиқлаш</translation>
+        <translation type="unfinished">Hamyonni kodlashni tasdiqlash</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -133,11 +133,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Encrypt wallet</source>
-        <translation type="unfinished">Ҳамённи қодлаш</translation>
+        <translation type="unfinished">Hamyonni qodlash</translation>
     </message>
     <message>
         <source>Enter passphrase</source>
-        <translation type="unfinished">Махфий сузни киритинг</translation>
+        <translation type="unfinished">Maxfiy suzni kiriting</translation>
     </message>
     <message>
         <source>Enter the new passphrase for the wallet.&lt;br/&gt;Please use a passphrase of &lt;b&gt;ten or more random characters&lt;/b&gt;, or &lt;b&gt;eight or more words&lt;/b&gt;.</source>
@@ -149,15 +149,15 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>IMPORTANT: Any previous backups you have made of your wallet file should be replaced with the newly generated, encrypted wallet file. For security reasons, previous backups of the unencrypted wallet file will become useless as soon as you start using the new, encrypted wallet.</source>
-        <translation type="unfinished">МУҲИМ: Сиз қилган олдинги ҳамён файли заҳиралари янги яратилган, кодланган ҳамён файли билан алмаштирилиши керак. Хавфсизлик сабабларига кўра олдинги кодланган ҳамён файли заҳираси янги кодланган ҳамёндан фойдаланишингиз билан яроқсиз ҳолга келади.</translation>
+        <translation type="unfinished">MUHIM: Siz qilgan oldingi hamyon fayli zahiralari yangi yaratilgan, kodlangan hamyon fayli bilan almashtirilishi kerak. Xavfsizlik sabablariga koʻra oldingi kodlangan hamyon fayli zahirasi yangi kodlangan hamyondan foydalanishingiz bilan yaroqsiz holga keladi.</translation>
     </message>
     <message>
         <source>New passphrase</source>
-        <translation type="unfinished">Янги махфий суз</translation>
+        <translation type="unfinished">Yangi maxfiy suz</translation>
     </message>
     <message>
         <source>Passphrase Dialog</source>
-        <translation type="unfinished">Махфий сўз ойнаси</translation>
+        <translation type="unfinished">Maxfiy soʻz oynasi</translation>
     </message>
     <message>
         <source>Passphrase change failed</source>
@@ -169,7 +169,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Repeat new passphrase</source>
-        <translation type="unfinished">Янги махфий сузни такрорланг</translation>
+        <translation type="unfinished">Yangi maxfiy suzni takrorlang</translation>
     </message>
     <message>
         <source>Show passphrase</source>
@@ -177,31 +177,31 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>The supplied passphrases do not match.</source>
-        <translation type="unfinished">Киритилган пароллар мос келмади.</translation>
+        <translation type="unfinished">Kiritilgan parollar mos kelmadi.</translation>
     </message>
     <message>
         <source>This operation needs your wallet passphrase to unlock the wallet.</source>
-        <translation type="unfinished">Ушбу операцияни амалга ошириш учун ҳамённи қулфдан чиқариш парол сўзини талаб қилади.</translation>
+        <translation type="unfinished">Ushbu operatsiyani amalga oshirish uchun hamyonni qulfdan chiqarish parol soʻzini talab qiladi.</translation>
     </message>
     <message>
         <source>Unlock wallet</source>
-        <translation type="unfinished">Ҳамённи қулфдан чиқариш</translation>
+        <translation type="unfinished">Hamyonni qulfdan chiqarish</translation>
     </message>
     <message>
         <source>Wallet encrypted</source>
-        <translation type="unfinished">Ҳамёни кодланган</translation>
+        <translation type="unfinished">Hamyoni kodlangan</translation>
     </message>
     <message>
         <source>Wallet encryption failed</source>
-        <translation type="unfinished">Ҳамённи кодлаш амалга ошмади</translation>
+        <translation type="unfinished">Hamyonni kodlash amalga oshmadi</translation>
     </message>
     <message>
         <source>Wallet encryption failed due to an internal error. Your wallet was not encrypted.</source>
-        <translation type="unfinished">Ҳамённи кодлаш ташқи хато туфайли амалга ошмади. Ҳамёнингиз кодланмади.</translation>
+        <translation type="unfinished">Hamyonni kodlash tashqi xato tufayli amalga oshmadi. Hamyoningiz kodlanmadi.</translation>
     </message>
     <message>
         <source>Wallet passphrase was successfully changed.</source>
-        <translation type="unfinished">Ҳамён пароли муваффақиятли алмаштирилди.</translation>
+        <translation type="unfinished">Hamyon paroli muvaffaqiyatli almashtirildi.</translation>
     </message>
     <message>
         <source>Wallet to be encrypted</source>
@@ -209,7 +209,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Wallet unlock failed</source>
-        <translation type="unfinished">Ҳамённи қулфдан чиқариш амалга ошмади</translation>
+        <translation type="unfinished">Hamyonni qulfdan chiqarish amalga oshmadi</translation>
     </message>
     <message>
         <source>Warning: If you encrypt your wallet and lose your passphrase, you will &lt;b&gt;LOSE ALL OF YOUR BELLS&lt;/b&gt;!</source>
@@ -217,7 +217,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Warning: The Caps Lock key is on!</source>
-        <translation type="unfinished">Диққат: Caps Lock тугмаси ёқилган!</translation>
+        <translation type="unfinished">Diqqat: Caps Lock tugmasi yoqilgan!</translation>
     </message>
     <message>
         <source>Your wallet is about to be encrypted. </source>
@@ -258,7 +258,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     <name>BitcoinGUI</name>
     <message>
         <source>%1 behind</source>
-        <translation type="unfinished">%1 орқада</translation>
+        <translation>%1 orqada</translation>
     </message>
     <message>
         <source>%1 client</source>
@@ -278,7 +278,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>&amp;Command-line options</source>
-        <translation type="unfinished">&amp;Буйруқлар сатри мосламалари</translation>
+        <translation>&amp;Buyruqlar satri moslamalari</translation>
     </message>
     <message>
         <source>&amp;Encrypt Wallet…</source>
@@ -286,11 +286,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>&amp;File</source>
-        <translation type="unfinished">&amp;Файл</translation>
+        <translation>&amp;Fayl</translation>
     </message>
     <message>
         <source>&amp;Help</source>
-        <translation type="unfinished">&amp;Ёрдам</translation>
+        <translation>&amp;Yordam</translation>
     </message>
     <message>
         <source>&amp;Hide</source>
@@ -310,11 +310,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>&amp;Overview</source>
-        <translation type="unfinished">&amp;Кўриб чиқиш</translation>
+        <translation>&amp;Koʻrib chiqish</translation>
     </message>
     <message>
         <source>&amp;Receive</source>
-        <translation type="unfinished">&amp;Қабул қилиш</translation>
+        <translation>&amp;Qabul qilish</translation>
     </message>
     <message>
         <source>&amp;Receiving addresses</source>
@@ -322,7 +322,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>&amp;Send</source>
-        <translation type="unfinished">&amp;Жўнатиш</translation>
+        <translation>&amp;Joʻnatish</translation>
     </message>
     <message>
         <source>&amp;Sending addresses</source>
@@ -330,11 +330,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>&amp;Settings</source>
-        <translation type="unfinished">&amp; Созламалар</translation>
+        <translation>&amp; Sozlamalar</translation>
     </message>
     <message>
         <source>&amp;Transactions</source>
-        <translation type="unfinished">&amp;Пул ўтказмалари</translation>
+        <translation>&amp;Pul oʻtkazmalari</translation>
     </message>
     <message>
         <source>&amp;Verify message…</source>
@@ -342,11 +342,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>&amp;Window</source>
-        <translation type="unfinished">&amp;Ойна</translation>
+        <translation>&amp;Oyna</translation>
     </message>
     <message>
         <source>About &amp;Qt</source>
-        <translation type="unfinished">&amp;Qt ҳақида</translation>
+        <translation>&amp;Qt haqida</translation>
     </message>
     <message>
         <source>Address: %1
@@ -362,11 +362,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Backup wallet to another location</source>
-        <translation type="unfinished">Ҳамённи бошқа манзилга заҳиралаш</translation>
+        <translation type="unfinished">Hamyonni boshqa manzilga zahiralash</translation>
     </message>
     <message>
         <source>Browse transaction history</source>
-        <translation type="unfinished">Пул ўтказмалари тарихини кўриш</translation>
+        <translation>Pul oʻtkazmalari tarixini koʻrish</translation>
     </message>
     <message>
         <source>Catching up…</source>
@@ -374,7 +374,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Change the passphrase used for wallet encryption</source>
-        <translation type="unfinished">Паролни ўзгартириш ҳамённи кодлашда фойдаланилади</translation>
+        <translation type="unfinished">Parolni oʻzgartirish hamyonni kodlashda foydalaniladi</translation>
     </message>
     <message>
         <source>Click for more actions.</source>
@@ -422,7 +422,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>E&amp;xit</source>
-        <translation type="unfinished">Ч&amp;иқиш</translation>
+        <translation>Ch&amp;iqish</translation>
     </message>
     <message>
         <source>Enable network activity</source>
@@ -431,11 +431,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Encrypt the private keys that belong to your wallet</source>
-        <translation type="unfinished">Ҳамёнингизга тегишли махфий калитларни кодлаш</translation>
+        <translation type="unfinished">Hamyoningizga tegishli maxfiy kalitlarni kodlash</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished">Хатолик</translation>
+        <translation>Xatolik</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -451,7 +451,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Incoming transaction</source>
-        <translation type="unfinished">Кирувчи операция</translation>
+        <translation>Kiruvchi operatsiya</translation>
     </message>
     <message>
         <source>Indexing blocks on disk…</source>
@@ -459,7 +459,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Information</source>
-        <translation type="unfinished">Маълумот</translation>
+        <translation>Maʼlumot</translation>
     </message>
     <message>
         <source>Label: %1
@@ -469,7 +469,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Last received block was generated %1 ago.</source>
-        <translation type="unfinished">Сўнги қабул қилинган блок %1 олдин яратилган.</translation>
+        <translation>Soʻnggi qabul qilingan blok %1 oldin yaratilgan.</translation>
     </message>
     <message>
         <source>Load PSBT from &amp;clipboard…</source>
@@ -563,7 +563,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Quit application</source>
-        <translation type="unfinished">Иловадан чиқиш</translation>
+        <translation>Ilovadan chiqish</translation>
     </message>
     <message>
         <source>Request payments (generates QR codes and bells: URIs)</source>
@@ -590,11 +590,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Send coins to a Bells address</source>
-        <translation type="unfinished">Тангаларни Bells манзилига жўнатиш</translation>
+        <translation>Tangalarni Bells manziliga joʻnatish</translation>
     </message>
     <message>
         <source>Sent transaction</source>
-        <translation type="unfinished">Жўнатилган операция</translation>
+        <translation>Joʻnatilgan operatsiya</translation>
     </message>
     <message>
         <source>Show Peers tab</source>
@@ -603,7 +603,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Show general overview of wallet</source>
-        <translation type="unfinished">Ҳамённинг умумий кўринишини кўрсатиш</translation>
+        <translation>Hamyonning umumiy koʻrinishini koʻrsatish</translation>
     </message>
     <message>
         <source>Show information about %1</source>
@@ -611,7 +611,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Show information about Qt</source>
-        <translation type="unfinished">Qt ҳақидаги маълумотларни кўрсатиш</translation>
+        <translation>Qt haqidagi maʼlumotlarni koʻrsatish</translation>
     </message>
     <message>
         <source>Show the %1 help message to get a list with possible Bells command-line options</source>
@@ -619,11 +619,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Show the list of used receiving addresses and labels</source>
-        <translation type="unfinished">Фойдаланилган қабул қилинган манзиллар ва ёрлиқлар рўйхатини кўрсатиш</translation>
+        <translation>Foydalanilgan qabul qilingan manzillar va yorliqlar roʻyxatini koʻrsatish</translation>
     </message>
     <message>
         <source>Show the list of used sending addresses and labels</source>
-        <translation type="unfinished">Фойдаланилган жўнатилган манзиллар ва ёрлиқлар рўйхатини кўрсатиш</translation>
+        <translation>Foydalanilgan joʻnatilgan manzillar va yorliqlar roʻyxatini koʻrsatish</translation>
     </message>
     <message>
         <source>Sign &amp;message…</source>
@@ -631,7 +631,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Sign messages with your Bells addresses to prove you own them</source>
-        <translation type="unfinished">Bells манзилидан унинг эгаси эканлигингизни исботлаш учун хабарлар ёзинг</translation>
+        <translation>Bells manzilidan uning egasi ekanligingizni isbotlash uchun xabarlar yozing</translation>
     </message>
     <message>
         <source>Synchronizing with network…</source>
@@ -643,11 +643,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Tabs toolbar</source>
-        <translation type="unfinished">Ички ойналар асбоблар панели</translation>
+        <translation>Ichki oynalar asboblar paneli</translation>
     </message>
     <message>
         <source>Transactions after this will not yet be visible.</source>
-        <translation type="unfinished">Бундан кейинги пул ўтказмалари кўринмайдиган бўлади.</translation>
+        <translation>Bundan keyingi pul oʻtkazmalari koʻrinmaydigan boʻladi.</translation>
     </message>
     <message>
         <source>Type: %1
@@ -657,11 +657,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Up to date</source>
-        <translation type="unfinished">Янгиланган</translation>
+        <translation>Yangilangan</translation>
     </message>
     <message>
         <source>Verify messages to ensure they were signed with specified Bells addresses</source>
-        <translation type="unfinished">Хабарларни махсус Bells манзилларингиз билан ёзилганлигига ишонч ҳосил қилиш учун уларни тасдиқланг</translation>
+        <translation>Xabarlarni maxsus Bells manzillaringiz bilan yozilganligiga ishonch hosil qilish uchun ularni tasdiqlang</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -675,11 +675,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Wallet is &lt;b&gt;encrypted&lt;/b&gt; and currently &lt;b&gt;locked&lt;/b&gt;</source>
-        <translation type="unfinished">Ҳамён &lt;b&gt;кодланган&lt;/b&gt; ва вақтинча &lt;b&gt;қулфланган&lt;/b&gt;</translation>
+        <translation type="unfinished">Hamyon &lt;b&gt;kodlangan&lt;/b&gt; va vaqtincha &lt;b&gt;qulflangan&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Wallet is &lt;b&gt;encrypted&lt;/b&gt; and currently &lt;b&gt;unlocked&lt;/b&gt;</source>
-        <translation type="unfinished">Ҳамён &lt;b&gt;кодланган&lt;/b&gt; ва вақтинча &lt;b&gt;қулфдан чиқарилган&lt;/b&gt;</translation>
+        <translation type="unfinished">Hamyon &lt;b&gt;kodlangan&lt;/b&gt; va vaqtincha &lt;b&gt;qulfdan chiqarilgan&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Wallet:</source>
@@ -693,7 +693,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Warning</source>
-        <translation type="unfinished">Диққат</translation>
+        <translation>Diqqat</translation>
     </message>
     <message>
         <source>Warning: %1</source>
@@ -716,43 +716,43 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>(%1 locked)</source>
-        <translation type="unfinished">(%1 қулфланган)</translation>
+        <translation>(%1 qulflangan)</translation>
     </message>
     <message>
         <source>(change)</source>
-        <translation type="unfinished">(ўзгартириш)</translation>
+        <translation>(oʻzgartirish)</translation>
     </message>
     <message>
         <source>(no label)</source>
-        <translation type="unfinished">(Ёрлиқ мавжуд эмас)</translation>
+        <translation>(Yorliq mavjud emas)</translation>
     </message>
     <message>
         <source>(un)select all</source>
-        <translation type="unfinished">барчасини танаш (бекор қилиш)</translation>
+        <translation>barchasini tanash (bekor qilish)</translation>
     </message>
     <message>
         <source>After Fee:</source>
-        <translation type="unfinished">Солиқдан сўнг:</translation>
+        <translation>Soliqdan soʻng:</translation>
     </message>
     <message>
         <source>Amount</source>
-        <translation type="unfinished">Миқдори</translation>
+        <translation>Miqdori</translation>
     </message>
     <message>
         <source>Amount:</source>
-        <translation type="unfinished">Миқдори:</translation>
+        <translation>Miqdori:</translation>
     </message>
     <message>
         <source>Bytes:</source>
-        <translation type="unfinished">Байт:</translation>
+        <translation>Bayt:</translation>
     </message>
     <message>
         <source>Can vary +/- %1 satoshi(s) per input.</source>
-        <translation type="unfinished">Ҳар бир кирим +/- %1 сатоши(лар) билан ўзгариши мумкин.</translation>
+        <translation>Har bir kirim +/- %1 satoshi(lar) bilan oʻzgarishi mumkin.</translation>
     </message>
     <message>
         <source>Change:</source>
-        <translation type="unfinished">Ўзгартириш:</translation>
+        <translation>Oʻzgartirish:</translation>
     </message>
     <message>
         <source>Coin Selection</source>
@@ -760,11 +760,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Confirmations</source>
-        <translation type="unfinished">Тасдиқлашлар</translation>
+        <translation>Tasdiqlashlar</translation>
     </message>
     <message>
         <source>Confirmed</source>
-        <translation type="unfinished">Тасдиқланди</translation>
+        <translation>Tasdiqlandi</translation>
     </message>
     <message>
         <source>Copy &amp;amount</source>
@@ -776,27 +776,27 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Copy after fee</source>
-        <translation type="unfinished">Нусха солиқдан сўнг</translation>
+        <translation>Nusxa soliqdan soʻng</translation>
     </message>
     <message>
         <source>Copy amount</source>
-        <translation type="unfinished">Кийматни нусхала</translation>
+        <translation>Kiymatni nusxala</translation>
     </message>
     <message>
         <source>Copy bytes</source>
-        <translation type="unfinished">Нусха байти</translation>
+        <translation>Nusxa bayti</translation>
     </message>
     <message>
         <source>Copy change</source>
-        <translation type="unfinished">Нусха қайтими</translation>
+        <translation>Nusxa qaytimi</translation>
     </message>
     <message>
         <source>Copy fee</source>
-        <translation type="unfinished">Нусха солиғи</translation>
+        <translation>Nusxa soligʻi</translation>
     </message>
     <message>
         <source>Copy quantity</source>
-        <translation type="unfinished">Нусха сони</translation>
+        <translation>Nusxa soni</translation>
     </message>
     <message>
         <source>Copy transaction &amp;ID and output index</source>
@@ -804,11 +804,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Сана</translation>
+        <translation>Sana</translation>
     </message>
     <message>
         <source>Fee:</source>
-        <translation type="unfinished">Солиқ:</translation>
+        <translation>Soliq:</translation>
     </message>
     <message>
         <source>L&amp;ock unspent</source>
@@ -816,11 +816,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>List mode</source>
-        <translation type="unfinished">Рўйхат усулида</translation>
+        <translation>Roʻyxat usulida</translation>
     </message>
     <message>
         <source>Quantity:</source>
-        <translation type="unfinished">Сони:</translation>
+        <translation>Soni:</translation>
     </message>
     <message>
         <source>Received with address</source>
@@ -832,11 +832,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Tree mode</source>
-        <translation type="unfinished">Дарахт усулида</translation>
+        <translation>Daraxt usulida</translation>
     </message>
     <message>
         <source>change from %1 (%2)</source>
-        <translation type="unfinished">%1 (%2)дан ўзгартириш</translation>
+        <translation>%1 (%2)dan oʻzgartirish</translation>
     </message>
 </context>
 <context>
@@ -921,7 +921,7 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Wallet</source>
-        <translation type="unfinished">Ҳамён</translation>
+        <translation>Hamyon</translation>
     </message>
     <message>
         <source>Wallet Name</source>
@@ -936,11 +936,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     <name>EditAddressDialog</name>
     <message>
         <source>&amp;Address</source>
-        <translation type="unfinished">&amp;Манзил</translation>
+        <translation>&amp;Manzil</translation>
     </message>
     <message>
         <source>&amp;Label</source>
-        <translation type="unfinished">&amp;Ёрлик</translation>
+        <translation>&amp;Yorlik</translation>
     </message>
     <message>
         <source>Address "%1" already exists as a receiving address with label "%2" and so cannot be added as a sending address.</source>
@@ -948,31 +948,31 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Could not unlock wallet.</source>
-        <translation type="unfinished">Ҳамён қулфдан чиқмади.</translation>
+        <translation>Hamyon qulfdan chiqmadi.</translation>
     </message>
     <message>
         <source>Edit Address</source>
-        <translation type="unfinished">Манзилларни таҳрирлаш</translation>
+        <translation>Manzillarni tahrirlash</translation>
     </message>
     <message>
         <source>Edit receiving address</source>
-        <translation type="unfinished">Кабул килувчи манзилни тахрирлаш</translation>
+        <translation>Kabul kiluvchi manzilni taxrirlash</translation>
     </message>
     <message>
         <source>Edit sending address</source>
-        <translation type="unfinished">Жунатилувчи манзилни тахрирлаш</translation>
+        <translation>Junatiluvchi manzilni taxrirlash</translation>
     </message>
     <message>
         <source>New key generation failed.</source>
-        <translation type="unfinished">Янги калит яратиш амалга ошмади.</translation>
+        <translation>Yangi kalit yaratish amalga oshmadi.</translation>
     </message>
     <message>
         <source>New sending address</source>
-        <translation type="unfinished">Янги жунатилувчи манзил</translation>
+        <translation>Yangi junatiluvchi manzil</translation>
     </message>
     <message>
         <source>The address associated with this address list entry. This can only be modified for sending addresses.</source>
-        <translation type="unfinished">Манзил ушбу манзиллар рўйхати ёзуви билан боғланган. Уни фақат жўнатиладиган манзиллар учун ўзгартирса бўлади.</translation>
+        <translation>Manzil ushbu manzillar roʻyxati yozuvi bilan bogʻlangan. Uni faqat joʻnatiladigan manzillar uchun oʻzgartirsa boʻladi.</translation>
     </message>
     <message>
         <source>The entered address "%1" is already in the address book with label "%2".</source>
@@ -984,30 +984,30 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>The label associated with this address list entry</source>
-        <translation type="unfinished">Ёрлиқ ушбу манзилар рўйхати ёзуви билан боғланган</translation>
+        <translation>Yorliq ushbu manzilar roʻyxati yozuvi bilan bogʻlangan</translation>
     </message>
 </context>
 <context>
     <name>FreespaceChecker</name>
     <message>
         <source>A new data directory will be created.</source>
-        <translation type="unfinished">Янги маълумотлар директорияси яратилади.</translation>
+        <translation>Yangi maʼlumotlar direktoriyasi yaratiladi.</translation>
     </message>
     <message>
         <source>Cannot create data directory here.</source>
-        <translation type="unfinished">Маълумотлар директориясини бу ерда яратиб бўлмайди..</translation>
+        <translation>Maʼlumotlar direktoriyasini bu yerda yaratib boʻlmaydi..</translation>
     </message>
     <message>
         <source>Directory already exists. Add %1 if you intend to create a new directory here.</source>
-        <translation type="unfinished">Директория аллақачон мавжуд. Агар бу ерда янги директория яратмоқчи бўлсангиз, %1 қўшинг.</translation>
+        <translation>Direktoriya allaqachon mavjud. Agar bu yerda yangi direktoriya yaratmoqchi boʻlsangiz, %1 qoʻshing.</translation>
     </message>
     <message>
         <source>Path already exists, and is not a directory.</source>
-        <translation type="unfinished">Йўл аллақачон мавжуд. У директория эмас.</translation>
+        <translation>Yoʻl allaqachon mavjud. U direktoriya emas.</translation>
     </message>
     <message>
         <source>name</source>
-        <translation type="unfinished">номи</translation>
+        <translation>nomi</translation>
     </message>
 </context>
 <context>
@@ -1018,11 +1018,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Command-line options</source>
-        <translation type="unfinished">Буйруқлар сатри мосламалари</translation>
+        <translation>Buyruqlar satri moslamalari</translation>
     </message>
     <message>
         <source>version</source>
-        <translation type="unfinished">версияси</translation>
+        <translation>versiyasi</translation>
     </message>
 </context>
 <context>
@@ -1065,11 +1065,11 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished">Хатолик</translation>
+        <translation>Xatolik</translation>
     </message>
     <message>
         <source>Error: Specified data directory "%1" cannot be created.</source>
-        <translation type="unfinished">Хато: кўрсатилган "%1" маълумотлар директориясини яратиб бўлмайди.</translation>
+        <translation>Xato: koʻrsatilgan "%1" maʼlumotlar direktoriyasini yaratib boʻlmaydi.</translation>
     </message>
     <message>
         <source>If you have chosen to limit block chain storage (pruning), the historical data must still be downloaded and processed, but will be deleted afterward to keep your disk usage low.</source>
@@ -1093,15 +1093,15 @@ Kirish faqat 'legacy' turidagi manzillar uchun.</translation>
     </message>
     <message>
         <source>Use a custom data directory:</source>
-        <translation type="unfinished">Бошқа маълумотлар директориясида фойдаланинг:</translation>
+        <translation>Boshqa maʼlumotlar direktoriyasida foydalaning:</translation>
     </message>
     <message>
         <source>Use the default data directory</source>
-        <translation type="unfinished">Стандарт маълумотлар директориясидан фойдаланиш</translation>
+        <translation>Standart maʼlumotlar direktoriyasidan foydalanish</translation>
     </message>
     <message>
         <source>Welcome</source>
-        <translation type="unfinished">Хуш келибсиз</translation>
+        <translation>Xush kelibsiz</translation>
     </message>
     <message>
         <source>Welcome to %1.</source>
@@ -1202,7 +1202,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Form</source>
-        <translation type="unfinished">Шакл</translation>
+        <translation>Shakl</translation>
     </message>
     <message>
         <source>Hide</source>
@@ -1210,7 +1210,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Last block time</source>
-        <translation type="unfinished">Сўнгги блок вақти</translation>
+        <translation>Soʻnggi blok vaqti</translation>
     </message>
     <message>
         <source>Number of blocks left</source>
@@ -1254,7 +1254,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Paste address from clipboard</source>
         <extracomment>Tooltip text for button that allows you to paste an address that is in your clipboard.</extracomment>
-        <translation type="unfinished">Клипбоарддан манзилни қўйиш</translation>
+        <translation>Klipboarddan manzilni qoʻyish</translation>
     </message>
 </context>
 <context>
@@ -1282,7 +1282,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>OptionsDialog</name>
     <message>
         <source>&amp;Cancel</source>
-        <translation type="unfinished">&amp;Бекор қилиш</translation>
+        <translation>&amp;Bekor qilish</translation>
     </message>
     <message>
         <source>&amp;Connect through SOCKS5 proxy (default proxy):</source>
@@ -1290,7 +1290,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Display</source>
-        <translation type="unfinished">&amp;Кўрсатиш</translation>
+        <translation>&amp;Koʻrsatish</translation>
     </message>
     <message>
         <source>&amp;External signer script path</source>
@@ -1298,19 +1298,19 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Main</source>
-        <translation type="unfinished">&amp;Асосий</translation>
+        <translation>&amp;Asosiy</translation>
     </message>
     <message>
         <source>&amp;Minimize to the tray instead of the taskbar</source>
-        <translation type="unfinished">Манзиллар панели ўрнига трэйни &amp;йиғиш</translation>
+        <translation>Manzillar paneli oʻrniga treyni &amp;yigʻish</translation>
     </message>
     <message>
         <source>&amp;Network</source>
-        <translation type="unfinished">Тармоқ</translation>
+        <translation>Tarmoq</translation>
     </message>
     <message>
         <source>&amp;Port:</source>
-        <translation type="unfinished">&amp;Порт:</translation>
+        <translation>&amp;Port:</translation>
     </message>
     <message>
         <source>&amp;Reset Options</source>
@@ -1334,11 +1334,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Unit to show amounts in:</source>
-        <translation type="unfinished">Миқдорларни кўрсатиш учун &amp;қисм:</translation>
+        <translation>Miqdorlarni koʻrsatish uchun &amp;qism:</translation>
     </message>
     <message>
         <source>&amp;Window</source>
-        <translation type="unfinished">&amp;Ойна</translation>
+        <translation>&amp;Oyna</translation>
     </message>
     <message>
         <source>(0 = auto, &lt;0 = leave that many cores free)</source>
@@ -1367,7 +1367,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Client restart required to activate changes.</source>
         <extracomment>Text explaining that the settings changed will not come into effect until the client is restarted.</extracomment>
-        <translation type="unfinished">Ўзгаришлар амалга ошиши учун мижозни қайта ишга тушириш талаб қилинади.</translation>
+        <translation>Oʻzgarishlar amalga oshishi uchun mijozni qayta ishga tushirish talab qilinadi.</translation>
     </message>
     <message>
         <source>Client will be shut down. Do you want to proceed?</source>
@@ -1387,7 +1387,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Confirm options reset</source>
         <extracomment>Window title text of pop-up window shown when the user has chosen to reset options.</extracomment>
-        <translation type="unfinished">Тасдиқлаш танловларини рад қилиш</translation>
+        <translation>Tasdiqlash tanlovlarini rad qilish</translation>
     </message>
     <message>
         <source>Connect to the Bells network through a SOCKS5 proxy.</source>
@@ -1422,7 +1422,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished">Хатолик</translation>
+        <translation>Xatolik</translation>
     </message>
     <message>
         <source>Expert</source>
@@ -1442,7 +1442,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>IP address of the proxy (e.g. IPv4: 127.0.0.1 / IPv6: ::1)</source>
-        <translation type="unfinished">Прокси IP манзили (масалан: IPv4: 127.0.0.1 / IPv6: ::1)</translation>
+        <translation>Proksi IP manzili (masalan: IPv4: 127.0.0.1 / IPv6: ::1)</translation>
     </message>
     <message>
         <source>If you disable the spending of unconfirmed change, the change from a transaction cannot be used until that transaction has at least one confirmation. This also affects how your balance is computed.</source>
@@ -1450,7 +1450,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>M&amp;inimize on close</source>
-        <translation type="unfinished">Ёпишда й&amp;иғиш</translation>
+        <translation>Yopishda y&amp;igʻish</translation>
     </message>
     <message>
         <source>Minimize instead of exit the application when the window is closed. When this option is enabled, the application will be closed only after selecting Exit in the menu.</source>
@@ -1458,7 +1458,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Number of script &amp;verification threads</source>
-        <translation type="unfinished">Мавзуларни &amp;тўғрилаш скрипти миқдори</translation>
+        <translation>Mavzularni &amp;toʻgʻrilash skripti miqdori</translation>
     </message>
     <message>
         <source>Open Configuration File</source>
@@ -1470,7 +1470,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished">Танламалар</translation>
+        <translation>Tanlamalar</translation>
     </message>
     <message>
         <source>Options set in this dialog are overridden by the command line:</source>
@@ -1478,11 +1478,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Port of the proxy (e.g. 9050)</source>
-        <translation type="unfinished">Прокси порти (e.g. 9050)</translation>
+        <translation>Proksi porti (e.g. 9050)</translation>
     </message>
     <message>
         <source>Proxy &amp;IP:</source>
-        <translation type="unfinished">Прокси &amp;IP рақами:</translation>
+        <translation>Proksi &amp;IP raqami:</translation>
     </message>
     <message>
         <source>Prune &amp;block storage to</source>
@@ -1503,7 +1503,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Show only a tray icon after minimizing the window.</source>
-        <translation type="unfinished">Ойна йиғилгандан сўнг фақат трэй нишончаси кўрсатилсин.</translation>
+        <translation>Oyna yigʻilgandan soʻng faqat trey nishonchasi koʻrsatilsin.</translation>
     </message>
     <message>
         <source>Show the icon in the system tray.</source>
@@ -1515,7 +1515,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Size of &amp;database cache</source>
-        <translation type="unfinished">&amp;Маълумотлар базаси кеши</translation>
+        <translation>&amp;Maʼlumotlar bazasi keshi</translation>
     </message>
     <message>
         <source>Subtract &amp;fee from amount by default</source>
@@ -1533,7 +1533,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>The supplied proxy address is invalid.</source>
-        <translation type="unfinished">Келтирилган прокси манзили ишламайди.</translation>
+        <translation>Keltirilgan proksi manzili ishlamaydi.</translation>
     </message>
     <message>
         <source>The user interface language can be set here. This setting will take effect after restarting %1.</source>
@@ -1550,7 +1550,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>This change would require a client restart.</source>
-        <translation type="unfinished">Ушбу ўзгариш мижозни қайтадан ишга туширишни талаб қилади.</translation>
+        <translation>Ushbu oʻzgarish mijozni qaytadan ishga tushirishni talab qiladi.</translation>
     </message>
     <message>
         <source>Use separate SOCKS&amp;5 proxy to reach peers via Tor onion services:</source>
@@ -1562,11 +1562,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>User Interface &amp;language:</source>
-        <translation type="unfinished">Фойдаланувчи интерфейси &amp;тили:</translation>
+        <translation>Foydalanuvchi interfeysi &amp;tili:</translation>
     </message>
     <message>
         <source>W&amp;allet</source>
-        <translation type="unfinished">Ҳамён</translation>
+        <translation>Hamyon</translation>
     </message>
     <message>
         <source>Whether to set subtract fee from amount as default or not.</source>
@@ -1584,11 +1584,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>default</source>
-        <translation type="unfinished">стандарт</translation>
+        <translation>standart</translation>
     </message>
     <message>
         <source>none</source>
-        <translation type="unfinished">йўқ</translation>
+        <translation>yoʻq</translation>
     </message>
 </context>
 <context>
@@ -1602,27 +1602,27 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>OverviewPage</name>
     <message>
         <source>Available:</source>
-        <translation type="unfinished">Мавжуд:</translation>
+        <translation>Mavjud:</translation>
     </message>
     <message>
         <source>Balances</source>
-        <translation type="unfinished">Баланслар</translation>
+        <translation>Balanslar</translation>
     </message>
     <message>
         <source>Form</source>
-        <translation type="unfinished">Шакл</translation>
+        <translation>Shakl</translation>
     </message>
     <message>
         <source>Immature:</source>
-        <translation type="unfinished">Тайёр эмас:</translation>
+        <translation>Tayyor emas:</translation>
     </message>
     <message>
         <source>Mined balance that has not yet matured</source>
-        <translation type="unfinished">Миналаштирилган баланс ҳалигача тайёр эмас</translation>
+        <translation>Minalashtirilgan balans haligacha tayyor emas</translation>
     </message>
     <message>
         <source>Pending:</source>
-        <translation type="unfinished">Кутилмоқда:</translation>
+        <translation>Kutilmoqda:</translation>
     </message>
     <message>
         <source>Privacy mode activated for the Overview tab. To unmask the values, uncheck Settings-&gt;Mask values.</source>
@@ -1630,27 +1630,27 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Recent transactions</source>
-        <translation type="unfinished">Сўнгги пул ўтказмалари</translation>
+        <translation>Soʻnggi pul oʻtkazmalari</translation>
     </message>
     <message>
         <source>The displayed information may be out of date. Your wallet automatically synchronizes with the Bells network after a connection is established, but this process has not completed yet.</source>
-        <translation type="unfinished">Кўрсатилган маълумот эскирган бўлиши мумкин. Ҳамёнингиз алоқа ўрнатилгандан сўнг Bells тармоқ билан автоматик тарзда синхронланади, аммо жараён ҳалигача тугалланмади.</translation>
+        <translation>Koʻrsatilgan maʼlumot eskirgan boʻlishi mumkin. Hamyoningiz aloqa oʻrnatilgandan soʻng Bells tarmoq bilan avtomatik tarzda sinxronlanadi, ammo jarayon haligacha tugallanmadi.</translation>
     </message>
     <message>
         <source>Total of transactions that have yet to be confirmed, and do not yet count toward the spendable balance</source>
-        <translation type="unfinished">Жами ўтказмалар ҳозиргача тасдиқланган ва сафланадиган баланс томонга ҳали ҳам ҳисобланмади</translation>
+        <translation>Jami oʻtkazmalar hozirgacha tasdiqlangan va saflanadigan balans tomonga hali ham hisoblanmadi</translation>
     </message>
     <message>
         <source>Total:</source>
-        <translation type="unfinished">Жами:</translation>
+        <translation>Jami:</translation>
     </message>
     <message>
         <source>Your current spendable balance</source>
-        <translation type="unfinished">Жорий сарфланадиган балансингиз</translation>
+        <translation>Joriy sarflanadigan balansingiz</translation>
     </message>
     <message>
         <source>Your current total balance</source>
-        <translation type="unfinished">Жорий умумий балансингиз</translation>
+        <translation>Joriy umumiy balansingiz</translation>
     </message>
 </context>
 <context>
@@ -1685,22 +1685,22 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>or</source>
-        <translation type="unfinished">ёки</translation>
+        <translation>yoki</translation>
     </message>
     <message>
         <source>own address</source>
-        <translation type="unfinished">ўз манзили</translation>
+        <translation type="unfinished">oʻz manzili</translation>
     </message>
 </context>
 <context>
     <name>PaymentServer</name>
     <message>
         <source>Payment request error</source>
-        <translation type="unfinished">Тўлов сўрови хато</translation>
+        <translation>Toʻlov soʻrovi xato</translation>
     </message>
     <message>
         <source>URI handling</source>
-        <translation type="unfinished">URI осилиб қолмоқда</translation>
+        <translation>URI osilib qolmoqda</translation>
     </message>
 </context>
 <context>
@@ -1708,56 +1708,56 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Address</source>
         <extracomment>Title of Peers Table column which contains the IP/Onion/I2P address of the connected peer.</extracomment>
-        <translation type="unfinished">Манзил</translation>
+        <translation>Manzil</translation>
     </message>
     <message>
         <source>Direction</source>
         <extracomment>Title of Peers Table column which indicates the direction the peer connection was initiated from.</extracomment>
-        <translation type="unfinished">Йўналиш</translation>
+        <translation>Yoʻnalish</translation>
     </message>
     <message>
         <source>Inbound</source>
         <extracomment>An Inbound Connection from a Peer.</extracomment>
-        <translation type="unfinished">Ички йўналиш</translation>
+        <translation>Ichki yoʻnalish</translation>
     </message>
     <message>
         <source>Network</source>
         <extracomment>Title of Peers Table column which states the network the peer connected through.</extracomment>
-        <translation type="unfinished">Тармоқ</translation>
+        <translation>Tarmoq</translation>
     </message>
     <message>
         <source>Outbound</source>
         <extracomment>An Outbound Connection to a Peer.</extracomment>
-        <translation type="unfinished">Ташқи йўналиш</translation>
+        <translation>Tashqi yoʻnalish</translation>
     </message>
     <message>
         <source>Type</source>
         <extracomment>Title of Peers Table column which describes the type of peer connection. The "type" describes why the connection exists.</extracomment>
-        <translation type="unfinished">Тури</translation>
+        <translation>Turi</translation>
     </message>
     <message>
         <source>User Agent</source>
         <extracomment>Title of Peers Table column which contains the peer's User Agent string.</extracomment>
-        <translation type="unfinished">Фойдаланувчи вакил</translation>
+        <translation>Foydalanuvchi vakil</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
         <source>%1 B</source>
-        <translation type="unfinished">%1 Б</translation>
+        <translation>%1 B</translation>
     </message>
     <message>
         <source>%1 GB</source>
-        <translation type="unfinished">%1 ГБ</translation>
+        <translation>%1 GB</translation>
     </message>
     <message>
         <source>%1 MB</source>
-        <translation type="unfinished">%1 МБ</translation>
+        <translation>%1 MB</translation>
     </message>
     <message>
         <source>%1 and %2</source>
-        <translation type="unfinished">%1 ва %2</translation>
+        <translation>%1 va %2</translation>
     </message>
     <message>
         <source>%1 didn't yet exit safely…</source>
@@ -1765,15 +1765,15 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>%1 m</source>
-        <translation type="unfinished">%1 д</translation>
+        <translation>%1 d</translation>
     </message>
     <message>
         <source>%1 ms</source>
-        <translation type="unfinished">%1 мс</translation>
+        <translation>%1 ms</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished">%1 с</translation>
+        <translation>%1 s</translation>
     </message>
     <message>
         <source>A fatal error occurred. Check that settings file is writable, or try running with -nosettings.</source>
@@ -1782,7 +1782,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Amount</source>
-        <translation type="unfinished">Миқдори</translation>
+        <translation>Miqdori</translation>
     </message>
     <message>
         <source>Custom…</source>
@@ -1803,7 +1803,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Enter a Bells address (e.g. %1)</source>
-        <translation type="unfinished">Bells манзилини киритинг (масалан.  %1)</translation>
+        <translation>Bells manzilini kiriting (masalan.  %1)</translation>
     </message>
     <message>
         <source>Error: %1</source>
@@ -1812,20 +1812,20 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>Inbound</source>
         <extracomment>An inbound connection from a peer. An inbound connection is a connection initiated by a peer.</extracomment>
-        <translation type="unfinished">Ички йўналиш</translation>
+        <translation>Ichki yoʻnalish</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="unfinished">Тўғри келмайди</translation>
+        <translation>Toʻgʻri kelmaydi</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Йўқ</translation>
+        <translation>Yoʻq</translation>
     </message>
     <message>
         <source>Outbound</source>
         <extracomment>An outbound connection to a peer. An outbound connection is a connection initiated by us.</extracomment>
-        <translation type="unfinished">Ташқи йўналиш</translation>
+        <translation>Tashqi yoʻnalish</translation>
     </message>
     <message>
         <source>default wallet</source>
@@ -1833,25 +1833,25 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>unknown</source>
-        <translation type="unfinished">Номаълум</translation>
+        <translation>Nomaʼlum</translation>
     </message>
 </context>
 <context>
     <name>QRImageWidget</name>
     <message>
         <source>&amp;Copy Image</source>
-        <translation type="unfinished">Расмдан &amp;нусха олиш</translation>
+        <translation>Rasmdan &amp;nusxa olish</translation>
     </message>
     <message>
         <source>Save QR Code</source>
-        <translation type="unfinished">QR кодни сақлаш</translation>
+        <translation>QR kodni saqlash</translation>
     </message>
 </context>
 <context>
     <name>RPCConsole</name>
     <message>
         <source>&amp;Console</source>
-        <translation type="unfinished">&amp;Терминал</translation>
+        <translation>&amp;Terminal</translation>
     </message>
     <message>
         <source>&amp;Copy address</source>
@@ -1860,75 +1860,75 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Information</source>
-        <translation type="unfinished">&amp;Маълумот</translation>
+        <translation>&amp;Maʼlumot</translation>
     </message>
     <message>
         <source>&amp;Network Traffic</source>
-        <translation type="unfinished">&amp;Тармоқ трафиги</translation>
+        <translation>&amp;Tarmoq trafigi</translation>
     </message>
     <message>
         <source>&amp;Open</source>
-        <translation type="unfinished">&amp;Очиш</translation>
+        <translation>&amp;Ochish</translation>
     </message>
     <message>
         <source>&amp;Peers</source>
-        <translation type="unfinished">&amp;Уламлар</translation>
+        <translation>&amp;Ulamlar</translation>
     </message>
     <message>
         <source>Clear console</source>
-        <translation type="unfinished">Терминални тозалаш</translation>
+        <translation>Terminalni tozalash</translation>
     </message>
     <message>
         <source>Client version</source>
-        <translation type="unfinished">Мижоз номи</translation>
+        <translation>Mijoz nomi</translation>
     </message>
     <message>
         <source>Connection Time</source>
-        <translation type="unfinished">Уланиш вақти</translation>
+        <translation>Ulanish vaqti</translation>
     </message>
     <message>
         <source>Debug log file</source>
-        <translation type="unfinished">Тузатиш журнали файли</translation>
+        <translation>Tuzatish jurnali fayli</translation>
     </message>
     <message>
         <source>From</source>
-        <translation type="unfinished">Дан</translation>
+        <translation>Dan</translation>
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished">Асосий</translation>
+        <translation>Asosiy</translation>
     </message>
     <message>
         <source>In:</source>
-        <translation type="unfinished">Ичига:</translation>
+        <translation>Ichiga:</translation>
     </message>
     <message>
         <source>Last Receive</source>
-        <translation type="unfinished">Сўнгги қабул қилинган</translation>
+        <translation>Soʻnggi qabul qilingan</translation>
     </message>
     <message>
         <source>Last Send</source>
-        <translation type="unfinished">Сўнгги жўнатилган</translation>
+        <translation>Soʻnggi joʻnatilgan</translation>
     </message>
     <message>
         <source>Last block time</source>
-        <translation type="unfinished">Сўнгги блок вақти</translation>
+        <translation>Soʻnggi blok vaqti</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="unfinished">Тўғри келмайди</translation>
+        <translation>Toʻgʻri kelmaydi</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Ном</translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <source>Network</source>
-        <translation type="unfinished">Тармоқ</translation>
+        <translation>Tarmoq</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished">Йўқ</translation>
+        <translation>Yoʻq</translation>
     </message>
     <message>
         <source>Node window</source>
@@ -1936,62 +1936,62 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Йўқ</translation>
+        <translation>Yoʻq</translation>
     </message>
     <message>
         <source>Out:</source>
-        <translation type="unfinished">Ташқарига:</translation>
+        <translation>Tashqariga:</translation>
     </message>
     <message>
         <source>Ping Time</source>
-        <translation type="unfinished">Ping вақти</translation>
+        <translation>Ping vaqti</translation>
     </message>
     <message>
         <source>Select a peer to view detailed information.</source>
-        <translation type="unfinished">Батафсил маълумотларни кўриш учун уламни танланг.</translation>
+        <translation>Batafsil maʼlumotlarni koʻrish uchun ulamni tanlang.</translation>
     </message>
     <message>
         <source>Services</source>
-        <translation type="unfinished">Хизматлар</translation>
+        <translation>Xizmatlar</translation>
     </message>
     <message>
         <source>Startup time</source>
-        <translation type="unfinished">Бошланиш вақти</translation>
+        <translation>Boshlanish vaqti</translation>
     </message>
     <message>
         <source>To</source>
-        <translation type="unfinished">Га</translation>
+        <translation>Ga</translation>
     </message>
     <message>
         <source>Totals</source>
-        <translation type="unfinished">Жами</translation>
+        <translation>Jami</translation>
     </message>
     <message>
         <source>Unknown</source>
-        <translation type="unfinished">Номаълум</translation>
+        <translation>Nomaʼlum</translation>
     </message>
     <message>
         <source>User Agent</source>
-        <translation type="unfinished">Фойдаланувчи вакил</translation>
+        <translation>Foydalanuvchi vakil</translation>
     </message>
     <message>
         <source>Version</source>
-        <translation type="unfinished">Версия</translation>
+        <translation>Versiya</translation>
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished">Ҳа</translation>
+        <translation>Ha</translation>
     </message>
     <message>
         <source>via %1</source>
-        <translation type="unfinished">%1 орқали</translation>
+        <translation>%1 orqali</translation>
     </message>
 </context>
 <context>
     <name>ReceiveCoinsDialog</name>
     <message>
         <source>&amp;Amount:</source>
-        <translation type="unfinished">&amp;Миқдор:</translation>
+        <translation>&amp;Miqdor:</translation>
     </message>
     <message>
         <source>&amp;Copy address</source>
@@ -1999,27 +1999,27 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>&amp;Label:</source>
-        <translation type="unfinished">&amp;Ёрлиқ:</translation>
+        <translation>&amp;Yorliq:</translation>
     </message>
     <message>
         <source>&amp;Message:</source>
-        <translation type="unfinished">&amp;Хабар:</translation>
+        <translation>&amp;Xabar:</translation>
     </message>
     <message>
         <source>An optional amount to request. Leave this empty or zero to not request a specific amount.</source>
-        <translation type="unfinished">Хоҳланган миқдор сўрови. Кўрсатилган миқдорни сўраш учун буни бўш ёки ноль қолдиринг.</translation>
+        <translation>Xohlangan miqdor soʻrovi. Koʻrsatilgan miqdorni soʻrash uchun buni boʻsh yoki nol qoldiring.</translation>
     </message>
     <message>
         <source>An optional label to associate with the new receiving address.</source>
-        <translation type="unfinished">Янги қабул қилинаётган манзил билан боғланган танланадиган ёрлиқ.</translation>
+        <translation>Yangi qabul qilinayotgan manzil bilan bogʻlangan tanlanadigan yorliq.</translation>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished">Тозалаш</translation>
+        <translation>Tozalash</translation>
     </message>
     <message>
         <source>Clear all fields of the form.</source>
-        <translation type="unfinished">Шаклнинг барча майдончаларини тозалаш</translation>
+        <translation>Shaklning barcha maydonchalarini tozalash</translation>
     </message>
     <message>
         <source>Copy &amp;amount</source>
@@ -2031,54 +2031,54 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Could not unlock wallet.</source>
-        <translation type="unfinished">Ҳамён қулфдан чиқмади.</translation>
+        <translation>Hamyon qulfdan chiqmadi.</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished">Ўчириш</translation>
+        <translation>Oʻchirish</translation>
     </message>
     <message>
         <source>Remove the selected entries from the list</source>
-        <translation type="unfinished">Танланганларни рўйхатдан ўчириш</translation>
+        <translation>Tanlanganlarni roʻyxatdan oʻchirish</translation>
     </message>
     <message>
         <source>Requested payments history</source>
-        <translation type="unfinished">Сўралган тўлов тарихи</translation>
+        <translation>Soʻralgan toʻlov tarixi</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished">Кўрсатиш</translation>
+        <translation>Koʻrsatish</translation>
     </message>
     <message>
         <source>Show the selected request (does the same as double clicking an entry)</source>
-        <translation type="unfinished">Танланган сўровни кўрсатиш (икки марта босилганда ҳам бир хил амал бажарилсин)</translation>
+        <translation>Tanlangan soʻrovni koʻrsatish (ikki marta bosilganda ham bir xil amal bajarilsin)</translation>
     </message>
     <message>
         <source>Use this form to request payments. All fields are &lt;b&gt;optional&lt;/b&gt;.</source>
-        <translation type="unfinished">Ушбу сўровдан тўловларни сўраш учун фойдаланинг. Барча майдонлар &lt;b&gt;мажбурий эмас&lt;/b&gt;.</translation>
+        <translation>Ushbu soʻrovdan toʻlovlarni soʻrash uchun foydalaning. Barcha maydonlar &lt;b&gt;majburiy emas&lt;/b&gt;.</translation>
     </message>
 </context>
 <context>
     <name>ReceiveRequestDialog</name>
     <message>
         <source>Amount:</source>
-        <translation type="unfinished">Миқдори:</translation>
+        <translation>Miqdori:</translation>
     </message>
     <message>
         <source>Copy &amp;Address</source>
-        <translation type="unfinished">Нусҳалаш &amp; Манзил</translation>
+        <translation>Nushalash &amp; Manzil</translation>
     </message>
     <message>
         <source>Message:</source>
-        <translation type="unfinished">Хабар</translation>
+        <translation>Xabar</translation>
     </message>
     <message>
         <source>Payment information</source>
-        <translation type="unfinished">Тўлов маълумоти</translation>
+        <translation>Toʻlov maʼlumoti</translation>
     </message>
     <message>
         <source>Request payment to %1</source>
-        <translation type="unfinished"> %1 дан Тўловни сўраш</translation>
+        <translation> %1 dan Toʻlovni soʻrash</translation>
     </message>
     <message>
         <source>Wallet:</source>
@@ -2089,15 +2089,15 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>RecentRequestsTableModel</name>
     <message>
         <source>(no label)</source>
-        <translation type="unfinished">(Ёрлиқ мавжуд эмас)</translation>
+        <translation>(Yorliq mavjud emas)</translation>
     </message>
     <message>
         <source>(no message)</source>
-        <translation type="unfinished">(Хабар йўқ)</translation>
+        <translation>(Xabar yoʻq)</translation>
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Сана</translation>
+        <translation>Sana</translation>
     </message>
     <message>
         <source>Label</source>
@@ -2105,7 +2105,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Message</source>
-        <translation type="unfinished">Хабар</translation>
+        <translation>Xabar</translation>
     </message>
 </context>
 <context>
@@ -2140,83 +2140,83 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>SendCoinsDialog</name>
     <message>
         <source>%1 to %2</source>
-        <translation type="unfinished">%1 дан %2</translation>
+        <translation type="unfinished">%1 dan %2</translation>
     </message>
     <message>
         <source>(no label)</source>
-        <translation type="unfinished">(Ёрлиқ мавжуд эмас)</translation>
+        <translation>(Yorliq mavjud emas)</translation>
     </message>
     <message>
         <source>After Fee:</source>
-        <translation type="unfinished">Солиқдан сўнг:</translation>
+        <translation type="unfinished">Soliqdan soʻng:</translation>
     </message>
     <message>
         <source>Amount:</source>
-        <translation type="unfinished">Миқдори:</translation>
+        <translation>Miqdori:</translation>
     </message>
     <message>
         <source>Balance:</source>
-        <translation type="unfinished">Баланс</translation>
+        <translation>Balans</translation>
     </message>
     <message>
         <source>Bytes:</source>
-        <translation type="unfinished">Байт:</translation>
+        <translation>Bayt:</translation>
     </message>
     <message>
         <source>Change:</source>
-        <translation type="unfinished">Ўзгартириш:</translation>
+        <translation>Oʻzgartirish:</translation>
     </message>
     <message>
         <source>Clear &amp;All</source>
-        <translation type="unfinished">Барчасини &amp; Тозалаш</translation>
+        <translation>Barchasini &amp; Tozalash</translation>
     </message>
     <message>
         <source>Clear all fields of the form.</source>
-        <translation type="unfinished">Шаклнинг барча майдончаларини тозалаш</translation>
+        <translation>Shaklning barcha maydonchalarini tozalash</translation>
     </message>
     <message>
         <source>Coin Control Features</source>
-        <translation type="unfinished">Танга бошқаруви ҳусусиятлари</translation>
+        <translation>Tanga boshqaruvi hususiyatlari</translation>
     </message>
     <message>
         <source>Confirm send coins</source>
-        <translation type="unfinished">Тангалар жўнаишни тасдиқлаш</translation>
+        <translation type="unfinished">Tangalar joʻnaishni tasdiqlash</translation>
     </message>
     <message>
         <source>Confirm the send action</source>
-        <translation type="unfinished">Жўнатиш амалини тасдиқлаш</translation>
+        <translation type="unfinished">Joʻnatish amalini tasdiqlash</translation>
     </message>
     <message>
         <source>Copy after fee</source>
-        <translation type="unfinished">Нусха солиқдан сўнг</translation>
+        <translation>Nusxa soliqdan soʻng</translation>
     </message>
     <message>
         <source>Copy amount</source>
-        <translation type="unfinished">Кийматни нусхала</translation>
+        <translation>Kiymatni nusxala</translation>
     </message>
     <message>
         <source>Copy bytes</source>
-        <translation type="unfinished">Нусха байти</translation>
+        <translation>Nusxa bayti</translation>
     </message>
     <message>
         <source>Copy change</source>
-        <translation type="unfinished">Нусха қайтими</translation>
+        <translation>Nusxa qaytimi</translation>
     </message>
     <message>
         <source>Copy fee</source>
-        <translation type="unfinished">Нусха солиғи</translation>
+        <translation>Nusxa soligʻi</translation>
     </message>
     <message>
         <source>Copy quantity</source>
-        <translation type="unfinished">Нусха сони</translation>
+        <translation>Nusxa soni</translation>
     </message>
     <message>
         <source>Custom change address</source>
-        <translation type="unfinished">Бошқа ўзгартирилган манзил</translation>
+        <translation type="unfinished">Boshqa oʻzgartirilgan manzil</translation>
     </message>
     <message>
         <source>Fee:</source>
-        <translation type="unfinished">Солиқ:</translation>
+        <translation type="unfinished">Soliq:</translation>
     </message>
     <message>
         <source>Hide</source>
@@ -2224,43 +2224,43 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>If this is activated, but the change address is empty or invalid, change will be sent to a newly generated address.</source>
-        <translation type="unfinished">Агар бу фаоллаштирилса, аммо ўзгартирилган манзил бўл ёки нотўғри бўлса, ўзгариш янги яратилган манзилга жўнатилади.</translation>
+        <translation type="unfinished">Agar bu faollashtirilsa, ammo oʻzgartirilgan manzil boʻl yoki notoʻgʻri boʻlsa, oʻzgarish yangi yaratilgan manzilga joʻnatiladi.</translation>
     </message>
     <message>
         <source>Insufficient funds!</source>
-        <translation type="unfinished">Кам миқдор</translation>
+        <translation>Kam miqdor</translation>
     </message>
     <message>
         <source>Quantity:</source>
-        <translation type="unfinished">Сони:</translation>
+        <translation>Soni:</translation>
     </message>
     <message>
         <source>Recommended:</source>
-        <translation type="unfinished">Тавсия этилган</translation>
+        <translation>Tavsiya etilgan</translation>
     </message>
     <message>
         <source>S&amp;end</source>
-        <translation type="unfinished">Жў&amp;натиш</translation>
+        <translation type="unfinished">Joʻ&amp;natish</translation>
     </message>
     <message>
         <source>Send Coins</source>
-        <translation type="unfinished">Тангаларни жунат</translation>
+        <translation>Tangalarni junat</translation>
     </message>
     <message>
         <source>Send to multiple recipients at once</source>
-        <translation type="unfinished">Бирданига бир нечта қабул қилувчиларга жўнатиш</translation>
+        <translation>Birdaniga bir nechta qabul qiluvchilarga joʻnatish</translation>
     </message>
     <message>
         <source>The amount to pay must be larger than 0.</source>
-        <translation type="unfinished">Тўлов миқдори 0. дан катта бўлиши керак. </translation>
+        <translation type="unfinished">Toʻlov miqdori 0. dan katta boʻlishi kerak.</translation>
     </message>
     <message>
         <source>Transaction Fee:</source>
-        <translation type="unfinished">Ўтказма тўлови</translation>
+        <translation type="unfinished">Oʻtkazma toʻlovi</translation>
     </message>
     <message>
         <source>Transaction fee</source>
-        <translation type="unfinished">Ўтказма тўлови</translation>
+        <translation type="unfinished">Oʻtkazma toʻlovi</translation>
     </message>
     <message>
         <source>Warning: Invalid Bells address</source>
@@ -2268,46 +2268,46 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Warning: Unknown change address</source>
-        <translation type="unfinished">Диққат: Номаълум ўзгариш манзили</translation>
+        <translation type="unfinished">Diqqat: Nomaʼlum oʻzgarish manzili</translation>
     </message>
     <message>
         <source>automatically selected</source>
-        <translation type="unfinished">автоматик тарзда танланган</translation>
+        <translation>avtomatik tarzda tanlangan</translation>
     </message>
     <message>
         <source>or</source>
-        <translation type="unfinished">ёки</translation>
+        <translation>yoki</translation>
     </message>
     <message>
         <source>per kilobyte</source>
-        <translation type="unfinished">Хар килобайтига</translation>
+        <translation>Xar kilobaytiga</translation>
     </message>
 </context>
 <context>
     <name>SendCoinsEntry</name>
     <message>
         <source>&amp;Label:</source>
-        <translation type="unfinished">&amp;Ёрлиқ:</translation>
+        <translation>&amp;Yorliq:</translation>
     </message>
     <message>
         <source>A&amp;mount:</source>
-        <translation type="unfinished">&amp;Миқдори:</translation>
+        <translation>&amp;Miqdori:</translation>
     </message>
     <message>
         <source>Choose previously used address</source>
-        <translation type="unfinished">Олдин фойдаланилган манзилни танла</translation>
+        <translation>Oldin foydalanilgan manzilni tanla</translation>
     </message>
     <message>
         <source>Message:</source>
-        <translation type="unfinished">Хабар</translation>
+        <translation>Xabar</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
-        <translation type="unfinished">Клипбоарддан манзилни қўйиш</translation>
+        <translation>Klipboarddan manzilni qoʻyish</translation>
     </message>
     <message>
         <source>Pay &amp;To:</source>
-        <translation type="unfinished">&amp;Тўлов олувчи:</translation>
+        <translation>&amp;Toʻlov oluvchi:</translation>
     </message>
 </context>
 <context>
@@ -2325,23 +2325,23 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>SignVerifyMessageDialog</name>
     <message>
         <source>Choose previously used address</source>
-        <translation type="unfinished">Олдин фойдаланилган манзилни танла</translation>
+        <translation>Oldin foydalanilgan manzilni tanla</translation>
     </message>
     <message>
         <source>Clear &amp;All</source>
-        <translation type="unfinished">Барчасини &amp; Тозалаш</translation>
+        <translation>Barchasini &amp; Tozalash</translation>
     </message>
     <message>
         <source>Message verified.</source>
-        <translation type="unfinished">Хабар тасдиқланди.</translation>
+        <translation type="unfinished">Xabar tasdiqlandi.</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
-        <translation type="unfinished">Клипбоарддан манзилни қўйиш</translation>
+        <translation>Klipboarddan manzilni qoʻyish</translation>
     </message>
     <message>
         <source>Signature</source>
-        <translation type="unfinished">Имзо</translation>
+        <translation type="unfinished">Imzo</translation>
     </message>
 </context>
 <context>
@@ -2349,60 +2349,60 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <message>
         <source>%1 confirmations</source>
         <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents a transaction confirmed in 6 or more blocks.</extracomment>
-        <translation type="unfinished">%1 тасдиқлашлар</translation>
+        <translation>%1 tasdiqlashlar</translation>
     </message>
     <message>
         <source>%1/unconfirmed</source>
         <extracomment>Text explaining the current status of a transaction, shown in the status field of the details window for this transaction. This status represents a transaction confirmed in at least one block, but less than 6 blocks.</extracomment>
-        <translation type="unfinished">%1/тасдиқланмади</translation>
+        <translation>%1/tasdiqlanmadi</translation>
     </message>
     <message>
         <source>Amount</source>
-        <translation type="unfinished">Миқдори</translation>
+        <translation>Miqdori</translation>
     </message>
     <message>
         <source>Comment</source>
-        <translation type="unfinished">Шарҳ</translation>
+        <translation>Sharh</translation>
     </message>
     <message>
         <source>Credit</source>
-        <translation type="unfinished">Кредит (қарз)</translation>
+        <translation>Kredit (qarz)</translation>
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Сана</translation>
+        <translation>Sana</translation>
     </message>
     <message>
         <source>From</source>
-        <translation type="unfinished">Дан</translation>
+        <translation>Dan</translation>
     </message>
     <message>
         <source>Generated</source>
-        <translation type="unfinished">Яратилган</translation>
+        <translation>Yaratilgan</translation>
     </message>
     <message>
         <source>Merchant</source>
-        <translation type="unfinished">Савдо</translation>
+        <translation>Savdo</translation>
     </message>
     <message>
         <source>Message</source>
-        <translation type="unfinished">Хабар</translation>
+        <translation>Xabar</translation>
     </message>
     <message>
         <source>Net amount</source>
-        <translation type="unfinished">Умумий миқдор</translation>
+        <translation>Umumiy miqdor</translation>
     </message>
     <message>
         <source>Source</source>
-        <translation type="unfinished">Манба</translation>
+        <translation>Manba</translation>
     </message>
     <message>
         <source>To</source>
-        <translation type="unfinished">Га</translation>
+        <translation>Ga</translation>
     </message>
     <message>
         <source>Transaction</source>
-        <translation type="unfinished">Ўтказма</translation>
+        <translation>Oʻtkazma</translation>
     </message>
     <message>
         <source>Transaction ID</source>
@@ -2410,69 +2410,69 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Transaction fee</source>
-        <translation type="unfinished">Ўтказма тўлови</translation>
+        <translation>Oʻtkazma toʻlovi</translation>
     </message>
     <message>
         <source>false</source>
-        <translation type="unfinished">ёлғон</translation>
+        <translation>yolgʻon</translation>
     </message>
     <message>
         <source>label</source>
-        <translation type="unfinished">ёрлиқ</translation>
+        <translation>yorliq</translation>
     </message>
     <message>
         <source>not accepted</source>
-        <translation type="unfinished">қабул қилинмади</translation>
+        <translation>qabul qilinmadi</translation>
     </message>
     <message>
         <source>own address</source>
-        <translation type="unfinished">ўз манзили</translation>
+        <translation>oʻz manzili</translation>
     </message>
     <message>
         <source>true</source>
-        <translation type="unfinished">рост</translation>
+        <translation>rost</translation>
     </message>
     <message>
         <source>unknown</source>
-        <translation type="unfinished">Номаълум</translation>
+        <translation>Nomaʼlum</translation>
     </message>
 </context>
 <context>
     <name>TransactionDescDialog</name>
     <message>
         <source>This pane shows a detailed description of the transaction</source>
-        <translation type="unfinished">Ушбу ойна операциянинг батафсил таърифини кўрсатади</translation>
+        <translation>Ushbu oyna operatsiyaning batafsil taʼrifini koʻrsatadi</translation>
     </message>
 </context>
 <context>
     <name>TransactionTableModel</name>
     <message>
         <source>(n/a)</source>
-        <translation type="unfinished">(қ/қ)</translation>
+        <translation>(q/q)</translation>
     </message>
     <message>
         <source>(no label)</source>
-        <translation type="unfinished">(Ёрлиқ мавжуд эмас)</translation>
+        <translation>(Yorliq mavjud emas)</translation>
     </message>
     <message>
         <source>Amount removed from or added to balance.</source>
-        <translation type="unfinished">Миқдор ўчирилган ёки балансга қўшилган.</translation>
+        <translation>Miqdor oʻchirilgan yoki balansga qoʻshilgan.</translation>
     </message>
     <message>
         <source>Confirmed (%1 confirmations)</source>
-        <translation type="unfinished">Тасдиқланди (%1 та тасдиқ)</translation>
+        <translation>Tasdiqlandi (%1 ta tasdiq)</translation>
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Сана</translation>
+        <translation>Sana</translation>
     </message>
     <message>
         <source>Date and time that the transaction was received.</source>
-        <translation type="unfinished">Ўтказма қабул қилинган сана ва вақт.</translation>
+        <translation>Oʻtkazma qabul qilingan sana va vaqt.</translation>
     </message>
     <message>
         <source>Generated but not accepted</source>
-        <translation type="unfinished">Яратилди, аммо қабул қилинмади</translation>
+        <translation>Yaratildi, ammo qabul qilinmadi</translation>
     </message>
     <message>
         <source>Label</source>
@@ -2480,35 +2480,35 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Mined</source>
-        <translation type="unfinished">Фойда</translation>
+        <translation>Foyda</translation>
     </message>
     <message>
         <source>Received from</source>
-        <translation type="unfinished">Дан қабул қилиш</translation>
+        <translation>Dan qabul qilish</translation>
     </message>
     <message>
         <source>Received with</source>
-        <translation type="unfinished">Ёрдамида қабул қилиш</translation>
+        <translation>Yordamida qabul qilish</translation>
     </message>
     <message>
         <source>Sent to</source>
-        <translation type="unfinished">Жўнатиш</translation>
+        <translation>Joʻnatish</translation>
     </message>
     <message>
         <source>Transaction status. Hover over this field to show number of confirmations.</source>
-        <translation type="unfinished">Ўтказма ҳолати. Ушбу майдон бўйлаб тасдиқлашлар сонини кўрсатиш.</translation>
+        <translation>Oʻtkazma holati. Ushbu maydon boʻylab tasdiqlashlar sonini koʻrsatish.</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Тури</translation>
+        <translation>Turi</translation>
     </message>
     <message>
         <source>Type of transaction.</source>
-        <translation type="unfinished">Пул ўтказмаси тури</translation>
+        <translation>Pul oʻtkazmasi turi</translation>
     </message>
     <message>
         <source>Unconfirmed</source>
-        <translation type="unfinished">Тасдиқланмаган</translation>
+        <translation>Tasdiqlanmagan</translation>
     </message>
 </context>
 <context>
@@ -2523,7 +2523,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished">Барча</translation>
+        <translation>Barcha</translation>
     </message>
     <message>
         <source>Comma separated file</source>
@@ -2532,7 +2532,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Confirmed</source>
-        <translation type="unfinished">Тасдиқланди</translation>
+        <translation>Tasdiqlandi</translation>
     </message>
     <message>
         <source>Copy &amp;amount</source>
@@ -2544,15 +2544,15 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Сана</translation>
+        <translation>Sana</translation>
     </message>
     <message>
         <source>Export Transaction History</source>
-        <translation type="unfinished">Ўтказмалар тарихини экспорт қилиш</translation>
+        <translation>Oʻtkazmalar tarixini eksport qilish</translation>
     </message>
     <message>
         <source>Exporting Failed</source>
-        <translation type="unfinished">Экспорт қилиб бўлмади</translation>
+        <translation>Eksport qilib boʻlmadi</translation>
     </message>
     <message>
         <source>Label</source>
@@ -2560,59 +2560,59 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Last month</source>
-        <translation type="unfinished">Ўтган хафта</translation>
+        <translation>Oʻtgan xafta</translation>
     </message>
     <message>
         <source>Min amount</source>
-        <translation type="unfinished">Мин қиймат</translation>
+        <translation>Min qiymat</translation>
     </message>
     <message>
         <source>Mined</source>
-        <translation type="unfinished">Фойда</translation>
+        <translation>Foyda</translation>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished">Бошка</translation>
+        <translation>Boshka</translation>
     </message>
     <message>
         <source>Range:</source>
-        <translation type="unfinished">Оралиқ:</translation>
+        <translation>Oraliq:</translation>
     </message>
     <message>
         <source>Received with</source>
-        <translation type="unfinished">Ёрдамида қабул қилиш</translation>
+        <translation>Yordamida qabul qilish</translation>
     </message>
     <message>
         <source>Sent to</source>
-        <translation type="unfinished">Жўнатиш</translation>
+        <translation>Joʻnatish</translation>
     </message>
     <message>
         <source>The transaction history was successfully saved to %1.</source>
-        <translation type="unfinished">Ўтказмалар тарихи %1 га муваффаққиятли сақланди.</translation>
+        <translation>Oʻtkazmalar tarixi %1 ga muvaffaqqiyatli saqlandi.</translation>
     </message>
     <message>
         <source>This month</source>
-        <translation type="unfinished">Шу ой</translation>
+        <translation>Shu oy</translation>
     </message>
     <message>
         <source>This week</source>
-        <translation type="unfinished">Шу ҳафта</translation>
+        <translation>Shu hafta</translation>
     </message>
     <message>
         <source>This year</source>
-        <translation type="unfinished">Шу йил</translation>
+        <translation>Shu yil</translation>
     </message>
     <message>
         <source>Today</source>
-        <translation type="unfinished">Бугун</translation>
+        <translation>Bugun</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Тури</translation>
+        <translation>Turi</translation>
     </message>
     <message>
         <source>to</source>
-        <translation type="unfinished">Кимга</translation>
+        <translation>Kimga</translation>
     </message>
 </context>
 <context>
@@ -2653,21 +2653,21 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished">Хатолик</translation>
+        <translation>Xatolik</translation>
     </message>
 </context>
 <context>
     <name>WalletModel</name>
     <message>
         <source>Send Coins</source>
-        <translation type="unfinished">Тангаларни жунат</translation>
+        <translation>Tangalarni junat</translation>
     </message>
 </context>
 <context>
     <name>WalletView</name>
     <message>
         <source>&amp;Export</source>
-        <translation type="unfinished">&amp;Экспорт</translation>
+        <translation>&amp;Eksport</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2675,7 +2675,7 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     </message>
     <message>
         <source>Export the data in the current tab to a file</source>
-        <translation type="unfinished">Жорий ички ойна ичидаги маълумотларни файлга экспорт қилиш</translation>
+        <translation>Joriy ichki oyna ichidagi maʼlumotlarni faylga eksport qilish</translation>
     </message>
     <message>
         <source>Wallet Data</source>
@@ -2687,11 +2687,11 @@ Migratsiya jarayoni ko'chirishdan oldin hamyonning zaxira nusxasini yaratadi. Us
     <name>bitcoin-core</name>
     <message>
         <source>Done loading</source>
-        <translation type="unfinished">Юклаш тайёр</translation>
+        <translation>Yuklash tayyor</translation>
     </message>
     <message>
         <source>Insufficient funds</source>
-        <translation type="unfinished">Кам миқдор</translation>
+        <translation>Kam miqdor</translation>
     </message>
     <message>
         <source>Settings file could not be read</source>
