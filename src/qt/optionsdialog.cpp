@@ -184,7 +184,11 @@ OptionsDialog::OptionsDialog(QWidget* parent, bool enableWallet)
         QString name{names.value(code)};
         if (name.isEmpty()) {
             name = locale.nativeLanguageName();
-            if (code.contains('_') && !locale.nativeTerritoryName().isEmpty()) {
+            // Older Qt versions recognize Latin, Silesian and Venda but lack their native names.
+            if (name.isEmpty() && locale.language() != QLocale::C) {
+                name = QLocale::languageToString(locale.language());
+            }
+            if (!name.isEmpty() && code.contains('_') && !locale.nativeTerritoryName().isEmpty()) {
                 name += " - " + locale.nativeTerritoryName();
             }
         }
