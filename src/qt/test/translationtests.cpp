@@ -136,18 +136,35 @@ void TranslationTests::qtTexts()
 #ifdef BELLS_QT_TRANSLATIONS
     Q_INIT_RESOURCE(qt_translations);
 
-    // Every file that is built in is one that Qt can read.
-    const QStringList files{QDir(":/qt_translations").entryList()};
-    QVERIFY(files.size() >= 30);
-    for (const QString& file : files) {
+    // A text of Qt, and the context Qt has it in. Not written into the calls below:
+    // lupdate would take it for a text of this program and put it into the catalogs.
+    const char* const theme{"QPlatformTheme"};
+    const char* const cancel{"Cancel"};
+
+    // The languages Qt 6.8 has its base texts in. A file that is missing from the build is
+    // noticed here; when a new version of Qt has another language, this list gets it.
+    const QStringList languages{"ar", "bg", "ca", "cs", "da", "de", "en", "es", "fa", "fi", "fr", "gd", "he", "hr", "hu", "it",
+                                "ja", "ka", "ko", "lg", "lv", "nl", "nn", "pl", "pt_BR", "ru", "sk", "sv", "tr", "uk", "zh_CN", "zh_TW"};
+    QStringList expected;
+    for (const QString& language : languages) expected << "qtbase_" + language + ".qm";
+    QStringList files{QDir(":/qt_translations").entryList()};
+    files.sort();
+    expected.sort();
+    QCOMPARE(files, expected);
+
+    // Every file is one that Qt can read, and the program finds it by the name of the language.
+    // English and Slovak have no text for the Cancel button; the others show it translated.
+    for (const QString& language : languages) {
         QTranslator translator;
-        QVERIFY2(translator.load(file, ":/qt_translations/"), qPrintable(file));
+        QVERIFY2(GUIUtil::LoadQtTranslation(translator, language), qPrintable(language));
+        const bool translated{!translator.translate(theme, cancel).isEmpty()};
+        QVERIFY2(translated == (language != "en" && language != "sk"), qPrintable(language));
     }
 
     // German, as the program loads it, and what a message box shows with it.
     QTranslator german;
     QVERIFY(GUIUtil::LoadQtTranslation(german, "de"));
-    QCOMPARE(german.translate("QPlatformTheme", "Cancel"), QString("Abbrechen"));
+    QCOMPARE(german.translate(theme, cancel), QString("Abbrechen"));
     {
         const QDialogButtonBox english{QDialogButtonBox::Yes | QDialogButtonBox::Cancel};
         QCOMPARE(english.button(QDialogButtonBox::Cancel)->text(), QString("Cancel"));
@@ -164,10 +181,10 @@ void TranslationTests::qtTexts()
     QTranslator base, territory;
     QVERIFY(!GUIUtil::LoadQtTranslation(base, "pt"));
     QVERIFY(GUIUtil::LoadQtTranslation(territory, "pt_BR"));
-    QCOMPARE(territory.translate("QPlatformTheme", "Cancel"), QString("Cancelar"));
+    QCOMPARE(territory.translate(theme, cancel), QString("Cancelar"));
     QTranslator chinese;
     QVERIFY(GUIUtil::LoadQtTranslation(chinese, "zh_CN"));
-    QVERIFY(chinese.translate("QPlatformTheme", "Cancel") != QString("Cancel"));
+    QVERIFY(chinese.translate(theme, cancel) != QString("Cancel"));
 #else
     QSKIP("Qt's translations are not built into this program: it uses an installed Qt.");
 #endif

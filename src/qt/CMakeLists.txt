@@ -66,6 +66,11 @@ set(QT_TRANSLATIONS_QRC "")
 if(qt_lib_type STREQUAL "STATIC_LIBRARY" AND QT_TRANSLATIONS_DIR)
   file(GLOB qt_base_translations LIST_DIRECTORIES false "${QT_TRANSLATIONS_DIR}/qtbase_*.qm")
   list(SORT qt_base_translations)
+  if(NOT qt_base_translations)
+    # Without this the program would be built without them, and nobody would see it.
+    message(FATAL_ERROR "No qtbase_*.qm files in QT_TRANSLATIONS_DIR (${QT_TRANSLATIONS_DIR}). "
+                        "The GUI builds Qt's translations into the program when Qt is linked in.")
+  endif()
   if(qt_base_translations)
     set(qt_translations_qrc "<!DOCTYPE RCC><RCC version=\"1.0\">\n<qresource prefix=\"/qt_translations\">\n")
     foreach(qt_translation IN LISTS qt_base_translations)

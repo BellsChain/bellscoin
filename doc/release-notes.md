@@ -169,10 +169,12 @@ Programs, files and build
 - The icon files of the GUI are `src/qt/res/icons/bells*`. The Windows icons
   of the test networks showed the Bitcoin logo; they show the Bells image.
 - GUI: Qt's own texts, such as the Yes, No and Cancel buttons of a message
-  box and the menu of a text field, are shown in the language of the GUI, in
-  the 32 languages Qt has them in. The release programs have Qt's
-  translations built in (about 2 MB); before, they looked for them in a
-  directory that only the build machine has.
+  box and the menu of a text field, are shown in the language of the GUI
+  where Qt has a translation: for 27 of the 100 languages of the GUI, among
+  them German, French, Spanish, Russian, Japanese, Korean and Chinese. In
+  the other languages these texts stay English. The release programs have
+  Qt's translations built in (about 2 MB); before, they looked for them in
+  a directory that only the build machine has.
 - `contrib/verify-binaries` is removed. It verified downloads of Bitcoin Core.
 
 Changes inherited from Bitcoin Core
