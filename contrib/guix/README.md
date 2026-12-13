@@ -79,15 +79,17 @@ crucial differences:
 2. The `guix-codesign` command ***requires*** a `DETACHED_SIGS_REPO` flag.
     * _**DETACHED_SIGS_REPO**_
 
-      Set the directory where detached codesignatures can be found for the current
-      Bells Core version being built.
+      Use the [BellsChain/bellscoin-detached-sigs](https://github.com/BellsChain/bellscoin-detached-sigs)
+      checkout at the verified tag matching the source release. Guix archives
+      its committed HEAD. Select only hosts with matching public signatures.
 
       _REQUIRED environment variable_
 
-An invocation with all default options would look like:
+For example, from the node checkout with a sibling signature repository
+and signatures for Apple Silicon only, run
 
 ```
-env DETACHED_SIGS_REPO=<path/to/bellscoin-detached-sigs> ./contrib/guix/guix-codesign
+env DETACHED_SIGS_REPO="$(cd ../bellscoin-detached-sigs && pwd)" HOSTS=arm64-apple-darwin ./contrib/guix/guix-codesign
 ```
 
 ## Cleaning intermediate work directories
@@ -105,9 +107,9 @@ worktree to save disk space:
 
 ## Gathering shasums of build outputs
 
-After a successful build, the shasums of the build outputs are gathered
-into files named `SHA256SUMS`. These files are located in each of the
-architecture-specific output directories.
+Each successful target writes `SHA256SUMS.part` in its output directory.
+Run `sha256sum --check <host>/SHA256SUMS.part` from the common output
+directory. Check every selected target before attesting.
 
 To gather all shasums and output them together to console, for e.g.
 inclusion in a Guix pull request comment, run:
@@ -118,15 +120,17 @@ source contrib/shell/git-utils.bash && uname -m && find guix-build-$(git_head_ve
 
 ## Attesting to build outputs
 
-Much like how Gitian build outputs are attested to in a `gitian.sigs`
-repository, Guix build outputs are attested to in the [`guix.sigs`
-repository](https://github.com/bitcoin-core/guix.sigs).
+Publish builder attestations in [BellsChain/guix.sigs](https://github.com/BellsChain/guix.sigs).
+Use the same version and target set as the other builders. The first
+attestation covers the original packages. After applying platform signatures,
+run the command again to create the complete manifest.
 
-After you've cloned the `guix.sigs` repository, to attest to the current
-worktree's commit/tag:
+With the repositories side by side, set `FINGERPRINT` to your OpenPGP key
+fingerprint and `SIGNER` to your builder directory name. From the node checkout run
 
 ```
-env GUIX_SIGS_REPO=<path/to/guix.sigs> SIGNER=<gpg-key-name> ./contrib/guix/guix-attest
+export GUIX_SIGS_REPO="$(cd ../guix.sigs && pwd)"
+SIGNER="${FINGERPRINT:?}=${SIGNER:?}" ./contrib/guix/guix-attest
 ```
 
 See `./contrib/guix/guix-attest --help` for more information on the various ways
@@ -134,12 +138,14 @@ See `./contrib/guix/guix-attest --help` for more information on the various ways
 
 ## Verifying build output attestations
 
-After at least one other signer has uploaded their signatures to the `guix.sigs`
-repository:
+Check each builder's public key fingerprint independently and import the
+verified public key into GnuPG. After other builders submit their manifests,
+compare their signed checksums with yours from the node checkout.
 
 ```
-git -C <path/to/guix.sigs> pull
-env GUIX_SIGS_REPO=<path/to/guix.sigs> ./contrib/guix/guix-verify
+export GUIX_SIGS_REPO="$(cd ../guix.sigs && pwd)"
+git -C "$GUIX_SIGS_REPO" pull --ff-only
+SIGNER="${SIGNER:?}" ./contrib/guix/guix-verify
 ```
 
 

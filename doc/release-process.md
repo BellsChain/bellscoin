@@ -1,14 +1,10 @@
 Release Process
 ====================
 
-> This is the release process of Bitcoin Core, from which Bells Core is derived.
-> It is kept as a reference. The steps that build, sign and package a release
-> with Guix apply to Bells Core, and the files they make are named `bells-*`.
-> The steps that name the infrastructure of Bitcoin Core (its website, mailing
-> lists, translation project and signature repositories) do not apply as
-> written: Bells Core publishes its releases on
-> [GitHub](https://github.com/BellsChain/bellscoin/releases). Bells has no
-> signet, so the steps for signet do not apply either.
+> The Guix build, signing and publication steps below use BellsChain repositories.
+> Bells Core publishes releases on [GitHub](https://github.com/BellsChain/bellscoin/releases).
+> The branch preparation notes retain upstream examples for reference.
+> Bitcoin Core infrastructure and signet-specific steps do not apply to Bells.
 
 ## Branch updates
 
@@ -102,39 +98,40 @@ Install Guix using one of the installation methods detailed in
 Check out the source code in the following directory hierarchy.
 
     cd /path/to/your/toplevel/build
-    git clone https://github.com/bitcoin-core/guix.sigs.git
-    git clone https://github.com/bitcoin-core/bitcoin-detached-sigs.git
-    git clone https://github.com/bitcoin/bitcoin.git
+    git clone https://github.com/BellsChain/bellscoin.git
+    git clone https://github.com/BellsChain/guix.sigs.git
+    git clone https://github.com/BellsChain/bellscoin-detached-sigs.git
+
+Builders publish signed checksum manifests and public builder keys in
+[BellsChain/guix.sigs](https://github.com/BellsChain/guix.sigs).
+Platform signers publish public signatures and notarization tickets in
+[BellsChain/bellscoin-detached-sigs](https://github.com/BellsChain/bellscoin-detached-sigs).
+An unsigned build needs only the source checkout.
 
 ### Write the release notes
 
-Open a draft of the release notes for collaborative editing at https://github.com/bitcoin-core/bitcoin-devwiki/wiki.
-
-For the period during which the notes are being edited on the wiki, the version on the branch should be wiped and replaced with a link to the wiki which should be used for all announcements until `-final`.
-
-Generate list of authors:
-
-    git log --format='- %aN' v(current version, e.g. 25.0)..v(new version, e.g. 25.1) | grep -v 'merge-script' | sort -fiu
+Prepare the release notes in `doc/release-notes.md` before tagging the source.
+Identify the supported platforms and indicate which packages carry platform signatures.
 
 ### Setup and perform Guix builds
 
-Checkout the Bitcoin Core version you'd like to build:
+From the parent of the three repositories, set `VERSION` to the release
+version without its leading `v`, `SIGNER` to your builder directory name
+and `FINGERPRINT` to your OpenPGP signing key fingerprint. Verify the
+signed source tag and compare its commit with the announced release commit.
 
 ```sh
-pushd ./bitcoin
-SIGNER='(your builder key, ie bluematt, sipa, etc)'
-VERSION='(new version without v-prefix, e.g. 25.0)'
-git fetch origin "v${VERSION}"
-git checkout "v${VERSION}"
-popd
+export GUIX_SIGS_REPO="$PWD/guix.sigs"
+export DETACHED_SIGS_REPO="$PWD/bellscoin-detached-sigs"
+git -C bellscoin fetch origin tag "v${VERSION:?}"
+git -C bellscoin verify-tag "v${VERSION}"
+git -C bellscoin switch --detach "refs/tags/v${VERSION}"
+git -C bellscoin rev-parse HEAD
+git -C guix.sigs pull --ff-only
 ```
 
-Ensure your guix.sigs are up-to-date if you wish to `guix-verify` your builds
-against other `guix-attest` signatures.
-
-```sh
-git -C ./guix.sigs pull
-```
+Run the Guix scripts from inside `bellscoin`. Use the same release target set
+as the other builders. Run the Git commands below from the common parent.
 
 ### Create the macOS SDK tarball (first time, or when SDK version changes)
 
@@ -155,65 +152,64 @@ Follow the relevant Guix README.md sections:
 ### Commit your non codesigned signature to guix.sigs
 
 ```sh
-pushd ./guix.sigs
-git add "${VERSION}/${SIGNER}"/noncodesigned.SHA256SUMS{,.asc}
-git commit -m "Add attestations by ${SIGNER} for ${VERSION} non-codesigned"
-popd
+manifest="${VERSION:?}/${SIGNER:?}/noncodesigned.SHA256SUMS"
+git -C guix.sigs add -- "$manifest" "$manifest.asc"
+git -C guix.sigs commit -m "Add attestations by ${SIGNER} for ${VERSION} non-codesigned"
 ```
 
-Then open a Pull Request to the [guix.sigs repository](https://github.com/bitcoin-core/guix.sigs).
+Then open a Pull Request to the [guix.sigs repository](https://github.com/BellsChain/guix.sigs).
 
 ## Codesigning
 
 ### macOS codesigner only: Create detached macOS signatures (assuming [signapple](https://github.com/achow101/signapple/) is installed and up to date with master branch)
 
-In the `guix-build-${VERSION}/output/x86_64-apple-darwin` and `guix-build-${VERSION}/output/arm64-apple-darwin` directories:
+For each selected macOS target, set `ARCH` to `x86_64` or `arm64`. In the corresponding `bellscoin/guix-build-${VERSION}/output/${ARCH}-apple-darwin` directory run
 
     tar xf bells-${VERSION}-${ARCH}-apple-darwin-codesigning.tar.gz
     ./detached-sig-create.sh /path/to/codesign.p12 /path/to/AuthKey_foo.p8 uuid
     Enter the keychain password and authorize the signature
-    signature-osx.tar.gz will be created
+    signature-osx-${ARCH}.tar.gz will be created
 
 ### Windows codesigner only: Create detached Windows signatures
 
-In the `guix-build-${VERSION}/output/x86_64-w64-mingw32` directory:
+In the `bellscoin/guix-build-${VERSION}/output/x86_64-w64-mingw32` directory, provide the public certificate as `win-codesign.cert` alongside the extracted script.
 
     tar xf bells-${VERSION}-win64-codesigning.tar.gz
     ./detached-sig-create.sh /path/to/codesign.key
     Enter the passphrase for the key when prompted
     signature-win.tar.gz will be created
 
-### Windows and macOS codesigners only: test code signatures
-It is advised to test that the code signature attaches properly prior to tagging by performing the `guix-codesign` step.
-However if this is done, once the release has been tagged in the bitcoin-detached-sigs repo, the `guix-codesign` step must be performed again in order for the guix attestation to be valid when compared against the attestations of non-codesigner builds. The directories created by `guix-codesign` will need to be cleared prior to running `guix-codesign` again.
+### Publish the detached signatures
 
-### Windows and macOS codesigners only: Commit the detached codesign payloads
+Review each returned archive against the matching unsigned signing bundle.
+Preserve the paths under `osx/<host>/` and `win/`. Only include payloads for
+this version and the signed hosts. Keep private keys, API credentials and
+the unsigned binaries outside the signature repository.
 
-```sh
-pushd ./bitcoin-detached-sigs
-# checkout or create the appropriate branch for this release series
-git checkout --orphan <branch>
-# if you are the macOS codesigner
-rm -rf osx
-tar xf signature-osx.tar.gz
-# if you are the windows codesigner
-rm -rf win
-tar xf signature-win.tar.gz
-git add -A
-git commit -m "<version>: {osx,win} signature for {rc,final}"
-git tag -s "v${VERSION}" HEAD
-git push the current branch and new tag
-popd
-```
-
-### Non-codesigners: wait for Windows and macOS detached signatures
-
-- Once the Windows and macOS builds each have 3 matching signatures, they will be signed with their respective release keys.
-- Detached signatures will then be committed to the [bitcoin-detached-sigs](https://github.com/bitcoin-core/bitcoin-detached-sigs) repository, which can be combined with the unsigned apps to create signed binaries.
+Test the signatures against copies of the matching binaries. Commit the
+reviewed public files in `bellscoin-detached-sigs`, record the source commit
+and signed hosts, and sign the matching `v${VERSION}` tag. Publish the commit
+and tag together. Earlier versions remain available by tag.
 
 ### Create the codesigned build outputs
 
-- [Codesigning build outputs](/contrib/guix/README.md#codesigning-build-outputs)
+Fetch and verify the matching tag in the detached repository before
+assembling the final packages.
+
+```sh
+git -C bellscoin-detached-sigs fetch origin tag "v${VERSION:?}"
+git -C bellscoin-detached-sigs verify-tag "v${VERSION}"
+git -C bellscoin-detached-sigs switch --detach "refs/tags/v${VERSION}"
+```
+
+The source and signature tags have the same name in separate repositories.
+Their commits differ. `guix-codesign` packages the committed signature tree.
+Select only the hosts with matching payloads in `HOSTS` and follow the
+[codesigning instructions](/contrib/guix/README.md#codesigning-build-outputs).
+If you tested a pre-tag assembly, preserve it separately and rebuild the
+signed outputs from the tagged checkout. Verify the resulting signatures
+and checksums. Run `guix-attest` again to produce `all.SHA256SUMS` and its
+OpenPGP signature.
 
 ### Verify other builders' signatures to your own (optional)
 
@@ -222,91 +218,26 @@ popd
 ### Commit your codesigned signature to guix.sigs (for the signed macOS/Windows binaries)
 
 ```sh
-pushd ./guix.sigs
-git add "${VERSION}/${SIGNER}"/all.SHA256SUMS{,.asc}
-git commit -m "Add attestations by ${SIGNER} for ${VERSION} codesigned"
-popd
+manifest="${VERSION:?}/${SIGNER:?}/all.SHA256SUMS"
+git -C guix.sigs add -- "$manifest" "$manifest.asc"
+git -C guix.sigs commit -m "Add attestations by ${SIGNER} for ${VERSION} codesigned"
 ```
 
-Then open a Pull Request to the [guix.sigs repository](https://github.com/bitcoin-core/guix.sigs).
+Then open a Pull Request to the [guix.sigs repository](https://github.com/BellsChain/guix.sigs).
 
-## After 6 or more people have guix-built and their results match
+## Publish the release
 
-After verifying signatures, combine the `all.SHA256SUMS.asc` file from all signers into `SHA256SUMS.asc`:
+Verify each builder's OpenPGP signature and compare the manifests for the
+same source version and platform set. Use `all.SHA256SUMS` when platform
+signatures were applied, otherwise use `noncodesigned.SHA256SUMS`. Report
+the number of independent matching builds accurately.
 
-```bash
-cat "$VERSION"/*/all.SHA256SUMS.asc > SHA256SUMS.asc
-```
-
-
-- Upload to the bitcoincore.org server:
-    1. The contents of each `./bitcoin/guix-build-${VERSION}/output/${HOST}/` directory.
-
-       Guix will output all of the results into host subdirectories, but the SHA256SUMS
-       file does not include these subdirectories. In order for downloads via torrent
-       to verify without directory structure modification, all of the uploaded files
-       need to be in the same directory as the SHA256SUMS file.
-
-       Wait until all of these files have finished uploading before uploading the SHA256SUMS(.asc) files.
-
-    2. The `SHA256SUMS` file
-
-    3. The `SHA256SUMS.asc` combined signature file you just created.
-
-- After uploading release candidate binaries, notify the bitcoin-core-dev mailing list and
-  bitcoin-dev group that a release candidate is available for testing. Include a link to the release
-  notes draft.
-
-- The server will automatically create an OpenTimestamps file and torrent of the directory.
-
-- Optionally help seed this torrent. To get the `magnet:` URI use:
-
-  ```sh
-  transmission-show -m <torrent file>
-  ```
-
-  Insert the magnet URI into the announcement sent to mailing lists. This permits
-  people without access to `bitcoincore.org` to download the binary distribution.
-  Also put it into the `optional_magnetlink:` slot in the YAML file for
-  bitcoincore.org.
-
-- Archive the release notes for the new version to `doc/release-notes/release-notes-${VERSION}.md`
-  (branch `master` and branch of the release).
-
-- Update the bitcoincore.org website
-
-  - blog post
-
-  - maintained versions [table](https://github.com/bitcoin-core/bitcoincore.org/commits/master/_includes/posts/maintenance-table.md)
-
-  - RPC documentation update
-
-      - See https://github.com/bitcoin-core/bitcoincore.org/blob/master/contrib/doc-gen/
-
-
-- Update repositories
-
-  - Delete post-EOL [release branches](https://github.com/bitcoin/bitcoin/branches/all) and create a tag `v${branch_name}-final`.
-
-  - Delete ["Needs backport" labels](https://github.com/bitcoin/bitcoin/labels?q=backport) for non-existing branches.
-
-  - Update packaging repo
-
-      - Push the flatpak to flathub, e.g. https://github.com/flathub/org.bitcoincore.bitcoin-qt/pull/2
-
-      - Push the snap, see https://github.com/bitcoin-core/packaging/blob/main/snap/local/build.md
-
-  - Create a [new GitHub release](https://github.com/bitcoin/bitcoin/releases/new) with a link to the archived release notes
-
-- Announce the release, along with any security advisory pre-announcements:
-
-  - bitcoin-dev and bitcoin-core-dev mailing list
-
-  - Bitcoin Core announcements list https://bitcoincore.org/en/list/announcements/join/
-
-  - Bitcoin Core Twitter https://twitter.com/bitcoincoreorg
-
-  - Celebrate
+Publish the agreed manifest as `SHA256SUMS` without modifying its contents.
+Combine only signatures over those exact bytes into `SHA256SUMS.asc`.
+Verify the signatures and each selected asset against the manifest before
+publishing the packages, checksums and release notes on
+[BellsChain/bellscoin releases](https://github.com/BellsChain/bellscoin/releases).
+Identify which platform packages are signed.
 
 ### Additional information
 

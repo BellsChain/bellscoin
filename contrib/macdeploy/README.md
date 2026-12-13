@@ -72,6 +72,8 @@ for the build process to remain somewhat deterministic. Here's how it works:
   users may choose to bless, self-codesign, and run. It also outputs an unsigned app structure
   in the form of a tarball.
 - The Apple keyholder uses this unsigned app to create a detached signature, using the
-  included script. Detached signatures are available from this [repository](https://github.com/bitcoin-core/bitcoin-detached-sigs).
+  included script. Use the matching release tag in
+  [BellsChain/bellscoin-detached-sigs](https://github.com/BellsChain/bellscoin-detached-sigs)
+  for the public signatures and notarization tickets.
 - Builders feed the unsigned app + detached signature back into Guix, which combines the
   pieces into a deterministic ZIP.
