@@ -62,7 +62,7 @@ void TranslationTests::catalogs()
     // Every catalog of the program is in the data, and the other way round.
     QStringList shipped{QDir(":/translations").entryList()};
     QStringList expected;
-    for (const auto& item : languages) expected << item.toObject().value("language").toString();
+    for (const auto item : languages) expected << item.toObject().value("language").toString();
     shipped.sort();
     expected.sort();
     QCOMPARE(shipped, expected);
@@ -75,7 +75,7 @@ void TranslationTests::catalogs()
     const auto* selector = options.findChild<QComboBox*>("lang");
     QVERIFY(selector);
     int checked{0};
-    for (const auto& item : languages) {
+    for (const auto item : languages) {
         const QJsonObject data = item.toObject();
         const QString language{data.value("language").toString()};
         const QByteArray name{language.toUtf8()};
@@ -97,7 +97,7 @@ void TranslationTests::catalogs()
         }
         if (!empty) QVERIFY(QCoreApplication::installTranslator(&translator));
 
-        for (const auto& row : data.value("numerus").toArray()) {
+        for (const auto row : data.value("numerus").toArray()) {
             const QJsonArray message = row.toArray();
             const QByteArray context{message.at(0).toString().toUtf8()};
             const QByteArray source{message.at(1).toString().toUtf8()};
@@ -107,7 +107,7 @@ void TranslationTests::catalogs()
             QVERIFY2(forms.size() == examples.size(), where.constData());
             for (int index = 0; index < examples.size(); ++index) {
                 const QJsonArray numbers = examples.at(index).toArray();
-                for (const auto& number : numbers) {
+                for (const auto number : numbers) {
                     const int n{number.toInt()};
                     const QString shown{QCoreApplication::translate(context.constData(), source.constData(), Disambiguation(comment), n)};
                     // As Qt does it: %Ln is the number as the locale writes it.
@@ -126,7 +126,7 @@ void TranslationTests::catalogs()
             }
         }
 
-        for (const auto& row : data.value("plain").toArray()) {
+        for (const auto row : data.value("plain").toArray()) {
             const QJsonArray message = row.toArray();
             const QByteArray context{message.at(0).toString().toUtf8()};
             const QByteArray source{message.at(1).toString().toUtf8()};
@@ -139,7 +139,7 @@ void TranslationTests::catalogs()
         }
 
         // A draft is kept in the catalog for a translator or reviewer. It must not be in the program.
-        for (const auto& row : data.value("drafts").toArray()) {
+        for (const auto row : data.value("drafts").toArray()) {
             const QJsonArray message = row.toArray();
             const QByteArray context{message.at(0).toString().toUtf8()};
             const QByteArray source{message.at(1).toString().toUtf8()};
@@ -166,7 +166,7 @@ void TranslationTests::fallback()
     QVERIFY(file.open(QIODevice::ReadOnly));
     const QJsonArray languages = QJsonDocument::fromJson(file.readAll()).object().value("languages").toArray();
     QJsonArray plurals;
-    for (const auto& item : languages) {
+    for (const auto item : languages) {
         if (item.toObject().value("language").toString() == "en") plurals = item.toObject().value("numerus").toArray();
     }
     QVERIFY(!plurals.isEmpty());
@@ -178,7 +178,7 @@ void TranslationTests::fallback()
     QJsonArray selections = languages;
     selections.append(QJsonObject{{"language", "de_XX"}});
     selections.append(QJsonObject{{"language", "xx_YY"}});
-    for (const auto& item : selections) {
+    for (const auto item : selections) {
         const QJsonObject data = item.toObject();
         const QString code{data.value("language").toString()};
         installed.load(code);
@@ -189,10 +189,10 @@ void TranslationTests::fallback()
             if (QFile::exists(":/translations/" + lang)) QVERIFY(base.load(lang, ":/translations/"));
         }
         QJsonArray cases = plurals;
-        for (const auto& row : data.value("drafts").toArray()) {
+        for (const auto row : data.value("drafts").toArray()) {
             if (!row.toArray().at(3).toBool()) cases.append(row);
         }
-        for (const auto& row : cases) {
+        for (const auto row : cases) {
             const QJsonArray message = row.toArray();
             const QByteArray context{message.at(0).toString().toUtf8()};
             const QByteArray source{message.at(1).toString().toUtf8()};

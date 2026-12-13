@@ -55,12 +55,17 @@ if(TARGET Python3::Interpreter)
       ${translation_tools}/glossary.json
     VERBATIM
   )
-  qt6_add_resources(test_bitcoin-qt translation_test_data
-    PREFIX /
-    BASE ${CMAKE_CURRENT_BINARY_DIR}
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.json
+  file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.qrc
+    CONTENT "<RCC><qresource><file>translation_test_data.json</file></qresource></RCC>\n"
   )
-  target_sources(test_bitcoin-qt PRIVATE translationtests.cpp)
+  qt6_add_resources(TRANSLATION_TEST_QRC ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.qrc)
+  # Same Qt rcc workaround as in src/qt/CMakeLists.txt (QTBUG-141858).
+  get_target_property(warn_flags warn_interface INTERFACE_COMPILE_OPTIONS)
+  if("-Wtrailing-whitespace=any" IN_LIST warn_flags)
+    set_source_files_properties(${TRANSLATION_TEST_QRC} PROPERTIES COMPILE_OPTIONS -Wno-trailing-whitespace)
+  endif()
+  unset(warn_flags)
+  target_sources(test_bitcoin-qt PRIVATE translationtests.cpp ${TRANSLATION_TEST_QRC})
   if(qt_base_translation_languages)
     list(JOIN qt_base_translation_languages "," expected_languages)
     target_compile_definitions(test_bitcoin-qt PRIVATE QT_BASE_LANGUAGES="${expected_languages}")
