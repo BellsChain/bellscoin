@@ -61,6 +61,10 @@ if(TARGET Python3::Interpreter)
     FILES ${CMAKE_CURRENT_BINARY_DIR}/translation_test_data.json
   )
   target_sources(test_bitcoin-qt PRIVATE translationtests.cpp)
+  if(qt_base_translation_languages)
+    list(JOIN qt_base_translation_languages "," expected_languages)
+    target_compile_definitions(test_bitcoin-qt PRIVATE QT_BASE_LANGUAGES="${expected_languages}")
+  endif()
   target_compile_definitions(test_bitcoin-qt PRIVATE HAVE_TRANSLATION_TEST_DATA)
 endif()
 

@@ -9,16 +9,14 @@
 Run by the build of the GUI tests (src/qt/test/translationtests.cpp). The
 test loads every compiled catalog as the program does and compares what Qt
 returns with this file: for every shipped message with plural forms the form
-that Qt has to pick for each of the numbers in languages.json, a share of the
-other shipped messages, and every draft, which must not be in the program.
+that Qt has to pick for each of the numbers in languages.json, all other
+shipped messages, and every draft, which must not be in the program.
 """
 
 import argparse
 import json
 
 import tslib
-
-EVERY = 20  # of the shipped messages without plural forms, every 20th is checked
 
 
 def main():
@@ -35,7 +33,7 @@ def main():
         numerus = []
         plain = []
         drafts = []
-        for position, src in enumerate(sources):
+        for src in sources:
             entry = entries.get(src.key)
             if entry is None:
                 continue
@@ -44,7 +42,7 @@ def main():
             elif src.numerus:
                 # lrelease ships as many forms as Qt has for the language.
                 numerus.append([src.context, src.source, src.comment, entry.forms[:len(examples)]])
-            elif position % EVERY == 0:
+            else:
                 plain.append([src.context, src.source, src.comment, entry.forms[0]])
         languages.append({"language": language, "examples": examples, "numerus": numerus, "plain": plain, "drafts": drafts})
     with open(args.output, "w", encoding="utf8", newline="\n") as f:

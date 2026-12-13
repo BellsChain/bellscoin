@@ -15,6 +15,7 @@ class TranslationTests : public QObject
 
 private Q_SLOTS:
     void catalogs();
+    void fallback();
     void qtTexts();
     void shortcuts();
 };

@@ -8,7 +8,8 @@
     coverage.py -l ru        one language
     coverage.py --json       the same numbers for a program
 
-shipped: translations that users see. drafts: kept in the catalog for a
+shipped: finished entries of this catalog. base: additional entries supplied
+by the base language, including regional drafts. drafts: kept for a
 translator or reviewer, not shipped. sensitive: the messages about wallet
 encryption, backups, irreversible actions and post-quantum keys (project.json
 says which), counted apart because a wrong translation of one of them can cost
@@ -40,6 +41,11 @@ def main():
         entries, _ = tslib.load_catalog(path)
         shipped = {key for key, entry in entries.items() if entry.finished and key in by_key}
         drafts = sum(1 for key, entry in entries.items() if not entry.finished and key in by_key)
+        base = set()
+        if "_" in language:
+            base_path = project.catalog_path(language.rsplit("_", 1)[0])
+            if base_path.exists():
+                base = {key for key, entry in tslib.read_unique(base_path).items() if entry.finished and key in by_key} - shipped
         rows.append({
             "language": language,
             "name": project.languages.get(language, {}).get("name", ""),
@@ -47,6 +53,9 @@ def main():
             "messages": len(sources),
             "shipped": len(shipped),
             "drafts": drafts,
+            "base": len(base),
+            "drafts_with_base": sum(key in base and not entry.finished for key, entry in entries.items()),
+            "sensitive_base": len(base & sensitive),
             "missing": len(sources) - len(shipped) - drafts,
             "coverage": round(100 * len(shipped) / len(sources), 1),
             "sensitive_messages": len(sensitive),
@@ -58,10 +67,10 @@ def main():
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
     print(f"{len(sources)} messages, {len(sensitive)} of them sensitive\n")
-    print(f"{'language':<19}{'name':<34}{'shipped':>8}{'drafts':>8}{'missing':>9}{'coverage':>10}{'sensitive':>11}")
+    print(f"{'language':<19}{'name':<34}{'shipped':>8}{'drafts':>8}{'missing':>9}{'base':>7}{'coverage':>10}{'sensitive':>11}")
     for row in rows:
         print(f"{row['language']:<19}{row['name']:<34}{row['shipped']:>8}{row['drafts']:>8}{row['missing']:>9}"
-              f"{row['coverage']:>9.1f}%{row['sensitive_shipped']:>7}/{row['sensitive_messages']}")
+              f"{row['base']:>7}{row['coverage']:>9.1f}%{row['sensitive_shipped']:>7}/{row['sensitive_messages']}")
 
 
 if __name__ == "__main__":

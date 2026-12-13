@@ -67,9 +67,7 @@ if(qt_lib_type STREQUAL "STATIC_LIBRARY" AND QT_TRANSLATIONS_DIR)
   file(GLOB qt_base_translations LIST_DIRECTORIES false "${QT_TRANSLATIONS_DIR}/qtbase_*.qm")
   list(SORT qt_base_translations)
   # The languages Qt 6.8 has its base texts in. A release is built without the
-  # tests, so a file that is missing is found here and not only by the test
-  # (src/qt/test/translationtests.cpp has the same list). When a new version
-  # of Qt has another language, both lists get it.
+  # tests. Share the expected list with the runtime resource check.
   set(qt_base_translation_languages
     ar bg ca cs da de en es fa fi fr gd he hr hu it ja ka ko lg lv nl nn pl pt_BR ru sk sv tr uk zh_CN zh_TW
   )
@@ -129,6 +127,7 @@ add_library(bitcoinqt STATIC EXCLUDE_FROM_ALL
   freespacechecker.h
   guiutil.cpp
   guiutil.h
+  translations.h
   initexecutor.cpp
   initexecutor.h
   intro.cpp
@@ -341,10 +340,12 @@ find_program(XGETTEXT_EXECUTABLE xgettext)
 if(NOT XGETTEXT_EXECUTABLE)
   add_custom_target(translate
     COMMAND ${CMAKE_COMMAND} -E echo "Error: GNU gettext-tools not found"
+    COMMAND ${CMAKE_COMMAND} -E false
   )
 elseif(NOT TARGET Python3::Interpreter)
   add_custom_target(translate
     COMMAND ${CMAKE_COMMAND} -E echo "Error: Python not found"
+    COMMAND ${CMAKE_COMMAND} -E false
   )
 else()
   add_custom_target(translate COMMAND ${CMAKE_COMMAND}

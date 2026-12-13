@@ -8,7 +8,9 @@
 
 #include <qt/guiutil.h>
 #include <qt/modaloverlay.h>
+#include <qt/optionsdialog.h>
 #include <qt/platformstyle.h>
+#include <qt/translations.h>
 #ifdef ENABLE_WALLET
 #include <qt/sendcoinsentry.h>
 #include <qt/signverifymessagedialog.h>
@@ -16,6 +18,7 @@
 
 #include <QApplication>
 #include <QByteArray>
+#include <QComboBox>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -68,6 +71,9 @@ void TranslationTests::catalogs()
     const QRegularExpression not_an_argument{QStringLiteral("[\\x{066a}\\x{ff05}\\x{fe6a}]\\s*L?n|%\\s+L?n\\b")};
     QVERIFY(not_an_argument.isValid());
 
+    const OptionsDialog options{nullptr, /*enableWallet=*/false};
+    const auto* selector = options.findChild<QComboBox*>("lang");
+    QVERIFY(selector);
     int checked{0};
     for (const auto& item : languages) {
         const QJsonObject data = item.toObject();
@@ -77,10 +83,19 @@ void TranslationTests::catalogs()
         // An English text that is not in the program is shown as it is in the code: "%n block(s)".
         if (language == "en") QVERIFY2(data.value("drafts").toArray().isEmpty(), "a draft in the English catalog");
 
-        // As in initTranslations() of the program.
+        // Isolate this dictionary. The application stack is checked separately.
         QTranslator translator;
         QVERIFY2(translator.load(language, ":/translations/"), name.constData());
-        QVERIFY(QCoreApplication::installTranslator(&translator));
+        const bool empty{data.value("numerus").toArray().isEmpty() && data.value("plain").toArray().isEmpty()};
+        QCOMPARE(translator.isEmpty(), empty);
+        const int index{selector->findData(language)};
+        QCOMPARE(index < 0, empty);
+        if (!empty) {
+            const QString label{selector->itemText(index)};
+            QVERIFY2(label.endsWith(" (" + language + ")") && !label.startsWith(' '), name.constData());
+            if (language == "ku_IQ") QVERIFY(label.contains("Iraq"));
+        }
+        if (!empty) QVERIFY(QCoreApplication::installTranslator(&translator));
 
         for (const auto& row : data.value("numerus").toArray()) {
             const QJsonArray message = row.toArray();
@@ -119,6 +134,7 @@ void TranslationTests::catalogs()
             const QString shown{QCoreApplication::translate(context.constData(), source.constData(), Disambiguation(comment))};
             const QByteArray where{name + ": " + context + ": " + source + ": " + shown.toUtf8()};
             QVERIFY2(shown == message.at(3).toString(), where.constData());
+            QVERIFY2(translator.translate(context.constData(), source.constData(), Disambiguation(comment)) == shown, where.constData());
             ++checked;
         }
 
@@ -136,9 +152,79 @@ void TranslationTests::catalogs()
             }
         }
 
-        QVERIFY(QCoreApplication::removeTranslator(&translator));
+        if (!empty) QVERIFY(QCoreApplication::removeTranslator(&translator));
     }
     QVERIFY(checked > 1000);
+}
+
+// Use the same translators and reload path as startup. An unfinished
+// regional entry can fall through to a finished base entry before English.
+void TranslationTests::fallback()
+{
+    Q_INIT_RESOURCE(bells_locale);
+    QFile file(":/translation_test_data.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJsonArray languages = QJsonDocument::fromJson(file.readAll()).object().value("languages").toArray();
+    QJsonArray plurals;
+    for (const auto& item : languages) {
+        if (item.toObject().value("language").toString() == "en") plurals = item.toObject().value("numerus").toArray();
+    }
+    QVERIFY(!plurals.isEmpty());
+
+    GUIUtil::Translations installed;
+    bool saw_base{false};
+    bool saw_local{false};
+    bool saw_english{false};
+    QJsonArray selections = languages;
+    selections.append(QJsonObject{{"language", "de_XX"}});
+    selections.append(QJsonObject{{"language", "xx_YY"}});
+    for (const auto& item : selections) {
+        const QJsonObject data = item.toObject();
+        const QString code{data.value("language").toString()};
+        installed.load(code);
+        QTranslator local, base;
+        if (QFile::exists(":/translations/" + code)) QVERIFY(local.load(code, ":/translations/"));
+        if (code.contains('_')) {
+            const QString lang{code.section('_', 0, 0)};
+            if (QFile::exists(":/translations/" + lang)) QVERIFY(base.load(lang, ":/translations/"));
+        }
+        QJsonArray cases = plurals;
+        for (const auto& row : data.value("drafts").toArray()) {
+            if (!row.toArray().at(3).toBool()) cases.append(row);
+        }
+        for (const auto& row : cases) {
+            const QJsonArray message = row.toArray();
+            const QByteArray context{message.at(0).toString().toUtf8()};
+            const QByteArray source{message.at(1).toString().toUtf8()};
+            const QByteArray comment{message.at(2).toString().toUtf8()};
+            const bool plural{message.at(3).isArray()};
+            const QList<int> numbers{plural ? QList<int>{0, 1, 2, 5, 21} : QList<int>{-1}};
+            for (const int n : numbers) {
+                const auto lookup = [&](const QTranslator& translator) {
+                    return translator.translate(context.constData(), source.constData(), Disambiguation(comment), n);
+                };
+                QString expected{lookup(local)};
+                if (!expected.isEmpty()) {
+                    saw_local = true;
+                } else if (const QString inherited{lookup(base)}; !inherited.isEmpty()) {
+                    expected = inherited;
+                    saw_base = true;
+                } else if (plural) {
+                    expected = message.at(3).toArray().at(n == 1 ? 0 : 1).toString();
+                    saw_english = true;
+                } else {
+                    expected = QString::fromUtf8(source);
+                }
+                if (plural) {
+                    expected.replace("%Ln", QStringLiteral("%L1").arg(n));
+                    expected.replace("%n", QString::number(n));
+                }
+                const QString shown{QCoreApplication::translate(context.constData(), source.constData(), Disambiguation(comment), n)};
+                QVERIFY2(shown == expected, qPrintable(code + ": " + QString::fromUtf8(source) + " -> " + shown));
+            }
+        }
+    }
+    QVERIFY(saw_local && saw_base && saw_english);
 }
 
 // Qt's own texts, such as the buttons of a message box. A program with Qt linked
@@ -153,11 +239,7 @@ void TranslationTests::qtTexts()
     const char* const theme{"QPlatformTheme"};
     const char* const cancel{"Cancel"};
 
-    // The languages Qt 6.8 has its base texts in. A file that is missing from the build is
-    // noticed here; when a new version of Qt has another language, this list gets it, and
-    // the one in src/qt/CMakeLists.txt.
-    const QStringList languages{"ar", "bg", "ca", "cs", "da", "de", "en", "es", "fa", "fi", "fr", "gd", "he", "hr", "hu", "it",
-                                "ja", "ka", "ko", "lg", "lv", "nl", "nn", "pl", "pt_BR", "ru", "sk", "sv", "tr", "uk", "zh_CN", "zh_TW"};
+    const QStringList languages{QStringLiteral(QT_BASE_LANGUAGES).split(',')};
     QStringList expected;
     for (const QString& language : languages) expected << "qtbase_" + language + ".qm";
     QStringList files{QDir(":/qt_translations").entryList()};
@@ -221,7 +303,7 @@ void TranslationTests::shortcuts()
         const QByteArray name{language.toUtf8()};
         QTranslator translator;
         QVERIFY2(translator.load(language, ":/translations/"), name.constData());
-        QApplication::installTranslator(&translator);
+        if (!translator.isEmpty()) QVERIFY(QApplication::installTranslator(&translator));
         {
             // The Hide button of the synchronization overlay: Esc. The button has a text, and
             // Qt takes the key of a button away when its text is set after the key.
@@ -251,6 +333,6 @@ void TranslationTests::shortcuts()
             QVERIFY2(sign.findChild<QPushButton*>("addressBookButton_VM")->shortcut() == QKeySequence(Qt::ALT | Qt::Key_A), name.constData());
         }
 #endif // ENABLE_WALLET
-        QApplication::removeTranslator(&translator);
+        if (!translator.isEmpty()) QVERIFY(QApplication::removeTranslator(&translator));
     }
 }

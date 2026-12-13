@@ -27,6 +27,7 @@
 #include <qt/optionsmodel.h>
 #include <qt/platformstyle.h>
 #include <qt/splashscreen.h>
+#include <qt/translations.h>
 #include <qt/utilitydialog.h>
 #include <qt/winshutdownmonitor.h>
 #include <uint256.h>
@@ -56,7 +57,6 @@
 #include <QSettings>
 #include <QThread>
 #include <QTimer>
-#include <QTranslator>
 #include <QWindow>
 
 // Declare meta types used for QMetaObject::invokeMethod
@@ -105,48 +105,6 @@ static QString GetLangTerritory()
     // 3) -lang command line argument
     lang_territory = QString::fromStdString(gArgs.GetArg("-lang", lang_territory.toStdString()));
     return lang_territory;
-}
-
-/** Set up translations */
-static void initTranslations(QTranslator &qtTranslatorBase, QTranslator &qtTranslator, QTranslator &translatorBase, QTranslator &translator)
-{
-    // Remove old translators
-    QApplication::removeTranslator(&qtTranslatorBase);
-    QApplication::removeTranslator(&qtTranslator);
-    QApplication::removeTranslator(&translatorBase);
-    QApplication::removeTranslator(&translator);
-
-    // Get desired locale (e.g. "de_DE")
-    // 1) System default language
-    QString lang_territory = GetLangTerritory();
-
-    // Convert to "de" only by truncating "_DE"
-    QString lang = lang_territory;
-    lang.truncate(lang_territory.lastIndexOf('_'));
-
-    // Load language files for configured locale:
-    // - First load the translator for the base language, without territory
-    // - Then load the more specific locale translator
-
-    // Qt's own texts, e.g. those of "de"
-    if (GUIUtil::LoadQtTranslation(qtTranslatorBase, lang)) {
-        QApplication::installTranslator(&qtTranslatorBase);
-    }
-
-    // Qt's own texts, e.g. those of "de_DE"
-    if (GUIUtil::LoadQtTranslation(qtTranslator, lang_territory)) {
-        QApplication::installTranslator(&qtTranslator);
-    }
-
-    // Load e.g. bitcoin_de.qm (shortcut "de" needs to be defined in bells_locale.qrc)
-    if (translatorBase.load(lang, ":/translations/")) {
-        QApplication::installTranslator(&translatorBase);
-    }
-
-    // Load e.g. bitcoin_de_DE.qm (shortcut "de_DE" needs to be defined in bells_locale.qrc)
-    if (translator.load(lang_territory, ":/translations/")) {
-        QApplication::installTranslator(&translator);
-    }
 }
 
 static bool ErrorSettingsRead(const bilingual_str& error, const std::vector<std::string>& details)
@@ -559,8 +517,8 @@ int GuiMain(int argc, char* argv[])
 
     /// 4. Initialization of translations, so that intro dialog is in user's language
     // Now that QSettings are accessible, initialize translations
-    QTranslator qtTranslatorBase, qtTranslator, translatorBase, translator;
-    initTranslations(qtTranslatorBase, qtTranslator, translatorBase, translator);
+    GUIUtil::Translations translations;
+    translations.load(GetLangTerritory());
 
     // Show help message immediately after parsing command-line options (for "-lang") and setting locale,
     // but before showing splash screen.
@@ -609,7 +567,7 @@ int GuiMain(int argc, char* argv[])
     // Allow for separate UI settings for testnets
     QApplication::setApplicationName(networkStyle->getAppName());
     // Re-initialize translations after changing application name (language in network-specific settings can be different)
-    initTranslations(qtTranslatorBase, qtTranslator, translatorBase, translator);
+    translations.load(GetLangTerritory());
 
 #ifdef ENABLE_WALLET
     /// 8. URI IPC sending

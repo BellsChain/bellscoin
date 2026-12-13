@@ -39,9 +39,11 @@
 #include <QIntValidator>
 #include <QLabel>
 #include <QLocale>
+#include <QMap>
 #include <QMessageBox>
 #include <QSystemTrayIcon>
 #include <QTimer>
+#include <QTranslator>
 
 int setFontChoice(QComboBox* cb, const OptionsModel::FontChoice& fc)
 {
@@ -168,24 +170,25 @@ OptionsDialog::OptionsDialog(QWidget* parent, bool enableWallet)
 
     ui->lang->setToolTip(ui->lang->toolTip().arg(CLIENT_NAME));
     ui->lang->addItem(QString("(") + tr("default") + QString(")"), QVariant(""));
-    for (const QString &langStr : translations.entryList())
-    {
-        QLocale locale(langStr);
-
-        /** check if the locale name consists of 2 parts (language_country) */
-        if(langStr.contains("_"))
-        {
-            /** display language strings as "native language - native country/territory (locale name)", e.g. "Deutsch - Deutschland (de)" */
-            ui->lang->addItem(locale.nativeLanguageName() + QString(" - ") +
-                              locale.nativeTerritoryName() +
-                              QString(" (") + langStr + QString(")"), QVariant(langStr));
-
+    // These catalog identifiers are unknown to Qt 6.8 or resolve to a
+    // different territory. Keep the actual resource name as the setting.
+    const QMap<QString, QString> names{
+        {"cmn", "Mandarin Chinese"}, {"hak", "Hakka Chinese"}, {"ku_IQ", "Kurdish (Iraq)"},
+        {"pam", "Kapampangan"}, {"sm", "Samoan"},
+    };
+    for (const QString& code : translations.entryList()) {
+        // An all-draft catalog has no user-visible translations yet.
+        QTranslator catalog;
+        if (!catalog.load(code, ":/translations/") || catalog.isEmpty()) continue;
+        const QLocale locale{code};
+        QString name{names.value(code)};
+        if (name.isEmpty()) {
+            name = locale.nativeLanguageName();
+            if (code.contains('_') && !locale.nativeTerritoryName().isEmpty()) {
+                name += " - " + locale.nativeTerritoryName();
+            }
         }
-        else
-        {
-            /** display language strings as "native language (locale name)", e.g. "Deutsch (de)" */
-            ui->lang->addItem(locale.nativeLanguageName() + QString(" (") + langStr + QString(")"), QVariant(langStr));
-        }
+        ui->lang->addItem(name.isEmpty() ? code : name + " (" + code + ")", code);
     }
     ui->unit->setModel(new BitcoinUnits(this));
 

@@ -12,7 +12,7 @@ A catalog of a language holds two kinds of entries and nothing else:
   draft       <translation type="unfinished"> with text: kept for a
               translator or reviewer, never shipped (lrelease -nounfinished)
 
-A message without an entry is not translated and is shown in English.
+A missing entry falls back to the base language, then English.
 """
 
 import collections
@@ -217,7 +217,9 @@ def form_shortcut_problems(root, code_dirs):
     found = []
     for code_dir in code_dirs:
         for path in sorted((Path(root) / code_dir).rglob("*.ui")):
-            for widget in ET.parse(path).getroot().iter("widget"):
+            for widget in ET.parse(path).getroot().iter():
+                if widget.tag not in ("widget", "action"):
+                    continue
                 texts = {prop.get("name"): "".join(prop.find("string").itertext()).strip()
                          for prop in widget.findall("property") if prop.find("string") is not None}
                 key = texts.get("shortcut")
@@ -226,7 +228,7 @@ def form_shortcut_problems(root, code_dirs):
                 string = next(prop for prop in widget.findall("property") if prop.get("name") == "shortcut").find("string")
                 if string.get("notr") != "true":
                     found.append((path, widget.get("name", ""), key, "translatable"))
-                elif texts.get("text"):
+                elif widget.tag == "widget" and texts.get("text"):
                     found.append((path, widget.get("name", ""), key, "text"))
     return found
 
@@ -582,7 +584,7 @@ def merge(project, language, sources, entries, items, reviewed_by=""):
                 report["kept"].append((src, ["sensitive and not reviewed: the shipped translation stays"]))
                 continue
             result[src.key] = Entry(list(forms), False)
-            report["draft"].append((src, ["sensitive and not reviewed: kept as a draft, English is shown"]))
+            report["draft"].append((src, ["sensitive and not reviewed: kept as a draft"]))
             continue
         result[src.key] = Entry(list(forms), True)
         report["accepted"].append((src, [text for _, text in warnings]))

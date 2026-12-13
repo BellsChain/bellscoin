@@ -9,6 +9,7 @@
 #include <qt/platformstyle.h>
 #include <qt/qvalidatedlineedit.h>
 #include <qt/sendcoinsrecipient.h>
+#include <qt/translations.h>
 
 #include <addresstype.h>
 #include <base58.h>
@@ -437,6 +438,28 @@ bool LoadQtTranslation(QTranslator& translator, const QString& language)
 #endif
     // An installed Qt, e.g. its qt_de.qm, which names the files of all its modules.
     return translator.load("qt_" + language, QLibraryInfo::path(QLibraryInfo::TranslationsPath));
+}
+
+Translations::Translations()
+{
+    // Qt searches in reverse installation order. Keep English plural forms
+    // below both the regional and base languages, even after a network switch.
+    if (m_english.load("en", ":/translations/")) {
+        QCoreApplication::installTranslator(&m_english);
+    }
+}
+
+void Translations::load(const QString& locale)
+{
+    for (QTranslator* translator : {&m_local, &m_base, &m_qt, &m_qt_base}) {
+        QCoreApplication::removeTranslator(translator);
+    }
+    const QString base{locale.section('_', 0, 0)};
+    const bool regional{!base.isEmpty() && base != locale};
+    if (regional && LoadQtTranslation(m_qt_base, base)) QCoreApplication::installTranslator(&m_qt_base);
+    if (LoadQtTranslation(m_qt, locale)) QCoreApplication::installTranslator(&m_qt);
+    if (regional && m_base.load(base, ":/translations/")) QCoreApplication::installTranslator(&m_base);
+    if (m_local.load(locale, ":/translations/") && !m_local.isEmpty()) QCoreApplication::installTranslator(&m_local);
 }
 
 void openDebugLogfile()
