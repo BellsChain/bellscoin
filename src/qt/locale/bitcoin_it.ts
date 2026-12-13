@@ -4283,7 +4283,7 @@ Non in grado di ripristinare il backup del portafoglio.</translation>
     <message>
         <source>Failed to remove snapshot chainstate dir (%s). Manually remove it before restarting.
 </source>
-        <translation>Impossibile rimuovere la directory dello stato della catena dello snapshot (1%s). Rimuovilo manualmente prima di riavviare.
+        <translation>Impossibile rimuovere la directory dello stato della catena dello snapshot (%s). Rimuovilo manualmente prima di riavviare.
 </translation>
     </message>
     <message>

@@ -4073,7 +4073,7 @@ ilman, että käytetään mitään snapshot-tietoja. Ilmoita tästä tapauksesta
     </message>
     <message>
         <source>Error reading configuration file: %s</source>
-        <translation>Virhe luettaessa asetustiedostoa 1%s</translation>
+        <translation>Virhe luettaessa asetustiedostoa %s</translation>
     </message>
     <message>
         <source>Error reading from database, shutting down.</source>

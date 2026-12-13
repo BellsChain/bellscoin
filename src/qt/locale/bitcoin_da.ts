@@ -250,7 +250,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message>
         <source>Settings file %1 might be corrupt or invalid.</source>
-        <translation>Indstillings filen 1%1 kan være korrupt eller invalid.</translation>
+        <translation>Indstillings filen %1 kan være korrupt eller invalid.</translation>
     </message>
 </context>
 <context>

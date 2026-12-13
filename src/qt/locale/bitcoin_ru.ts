@@ -4366,11 +4366,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Can't spend unconfirmed version %d pre-selected input with a version 3 tx</source>
-        <translation>Нельзя потратить неподтвержденную версию 1%d предварительно выбранного входа с транзакцией версии 3</translation>
+        <translation>Нельзя потратить неподтвержденную версию %d предварительно выбранного входа с транзакцией версии 3</translation>
     </message>
     <message>
         <source>Can't spend unconfirmed version 3 pre-selected input with a version %d tx</source>
-        <translation>Нельзя потратить неподтвержденную версию 3 предварительно выбранного входа с транзакцией версии 1%d</translation>
+        <translation>Нельзя потратить неподтвержденную версию 3 предварительно выбранного входа с транзакцией версии %d</translation>
     </message>
     <message>
         <source>Cannot obtain a lock on directory %s. %s is probably already running.</source>
@@ -5494,7 +5494,7 @@ Please try running the latest software version.
     </message>
     <message>
         <source>Wallet file creation failed: %s</source>
-        <translation>Не удалось создать кошелёк 1%s</translation>
+        <translation type="unfinished">Не удалось создать кошелёк %s</translation>
     </message>
     <message>
         <source>Warning: Found invalid chain more than 6 blocks longer than our best chain. This could be due to database corruption or consensus incompatibility with peers.</source>

@@ -3973,7 +3973,7 @@ Obnovitev varnostne kopije denarnice ni bila mogoča.</translation>
     </message>
     <message>
         <source>Error reading configuration file: %s</source>
-        <translation>Napaka pri branju nastavitvene datoteke: 1%s</translation>
+        <translation>Napaka pri branju nastavitvene datoteke: %s</translation>
     </message>
     <message>
         <source>Error reading from database, shutting down.</source>

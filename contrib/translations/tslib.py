@@ -408,6 +408,22 @@ def _percent(text, printf_style):
     return qt, printf, lone > 0
 
 
+def digit_affixes(text, printf_style):
+    """Literal digits touching an argument, excluding widths and neighbouring placeholders."""
+    found = collections.Counter()
+    end = 0
+    for match in (PERCENT_PRINTF if printf_style else PERCENT_QT).finditer(text):
+        if match.group() != "%%":
+            prefix = re.search(r"\d+\Z", text[end:match.start()])
+            suffix = re.match(r"\d+", text[match.end():])
+            if prefix:
+                found[prefix.group(), match.group(), ""] += 1
+            if suffix:
+                found["", match.group(), suffix.group()] += 1
+        end = match.end()
+    return found
+
+
 def _same_conversions(ours, theirs):
     """Conversions with a position (%1$s) may change their order, others may not."""
     if all("$" in item or item == "%%" for item in theirs):
@@ -436,6 +452,7 @@ def check(project, language, src, forms):
     src_qt, src_printf, _ = _percent(src.source, printf_style)
     examples = project.plural_examples(language)
     src_tags = _tags(src.source)
+    src_digits = digit_affixes(src.source, printf_style)
     src_hrefs = sorted(HREF.findall(src.source))
     kept = [token for token in project.preserve
             if re.search(r"(?<![A-Za-z0-9])" + re.escape(token) + r"(?![A-Za-z0-9])", src.source)]
@@ -474,6 +491,9 @@ def check(project, language, src, forms):
             elif needs_n and "n" not in qt:
                 numbers = ", ".join(str(n) for n in examples[index][:4]) if src.numerus else "every number"
                 errors.append(("placeholder", f"plural form {index + 1} is used for {numbers}, … and has no %n"))
+        added = digit_affixes(form, printf_style) - src_digits
+        if added:
+            errors.append(("placeholder-digit", f"extra digits next to an argument: {''.join(next(iter(added)))}"))
         tags = _tags(form)
         names = {name for _, name in tags}
         if any(tags[tag] > src_tags[tag] for tag in tags):

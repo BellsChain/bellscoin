@@ -4366,11 +4366,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Can't spend unconfirmed version %d pre-selected input with a version 3 tx</source>
-        <translation>バージョン3のtxで、未確認バージョン1%dの事前選択されたインプットを使うことはできません</translation>
+        <translation>バージョン3のtxで、未確認バージョン%dの事前選択されたインプットを使うことはできません</translation>
     </message>
     <message>
         <source>Can't spend unconfirmed version 3 pre-selected input with a version %d tx</source>
-        <translation>バージョン1%dのtxで、未確認バージョン3の事前選択されたインプットを使うことはできません</translation>
+        <translation>バージョン%dのtxで、未確認バージョン3の事前選択されたインプットを使うことはできません</translation>
     </message>
     <message>
         <source>Cannot obtain a lock on directory %s. %s is probably already running.</source>

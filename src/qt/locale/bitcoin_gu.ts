@@ -1052,15 +1052,15 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     </message>
     <message numerus="yes">
         <source>%n GB of space available</source>
-        <translation><numerusform>1%n GB ની જગ્યા ઉપલબ્ધ છે</numerusform><numerusform>%n GB ની જગ્યા ઉપલબ્ધ છે</numerusform></translation>
+        <translation><numerusform>%n GB ની જગ્યા ઉપલબ્ધ છે</numerusform><numerusform>%n GB ની જગ્યા ઉપલબ્ધ છે</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(%n GB needed for full chain)</source>
-        <translation><numerusform>(સંપૂર્ણ સાંકળ માટે 1%n GB જરૂરી છે)</numerusform><numerusform>(સંપૂર્ણ સાંકળ માટે %n GB જરૂરી છે)</numerusform></translation>
+        <translation><numerusform>(સંપૂર્ણ સાંકળ માટે %n GB જરૂરી છે)</numerusform><numerusform>(સંપૂર્ણ સાંકળ માટે %n GB જરૂરી છે)</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>(of %n GB needed)</source>
-        <translation><numerusform>(1%n GB ની જરૂર છે)</numerusform><numerusform>(%n GB ની જરૂર છે)</numerusform></translation>
+        <translation><numerusform>(%n GB ની જરૂર છે)</numerusform><numerusform>(%n GB ની જરૂર છે)</numerusform></translation>
     </message>
     <message>
         <source>Approximately %1 GB of data will be stored in this directory.</source>

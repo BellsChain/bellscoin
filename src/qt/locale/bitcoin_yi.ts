@@ -426,7 +426,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Assumeutxo data not found for the given blockhash '%s'.</source>
-        <translation>עס איז נישט געפונען אראפגעגעבן דאטן פאר דעם געגעבן בלאָק-האשט '1%s'.</translation>
+        <translation>עס איז נישט געפונען אראפגעגעבן דאטן פאר דעם געגעבן בלאָק-האשט '%s'.</translation>
     </message>
     <message>
         <source>Block verification was interrupted</source>
@@ -434,11 +434,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Config setting for %s only applied on %s network when in [%s] section.</source>
-        <translation>קאַנפיג אָטאַמאַטיש פֿאַר 1%s איז בלויז פֿאַראַנען אויף 1%s נעץ ווען אין [1%s] אָפּטייל.</translation>
+        <translation>קאַנפיג אָטאַמאַטיש פֿאַר %s איז בלויז פֿאַראַנען אויף %s נעץ ווען אין [%s] אָפּטייל.</translation>
     </message>
     <message>
         <source>Copyright (C) %i-%i</source>
-        <translation>קויפירייט (C) 1%i - 1%i</translation>
+        <translation>קויפירייט (C) %i - %i</translation>
     </message>
     <message>
         <source>Corrupt block found indicating potential hardware failure.</source>
@@ -450,11 +450,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Could not find asmap file %s</source>
-        <translation>נישט געמאַכט געפֿינען אַסמאַפּ אַרכיוו 1%s</translation>
+        <translation>נישט געמאַכט געפֿינען אַסמאַפּ אַרכיוו %s</translation>
     </message>
     <message>
         <source>Could not parse asmap file %s</source>
-        <translation>קען ניט פֿאַראַרבעטן די asmap טעקע 1%s</translation>
+        <translation>קען ניט פֿאַראַרבעטן די asmap טעקע %s</translation>
     </message>
     <message>
         <source>Disk space is too low!</source>
@@ -466,11 +466,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Dump file %s does not exist.</source>
-        <translation>די טשיפּ אַרכיוו 1%s עסט נישט.</translation>
+        <translation>די טשיפּ אַרכיוו %s עסט נישט.</translation>
     </message>
     <message>
         <source>Elliptic curve cryptography sanity check failure. %s is shutting down.</source>
-        <translation>עליפטישער קרויִז קריפּטאָגראַפֿיע סאַנטי טשעק פעלער. 1%s איז שפּאַשנדיק אאָפֿן.</translation>
+        <translation>עליפטישער קרויִז קריפּטאָגראַפֿיע סאַנטי טשעק פעלער. %s איז שפּאַשנדיק אאָפֿן.</translation>
     </message>
     <message>
         <source>Error initializing block database</source>
@@ -478,15 +478,15 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error loading %s</source>
-        <translation>ערראָר לאָאַדינג 1%s</translation>
+        <translation>ערראָר לאָאַדינג %s</translation>
     </message>
     <message>
         <source>Error loading %s: Wallet corrupted</source>
-        <translation>Ошибка לאָדן 1%s: װאַלעט קראָופּטעד</translation>
+        <translation>Ошибка לאָדן %s: װאַלעט קראָופּטעד</translation>
     </message>
     <message>
         <source>Error loading %s: Wallet requires newer version of %s</source>
-        <translation>טעות אין לאָאַדינג 1%s: וואָלאַט דאַרף אַ נײַער ווערסיע פון 1%s</translation>
+        <translation>טעות אין לאָאַדינג %s: וואָלאַט דאַרף אַ נײַער ווערסיע פון %s</translation>
     </message>
     <message>
         <source>Error loading block database</source>
@@ -498,7 +498,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error reading configuration file: %s</source>
-        <translation>יֶתֶר שְׁגוּת בַּקרִיאָה של קובץ ההגדרות: 1%s</translation>
+        <translation>יֶתֶר שְׁגוּת בַּקרִיאָה של קובץ ההגדרות: %s</translation>
     </message>
     <message>
         <source>Error reading from database, shutting down.</source>
@@ -514,7 +514,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error: Could not add watchonly tx %s to watchonly wallet</source>
-        <translation>אַ טעות: קען נישט לייגען די וואָטשט-נאָר איבערגעשיקט 1%s אין דער וואָטשט-נאָר וואָלעט</translation>
+        <translation>אַ טעות: קען נישט לייגען די וואָטשט-נאָר איבערגעשיקט %s אין דער וואָטשט-נאָר וואָלעט</translation>
     </message>
     <message>
         <source>Error: Could not delete watchonly transactions. </source>
@@ -526,19 +526,19 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error: Disk space is low for %s</source>
-        <translation>גרייַז: דיסק פּלאַץ איז נידעריק פֿאַר 1%s</translation>
+        <translation>גרייַז: דיסק פּלאַץ איז נידעריק פֿאַר %s</translation>
     </message>
     <message>
         <source>Error: Dumpfile checksum does not match. Computed %s, expected %s</source>
-        <translation>טעות: דער טשעקזאַם פון דעם דאטעי איז נישט גלייך. רעכנט 1%s, ערווארטעט 1%s</translation>
+        <translation>טעות: דער טשעקזאַם פון דעם דאטעי איז נישט גלייך. רעכנט %s, ערווארטעט %s</translation>
     </message>
     <message>
         <source>Error: Got key that was not hex: %s</source>
-        <translation> טעות: באקומען אַ שליסל וואָס איז נישט העקס: 1%s</translation>
+        <translation> טעות: באקומען אַ שליסל וואָס איז נישט העקס: %s</translation>
     </message>
     <message>
         <source>Error: Got value that was not hex: %s</source>
-        <translation>טעות: באקומען אַ ווערט וואָס איז נישט העקס: 1%s</translation>
+        <translation>טעות: באקומען אַ ווערט וואָס איז נישט העקס: %s</translation>
     </message>
     <message>
         <source>Error: Keypool ran out, please call keypoolrefill first</source>
@@ -550,7 +550,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error: No %s addresses available.</source>
-        <translation>טע mistake: קיין 1%s אַדרעסן ניט פארfügbar.</translation>
+        <translation>טע mistake: קיין %s אַדרעסן ניט פארfügbar.</translation>
     </message>
     <message>
         <source>Error: This wallet already uses SQLite</source>
@@ -598,7 +598,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Error: database transaction cannot be executed for wallet %s</source>
-        <translation>טעות: די דאטאבאזע טראַנזאַקשאַן קען נישט דורכגעפֿירט ווערן פֿאַר וואַלעט 1%s</translation>
+        <translation>טעות: די דאטאבאזע טראַנזאַקשאַן קען נישט דורכגעפֿירט ווערן פֿאַר וואַלעט %s</translation>
     </message>
     <message>
         <source>Failed to disconnect block.</source>
@@ -630,11 +630,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Failure removing transaction: %s</source>
-        <translation>פאלשיקייט אויבן ארויף די טראַנסאַקשאַן: 1%s</translation>
+        <translation>פאלשיקייט אויבן ארויף די טראַנסאַקשאַן: %s</translation>
     </message>
     <message>
         <source>Ignoring duplicate -wallet %s.</source>
-        <translation>ניט באַמערקן דופליקאַט -וואָלעט 1%s.</translation>
+        <translation>ניט באַמערקן דופליקאַט -וואָלעט %s.</translation>
     </message>
     <message>
         <source>Incorrect or no genesis block found. Wrong datadir for network?</source>
@@ -642,7 +642,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Initialization sanity check failed. %s is shutting down.</source>
-        <translation>יוזע אָנפאַנג סאַנטי טשעק איז פעלל געווען. 1%s איז זיך אונטערגעשטעלט.</translation>
+        <translation>יוזע אָנפאַנג סאַנטי טשעק איז פעלל געווען. %s איז זיך אונטערגעשטעלט.</translation>
     </message>
     <message>
         <source>Input not found or already spent</source>
@@ -658,19 +658,19 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Invalid -i2psam address or hostname: '%s'</source>
-        <translation>אַרויסגעבן -i2psam אַדרעס אָדער האָסטניימע: '1%s' איז אומגערעכט.</translation>
+        <translation type="unfinished">אַרויסגעבן -i2psam אַדרעס אָדער האָסטניימע: '%s' איז אומגערעכט.</translation>
     </message>
     <message>
         <source>Invalid -onion address or hostname: '%s'</source>
-        <translation>יולעזער -אוןיאָן אדרעס אדער הוסטנאַם: '1%s'</translation>
+        <translation type="unfinished">יולעזער -אוןיאָן אדרעס אדער הוסטנאַם: '%s'</translation>
     </message>
     <message>
         <source>Invalid -proxy address or hostname: '%s'</source>
-        <translation>אין גültיק -פּראָקסי אַדרעס אָדער האָסטנײם: '1%s'</translation>
+        <translation type="unfinished">אין גültיק -פּראָקסי אַדרעס אָדער האָסטנײם: '%s'</translation>
     </message>
     <message>
         <source>Invalid P2P permission: '%s'</source>
-        <translation>יוצרים פּ2פּ זכּות: '1%s'</translation>
+        <translation>יוצרים פּ2פּ זכּות: '%s'</translation>
     </message>
     <message>
         <source>Invalid amount for %s=&lt;amount&gt;: '%s'</source>
@@ -682,15 +682,15 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Invalid netmask specified in -whitelist: '%s'</source>
-        <translation>ניט גיטע נעטמאַסק געבאַטן אין -ווייטליסט: '1%s'</translation>
+        <translation>ניט גיטע נעטמאַסק געבאַטן אין -ווייטליסט: '%s'</translation>
     </message>
     <message>
         <source>Invalid port specified in %s: '%s'</source>
-        <translation>יערור פּאָרט פארמאַטער אין 1%s: '1%s'</translation>
+        <translation>יערור פּאָרט פארמאַטער אין %s: '%s'</translation>
     </message>
     <message>
         <source>Listening for incoming connections failed (listen returned error %s)</source>
-        <translation>פֿאַרענטפֿערס פֿאַר אָנקומען קאָנעקציעס איז געשלאגן (הערן האט צוריקגעגעבן טעות 1%s)</translation>
+        <translation>פֿאַרענטפֿערס פֿאַר אָנקומען קאָנעקציעס איז געשלאגן (הערן האט צוריקגעגעבן טעות %s)</translation>
     </message>
     <message>
         <source>Loading P2P addresses…</source>
@@ -710,7 +710,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Maximum transaction weight must be between %d and %d</source>
-        <translation>דער מקסימום פון טערנזאַקטיאָן וואָג מוז זיין צווישן 1%d און 1%d</translation>
+        <translation>דער מקסימום פון טערנזאַקטיאָן וואָג מוז זיין צווישן %d און %d</translation>
     </message>
     <message>
         <source>Missing amount</source>
@@ -722,7 +722,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Need to specify a port with -whitebind: '%s'</source>
-        <translation>מוז מען צושטעלן אַ פּאָרט מיט -whitebind: '1%s'</translation>
+        <translation>מוז מען צושטעלן אַ פּאָרט מיט -whitebind: '%s'</translation>
     </message>
     <message>
         <source>No addresses available</source>
@@ -730,15 +730,15 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Not found pre-selected input %s</source>
-        <translation>נישט געפֿונען פֿאַר-ערקלערטע אַפּגראַדע 1%s</translation>
+        <translation>נישט געפֿונען פֿאַר-ערקלערטע אַפּגראַדע %s</translation>
     </message>
     <message>
         <source>Not solvable pre-selected input %s</source>
-        <translation>נישט אָסאָלוועבל פּרע-רעבחרטע אינפּוט 1%s</translation>
+        <translation>נישט אָסאָלוועבל פּרע-רעבחרטע אינפּוט %s</translation>
     </message>
     <message>
         <source>Only direction was set, no permissions: '%s'</source>
-        <translation>נור פֿאַרלויף איז אופן, קיין רעכט נישט: '1%s'</translation>
+        <translation>נור פֿאַרלויף איז אופן, קיין רעכט נישט: '%s'</translation>
     </message>
     <message>
         <source>Prune cannot be configured with a negative value.</source>
@@ -754,7 +754,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Reducing -maxconnections from %d to %d, because of system limitations.</source>
-        <translation>מינעערן -maxconnections פון 1%d צו 1%d, צוליב סיסטעם גרעניצונגען.</translation>
+        <translation>מינעערן -maxconnections פון %d צו %d, צוליב סיסטעם גרעניצונגען.</translation>
     </message>
     <message>
         <source>Replaying blocks…</source>
@@ -766,23 +766,23 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>SQLiteDatabase: Failed to execute statement to verify database: %s</source>
-        <translation>SQLiteDatabase: אויב עס איז נישט מיטגעקומען מיטן אויספירן דעקלאראַציע צו אויפריכטען די דאטן-בנק: 1%s</translation>
+        <translation>SQLiteDatabase: אויב עס איז נישט מיטגעקומען מיטן אויספירן דעקלאראַציע צו אויפריכטען די דאטן-בנק: %s</translation>
     </message>
     <message>
         <source>SQLiteDatabase: Failed to prepare statement to verify database: %s</source>
-        <translation>SQLiteDatabase: עס איז נישט מצליח צו פארהערן דער אויסשטרעלונג צו באשטעטיגן דעם דאטאבייס: 1%s</translation>
+        <translation>SQLiteDatabase: עס איז נישט מצליח צו פארהערן דער אויסשטרעלונג צו באשטעטיגן דעם דאטאבייס: %s</translation>
     </message>
     <message>
         <source>SQLiteDatabase: Failed to read database verification error: %s</source>
-        <translation>SQLiteDatabase: עס איז נישט מצליח צו פארהערן דער אויסשטרעלונג צו באשטעטיגן דעם דאטאבייס: 1%s</translation>
+        <translation>SQLiteDatabase: עס איז נישט מצליח צו פארהערן דער אויסשטרעלונג צו באשטעטיגן דעם דאטאבייס: %s</translation>
     </message>
     <message>
         <source>SQLiteDatabase: Unexpected application id. Expected %u, got %u</source>
-        <translation> SQLiteDatabase: אומפאַרווארפן אַפּליקאַציע אייר. ציפער 1%u, באקומען 1%u</translation>
+        <translation> SQLiteDatabase: אומפאַרווארפן אַפּליקאַציע אייר. ציפער %u, באקומען %u</translation>
     </message>
     <message>
         <source>Section [%s] is not recognized.</source>
-        <translation>סעקטאָר [1%s] איז נישט אנערקענט.</translation>
+        <translation>סעקטאָר [%s] איז נישט אנערקענט.</translation>
     </message>
     <message>
         <source>Settings file could not be read</source>
@@ -802,7 +802,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Signer returned error: %s</source>
-        <translation>Yiddish: סײַנער האָט צוריקגעגעבן עראָר: 1%s</translation>
+        <translation>Yiddish: סײַנער האָט צוריקגעגעבן עראָר: %s</translation>
     </message>
     <message>
         <source>Signing transaction failed</source>
@@ -810,23 +810,23 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Specified -walletdir "%s" does not exist</source>
-        <translation>יאָוולעט דיר '-walletdir "1%s"' עקזיסטירט נישט.</translation>
+        <translation>יאָוולעט דיר '-walletdir "%s"' עקזיסטירט נישט.</translation>
     </message>
     <message>
         <source>Specified -walletdir "%s" is a relative path</source>
-        <translation>די צוגעגעבענע -walletdir "1%s" איז אַ רעלאַטיווע פּאַט.</translation>
+        <translation>די צוגעגעבענע -walletdir "%s" איז אַ רעלאַטיווע פּאַט.</translation>
     </message>
     <message>
         <source>Specified -walletdir "%s" is not a directory</source>
-        <translation>דער באשטימטער -walletdir '1%s' איז נישט אַ דירעקטאָריע</translation>
+        <translation>דער באשטימטער -walletdir '%s' איז נישט אַ דירעקטאָריע</translation>
     </message>
     <message>
         <source>Specified blocks directory "%s" does not exist.</source>
-        <translation>געווויערן בלאָק דיירעקטאָריע '1%s' עקזיסטירט נישט.</translation>
+        <translation>געווויערן בלאָק דיירעקטאָריע '%s' עקזיסטירט נישט.</translation>
     </message>
     <message>
         <source>Specified data directory "%s" does not exist.</source>
-        <translation>Yiddish: דער באַשטימטער דאַטע דירעקטאָריע "1%s" עקזיסטירט נישט.</translation>
+        <translation>Yiddish: דער באַשטימטער דאַטע דירעקטאָריע "%s" עקזיסטירט נישט.</translation>
     </message>
     <message>
         <source>Starting network threads…</source>
@@ -834,23 +834,23 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>System error while flushing: %s</source>
-        <translation>ייִדיש: סיסטעם עראר בעת פלושטשינג: 1%s</translation>
+        <translation>ייִדיש: סיסטעם עראר בעת פלושטשינג: %s</translation>
     </message>
     <message>
         <source>System error while loading external block file: %s</source>
-        <translation>יִשׁוּב סִיסטֶם בעת לאָדן אָפּזעצער בלאָק-פֿײַל: 1%s</translation>
+        <translation>יִשׁוּב סִיסטֶם בעת לאָדן אָפּזעצער בלאָק-פֿײַל: %s</translation>
     </message>
     <message>
         <source>System error while saving block to disk: %s</source>
-        <translation>סיסטעם ערראָר בעת שמירה בלאָק אויף דיסק: 1%s</translation>
+        <translation>סיסטעם ערראָר בעת שמירה בלאָק אויף דיסק: %s</translation>
     </message>
     <message>
         <source>The source code is available from %s.</source>
-        <translation>די מקור קאָד איז בנימצא פון 1%s.</translation>
+        <translation>די מקור קאָד איז בנימצא פון %s.</translation>
     </message>
     <message>
         <source>The specified config file %s does not exist</source>
-        <translation>דער צוגעגעבענע קאנפיג־טעקסט 1%s עקזיסטירט נישט.</translation>
+        <translation>דער צוגעגעבענע קאנפיג־טעקסט %s עקזיסטירט נישט.</translation>
     </message>
     <message>
         <source>The transaction amount is too small to pay the fee</source>
@@ -874,7 +874,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Transaction %s does not belong to this wallet</source>
-        <translation>טראַנסאַקטיאָן 1%s איז נישט פֿאַר די וואָלט</translation>
+        <translation>טראַנסאַקטיאָן %s איז נישט פֿאַר די וואָלט</translation>
     </message>
     <message>
         <source>Transaction amount too small</source>
@@ -898,15 +898,15 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Unable to bind to %s on this computer (bind returned error %s)</source>
-        <translation>ניט מעגלעך צו בינדן צו 1%s אויף דעם קאָמפּיוטער (בינדן האָט צוריקגעגעבן אַ גרייַז 1%s)</translation>
+        <translation>ניט מעגלעך צו בינדן צו %s אויף דעם קאָמפּיוטער (בינדן האָט צוריקגעגעבן אַ גרייַז %s)</translation>
     </message>
     <message>
         <source>Unable to bind to %s on this computer. %s is probably already running.</source>
-        <translation>ניט מעגלעך צו בינדן צו 1%s אויף דעם קאָמפּיוטער. 1%s לויפט מסתּמא שוין.</translation>
+        <translation>ניט מעגלעך צו בינדן צו %s אויף דעם קאָמפּיוטער. %s לויפט מסתּמא שוין.</translation>
     </message>
     <message>
         <source>Unable to create the PID file '%s': %s</source>
-        <translation>נישט קאָנען שאַפֿן די PID טעקע '1%s': 1%s</translation>
+        <translation>נישט קאָנען שאַפֿן די PID טעקע '%s': %s</translation>
     </message>
     <message>
         <source>Unable to find UTXO for external input</source>
@@ -914,11 +914,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Unable to open %s for writing</source>
-        <translation>קענט ניט עפענען 1%s פֿאַר געשריבן</translation>
+        <translation>קענט ניט עפענען %s פֿאַר געשריבן</translation>
     </message>
     <message>
         <source>Unable to parse -maxuploadtarget: '%s'</source>
-        <translation>קענט נישט פֿאַראַרבעטן -maxuploadtarget: '1%s'</translation>
+        <translation>קענט נישט פֿאַראַרבעטן -maxuploadtarget: '%s'</translation>
     </message>
     <message>
         <source>Unable to start HTTP server. See debug log for details.</source>
@@ -926,39 +926,39 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Unknown -blockfilterindex value %s.</source>
-        <translation>יידנט -בלאָקפֿילטער אינדעקס ווערט 1%s.</translation>
+        <translation>יידנט -בלאָקפֿילטער אינדעקס ווערט %s.</translation>
     </message>
     <message>
         <source>Unknown address type '%s'</source>
-        <translation>אומדעוקט אדרעס טיפּ '1%s'</translation>
+        <translation>אומדעוקט אדרעס טיפּ '%s'</translation>
     </message>
     <message>
         <source>Unknown change type '%s'</source>
-        <translation>יידישע: אנבעלשערט טייפל פון ענדערונג '1%s'</translation>
+        <translation type="unfinished">יידישע: אנבעלשערט טייפל פון ענדערונג '%s'</translation>
     </message>
     <message>
         <source>Unknown network specified in -onlynet: '%s'</source>
-        <translation>אומפֿרידן נעץ איז צוגעגעבן אין -onlynet: '1%s'</translation>
+        <translation>אומפֿרידן נעץ איז צוגעגעבן אין -onlynet: '%s'</translation>
     </message>
     <message>
         <source>Unknown new rules activated (versionbit %i)</source>
-        <translation>נישט באקאנטע נייע רשימות אַקטיווי (װערסיעביט 1%i)</translation>
+        <translation>נישט באקאנטע נייע רשימות אַקטיווי (װערסיעביט %i)</translation>
     </message>
     <message>
         <source>Unrecognised option "%s" provided in -test=&lt;option&gt;.</source>
-        <translation>ניט דערקענט אָפּציע "1%s" צוגעשטעלט אין - פּרובירן=&lt;option&gt;.</translation>
+        <translation>ניט דערקענט אָפּציע "%s" צוגעשטעלט אין - פּרובירן=&lt;option&gt;.</translation>
     </message>
     <message>
         <source>Unsupported global logging level %s=%s. Valid values: %s.</source>
-        <translation>נישט געשטיצט גלאבאלע לאָגגינג מדרגה 1%s=1%s. גילטיקע ווערטן: 1%s.</translation>
+        <translation>נישט געשטיצט גלאבאלע לאָגגינג מדרגה %s=%s. גילטיקע ווערטן: %s.</translation>
     </message>
     <message>
         <source>Unsupported logging category %s=%s.</source>
-        <translation>נישט געשטיצט לאָגינג קאַטעגאָריע 1%s=1%s.</translation>
+        <translation>נישט געשטיצט לאָגינג קאַטעגאָריע %s=%s.</translation>
     </message>
     <message>
         <source>User Agent comment (%s) contains unsafe characters.</source>
-        <translation>אנהייב: באַמערקונג פון באַניצער אַגענט (1%s) כּולל אומזיכערע אותיות.</translation>
+        <translation>אנהייב: באַמערקונג פון באַניצער אַגענט (%s) כּולל אומזיכערע אותיות.</translation>
     </message>
     <message>
         <source>Verifying blocks…</source>
@@ -970,7 +970,7 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Wallet file creation failed: %s</source>
-        <translation>דער שאַפֿן וואָלעט טעקע איז פאַרפאַלן: 1%s</translation>
+        <translation type="unfinished">דער שאַפֿן וואָלעט טעקע איז פאַרפאַלן: %s</translation>
     </message>
     <message>
         <source>Your computer's date and time appear to be more than %d minutes out of sync with the network, this may lead to consensus failure. After you've confirmed your computer's clock, this message should no longer appear when you restart your node. Without a restart, it should stop showing automatically after you've connected to a sufficient number of new outbound peers, which may take some time. You can inspect the `timeoffset` field of the `getpeerinfo` and `getnetworkinfo` RPC methods to get more info.</source>

@@ -3944,11 +3944,11 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>Can't spend unconfirmed version %d pre-selected input with a version 3 tx</source>
-        <translation>无法使用版本3交易花费未确认版本1%d的预选输入。</translation>
+        <translation>无法使用版本3交易花费未确认版本%d的预选输入。</translation>
     </message>
     <message>
         <source>Can't spend unconfirmed version 3 pre-selected input with a version %d tx</source>
-        <translation>无法使用版本1%d交易花费未确认版本3的预选输入。</translation>
+        <translation>无法使用版本%d交易花费未确认版本3的预选输入。</translation>
     </message>
     <message>
         <source>Cannot obtain a lock on directory %s. %s is probably already running.</source>
@@ -4730,7 +4730,7 @@ Please try running the latest software version.
     </message>
     <message>
         <source>Wallet file creation failed: %s</source>
-        <translation>钱包文件创建失败：1%s</translation>
+        <translation type="unfinished">钱包文件创建失败：%s</translation>
     </message>
     <message>
         <source>Warning: Private keys detected in wallet {%s} with disabled private keys</source>

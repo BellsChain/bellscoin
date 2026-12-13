@@ -90,6 +90,15 @@ class Checks(Base):
         self.assertEqual(self.errors(source("Gui", "%1s ago"), "vor s"), ["placeholder"])
         self.assertEqual(self.errors(source("Gui", "%1s ago"), "vor %1 Sek."), [])
 
+    def test_digits(self):
+        for context, argument in (("Gui", "%1"), ("core", "%02d"), ("core", "%1$s"), ("core", "%s")):
+            src = source(context, "Version " + argument)
+            self.assertEqual(self.errors(src, "Version 1" + argument), ["placeholder-digit"])
+        self.assertEqual(self.errors(source("core", "%d"), "%d2"), ["placeholder-digit"])
+        self.assertEqual(self.errors(source("core", "v2%s"), "v2%s"), [])
+        self.assertEqual(self.errors(source("Gui", "%1%2"), "%1%2"), [])
+        self.assertEqual(self.errors(source("Gui", "%n day(s)", numerus=True), "1%n Tag", "%n Tage"), ["placeholder-digit"])
+
     def test_plural_forms(self):
         src = source("Gui", "%n block(s)", numerus=True)
         self.assertEqual(self.errors(src, "%n Block", "%n Blöcke"), [])

@@ -358,13 +358,13 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Address: %1
 </source>
-        <translation>1%1' پتہ
+        <translation>%1' پتہ
 </translation>
     </message>
     <message>
         <source>Amount: %1
 </source>
-        <translation>1%1' مقدار
+        <translation>%1' مقدار
 </translation>
     </message>
     <message>
@@ -419,7 +419,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Date: %1
 </source>
-        <translation>1%1' تاریخ۔
+        <translation>%1' تاریخ۔
 </translation>
     </message>
     <message>
@@ -483,7 +483,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Label: %1
 </source>
-        <translation>1%1'لیبل
+        <translation>%1'لیبل
 </translation>
     </message>
     <message>
@@ -716,7 +716,7 @@ Signing is only possible with addresses of the type 'legacy'.</source>
     <message>
         <source>Wallet: %1
 </source>
-        <translation>1%1' والیٹ
+        <translation>%1' والیٹ
 </translation>
     </message>
     <message>
