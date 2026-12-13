@@ -23,7 +23,12 @@ language. It holds two kinds of entries:
 - a draft (`<translation type="unfinished">` with text), which is kept for a
   translator or reviewer and is **not** shipped.
 
-A text without an entry, or with a draft only, is shown in English.
+If a regional entry is missing or unfinished, the GUI tries the finished
+base-language entry first. For example, `pt_BR` can display `pt`. English
+is the final fallback, including singular and plural forms. An entirely
+unfinished catalog stays available to translators and is omitted from the
+language menu. Coverage counts finished entries of the selected catalog
+separately from entries supplied by its base language.
 
 The catalogs are Qt TS files. Qt Linguist can be used on them at any time.
 
@@ -35,13 +40,15 @@ See [Translation Strings Policy](translation_strings_policy.md).
 QToolBar *toolbar = addToolBar(tr("Tabs toolbar"));
 ```
 
-A pull request that changes texts in the code does not have to touch
-`src/qt/locale/`. The files are brought in line before a release.
+When changing source texts, run the `translate` target with the pinned
+depends Qt and include the regenerated files. The extended debug CI job
+repeats extraction and fails if the checked-in files differ.
 
 A keyboard shortcut is not a text for translators. Give the key in the code
 (`QKeySequence(Qt::CTRL | Qt::Key_W)`), or with `notr="true"` in a form; Qt
 shows it in the words of the language. `contrib/translations/validate.py`
-refuses a text that is nothing but a key.
+checks shortcuts in widgets and actions. Set a labelled button’s shortcut
+in code after `setupUi()` because setting the text clears the shortcut.
 
 ### Helping to translate
 
@@ -71,6 +78,12 @@ ways to make the change; all end with the same checks.
    ```
 
 3. **By editing the catalog** in a text editor, for a small correction.
+   Leave a changed sensitive message unfinished until reviewed.
+
+Return the original export with its per-message fingerprints intact. If a
+target has changed since export, prepare a new batch and reconcile the edits.
+The tools refuse duplicates, conflicting changes and old exports lacking
+the fingerprints. Unchanged finished entries cannot undo a newer edit.
 
 Then:
 
@@ -89,7 +102,8 @@ Qt shows with what these checks expect.
 ### Sensitive texts
 
 Texts about wallet encryption, passphrases, backups and recovery, the
-confirmation of a payment, fees that are too high, addresses that are not
+confirmation of a payment, amounts and recipients, signing, fee increases,
+fees that are too high, addresses that are not
 valid, irreversible actions and post-quantum keys are marked as sensitive
 ([`contrib/translations/project.json`](/contrib/translations/project.json)
 says which). A wrong translation of one of them can cost a user coins, and the
@@ -102,8 +116,13 @@ the language has read it:
 contrib/translations/apply.py de.json --reviewed-by "Name"
 ```
 
-Without that it is kept as a draft. A reviewer can also mark a draft as done
-in Qt Linguist. Name the reviewer in the pull request.
+Without that, new text stays a draft and existing finished text is preserved.
+Marking a translation as done in Qt Linguist also requires `--reviewed-by`
+when applying sensitive changes. Commit `contrib/translations/reviews.json`
+alongside the catalog. Validation checks the reviewer name and fingerprint
+of each changed sensitive translation, including direct TS edits. Maintainers
+must confirm the review in the pull request. A name alone cannot prove it
+happened.
 
 The rule holds for every way into a catalog. A translation that
 `import-catalogs.py` takes from another tree, and one that the `translate`
@@ -138,6 +157,8 @@ contrib/translations/apply.py de.json --reviewed-by "Name"
    contrib/translations/import-catalogs.py /path/to/upstream/src/qt/locale
    ```
 
+   Imports fill missing entries only. Local drafts and finished translations
+   are protected. Use `prepare.py --memory DIR` to compare suggestions.
    Translations of sensitive texts come in as drafts, unless a reviewer is
    named for a language (`-l de --reviewed-by "Name"`).
 

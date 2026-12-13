@@ -21,6 +21,8 @@ they are used for.
 | `project.json` | Where the files are, the renames of the English text, and which texts are sensitive. |
 | `languages.json` | The languages, the plural forms that Qt has for each, and the scripts each is written in. |
 | `glossary.json` | Names that stay as written, names of the upstream project, and terms that are translated the same way everywhere. |
+| `legacy-sensitive.txt` | Frozen fingerprints of previously shipped sensitive translations. Never refresh this file to pass lint. |
+| `reviews.json` | Named reviews of new sensitive text, keyed by language and message ID. |
 | `instructions.md` | How to translate. For people and for AI assistants. |
 
 Principles
@@ -32,7 +34,7 @@ Principles
   a file that declares another language than the catalog it is meant for.
 - **Drafts are not shipped.** An entry marked as unfinished stays in the
   catalog for a translator or reviewer; the build leaves it out
-  (`lrelease -nounfinished`) and the English text is shown.
+  (`lrelease -nounfinished`). The base language or English is shown.
 - **Sensitive texts need a reviewer.** A new translation of a text about
   wallet encryption, backups, irreversible actions, payments that are being
   confirmed or post-quantum keys is a draft until a person who knows the
@@ -42,6 +44,27 @@ Principles
   over to a renamed text by rule.
 - **The catalogs stay Qt TS files** in the form in which they were inherited,
   so that Qt Linguist works on them and differences stay small.
+
+Returning work
+--------------
+
+Prepare a fresh export before editing. Format 2 JSON contains a `base` field
+per message. Linguist exports put it in `<extra-bells-base>`. Each fingerprint
+covers the language, message key and previous translation including its draft
+status. Unchanged finished messages in a returned file are ignored. If another
+editor changed the same target, re-export and reconcile both edits. Duplicate
+messages and conflicts stop the batch even with `--skip-invalid`. Old exports
+without fingerprints must be copied into a fresh export.
+
+The CLI records an explicit review as the reviewer's name and the SHA-256
+fingerprint of the accepted entry. Commit that file with the catalog. Lint
+checks the same fingerprint even on hand-edited TS files. A review of one
+text cannot approve different forms or another language. The frozen inventory
+contains sorted 128-bit SHA-256 prefixes of unchanged, finished sensitive
+entries retained from before the five-language update (fde99944f1). It does
+not attest to their historical review. The inventory checksum is pinned in
+`test.py`. Never add new translations to it. Review changes to the rules,
+tests and reviewer records in the pull request.
 
 What the checks cannot do
 -------------------------
@@ -87,5 +110,6 @@ The test in the program
 the GUI tests and loads the compiled catalogs as the program does: for every
 shipped text with plural forms and every example number it compares what Qt
 shows with the form that the rules above expect, and it checks that the
-number is shown, that a share of the other texts comes back as written, and
-that no draft is in the program.
+number is shown. It checks every other finished message and the exclusion of
+drafts. A separate test exercises the application translator stack, including
+a language switch, missing plurals, regional fallback and an unsupported locale.

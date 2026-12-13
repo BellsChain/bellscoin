@@ -123,6 +123,17 @@ cmake -S "$BASE_ROOT_DIR" -B "$BASE_BUILD_DIR" "${CMAKE_ARGS[@]}" || (
   false
 )
 
+# This job uses the pinned depends Qt. Check actual extraction, including
+# new strings that are invisible to the catalog-only lint. CI uses an archive.
+if [[ "$CONTAINER_NAME" == ci_native_extended_debug ]]; then
+  sha256sum src/qt/bitcoinstrings.cpp src/qt/locale/*.ts > "$BASE_BUILD_DIR/translations.sha256"
+  cmake --build "$BASE_BUILD_DIR" --target translate
+  sha256sum --quiet --check "$BASE_BUILD_DIR/translations.sha256" || {
+    echo "Regenerate and commit the catalogs with the depends Qt translate target."
+    exit 1
+  }
+fi
+
 BUILD_TARGETS="${GOAL}"
 if [[ "${GOAL}" != all && "${GOAL}" != *codegen* ]]; then
   BUILD_TARGETS="all ${GOAL}"

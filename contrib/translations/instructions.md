@@ -5,7 +5,7 @@ For translators and for AI assistants that fill in a batch of `prepare.py`.
 
 The program is a wallet and a node. People move money with it. A translation
 that reads well and says something else than the English text is worse than no
-translation: without one the user sees the correct English text.
+translation. Missing translations fall back to the base language or English.
 
 The batch
 ---------
@@ -14,6 +14,7 @@ The batch
 
 | Field | Meaning |
 |---|---|
+| `base` | Fingerprint of the translation at export. Keep it unchanged. |
 | `source` | The English text. |
 | `context` | The window or class the text belongs to (`SendCoinsDialog`, `OptionsDialog`). `bitcoin-core` are messages of the node and the wallet: errors and warnings, also written to the log. |
 | `description` | Note of the developer about the text. Read it. |
@@ -38,6 +39,7 @@ Rules that are checked
 - **Placeholders stay.** `%1`, `%2` (also written `%L1`) may change their
   order. `%s`, `%d`, `%u` and other printf conversions must stay in the order
   of the English text, and a percent sign in such a text is written `%%`.
+  Do not attach extra digits to arguments. For example, `1%d` prints 12 for 2.
 - **Plural forms.** Give exactly `plural_forms` texts, in the order of Qt.
   `plural_forms_are_used_for` lists, for each form, numbers that Qt uses it
   for, and `plural_example` shows a translated text of the language. `%n` is
@@ -81,11 +83,11 @@ them and is named (a name, not spaces):
 
     apply.py batch.json --reviewed-by "Name"
 
-Without that they are kept as drafts and the English text is shown. The name
+Without that they remain drafts. The base language or English is shown. The name
 is given on the command line by the person who runs the tool: nothing in a
 batch stands for it, and an assistant never passes `--reviewed-by` itself.
 
 If you are not sure
 -------------------
 
-Leave `translation` as `null`. The text is then shown in English.
+Leave `translation` as `null` to leave the catalog unchanged.

@@ -171,12 +171,18 @@ Programs, files and build
 - GUI: the standard buttons that Qt draws itself (Yes, No, Cancel, OK), its
   file dialog and the right-click menu of text fields are now translated
   too. Before, they were English in every language. This concerns only
-  these few texts of Qt, not the translations of Bells Core itself, which
-  exist for 100 languages. The Qt project has translated its texts into
+  these texts of Qt. Bells Core maintains separate catalogs for its own
+  messages. The Qt project has translated its texts into
   fewer languages, and not every text in each: they appear translated in
   German, French, Spanish, Russian, Japanese, Korean, Chinese and about
   twenty more, and stay English in the others. The translations are built
   into the program (about 2 MB).
+- Missing translations now use English singular and plural forms after
+  regional and base-language lookup. Several wallet errors displayed extra
+  digits next to version numbers or other values. These have been corrected.
+  Some payment and signing messages and entries written in the wrong script
+  are awaiting review. The Kazakh Latin catalog has no finished entries and
+  is hidden in the language selector. Kazakh remains available.
 - `contrib/verify-binaries` is removed. It verified downloads of Bitcoin Core.
 
 Changes inherited from Bitcoin Core
