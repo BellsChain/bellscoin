@@ -280,6 +280,11 @@ struct ScriptExecutionData
     //! How much validation weight is left (decremented for every successful non-empty signature check).
     int64_t m_validation_weight_left;
 
+    //! Whether m_hash_budget_left is initialized.
+    bool m_hash_budget_left_init = false;
+    //! Bells: how much hashing the PQ script of this input may still do.
+    int64_t m_hash_budget_left{0};
+
     //! The hash of the corresponding output
     std::optional<uint256> m_output_hash;
 

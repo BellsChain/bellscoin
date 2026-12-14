@@ -51,6 +51,11 @@ inline constexpr int MAX_QUANTUM_SCRIPT_SIZE{65'536};
 // before it runs, when the key of a check is not known, so it is the same for every key.
 inline constexpr unsigned int QUANTUM_SIGOP_COST{8};
 
+// Bells: each byte of a PQ input's witness gives it this much hashing budget.
+inline constexpr int64_t QUANTUM_HASH_BUDGET_FACTOR{100};
+// Each hash costs this much in addition to the size of the item it hashes.
+inline constexpr int64_t QUANTUM_HASH_FIXED_COST{64};
+
 // Maximum number of values on script interpreter stack
 inline constexpr int MAX_STACK_SIZE = 1000;
 

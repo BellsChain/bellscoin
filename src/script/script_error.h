@@ -89,6 +89,7 @@ typedef enum ScriptError_t
 
     /* Bells: PQ output type */
     SCRIPT_ERR_QUANTUM_PUBKEY,
+    SCRIPT_ERR_QUANTUM_HASH_BUDGET,
 
     SCRIPT_ERR_ERROR_COUNT
 } ScriptError;

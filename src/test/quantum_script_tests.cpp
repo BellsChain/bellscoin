@@ -22,6 +22,7 @@
 #include <script/script.h>
 #include <script/script_error.h>
 #include <script/sigcache.h>
+#include <script/signingprovider.h>
 #include <script/solver.h>
 #include <test/util/setup_common.h>
 #include <uint512.h>
@@ -319,6 +320,61 @@ CScript KeyTreeScript(const Bytes& root, size_t levels, opcodetype leaf_hash = O
     CScript script{CScript() << OP_DUP << OP_TOALTSTACK << leaf_hash};
     for (size_t i = 0; i < levels; ++i) script << OP_SWAP << OP_IF << OP_SWAP << OP_ENDIF << OP_CAT << OP_SHA256;
     return script << root << OP_EQUALVERIFY << OP_FROMALTSTACK << OP_CHECKSIG;
+}
+
+/** Build an 8192-byte item from a single byte. */
+CScript LargeHashItem()
+{
+    CScript script{CScript() << OP_1 << OP_SHA512};
+    for (int i = 0; i < 7; ++i) script << OP_DUP << OP_CAT;
+    return script;
+}
+
+/** Spend 65 + 3 * (64 + 8192) = 24,833 and discard the padding item.
+ *  In a witness of 249 bytes this leaves 67, just enough to hash three bytes. */
+CScript HashBudgetPrefix()
+{
+    CScript script{LargeHashItem()};
+    script << OP_DUP << OP_DUP;
+    for (int i = 0; i < 3; ++i) script << OP_SHA256 << OP_DROP;
+    return script << OP_DROP;
+}
+
+CScriptWitness PaddedWitness(const CScript& script, std::vector<Bytes> stack)
+{
+    stack.emplace_back();
+    stack.emplace_back(script.begin(), script.end());
+    BOOST_REQUIRE_LT(::GetSerializeSize(stack), 249U);
+    stack[stack.size() - 2].resize(249 - ::GetSerializeSize(stack));
+    BOOST_REQUIRE_EQUAL(::GetSerializeSize(stack), 249U);
+    CScriptWitness witness;
+    witness.stack = std::move(stack);
+    return witness;
+}
+
+/** Run the interpreter with the spend's witness budget so we can also check the counter. */
+int64_t CheckHashCost(const Case& c, std::vector<Bytes> stack, int64_t expected_cost, ScriptError expected = SCRIPT_ERR_OK)
+{
+    CMutableTransaction tx{c.tx};
+    auto& witness{tx.vin[0].scriptWitness.stack};
+    witness = stack;
+    witness.emplace_back(c.script.begin(), c.script.end());
+    CHECK_RESULT(Verify(tx, c.spent, CONSENSUS_FLAGS), expected);
+
+    PrecomputedTransactionData txdata;
+    txdata.Init(tx, std::vector<CTxOut>{c.spent});
+    const MutableTransactionSignatureChecker checker{&tx, 0, c.spent.nValue, txdata, MissingDataBehavior::ASSERT_FAIL};
+    const int64_t budget{100 * static_cast<int64_t>(::GetSerializeSize(witness))};
+    ScriptExecutionData execdata;
+    execdata.m_hash_budget_left = budget;
+    execdata.m_hash_budget_left_init = true;
+    ScriptError err{SCRIPT_ERR_UNKNOWN_ERROR};
+    BOOST_CHECK_EQUAL(EvalScript(stack, c.script, CONSENSUS_FLAGS, checker, SigVersion::QUANTUM, execdata, &err), expected == SCRIPT_ERR_OK);
+    CHECK_RESULT(err, expected);
+    const int64_t used{budget - execdata.m_hash_budget_left};
+    BOOST_TEST_MESSAGE("Hashing budget used " << used << " of " << budget);
+    BOOST_CHECK_EQUAL(used, expected_cost);
+    return budget;
 }
 
 } // namespace
@@ -836,12 +892,18 @@ BOOST_AUTO_TEST_CASE(op_sha512)
     // One of the at most 201 opcodes of a script
     {
         CScript script;
-        script << abc;
         for (int i = 0; i < 201; ++i) script << OP_SHA512;
-        CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OK);
+        // The 100-byte witness item pays for the hashing.
+        CHECK_RESULT(Case{script}.Run({Bytes(100, 0x5a)}), SCRIPT_ERR_OK);
         script << OP_SHA512;
-        CHECK_RESULT(Case{script}.Run({}), SCRIPT_ERR_OP_COUNT);
+        CHECK_RESULT(Case{script}.Run({Bytes(100, 0x5a)}), SCRIPT_ERR_OP_COUNT);
     }
+
+    // With only the script in the witness, 67 + 128 * (n - 1) <= 100 * (1 + 1 + 4 + n) up to n = 23.
+    const auto chain = [&](const Bytes& ops) { return Case{BuildScript(abc, CScript(ops.begin(), ops.end()))}.Run({}); };
+    CHECK_RESULT(chain(Bytes(23, OP_SHA512)), SCRIPT_ERR_OK);
+    CHECK_RESULT(chain(Bytes(24, OP_SHA512)), SCRIPT_ERR_QUANTUM_HASH_BUDGET);
+    CHECK_RESULT(chain(Bytes(201, OP_SHA256)), SCRIPT_ERR_OK); // 96 per hash after the first
 
     // A script with it has the limits of every PQ script, and it is relayed
     const CScript unused{CScript() << OP_0 << OP_IF << OP_SHA512 << OP_ENDIF << OP_1};
@@ -864,6 +926,129 @@ BOOST_AUTO_TEST_CASE(op_sha512)
     // A witness v0 script: an opcode without a meaning, as before; no error where it does not run
     CHECK_RESULT(Case(CScript() << abc << OP_SHA512 << of_abc << OP_EQUAL, OP_0).Run({}), SCRIPT_ERR_BAD_OPCODE);
     CHECK_RESULT(Case(unused, OP_0).Run({}), SCRIPT_ERR_OK);
+}
+
+BOOST_AUTO_TEST_CASE(hash_budget_exact)
+{
+    // Keep the witness size fixed and move one byte from the padding to the last hash.
+    // OP_HASH160 and OP_HASH256 must each charge only once, for the original item.
+    for (const opcodetype op : {OP_RIPEMD160, OP_SHA1, OP_SHA256, OP_HASH160, OP_HASH256, OP_SHA512, OP_CHECKSIGFROMSTACK}) {
+        BOOST_TEST_CONTEXT(GetOpName(op)) {
+            CScript script{HashBudgetPrefix()};
+            if (op == OP_CHECKSIGFROMSTACK) script << Schnorr().pubkey;
+            script << op;
+            Case c{script};
+            for (size_t size : {3U, 4U}) {
+                const Bytes message(size, 0x42);
+                std::vector<Bytes> stack;
+                if (op == OP_CHECKSIGFROMSTACK) stack.push_back(SignMessage(Schnorr(), message));
+                stack.push_back(message);
+                c.tx.vin[0].scriptWitness = PaddedWitness(script, stack);
+                CHECK_RESULT(Verify(c.tx, c.spent, CONSENSUS_FLAGS), size == 3 ? SCRIPT_ERR_OK : SCRIPT_ERR_QUANTUM_HASH_BUDGET);
+            }
+        }
+    }
+}
+
+BOOST_AUTO_TEST_CASE(hash_budget_exemptions)
+{
+    const CScript skipped{CScript() << OP_0 << OP_IF << OP_RIPEMD160 << OP_SHA1 << OP_SHA256 << OP_HASH160
+                                    << OP_HASH256 << OP_SHA512 << OP_CHECKSIGFROMSTACK << OP_ENDIF};
+    CheckHashCost(Case{CScript{skipped} << OP_1}, {}, 0);
+    const Bytes message(8192, 0x42);
+    CheckHashCost(Case{CScript() << Schnorr().pubkey << OP_CHECKSIGFROMSTACK << OP_NOT}, {Bytes{}, message}, 0);
+    CheckHashCost(Case{CScript() << Bytes(2, 0x05) << OP_CHECKSIGFROMSTACK}, {Bytes{0x01}, message}, 0);
+}
+
+BOOST_AUTO_TEST_CASE(hash_budget_large_item)
+{
+    // M3: 78 hashes of the same 8192 bytes. The third is the first that does not fit.
+    CScript script{LargeHashItem()};
+    script << OP_DUP << OP_DUP;
+    for (int i = 0; i < 26; ++i) {
+        script << OP_3DUP;
+        for (int j = 0; j < 3; ++j) script << OP_SHA512 << OP_DROP;
+    }
+    script << OP_2DROP;
+    BOOST_REQUIRE_EQUAL(script.size(), 201U);
+    const Case c{script};
+    CheckHashCost(c, {}, 65 + 2 * (64 + 8192), SCRIPT_ERR_QUANTUM_HASH_BUDGET);
+    CHECK_RESULT(c.Run({}, CONSENSUS_FLAGS & ~script_verify_flags{SCRIPT_VERIFY_QUANTUM}), SCRIPT_ERR_OK);
+}
+
+BOOST_FIXTURE_TEST_CASE(hash_budget_per_input, TestChain100Setup)
+{
+    const CScript script{HashBudgetPrefix() << OP_SHA256};
+    const CScript output{OutputScript(script, OP_2)};
+    const CAmount value{(m_coinbase_txns[0]->vout[0].nValue - 100'000) / 2};
+    const CMutableTransaction funding{CreateValidMempoolTransaction({m_coinbase_txns[0]}, {COutPoint{m_coinbase_txns[0]->GetHash(), 0}},
+        /*input_height=*/1, {coinbaseKey}, {CTxOut{value, output}, CTxOut{value, output}})};
+    CreateAndProcessBlock({funding}, CScript() << ToByteVector(coinbaseKey.GetPubKey()) << OP_CHECKSIG);
+
+    CMutableTransaction tx;
+    tx.vin.emplace_back(COutPoint{funding.GetHash(), 0});
+    tx.vin.emplace_back(COutPoint{funding.GetHash(), 1});
+    tx.vout.emplace_back(2 * value - 100'000, CScript() << OP_0 << Bytes(20, 0x01));
+    // The total fits exactly, but the second input cannot use the first one's spare byte.
+    tx.vin[0].scriptWitness = PaddedWitness(script, {Bytes(2, 0x42)});
+    tx.vin[1].scriptWitness = PaddedWitness(script, {Bytes(4, 0x42)});
+    LOCK(cs_main);
+    const auto result{m_node.chainman->ProcessTransaction(MakeTransactionRef(tx))};
+    BOOST_CHECK(result.m_result_type == MempoolAcceptResult::ResultType::INVALID);
+    BOOST_CHECK_EQUAL(result.m_state.GetRejectReason(), "mempool-script-verify-flag-failed (PQ script exceeded its hashing budget)");
+    tx.vin[1].scriptWitness = PaddedWitness(script, {Bytes(3, 0x42)});
+    BOOST_CHECK(m_node.chainman->ProcessTransaction(MakeTransactionRef(tx)).m_result_type == MempoolAcceptResult::ResultType::VALID);
+}
+
+BOOST_AUTO_TEST_CASE(hash_budget_other_versions)
+{
+    const Bytes item(520, 0x42);
+    CScript script;
+    for (int i = 0; i < 67; ++i) script << OP_DUP << OP_SHA256 << OP_DROP;
+    CHECK_RESULT(Case(script, OP_0).Run({item}), SCRIPT_ERR_OK);
+    // Neither legacy nor witness v0 nor tapscript consults a PQ counter, even at zero.
+    for (const auto version : {SigVersion::BASE, SigVersion::WITNESS_V0, SigVersion::TAPSCRIPT}) {
+        std::vector<Bytes> stack{item};
+        ScriptExecutionData execdata;
+        execdata.m_hash_budget_left_init = true;
+        BOOST_CHECK(EvalScript(stack, script, CONSENSUS_FLAGS, BaseSignatureChecker{}, version, execdata));
+        BOOST_CHECK_EQUAL(execdata.m_hash_budget_left, 0);
+    }
+
+    // Tapscript can also exceed 100 times the full witness size.
+    for (int i = 67; i < 250; ++i) script << OP_DUP << OP_SHA256 << OP_DROP;
+    const Bytes leaf(script.begin(), script.end());
+    TaprootBuilder builder;
+    builder.Add(/*depth=*/0, leaf, TAPROOT_LEAF_TAPSCRIPT, /*track=*/true);
+    builder.Finalize(XOnlyPubKey{Schnorr().pubkey});
+    const auto controls{builder.GetSpendData().scripts.at({leaf, TAPROOT_LEAF_TAPSCRIPT})};
+    CMutableTransaction tx{SpendingTx()};
+    tx.vin[0].scriptWitness.stack = {item, leaf, *controls.begin()};
+    BOOST_CHECK_GT(250 * (64 + item.size()), 100 * ::GetSerializeSize(tx.vin[0].scriptWitness.stack));
+    const CTxOut spent{12'345'678, CScript() << OP_1 << ToByteVector(builder.GetOutput())};
+    CHECK_RESULT(Verify(tx, spent, CONSENSUS_FLAGS), SCRIPT_ERR_OK);
+}
+
+BOOST_AUTO_TEST_CASE(hash_budget_intended_uses)
+{
+    // The eight-key proof from one_of_many_keys, with the Falcon-512 key.
+    std::vector<Bytes> leaves;
+    for (const TestKey& key : keys) leaves.push_back(Sha256Of(Sha256Of(key.pubkey)));
+    leaves.push_back(Sha256Of(Sha256Of(MakeECKey(0x33, /*schnorr=*/false).pubkey)));
+    const KeyTree tree{leaves};
+    const Case proof{KeyTreeScript(tree.Root(), 3)};
+    const TestKey& delegate{Falcon512()};
+    // Falcon signature lengths vary a little. Allow for that in the margins.
+    const int64_t proof_cost{64 + 898 + 3 * (64 + 64)};
+    const int64_t proof_budget{CheckHashCost(proof, TreeWitness(proof.Sign(delegate), tree.Path(0), delegate.pubkey), proof_cost)};
+    BOOST_CHECK_GT(proof_budget, 120 * proof_cost);
+
+    // Delegation from op_checksigfromstack_uses. Only the delegate key is hashed.
+    const TestKey& owner{keys[4]};
+    const Case grant{CScript() << OP_TUCK << owner.pubkey << OP_CHECKSIGFROMSTACK << OP_VERIFY << OP_CHECKSIG};
+    const int64_t grant_cost{64 + 898};
+    const int64_t grant_budget{CheckHashCost(grant, {grant.Sign(delegate), SignMessage(owner, delegate.pubkey), delegate.pubkey}, grant_cost)};
+    BOOST_CHECK_GT(grant_budget, 900 * grant_cost);
 }
 
 BOOST_AUTO_TEST_CASE(op_checksigfromstack)

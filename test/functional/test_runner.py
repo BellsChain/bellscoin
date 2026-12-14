@@ -128,6 +128,7 @@ BASE_SCRIPTS = [
     'feature_opcat_reorg.py',
     'feature_quantum_bells_vote.py',
     'feature_quantum_covenant.py',
+    'feature_quantum_hash_budget.py',
     'feature_quantum_script.py',
     'feature_checktemplateverify.py',
     'mempool_updatefromblock.py',

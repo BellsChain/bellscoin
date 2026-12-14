@@ -107,10 +107,11 @@ def number4(value):
     return value.to_bytes(4, "little")
 
 
-def covenant_script(count):
+def covenant_script(count, prefix=()):
     # Witness, from the bottom: e_prefix, tail, sequence, amount, middle, head, rest
     return CScript([
         number4(count),
+        *prefix,
         # The script with the next counter, hashed: the program of the output
         OP_DUP, OP_1ADD, OP_SIZE, 4, OP_EQUALVERIFY,
         OP_4, OP_SWAP, OP_CAT, OP_2, OP_PICK, OP_CAT, OP_SHA256, OP_TOALTSTACK,
@@ -144,9 +145,9 @@ def output_script(script):
 class Spend:
     """A transaction that spends the coin of the script with this counter, and its witness."""
 
-    def __init__(self, count, outpoint, amount, outputs, *, claimed_rest=None, inputs_before=(), more_inputs=(), sequence=0xffffffff):
+    def __init__(self, count, outpoint, amount, outputs, *, claimed_rest=None, inputs_before=(), more_inputs=(), sequence=0xffffffff, prefix=()):
         """inputs_before, more_inputs: (outpoint, spent output, witness script) of other inputs."""
-        self.script = covenant_script(count)
+        self.script = covenant_script(count, prefix)
         self.count = count
         self.amount = amount
         self.rest = bytes(self.script)[5:] if claimed_rest is None else claimed_rest
@@ -231,6 +232,33 @@ class QuantumCovenantTest(BitcoinTestFramework):
         block = self.generate(self.node, 1)[0]
         assert txid in self.node.getblock(block)["tx"]
         return COutPoint(int(txid, 16), 0)
+
+    def check_hash_budget(self, original):
+        # Measure the seven hashes in the node. Insert work after the counter that
+        # leaves the rest of the script just enough budget, then one byte too little.
+        prefix = ([OP_TOALTSTACK, OP_DROP, OP_SHA256, OP_DROP, OP_1, OP_SHA512]
+                  + [OP_DUP, OP_CAT] * 7 + [OP_DUP, OP_SHA256, OP_DROP] * 14
+                  + [OP_DROP, OP_FROMALTSTACK])
+        extra = len(CScript(prefix))
+        coin = self.fund(output_script(covenant_script(FIRST_COUNT, prefix)))
+        self.generate(self.node, 1)
+        output = CTxOut(AMOUNT - FEE, output_script(covenant_script(FIRST_COUNT + 1, prefix)))
+        spend = Spend(FIRST_COUNT, coin, AMOUNT, [output], prefix=prefix)
+        assert_equal(spend.challenge_of_script(), spend.challenge_of_transaction())
+        # Both the current and next scripts grow by the size of the prefix.
+        # The two extra witness items are the last variable hash input and padding.
+        spend.stack[-1:-1] = [bytes(17), bytes(31)]
+        budget = 100 * len(spend.tx.wit.vtxinwit[0].serialize())
+        prefix_cost = (64 + 17) + (64 + 1) + 14 * (64 + 8192)
+        used = budget - prefix_cost - 2 * extra
+        original_budget = 100 * len(original.tx.wit.vtxinwit[0].serialize())
+        self.log.info(f"The covenant uses {used} of its {original_budget} hashing budget")
+        assert_equal((used, original_budget), (1842, 99_900))
+        assert used * 50 < original_budget
+        result = self.node.testmempoolaccept([spend.tx.serialize().hex()])[0]
+        assert result["allowed"], result
+        spend.stack[-3:-1] = [bytes(18), bytes(30)]
+        self.refused(spend.tx, "PQ script exceeded its hashing budget")
 
     def run_test(self):
         self.node = self.nodes[0]
@@ -332,6 +360,7 @@ class QuantumCovenantTest(BitcoinTestFramework):
         coin = self.accepted(Spend(second + 1, coin, amount - FEE, [coin_of(second + 2, amount - 2 * FEE)]))
         assert_equal(self.node.gettxout(f"{coin.hash:064x}", 0)["value"] * COIN, AMOUNT - 3 * FEE)
         assert_equal(self.node.gettxout(f"{coin.hash:064x}", 0)["scriptPubKey"]["hex"], coin_of(first + 3, 0).scriptPubKey.hex())
+        self.check_hash_budget(good)
 
 
 if __name__ == '__main__':

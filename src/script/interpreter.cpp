@@ -557,22 +557,35 @@ static bool VerifyQuantumMessageSignature(const valtype& sig, const valtype& pub
     return false;
 }
 
+/** Bells: charge for the input of a hash opcode or the message of OP_CHECKSIGFROMSTACK. */
+static bool ChargeQuantumHash(ScriptExecutionData& execdata, size_t size, ScriptError* serror)
+{
+    assert(execdata.m_hash_budget_left_init);
+    const int64_t cost{QUANTUM_HASH_FIXED_COST + static_cast<int64_t>(size)};
+    if (cost > execdata.m_hash_budget_left) return set_error(serror, SCRIPT_ERR_QUANTUM_HASH_BUDGET);
+    execdata.m_hash_budget_left -= cost;
+    return true;
+}
+
 /** OP_CHECKSIGFROMSTACK in a PQ script.
  *
  * A return value of false means the script fails entirely. When true is returned, the
  * success variable indicates whether the signature check itself succeeded.
  */
-static bool EvalChecksigFromStackQuantum(const valtype& sig, const valtype& msg, const valtype& pubkey, script_verify_flags flags, ScriptError* serror, bool& success)
+static bool EvalChecksigFromStackQuantum(const valtype& sig, const valtype& msg, const valtype& pubkey, ScriptExecutionData& execdata, script_verify_flags flags, ScriptError* serror, bool& success)
 {
     // The key first, as in OP_CHECKSIG: a key that is not allowed fails the script also with no signature.
     QuantumKeyForm form;
     if (!CheckQuantumPubKey(pubkey, flags, serror, form)) return false;
 
     // An empty signature never is one. A key form without a meaning has no signature rules yet.
-    success = !sig.empty() && (form == QuantumKeyForm::RESERVED || VerifyQuantumMessageSignature(sig, pubkey, form, QuantumMessageHash(msg)));
+    success = !sig.empty();
+    if (!success || form == QuantumKeyForm::RESERVED) return true;
 
+    // We hash the message only from here on. The empty signature and reserved key cases above cost nothing.
+    if (!ChargeQuantumHash(execdata, msg.size(), serror)) return false;
     // A signature that is present must be valid. Only the empty item stands for "no signature".
-    if (!success && !sig.empty()) return set_error(serror, SCRIPT_ERR_SIG_NULLFAIL);
+    if (!VerifyQuantumMessageSignature(sig, pubkey, form, QuantumMessageHash(msg))) return set_error(serror, SCRIPT_ERR_SIG_NULLFAIL);
     return true;
 }
 
@@ -1291,6 +1304,7 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                     if (stack.size() < 1)
                         return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
                     valtype& vch = stacktop(-1);
+                    if (quantum && !ChargeQuantumHash(execdata, vch.size(), serror)) return false;
                     valtype vchHash((opcode == OP_RIPEMD160 || opcode == OP_SHA1 || opcode == OP_HASH160) ? 20 : 32);
                     if (opcode == OP_RIPEMD160)
                         CRIPEMD160().Write(vch.data(), vch.size()).Finalize(vchHash.data());
@@ -1316,6 +1330,7 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                     if (stack.size() < 1)
                         return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
                     const valtype& vch = stacktop(-1);
+                    if (!ChargeQuantumHash(execdata, vch.size(), serror)) return false;
                     valtype vchHash(CSHA512::OUTPUT_SIZE);
                     CSHA512().Write(vch.data(), vch.size()).Finalize(vchHash.data());
                     popstack(stack);
@@ -1534,7 +1549,7 @@ bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& 
                         // (sig message pubkey -- bool), with the keys of OP_CHECKSIG in a PQ script
                         if (stack.size() < 3) return set_error(serror, SCRIPT_ERR_INVALID_STACK_OPERATION);
                         bool fSuccess = true;
-                        if (!EvalChecksigFromStackQuantum(stacktop(-3), stacktop(-2), stacktop(-1), flags, serror, fSuccess)) return false;
+                        if (!EvalChecksigFromStackQuantum(stacktop(-3), stacktop(-2), stacktop(-1), execdata, flags, serror, fSuccess)) return false;
                         popstack(stack);
                         popstack(stack);
                         popstack(stack);
@@ -2676,6 +2691,9 @@ static bool VerifyWitnessProgram(const CScriptWitness& witness, int witversion, 
             return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_WITNESS_PROGRAM);
         }
         if (stack.size() == 0) return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_WITNESS_EMPTY);
+        // Include the script. Even a whole block of witness bytes times 100 fits easily in int64_t.
+        execdata.m_hash_budget_left = static_cast<int64_t>(::GetSerializeSize(witness.stack)) * QUANTUM_HASH_BUDGET_FACTOR;
+        execdata.m_hash_budget_left_init = true;
         const valtype& script_bytes = SpanPopBack(stack);
         exec_script = CScript(script_bytes.begin(), script_bytes.end());
         uint256 hash_exec_script;

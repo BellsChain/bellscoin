@@ -103,6 +103,14 @@ The deployment enables:
 - The opcodes `OP_CAT`, `OP_CHECKTEMPLATEVERIFY`, `OP_INTERNALKEY`,
   `OP_CHECKSIGFROMSTACK` and `OP_CHECKSIGFROMSTACKVERIFY`.
 
+Each post-quantum input has a hashing budget of 100 times the size in bytes
+of its serialized witness, including the script. Each executed `OP_RIPEMD160`,
+`OP_SHA1`, `OP_SHA256`, `OP_HASH160`, `OP_HASH256` or `OP_SHA512` uses 64 plus
+the number of bytes in its input, counted once even for a two-step hash.
+`OP_CHECKSIGFROMSTACK` uses 64 plus the message length only when it hashes
+the message. An empty signature or a reserved key costs nothing. The script
+fails if it exceeds the budget. This limits computation and does not affect fees.
+
 Until the deployment is active, the outputs and opcodes above have their
 former meaning. A transaction that uses one of the opcodes or spends an
 output of the post-quantum type is then not standard: this version does not
