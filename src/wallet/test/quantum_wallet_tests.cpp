@@ -3,14 +3,17 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <addresstype.h>
+#include <key.h>
 #include <key_io.h>
 #include <node/interface_ui.h>
 #include <outputtype.h>
+#include <policy/settings.h>
 #include <pq/pq_key.h>
 #include <pq/pqhd_kdf.h>
 #include <pq/pqhd_keygen.h>
 #include <script/descriptor.h>
 #include <script/script.h>
+#include <script/solver.h>
 #include <test/util/common.h>
 #include <test/util/logging.h>
 #include <test/util/setup_common.h>
@@ -18,9 +21,11 @@
 #include <util/btcsignals.h>
 #include <util/strencodings.h>
 #include <util/translation.h>
+#include <wallet/coincontrol.h>
 #include <wallet/context.h>
 #include <wallet/quantum.h>
 #include <wallet/scriptpubkeyman.h>
+#include <wallet/spend.h>
 #include <wallet/test/util.h>
 #include <wallet/wallet.h>
 #include <wallet/walletdb.h>
@@ -118,6 +123,79 @@ struct MainNetQuantumWalletSetup : QuantumWalletSetup {
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(quantum_wallet_tests)
+
+BOOST_FIXTURE_TEST_CASE(imported_qsh_spend_size, NewWalletSetup)
+{
+    CCoinControl control;
+    auto& provider{control.m_external_provider};
+    std::vector<CPubKey> keys;
+    for (int i{0}; i < 20; ++i) keys.push_back(GenerateRandomKey().GetPubKey());
+    provider.pubkeys.emplace(keys[0].GetID(), keys[0]);
+    const CScript p2wpkh{GetScriptForDestination(WitnessV0KeyHash{keys[0]})};
+    const CScript multi{GetScriptForMultisig(1, keys)};
+    provider.scripts.emplace(CScriptID{multi}, multi);
+    CMutableTransaction tx;
+    tx.vin.emplace_back(COutPoint{Txid{}, 0});
+    tx.vout.emplace_back(COIN / 2, p2wpkh);
+    tx.vout.emplace_back(COIN / 3, p2wpkh);
+
+    const auto check = [&](const CScript& script, int weight, int vsize, int input_size) {
+        const CTxOut prevout{COIN, script};
+        const auto size{CalculateMaximumSignedTxSize(CTransaction{tx}, wallet.get(), {prevout}, &control)};
+        const auto solving{wallet->GetSolvingProvider(script)};
+        const auto input{CalculateMaximumSignedInputSize(prevout, {}, solving ? solving.get() : &provider, /*can_grind_r=*/true, &control)};
+        BOOST_CHECK_EQUAL(size.weight, weight);
+        BOOST_CHECK_EQUAL(size.vsize, vsize);
+        BOOST_CHECK_EQUAL(input, input_size);
+    };
+    // Sizes measured before accounting for qsh sigops.
+    check(p2wpkh, 561, 141, 68);
+    check(GetScriptForDestination(WitnessV0ScriptHash{multi}), 1215, 304, 232);
+    check(GetScriptForDestination(*Assert(wallet->GetNewDestination(OutputType::QUANTUM, ""))), 4199, 1050, 978);
+    check(GetScriptForDestination(*Assert(wallet->GetNewDestination(OutputType::QUANTUM_HYBRID, ""))), 4306, 1077, 1004);
+
+    const auto qsh = [&](const CScript& script) {
+        provider.scripts.emplace(CScriptID{script}, script);
+        return GetScriptForDestination(WitnessV2ScriptHash{script});
+    };
+    check(qsh(GetScriptForRawPubKey(keys[0])), 563, 141, 69);
+    check(qsh(multi), 1215, 800, 800);
+    const auto falcon{PublicKey(Seed(0x20), 10002, 1, 7, 0, 0)};
+    for (bool first : {true, false}) {
+        CScript script;
+        script << OP_1;
+        if (first) script << falcon;
+        for (int i{0}; i < 16; ++i) script << ToByteVector(keys[i]);
+        if (!first) script << falcon;
+        check(qsh(script << 17 << OP_CHECKMULTISIG), 2578, 800, 800);
+    }
+
+    // Supply a qsh weight one unit below the descriptor maximum.
+    control.SetInputWeight(tx.vin[0].prevout, 924);
+    tx.vin.emplace_back(COutPoint{Txid{}, 1});
+    tx.vout[0].scriptPubKey = GetScriptForDestination(PKHash{keys[0]});
+    const std::vector<CTxOut> prevouts{{COIN, qsh(multi)}, {COIN, GetScriptForDestination(WitnessV0ScriptHash{multi})}};
+    const auto size{CalculateMaximumSignedTxSize(CTransaction{tx}, wallet.get(), prevouts, &control)};
+    // 924 supplied + 925 for P2WSH + 302 for the header, counts, marker, flag and outputs.
+    BOOST_CHECK_EQUAL(size.weight, 2151);
+    // The sigop floor is 800 vB for qsh, 100 for P2WSH and 20 for the P2PKH output.
+    BOOST_CHECK_EQUAL(size.vsize, 920);
+    for (auto& input : tx.vin) input.scriptWitness.stack.push_back(ToByteVector(multi));
+    BOOST_CHECK_EQUAL(GetSignedTxVirtualSize(CTransaction{tx}, prevouts), size.vsize);
+
+    // At 100 bytes per sigop even the two P2PKH outputs cost more
+    // than their serialized size. The difference comes out of change.
+    control.Select(tx.vin[0].prevout).SetTxOut(prevouts[0]);
+    control.m_allow_other_inputs = false;
+    control.m_feerate.emplace(1000);
+    control.destChange = PKHash{keys[1]};
+    const auto saved{::nBytesPerSigOp};
+    ::nBytesPerSigOp = 100;
+    const auto funded{CreateTransaction(*wallet, {{PKHash{keys[0]}, COIN / 2, false}}, std::nullopt, control, /*sign=*/false)};
+    ::nBytesPerSigOp = saved;
+    BOOST_REQUIRE(funded);
+    BOOST_CHECK_EQUAL(funded->fee, 4200);
+}
 
 BOOST_FIXTURE_TEST_CASE(scheme_names, BasicTestingSetup)
 {

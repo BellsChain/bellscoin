@@ -124,6 +124,8 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   common/system.cpp
   common/url.cpp
   compressor.cpp
+  # Bells: the wallet also uses the node's sigop count and bytes per sigop.
+  consensus/tx_verify.cpp
   core_io.cpp
   deploymentinfo.cpp
   external_signer.cpp
@@ -140,6 +142,7 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   outputtype.cpp
   policy/feerate.cpp
   policy/policy.cpp
+  policy/settings.cpp
   pow.cpp
   pq/pq_key.cpp
   pq/pqhd_kdf.cpp
@@ -200,7 +203,6 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   bip324.cpp
   blockencodings.cpp
   blockfilter.cpp
-  consensus/tx_verify.cpp
   dbwrapper.cpp
   deploymentstatus.cpp
   flatfile.cpp
@@ -264,7 +266,6 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   policy/fees/mempool_estimator.cpp
   policy/packages.cpp
   policy/rbf.cpp
-  policy/settings.cpp
   policy/truc_policy.cpp
   private_broadcast.cpp
   rest.cpp

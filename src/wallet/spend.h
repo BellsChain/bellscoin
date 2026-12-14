@@ -29,6 +29,9 @@ struct TxSize {
     int64_t weight{-1};
 };
 
+/** Bells: virtual size for the fee rate of an already signed transaction, with spent outputs in input order. */
+int64_t GetSignedTxVirtualSize(const CTransaction& tx, const std::vector<CTxOut>& txouts);
+
 /** Calculate the size of the transaction using CoinControl to determine
  * whether to expect signature grinding when calculating the size of the input spend. */
 TxSize CalculateMaximumSignedTxSize(const CTransaction& tx, const CWallet* wallet, const std::vector<CTxOut>& txouts, const CCoinControl* coin_control = nullptr);
