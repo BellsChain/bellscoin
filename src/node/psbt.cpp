@@ -13,7 +13,7 @@
 #include <numeric>
 
 namespace node {
-PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
+PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx, bool use_max_pq_sig)
 {
     // Go through each input and build status
     PSBTAnalysis result;
@@ -69,14 +69,22 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
         // Check if it is final
         if (!PSBTInputSignedAndVerified(psbtx, i, &txdata)) {
             input_analysis.is_final = false;
+            // A final script that could not be verified must not be treated as a
+            // successful simulation just because FillSignatureData marks it complete.
+            if (PSBTInputSigned(input)) {
+                input_analysis.next = PSBTRole::UPDATER;
+                continue;
+            }
 
-            // Figure out what is missing
+            // Analyze the mode recorded by this input, as FinalizePSBT does.
+            // No private keys are used here. Real signers still select their own mode.
             SignatureData outdata;
-            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, &txdata, /*options*/{}, &outdata);
-            bool complete = sign_result.has_value();
-
-            // Things are missing
-            if (!complete) {
+            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, &txdata, {.sighash_type = input.sighash_type}, &outdata);
+            if (!sign_result.has_value()) {
+                if (input.sighash_type && sign_result.error() == PSBTError::SIGHASH_MISMATCH) {
+                    result.SetInvalid(strprintf("PSBT is not valid. Input %u has a signature that conflicts with its sighash type", i));
+                    return result;
+                }
                 input_analysis.missing_pubkeys = outdata.missing_pubkeys;
                 input_analysis.missing_redeem_script = outdata.missing_redeem_script;
                 input_analysis.missing_witness_script = outdata.missing_witness_script;
@@ -131,8 +139,14 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
             PSBTInput& input = psbtx.inputs[i];
             Coin newcoin;
 
-            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, nullptr, /*options=*/{});
-            if (!sign_result.has_value() || !input.GetUTXO(newcoin.out)) {
+            // The first pass already verified or completed these inputs with full
+            // transaction data. Only construct dummy witnesses for pending inputs.
+            if (result.inputs[i].next < PSBTRole::FINALIZER) {
+                const common::PSBTFillOptions options{.sighash_type = input.sighash_type, .use_max_pq_sig = use_max_pq_sig};
+                success = !PSBTInputSigned(input) &&
+                          SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, nullptr, options).has_value();
+            }
+            if (!success || !input.GetUTXO(newcoin.out)) {
                 success = false;
                 break;
             } else {

@@ -422,11 +422,26 @@ static bool SignQuantumScript(const SigningProvider& provider, const BaseSignatu
     }
     case QuantumScriptType::MULTISIG: {
         ret.emplace_back(); // the extra item of OP_CHECKMULTISIG, which must be empty
+        const bool estimating{&creator.Checker() == &DUMMY_CHECKER};
+        size_t fixed{1}; // Keep the empty item and any signatures that cannot be displaced.
         for (const auto& key : tmpl.keys) {
+            // Among the first m keys of an m-of-n script an existing signature
+            // always survives. A later one could be displaced by earlier signers.
+            const bool keep{estimating && ret.size() <= tmpl.required && sigdata.quantum_signatures.contains(key)};
             // Every key is tried, so that sigdata gets each signature that can be made.
-            if (CreateQuantumSig(creator, sigdata, provider, sig, key, script) && ret.size() < tmpl.required + 1) {
+            if (CreateQuantumSig(creator, sigdata, provider, sig, key, script) && (estimating || ret.size() < tmpl.required + 1)) {
                 ret.push_back(std::move(sig));
+                if (keep) {
+                    std::swap(ret[fixed], ret.back());
+                    ++fixed;
+                }
             }
+        }
+        // Only a dummy witness may choose by size. A real witness must retain
+        // script key order. Include the largest possible set, as qsh(multi()) does.
+        if (estimating && ret.size() > tmpl.required + 1) {
+            std::ranges::sort(ret.begin() + fixed, ret.end(), std::greater{}, [](const valtype& item) { return item.size(); });
+            ret.resize(tmpl.required + 1);
         }
         const bool ok{ret.size() == tmpl.required + 1};
         while (ret.size() < tmpl.required + 1) ret.emplace_back();
@@ -1162,10 +1177,11 @@ const BaseSignatureChecker& DUMMY_CHECKER = DummySignatureChecker();
 namespace {
 class DummySignatureCreator final : public BaseSignatureCreator {
 private:
-    char m_r_len = 32;
-    char m_s_len = 32;
+    const bool m_use_max_sig;
+    const char m_r_len;
+    static constexpr char m_s_len{32};
 public:
-    DummySignatureCreator(char r_len, char s_len) : m_r_len(r_len), m_s_len(s_len) {}
+    explicit DummySignatureCreator(bool use_max_sig) : m_use_max_sig{use_max_sig}, m_r_len(use_max_sig ? 33 : 32) {}
     const BaseSignatureChecker& Checker() const override { return DUMMY_CHECKER; }
     bool CreateSig(const SigningProvider& provider, std::vector<unsigned char>& vchSig, const CKeyID& keyid, const CScript& scriptCode, SigVersion sigversion) const override
     {
@@ -1194,7 +1210,7 @@ public:
         case QuantumKeyForm::PQ: {
             const pq::SchemeInfo* info{pq::SchemeFromPrefix(pubkey[0])};
             assert(info);
-            sig.assign(info->sig_bytes_sign_max + 1, '\000');
+            sig.assign((m_use_max_sig ? info->sig_bytes_max : info->sig_bytes_sign_max) + 1, '\000');
             return true;
         }
         case QuantumKeyForm::ECDSA:
@@ -1228,8 +1244,8 @@ public:
 
 }
 
-const BaseSignatureCreator& DUMMY_SIGNATURE_CREATOR = DummySignatureCreator(32, 32);
-const BaseSignatureCreator& DUMMY_MAXIMUM_SIGNATURE_CREATOR = DummySignatureCreator(33, 32);
+const BaseSignatureCreator& DUMMY_SIGNATURE_CREATOR = DummySignatureCreator(/*use_max_sig=*/false);
+const BaseSignatureCreator& DUMMY_MAXIMUM_SIGNATURE_CREATOR = DummySignatureCreator(/*use_max_sig=*/true);
 
 bool IsSegWitOutput(const SigningProvider& provider, const CScript& script)
 {

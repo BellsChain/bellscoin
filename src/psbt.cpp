@@ -917,7 +917,13 @@ util::Expected<void, PSBTError> SignPSBTInput(const SigningProvider& provider, P
     sigdata.witness = false;
     bool sig_complete;
     if (txdata == nullptr) {
-        sig_complete = ProduceSignature(provider, DUMMY_SIGNATURE_CREATOR, utxo.scriptPubKey, sigdata);
+        // Default to the wallet's limits. An external signer can produce longer
+        // Falcon or ECDSA signatures in a PQ script.
+        int version;
+        std::vector<unsigned char> program;
+        const bool use_max = options.use_max_pq_sig && utxo.scriptPubKey.IsWitnessProgram(version, program) &&
+                             version == 2 && program.size() == WITNESS_V2_SCRIPTHASH_SIZE;
+        sig_complete = ProduceSignature(provider, use_max ? DUMMY_MAXIMUM_SIGNATURE_CREATOR : DUMMY_SIGNATURE_CREATOR, utxo.scriptPubKey, sigdata);
     } else {
         MutableTransactionSignatureCreator creator(tx, index, utxo.nValue, txdata, {.sighash_type = sighash});
         sig_complete = ProduceSignature(provider, creator, utxo.scriptPubKey, sigdata);

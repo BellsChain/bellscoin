@@ -414,6 +414,11 @@ static UniValue DescribeWalletAddress(const CWallet& wallet, const CTxDestinatio
     return ret;
 }
 
+static constexpr const char* ADDRESS_INFO_SCRIPT_HEX{"The known redeem script for P2SH or witness script for P2WSH or a post-quantum address."};
+static constexpr const char* ADDRESS_INFO_PUBKEYS{"Public keys in script order for multisig or a recognized post-quantum script, including single-key scripts. Post-quantum keys include the scheme byte."};
+static constexpr const char* ADDRESS_INFO_SIGS_REQUIRED{"The number of signatures required by a known multisig or recognized post-quantum script."};
+static constexpr const char* ADDRESS_INFO_PUBKEY{"The raw public key for a known key-hash address, possibly embedded in P2SH or P2WSH. For post-quantum scripts see pubkeys."};
+
 static std::vector<RPCResult> GetAddressInfoBaseFields()
 {
     return {
@@ -427,16 +432,16 @@ static std::vector<RPCResult> GetAddressInfoBaseFields()
             "The output script type. Only if isscript is true and the redeemscript is known. Possible\n"
             "types: nonstandard, pubkey, pubkeyhash, scripthash, multisig, nulldata, witness_v0_keyhash,\n"
             "witness_v0_scripthash, witness_unknown."},
-        {RPCResult::Type::STR_HEX, "hex", /*optional=*/true, "The redeemscript for the p2sh address."},
+        {RPCResult::Type::STR_HEX, "hex", /*optional=*/true, ADDRESS_INFO_SCRIPT_HEX},
         {RPCResult::Type::ARR, "pubkeys", /*optional=*/true,
-            "Array of pubkeys associated with the known redeemscript (only if script is multisig).",
+            ADDRESS_INFO_PUBKEYS,
             {
                 {RPCResult::Type::STR, "pubkey", ""},
             }},
         {RPCResult::Type::NUM, "sigsrequired", /*optional=*/true,
-            "The number of signatures required to spend multisig output (only if script is multisig)."},
+            ADDRESS_INFO_SIGS_REQUIRED},
         {RPCResult::Type::STR_HEX, "pubkey", /*optional=*/true,
-            "The hex value of the raw public key for single-key addresses (possibly embedded in P2SH or P2WSH)."},
+            ADDRESS_INFO_PUBKEY},
         {RPCResult::Type::BOOL, "iscompressed", /*optional=*/true, "If the pubkey is compressed."},
     };
 }
@@ -486,13 +491,13 @@ RPCMethod getaddressinfo()
                         {RPCResult::Type::STR, "script", /*optional=*/true, "The output script type. Only if isscript is true and the redeemscript is known. Possible\n"
                                                                      "types: nonstandard, pubkey, pubkeyhash, scripthash, multisig, nulldata, witness_v0_keyhash,\n"
                             "witness_v0_scripthash, witness_unknown."},
-                        {RPCResult::Type::STR_HEX, "hex", /*optional=*/true, "The redeemscript for the p2sh address."},
-                        {RPCResult::Type::ARR, "pubkeys", /*optional=*/true, "Array of pubkeys associated with the known redeemscript (only if script is multisig).",
+                        {RPCResult::Type::STR_HEX, "hex", /*optional=*/true, ADDRESS_INFO_SCRIPT_HEX},
+                        {RPCResult::Type::ARR, "pubkeys", /*optional=*/true, ADDRESS_INFO_PUBKEYS,
                         {
                             {RPCResult::Type::STR, "pubkey", ""},
                         }},
-                        {RPCResult::Type::NUM, "sigsrequired", /*optional=*/true, "The number of signatures required to spend multisig output (only if script is multisig)."},
-                        {RPCResult::Type::STR_HEX, "pubkey", /*optional=*/true, "The hex value of the raw public key for single-key addresses (possibly embedded in P2SH or P2WSH)."},
+                        {RPCResult::Type::NUM, "sigsrequired", /*optional=*/true, ADDRESS_INFO_SIGS_REQUIRED},
+                        {RPCResult::Type::STR_HEX, "pubkey", /*optional=*/true, ADDRESS_INFO_PUBKEY},
                         {RPCResult::Type::OBJ, "embedded", /*optional=*/true,
                         "Information about the address embedded in P2SH or P2WSH, if relevant and known.",
                         ElideGroup(

@@ -78,9 +78,9 @@ public:
 
 /** A signature checker that accepts all signatures */
 extern const BaseSignatureChecker& DUMMY_CHECKER;
-/** A signature creator that just produces 71-byte empty signatures. */
+/** Dummy signatures for local signing estimates (71-byte ECDSA, wallet Falcon limits). */
 extern const BaseSignatureCreator& DUMMY_SIGNATURE_CREATOR;
-/** A signature creator that just produces 72-byte empty signatures. */
+/** Dummy signatures for external signing estimates (72-byte ECDSA, full Falcon limits). */
 extern const BaseSignatureCreator& DUMMY_MAXIMUM_SIGNATURE_CREATOR;
 
 typedef std::pair<CPubKey, std::vector<unsigned char>> SigPair;

@@ -101,8 +101,13 @@ class WalletQuantumNewWalletTest(BitcoinTestFramework):
         address = w.getnewaddress("", "quantum")
         info = w.getaddressinfo(address)
         assert_equal((info["ismine"], info["solvable"], info["witness_version"], info["pubkeys"][0][:2]), (True, True, 2, "09"))
+        assert_equal(info["sigsrequired"], len(info["pubkeys"]), 1)
+        assert "pubkey" not in info
+        assert_equal(len(bytes.fromhex(info["hex"])), 1317)
         hybrid_address = w.getnewaddress("", "quantum-hybrid")
-        assert_equal(w.getaddressinfo(hybrid_address)["sigsrequired"], 2)
+        hybrid = w.getaddressinfo(hybrid_address)
+        assert_equal(hybrid["sigsrequired"], len(hybrid["pubkeys"]), 2)
+        assert_equal(len(bytes.fromhex(hybrid["hex"])), 1352)
         assert_equal(w.getaddressinfo(w.getrawchangeaddress("quantum"))["ismine"], True)
         # There is nothing to create: the descriptors exist. Another scheme comes from the same seed.
         assert_raises_rpc_error(-4, "Descriptor already exists", w.createwalletdescriptor, "quantum")

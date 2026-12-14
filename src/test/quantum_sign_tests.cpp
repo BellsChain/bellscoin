@@ -672,7 +672,7 @@ BOOST_AUTO_TEST_CASE(size_estimate)
             const size_t low_size{low.scriptWitness.stack[0].size()}, high_size{high.scriptWitness.stack[0].size()};
             if (key.pq) {
                 BOOST_CHECK_EQUAL(low_size, key.pq->Scheme()->sig_bytes_sign_max + 1);
-                BOOST_CHECK_EQUAL(high_size, low_size);
+                BOOST_CHECK_EQUAL(high_size, key.pq->Scheme()->sig_bytes_max + 1);
             } else if (key.pubkey.size() == 32) {
                 BOOST_CHECK_EQUAL(low_size, 65U);
                 BOOST_CHECK_EQUAL(high_size, 65U);
@@ -691,14 +691,14 @@ BOOST_AUTO_TEST_CASE(size_estimate)
         }
     }
     {
-        // 2 of 3: two signatures and the extra item.
+        // 2 of 3: reserve room for the largest pair, even with EC in the middle.
         Spend spend{MultisigScript(2, {&Falcon512(), &EC(), &MLDSA44()})};
         SignatureData sigdata;
         BOOST_CHECK(ProduceSignature(spend.Provider({}), DUMMY_MAXIMUM_SIGNATURE_CREATOR, spend.spent[Spend::SPEND_INPUT].scriptPubKey, sigdata));
         BOOST_REQUIRE_EQUAL(sigdata.scriptWitness.stack.size(), 4U);
         BOOST_CHECK(sigdata.scriptWitness.stack[0].empty());
-        BOOST_CHECK_EQUAL(sigdata.scriptWitness.stack[1].size(), pq::kFalcon512Info.sig_bytes_sign_max + 1);
-        BOOST_CHECK_EQUAL(sigdata.scriptWitness.stack[2].size(), 72U);
+        BOOST_CHECK_EQUAL(sigdata.scriptWitness.stack[1].size() + sigdata.scriptWitness.stack[2].size(),
+                          pq::kFalcon512Info.sig_bytes_max + pq::kMLDSA44Info.sig_bytes_max + 2);
     }
 }
 

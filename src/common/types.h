@@ -50,6 +50,9 @@ struct PSBTFillOptions {
      * Whether to fill in bip32 derivation information if available.
      */
     bool bip32_derivs{true};
+
+    /** For dummy witnesses only, allow external signature sizes in PQ scripts. */
+    bool use_max_pq_sig{false};
 };
 
 } // namespace common

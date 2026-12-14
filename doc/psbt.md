@@ -135,3 +135,30 @@ is refused. `combinepsbt` does not combine PSBTs in which one key has two
 origins, or in which an origin record is not valid, and says which of the two
 it is. The records of post-quantum and ECDSA keys leave an input when it
 becomes final.
+
+#### Analyzing a post-quantum spend
+
+`analyzepsbt` uses each input's recorded signature hash type when it checks
+what is missing. A signer still needs to request a non-default hash type
+explicitly. Once enough signatures are present, the next role is
+`finalizer`. After the final witness has been verified, it is `extractor`.
+
+By default, `analyzepsbt` estimates missing signatures using the Bells
+wallet's signing limits. If an external signer may produce longer Falcon
+or ECDSA signatures in a post-quantum script, request the larger estimate
+with `use_max_pq_sig=true`. For example, to compare both estimates, put
+the base64 packet in the shell variable `PSBT` and run
+
+```sh
+bells-cli analyzepsbt "$PSBT"
+bells-cli -named analyzepsbt psbt="$PSBT" use_max_pq_sig=true
+```
+
+The option changes only the size and fee-rate estimates. The fee stays
+the same. Both modes use the actual witness once an input can be finalized.
+
+For `qsh(multi(...))`, both modes allow for the largest signatures that
+can meet the threshold. For example, an unsigned 2-of-3 input with
+Falcon-512, ML-DSA-44 and ML-DSA-87 keys allows for both ML-DSA signatures
+regardless of key order. A pair that includes Falcon can take less space
+and pay a higher fee rate for the same fee.

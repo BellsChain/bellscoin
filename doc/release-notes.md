@@ -137,6 +137,9 @@ Wallet
   `getnewaddress`. `createwalletdescriptor "quantum"` and
   `createwalletdescriptor "quantum-hybrid"` make the descriptors in a wallet
   that did not get them by itself.
+- `analyzepsbt` estimates missing post-quantum signatures using the wallet's
+  size limits. Set [`use_max_pq_sig=true`](psbt.md#analyzing-a-post-quantum-spend)
+  to allow for longer signatures from an external signer.
 - Work with Falcon keys is slow where keys are derived from the seed: the
   check of the stored keys of a Falcon-512 wallet against its seed can take
   tens of seconds.

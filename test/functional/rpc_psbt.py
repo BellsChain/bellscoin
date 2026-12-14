@@ -525,6 +525,21 @@ class PSBTTest(BitcoinTestFramework):
         self.generate(self.nodes[0], 6)
         utxos = wallet.listunspent()
 
+        self.log.info("Analyze signed witness inputs with default and explicit hash types")
+        for utxo in utxos:
+            packet = wallet.walletcreatefundedpsbt([utxo], [{def_wallet.getnewaddress(): 0.5}])["psbt"]
+            assert_equal(wallet.analyzepsbt(packet), wallet.analyzepsbt(packet, True))
+            for mode in ("DEFAULT", "ALL", "NONE", "ALL|ANYONECANPAY"):
+                signed = wallet.walletprocesspsbt(packet, sighashtype=mode, finalize=False)["psbt"]
+                final = wallet.finalizepsbt(signed, extract=False)["psbt"]
+                size = wallet.decoderawtransaction(wallet.finalizepsbt(final)["hex"])["vsize"]
+                for stage, role in [(signed, "finalizer"), (final, "extractor")]:
+                    analysis = wallet.analyzepsbt(stage)
+                    assert_equal(analysis["next"], role)
+                    assert_equal(analysis["inputs"][0]["next"], role)
+                    assert_equal(analysis["estimated_vsize"], size)
+                    assert analysis["estimated_feerate"] > 0
+
         # Make a PSBT
         psbt = wallet.walletcreatefundedpsbt(utxos, [{def_wallet.getnewaddress(): 0.5}])["psbt"]
 
@@ -551,6 +566,9 @@ class PSBTTest(BitcoinTestFramework):
             mod_psbt.i[0].map[PSBT_IN_SIGHASH_TYPE] = (SIGHASH_ALL).to_bytes(4, byteorder="little")
             mod_psbt.i[1].map[PSBT_IN_SIGHASH_TYPE] = (SIGHASH_ALL).to_bytes(4, byteorder="little")
             psbt = mod_psbt.to_base64()
+            analysis = wallet.analyzepsbt(psbt)
+            assert_equal(analysis["next"], "creator")
+            assert "conflicts with its sighash type" in analysis["error"]
             fin_res = self.nodes[0].finalizepsbt(psbt)
             assert_equal(fin_res["complete"], False)
 
@@ -646,6 +664,7 @@ class PSBTTest(BitcoinTestFramework):
         # Test analyzepsbt with positional argument containing '=' padding
         result = node.cli("-named", "analyzepsbt", psbt_with_padding).send_cli()
         assert 'inputs' in result
+        assert_equal(result, node.cli("-named", "analyzepsbt", f"psbt={psbt_with_padding}", "use_max_pq_sig=true").send_cli())
 
         # Test finalizepsbt with positional argument containing '=' padding
         result = node.cli("-named", "finalizepsbt", psbt_with_padding, "extract=true").send_cli()
@@ -744,6 +763,10 @@ class PSBTTest(BitcoinTestFramework):
         invalid_witness = prefix + invalid_sig + valid_witness[2 + sig_len:]
         flawed_psbt.i[0].map[PSBT_IN_FINAL_SCRIPTWITNESS] = invalid_witness
         invalid_sig_psbt = flawed_psbt.to_base64()
+
+        analysis = self.nodes[0].analyzepsbt(invalid_sig_psbt)
+        assert_equal(analysis["inputs"][0]["is_final"], False)
+        assert "estimated_vsize" not in analysis
 
         result = self.nodes[0].descriptorprocesspsbt(psbt=invalid_sig_psbt, descriptors=descs, finalize=True)
         assert_equal(result["complete"], False)

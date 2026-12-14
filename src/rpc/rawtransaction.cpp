@@ -2049,7 +2049,10 @@ static RPCMethod analyzepsbt()
         "analyzepsbt",
         "Analyzes and provides information about the current status of a PSBT and its inputs\n",
             {
-                {"psbt", RPCArg::Type::STR, RPCArg::Optional::NO, "A base64 string of a PSBT"}
+                {"psbt", RPCArg::Type::STR, RPCArg::Optional::NO, "A base64 string of a PSBT"},
+                {"use_max_pq_sig", RPCArg::Type::BOOL, RPCArg::Default{false},
+                    "Allow for longer Falcon and ECDSA signatures from external signers when estimating missing signatures in post-quantum scripts. "
+                    "By default, use the Bells wallet's signing limits. Existing signatures retain their actual sizes."},
             },
             RPCResult {
                 RPCResult::Type::OBJ, "", "",
@@ -2076,7 +2079,7 @@ static RPCMethod analyzepsbt()
                             {RPCResult::Type::STR, "next", /*optional=*/true, "Role of the next person that this input needs to go to"},
                         }},
                     }},
-                    {RPCResult::Type::NUM, "estimated_vsize", /*optional=*/true, "Estimated vsize of the final signed transaction"},
+                    {RPCResult::Type::NUM, "estimated_vsize", /*optional=*/true, "Estimated vsize of the final signed transaction. For incomplete post-quantum multisig inputs, allows for the largest signatures that can meet the threshold."},
                     {RPCResult::Type::STR_AMOUNT, "estimated_feerate", /*optional=*/true, "Estimated feerate of the final signed transaction in " + CURRENCY_UNIT + "/kvB. Shown only if all UTXO slots in the PSBT have been filled"},
                     {RPCResult::Type::STR_AMOUNT, "fee", /*optional=*/true, "The transaction fee paid. Shown only if all UTXO slots in the PSBT have been filled"},
                     {RPCResult::Type::STR, "next", "Role of the next person that this psbt needs to go to"},
@@ -2085,6 +2088,7 @@ static RPCMethod analyzepsbt()
             },
             RPCExamples {
                 HelpExampleCli("analyzepsbt", "\"psbt\"")
+                + HelpExampleCli("analyzepsbt", "\"psbt\" true")
             },
         [](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
 {
@@ -2095,7 +2099,8 @@ static RPCMethod analyzepsbt()
     }
     const PartiallySignedTransaction& psbtx = *psbt_res;
 
-    PSBTAnalysis psbta = AnalyzePSBT(psbtx);
+    const bool use_max_pq_sig{!request.params[1].isNull() && request.params[1].get_bool()};
+    PSBTAnalysis psbta = AnalyzePSBT(psbtx, use_max_pq_sig);
 
     UniValue result(UniValue::VOBJ);
     UniValue inputs_result(UniValue::VARR);
