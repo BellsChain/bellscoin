@@ -23,10 +23,12 @@
 #include <util/translation.h>
 #include <wallet/coincontrol.h>
 #include <wallet/context.h>
+#include <wallet/crypter.h>
 #include <wallet/quantum.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/spend.h>
 #include <wallet/test/util.h>
+#include <wallet/transaction.h>
 #include <wallet/wallet.h>
 #include <wallet/walletdb.h>
 #include <wallet/walletutil.h>
@@ -1730,6 +1732,14 @@ void ReplaceCachedKey(WalletDatabase& database, const CachedKeys& keys, uint32_t
     BOOST_REQUIRE(WalletBatch(database).WriteDescriptorQuantumPubKeyCache(keys.other_key, keys.receive_id, keys.key_exp, index));
 }
 
+CWalletTx PaymentTo(const CScript& script)
+{
+    CMutableTransaction tx;
+    tx.vin.emplace_back(COutPoint{Txid::FromUint256(uint256::ONE), 0});
+    tx.vout.emplace_back(COIN, script);
+    return CWalletTx{MakeTransactionRef(tx), TxStateInactive{}};
+}
+
 std::map<uint256, QuantumCacheState> CacheStates(CWallet& wallet)
 {
     LOCK(wallet.cs_wallet);
@@ -1772,6 +1782,62 @@ BOOST_FIXTURE_TEST_CASE(quantum_cache_compared_at_load, NewWalletSetup)
         const auto loaded{CWallet::LoadExisting(context, "", std::move(database), error, warnings)};
         BOOST_CHECK(!loaded);
         BOOST_CHECK_MESSAGE(error.original.find("Wallet corrupted") != std::string::npos, error.original);
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_cache_compared_on_load_warning, NewWalletSetup)
+{
+    const CachedKeys keys{GetCachedKeys(*wallet)};
+    for (const DBErrors result : {DBErrors::LOAD_OK, DBErrors::NONCRITICAL_ERROR, DBErrors::NEED_RESCAN}) {
+        for (const bool wrong_key : {false, true}) {
+            auto database{DuplicateMockDatabase(wallet->GetDatabase())};
+            if (result == DBErrors::NONCRITICAL_ERROR) {
+                // Too short to read the next order position.
+                BOOST_REQUIRE(database->MakeBatch()->Write(DBKeys::ORDERPOSNEXT, uint8_t{0}));
+            } else if (result == DBErrors::NEED_RESCAN) {
+                // A readable transaction stored under the wrong txid.
+                BOOST_REQUIRE(database->MakeBatch()->Write(std::make_pair(DBKeys::TX, Txid{}), PaymentTo(CScript{} << OP_TRUE)));
+            }
+            if (wrong_key) ReplaceCachedKey(*database, keys, 0);
+            CWallet loaded{m_node.chain.get(), "", std::move(database)};
+            const DBErrors expected{wrong_key ? DBErrors::CORRUPT : result};
+            BOOST_CHECK_EQUAL(WalletBatch(loaded.GetDatabase()).LoadWallet(&loaded), expected);
+        }
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_mixed_records_at_load, NewWalletSetup)
+{
+    for (const auto type : {OutputType::QUANTUM, OutputType::QUANTUM_HYBRID}) {
+        auto* spkm{dynamic_cast<DescriptorScriptPubKeyMan*>(wallet->GetScriptPubKeyMan(type, /*internal=*/false))};
+        BOOST_REQUIRE(spkm);
+        const auto id{spkm->GetID()};
+        const auto seed_ids{spkm->GetQuantumSeedIDs()};
+        BOOST_REQUIRE_EQUAL(seed_ids.size(), 1U);
+        const auto& seed_id{*seed_ids.begin()};
+        const auto seed{*Assert(spkm->GetQuantumSeed(seed_id))};
+        std::vector<unsigned char> crypted;
+        BOOST_REQUIRE(EncryptSecret(CKeyingMaterial(32, 0x55), seed, seed_id, crypted));
+        const auto scripts{spkm->GetScriptPubKeys()};
+        BOOST_REQUIRE(!scripts.empty());
+        const auto& script{*scripts.begin()};
+        const auto payment{PaymentTo(script)};
+        auto database{DuplicateMockDatabase(wallet->GetDatabase())};
+        {
+            WalletBatch batch{*database};
+            // An inactive descriptor so loading continues to the transaction even if the manager is rejected.
+            BOOST_REQUIRE(batch.EraseActiveScriptPubKeyMan(static_cast<uint8_t>(type), /*internal=*/false));
+            BOOST_REQUIRE(batch.WriteCryptedDescriptorQuantumSeed(id, seed_id, crypted));
+            // Restore the plain seed for the PQ descriptor. The hybrid already has a plain EC key.
+            if (type == OutputType::QUANTUM) BOOST_REQUIRE(batch.WriteDescriptorQuantumSeed(id, seed_id, seed));
+            BOOST_REQUIRE(batch.WriteFullTx(payment));
+        }
+        ASSERT_DEBUG_LOG("Wallet contains both unencrypted and encrypted keys");
+        CWallet loaded{m_node.chain.get(), "", std::move(database)};
+        BOOST_CHECK_EQUAL(WalletBatch(loaded.GetDatabase()).LoadWallet(&loaded), DBErrors::CORRUPT);
+        LOCK(loaded.cs_wallet);
+        BOOST_CHECK(loaded.GetWalletTx(payment.GetHash()));
+        BOOST_CHECK(loaded.GetScriptPubKeyMans(script).empty());
     }
 }
 

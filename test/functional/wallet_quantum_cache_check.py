@@ -123,6 +123,20 @@ class WalletQuantumCacheCheckTest(BitcoinTestFramework):
             assert_equal(self.addresses(plain), ["address"] * 4)
             node.unloadwallet("plain")
 
+        self.log.info("A damaged order position still allows loading only if the PQ keys match")
+        conn = sqlite3.connect(self.wallet_db("plain"))
+        with conn:
+            conn.execute('INSERT OR REPLACE INTO main (key, value) VALUES (?, ?)', (ser_string(b"orderposnext"), b"\x00"))
+        conn.close()
+        record_key, right = self.put_wrong_key("plain", 0)
+        with node.assert_debug_log([NOT_LOADED]):
+            assert_raises_rpc_error(-4, "Wallet corrupted", node.loadwallet, "plain")
+        assert "plain" not in node.listwallets()
+        self.write_value("plain", record_key, right)
+        warnings = node.loadwallet("plain")["warnings"]
+        assert any("All keys read correctly" in warning for warning in warnings)
+        node.unloadwallet("plain")
+
         self.log.info("An encrypted wallet: compared when it is unlocked")
         node.createwallet(wallet_name="locked", passphrase=PASSPHRASE)
         locked = node.get_wallet_rpc("locked")
