@@ -1,5 +1,11 @@
-Bells Core
-=============
+Bells Core 4.0.0rc1
+===================
+
+This release candidate is for testing only. Start bells-qt.exe with a
+separate data directory and test wallets. Read the upgrade and wallet
+backup instructions before opening a copy of a 3.x wallet.
+
+https://github.com/BellsChain/bellscoin/blob/4.0/doc/release-notes.md
 
 Intro
 -----

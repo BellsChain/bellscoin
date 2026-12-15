@@ -1,49 +1,70 @@
-Bells Core 4.0.0 release notes (draft)
-======================================
+Bells Core 4.0.0rc1 release notes
+=================================
 
-*This is the draft for the 4.0.0 release. It describes the state of the
-development branch and changes until the release.*
+**This first release candidate is for testing only.** Use a separate
+data directory and test wallets. Keep the original 3.x data directory and
+backups available. These notes describe the changes since the 3.x series.
 
-Bells Core 4.0.0 is built on Bitcoin Core v32.1; the 3.x series was built on
+Bells Core 4.0.0rc1 is built on Bitcoin Core v32.1. The 3.x series was built on
 v28.0. It keeps the consensus rules of Bells (scrypt and merged-mining proof
 of work, the Bells difficulty algorithms, subsidy and version rules) and adds
 post-quantum signatures, a post-quantum key exchange for connections between
 nodes, and the opcodes that the 3.1.1 release candidates announced.
 
-Releases: <https://github.com/BellsChain/bellscoin/releases>
+What to test
+------------
 
-Please report bugs using the issue tracker at GitHub:
-<https://github.com/BellsChain/bellscoin/issues>
+- Check synchronization and RPC connectivity with the new ports. If you
+  operate a mining pool, check your merged-mining setup with a test node.
+- Test wallet upgrades and restores with copies. Compare transaction history
+  and address allocation as well as balances.
+- On regtest, try receiving, signing and sending with both post-quantum
+  address types, including PSBTs. Check the GUI's backup and restore messages.
+
+Include the version, operating system, network and steps to reproduce in
+[bug reports](https://github.com/BellsChain/bellscoin/issues). Follow the
+[security policy](../SECURITY.md) for private reports.
+
+The planned packages cover Linux (x86-64 and ARM64), Windows (x86-64)
+and macOS (Intel and Apple silicon). Check the
+[release page](https://github.com/BellsChain/bellscoin/releases) for
+available files, signed checksums and the platform signing status of
+each package. A signature on the checksum list and a platform signature
+on an application are separate checks.
 
 How to upgrade
 ==============
 
-Shut down the running node and wait until it has completely shut down. Make a
-backup of every wallet. Then run the installer (on Windows), copy over
-`/Applications/Bells-Qt` (on macOS) or the files of `bin/` (on Linux).
+Back up each wallet. Shut down the running node and wait for it to exit
+before copying any files. To test an upgrade, start RC1 with
+`-datadir=<path-to-test-copy>` pointing to a separate copy of the 3.x data
+directory. Keep the 3.x binaries available for comparison.
 
-Version 4.0 starts on a data directory of version 3.0 or 3.1: blocks, coins,
-indexes, the mempool and descriptor wallets are read as they are.
+Version 4.0 can read blocks, coins, indexes, the mempool and descriptor
+wallets from a 3.0 or 3.1 data directory. See the wallet changes below
+before opening a wallet.
 
 The RPC port has changed
 ------------------------
 
-**A program that connects to the RPC port of the node without naming the port
-in its own settings (a pool, a miner, an explorer, a script) must be changed,
-or the node must be given `rpcport=8332` in `bells.conf`.**
+**Check the RPC settings of pools, miners, explorers and scripts.** Clients
+that still use the 3.x defaults need the new port for their network. To
+keep the old port, set `rpcport` in the corresponding network section of
+`bells.conf` (for example, `rpcport=8332` under `[main]`). Check that
+another node is not using that port.
 
 Version 3 listened for RPC on the ports of Bitcoin Core, so the two nodes
 could not run on one machine with their defaults, and `bells-cli` could reach
-the wrong node. The default ports are now:
+the wrong node. The following table compares the defaults.
 
-| Network | P2P (unchanged) | RPC | RPC in version 3 |
+| Network | P2P | RPC | RPC in version 3 |
 |---|---|---|---|
 | main | 19919 | 19918 | 8332 |
 | testnet | 29919 | 29918 | 18332 |
 | regtest | 39919 (was 18444) | 39918 | 18443 |
 
 `bells-cli` uses the new default as well. The port for incoming Tor
-connections is the P2P port plus one (19920, 29920, 39920); version 3 used
+connections is the P2P port plus one (19920, 29920, 39920). Version 3 used
 8334, 18334 and 18445.
 
 Wallets
@@ -58,15 +79,20 @@ Wallets
   `<name>_<time>.pre-quantum.bak`. **Make a new backup of the wallet after
   this: earlier backups do not contain the new keys.** The option
   `-walletquantumkeys=0` turns this off.
+- Back up again when you add a signature scheme. After a restore, payments
+  to addresses issued since the backup can be missing even when scanning
+  has stopped. Follow the [post-quantum recovery procedure](managing-wallets.md#17-recovering-post-quantum-payments-after-a-restore)
+  before issuing addresses or spending from that copy. A scan cannot
+  reconstruct labels or unused addresses issued after the backup.
 
 Going back to version 3
 -----------------------
 
-Version 3 cannot open a wallet that has post-quantum descriptors. It opens
-the `.pre-quantum.bak` copy (`restorewallet`); that copy knows nothing of
-what the wallet did after it was made. Running version 3 again on the block
-and coin data of a data directory that version 4.0 has used has not been
-tested.
+Version 3 cannot open a wallet that has post-quantum descriptors. Use
+`restorewallet` with the `.pre-quantum.bak` copy in 3.x. That backup
+lacks the new keys and any later wallet changes. Keep the 4.0 wallet and
+its backups. Running version 3 on block and coin data already used by
+version 4.0 remains untested.
 
 Consensus
 =========
@@ -85,12 +111,13 @@ network:
 | Threshold | 9,576 of 10,080 blocks (95%) |
 | Minimum activation height | 1,421,280 |
 
+Signaling can start as early as December 25, 2026.
 A period in which the threshold is reached locks the deployment in. It
 becomes active after the following period, and not below the minimum height.
 `getdeploymentinfo` shows its state. The deployment `opcat` of the 3.1.1
 release candidates (bit 2) does not exist in this version: its opcodes are
-part of `quantum_bells`. On testnet the deployment has the settings of the
-opcode deployment that is already active there.
+part of `quantum_bells`. On testnet the deployment reuses the settings of
+the earlier opcode deployment. Check the state on the network you are testing.
 
 The deployment enables:
 

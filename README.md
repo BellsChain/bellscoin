@@ -9,7 +9,14 @@ Bells Core [BEL]
 
 </div>
 
-## This branch contains Bells Core 4.0, in development. It is not released.
+## Bells Core 4.0.0rc1
+
+**First release candidate for testing only.** Use a separate data directory
+and test wallets. Keep your production node on a stable release.
+
+Read the [release notes](doc/release-notes.md) before testing an upgrade
+from 3.x. They cover the new RPC ports, wallet backups and activation of
+post-quantum scripts. See the [changelog](CHANGELOG.md) for highlights.
 
 ## What is Bells?
 Bells is a joke cryptocurrency referencing the "Bells" currency in Animal Crossing. Created by Billy Markus in 2013 right before Dogecoin and revived in 2023, it's Dogecoin's older brother. The shared "Nintondo" mention - a playful nod to Nintendo - in both genesis blocks underscores their sibling connection.
@@ -22,7 +29,8 @@ Developers work in their own trees, then submit pull requests when they think th
 ## Usage 💻
 To start your journey with Bells Core, see the [installation guide](INSTALL.md).
 
-The JSON-RPC API provided by Bells Core is self-documenting and can be browsed with `bells-cli help`, while detailed information for each command can be viewed with `bells-cli help <command>`. Alternatively, see the [Bells Core documentation](https://developer.bitcoin.org/reference/rpc/) - which implements a similar protocol - to get a browsable version.
+Use `bells-cli help` to list the RPCs available on your node and
+`bells-cli help <command>` for the arguments and examples for one command.
 
 ## Frequently Asked Questions
 
@@ -34,8 +42,8 @@ But supply is effectively capped by the low block reward. Currently, with the bl
 ### Ports
 | Function | mainnet | testnet | regtest |
 | :------- |--------:| ------: | ------: |
-| P2P      |   19919 |   29919 |   18444 |
-| RPC      |    8332 |   18332 |   18443 |
+| P2P      |   19919 |   29919 |   39919 |
+| RPC      |   19918 |   29918 |   39918 |
 
 ## License ⚖️
 Bells Core is released under the terms of the MIT license. See
