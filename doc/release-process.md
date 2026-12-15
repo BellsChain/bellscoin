@@ -1,58 +1,29 @@
 Release Process
-====================
+===============
 
-> The Guix build, signing and publication steps below use BellsChain repositories.
-> Bells Core publishes releases on [GitHub](https://github.com/BellsChain/bellscoin/releases).
-> The branch preparation notes retain upstream examples for reference.
-> Bitcoin Core infrastructure and signet-specific steps do not apply to Bells.
+Prepare each Bells Core candidate and final release on its release branch
+(`4.0` for the 4.0 series). Record the starting commit and review the outgoing
+changes. Use the same version throughout the build, documentation and packages.
+The examples below use `4.0.0rc1` for illustration.
 
 ## Branch updates
 
-### Before every release candidate
+### Before a major release
 
-* Update release candidate version in `CMakeLists.txt` (`CLIENT_VERSION_RC`).
-* Update manpages (after rebuilding the binaries), see [gen-manpages.py](/contrib/devtools/README.md#gen-manpagespy).
-* Update bells.conf and commit changes if they exist, see [gen-bells-conf.sh](/contrib/devtools/README.md#gen-bells-confsh).
-
-### Before every major and minor release
-
-* Update [bips.md](bips.md) to account for changes since the last release.
-* Update version in `CMakeLists.txt` (don't forget to set `CLIENT_VERSION_RC` to `0`).
-* Update manpages (see previous section)
-* Write release notes (see "Write the release notes" below) in doc/release-notes.md. If necessary,
-  archive the previous release notes as doc/release-notes/release-notes-${VERSION}.md.
-
-### Before every major release
-
-* On both the master branch and the new release branch:
-  - update `CLIENT_VERSION_MAJOR` in [`CMakeLists.txt`](../CMakeLists.txt)
-* On the new release branch in [`CMakeLists.txt`](../CMakeLists.txt)(see [this commit](https://github.com/bitcoin/bitcoin/commit/742f7dd)):
-  - set `CLIENT_VERSION_MINOR` to `0`
-  - set `CLIENT_VERSION_BUILD` to `0`
-  - set `CLIENT_VERSION_IS_RELEASE` to `true`
-* Check with the security team whether there is any security advisory to pre-announce.
-
-#### Before branch-off
-
-* Update translations see [translation_process.md](/doc/translation_process.md#before-a-release).
-* Update hardcoded [seeds](/contrib/seeds/README.md), see [this pull request](https://github.com/bitcoin/bitcoin/pull/27488) for an example.
-* Update embedded asmap data at `/src/node/data/ip_asn.dat`, see [asmap data documentation](./asmap-data.md).
-* Update the following variables in [`src/kernel/chainparams.cpp`](/src/kernel/chainparams.cpp) for mainnet, testnet, and signet:
-  - `m_assumed_blockchain_size` and `m_assumed_chain_state_size` with the current size plus some overhead (see
-    [this](#how-to-calculate-assumed-blockchain-and-chain-state-size) for information on how to calculate them).
-  - The following updates should be reviewed with `reindex-chainstate` and `assumevalid=0` to catch any defect
-    that causes rejection of blocks in the past history.
-  - `chainTxData` with statistics about the transaction count and rate. Use the output of the `getchaintxstats` RPC with an
-    `nBlocks` of 4096 (28 days) and a `bestblockhash` of RPC `getbestblockhash`; see
-    [this pull request](https://github.com/bitcoin/bitcoin/pull/28591) for an example. Reviewers can verify the results by running
-    `getchaintxstats <window_block_count> <window_final_block_hash>` with the `window_block_count` and `window_final_block_hash` from your output.
-  - `defaultAssumeValid` with the output of RPC `getblockhash` using the `height` of `window_final_block_height` above
-    (and update the block height comment with that height), taking into account the following:
-    - On mainnet, the selected value must not be orphaned, so it may be useful to set the height two blocks back from the tip.
-    - Testnet should be set with a height some tens of thousands back from the tip, due to reorgs there.
-  - `nMinimumChainWork` with the "chainwork" value of RPC `getblockheader` using the same height as that selected for the previous step.
-  - `m_assumeutxo_data` array should be appended to with the values returned by calling `bells-cli -rpcclienttimeout=0 -named dumptxoutset utxo.dat rollback=<height or hash>`
-    The same height considerations for `defaultAssumeValid` apply.
+* Review [seeds](/contrib/seeds/README.md), [ASMap data](asmap-data.md),
+  [implemented proposals](bips.md) and any planned network rule changes.
+  Review activation and compatibility separately from the version change.
+* Review the mainnet and testnet estimates in
+  [chainparams.cpp](/src/kernel/chainparams.cpp). Check the
+  [storage estimates](#how-to-calculate-assumed-blockchain-and-chain-state-size)
+  against synced nodes.
+* For updates to `chainTxData`, record the network, window and final block
+  hash so reviewers can repeat `getchaintxstats <window_block_count> <window_final_block_hash>`.
+  Choose a stable height on each chain and check `defaultAssumeValid` against
+  `getblockhash` and `nMinimumChainWork` against the corresponding
+  `getblockheader` chainwork. Verify historical validation with
+  `-reindex-chainstate -assumevalid=0`. Independently reproduce any new
+  `m_assumeutxo_data` entry with `dumptxoutset` at the agreed height.
 * Consider updating the headers synchronization tuning parameters to account for the chainparams updates.
   The optimal values change very slowly, so this isn't strictly necessary every release, but doing so doesn't hurt.
   - Update configuration variables in [`contrib/devtools/headerssync-params.py`](/contrib/devtools/headerssync-params.py):
@@ -61,32 +32,96 @@ Release Process
     - Check that the other variables still look reasonable.
   - Run the script. It works fine in CPython, but PyPy is much faster (seconds instead of minutes): `pypy3 contrib/devtools/headerssync-params.py`.
   - Paste the output defining the header `commitment_period` and `redownload_buffer_size` into the mainnet section of [`src/kernel/chainparams.cpp`](/src/kernel/chainparams.cpp).
-- Clear the release notes and move them to the wiki (see "Write the release notes" below).
-- Translations: run `cmake --build build --target translate` and bring the languages of the release up to date, see [translation_process.md](/doc/translation_process.md#before-a-release).
 
-#### After branch-off (on the major release branch)
+### Before every release candidate and final release
 
-- Update the versions.
-- Create the draft, named "*version* Release Notes Draft", as a [collaborative wiki](https://github.com/bitcoin-core/bitcoin-devwiki/wiki/_new).
-- Clear the release notes: `cp doc/release-notes-empty-template.md doc/release-notes.md`
-- Create a pinned meta-issue for testing the release candidate (see [this issue](https://github.com/bitcoin/bitcoin/issues/27621) for an example) and provide a link to it in the release announcements where useful.
-- Prune inputs from the qa-assets repo (See [pruning
-  inputs](https://github.com/bitcoin-core/qa-assets#pruning-inputs)).
+1. Set `CLIENT_VERSION_MAJOR`, `CLIENT_VERSION_MINOR` and `CLIENT_VERSION_BUILD`
+   in [CMakeLists.txt](/CMakeLists.txt). Check the copyright year.
+   Use the following convention for release builds.
 
-#### Before final release
+   | Build | `CLIENT_VERSION_RC` | `CLIENT_VERSION_IS_RELEASE` | Example Git tag |
+   | --- | --- | --- | --- |
+   | Development | 0 | `"false"` | none |
+   | Candidate | 1, 2, … | `"true"` | `v4.0.0rc1` |
+   | Final | 0 | `"true"` | `v4.0.0` |
 
-- Merge the release notes from [the wiki](https://github.com/bitcoin-core/bitcoin-devwiki/wiki/) into the branch.
-- Ensure the "Needs release note" label is removed from all relevant pull
-  requests and issues:
-  https://github.com/bitcoin/bitcoin/issues?q=label%3A%22Needs+release+note%22
+   CMake appends `rcN` directly. A tagged build can take its version from Git,
+   so the tag must match the CMake string with a leading `v`. The release
+   flag suppresses the generic development warning even for candidates.
+   Clearly mark candidates **for testing only**.
 
-#### Tagging a release (candidate)
+2. Update the [README](/README.md), [release notes](release-notes.md),
+   [support and reporting guidance](/SECURITY.md) and affected installation
+   guides. Describe upgrades from the previous stable series, [wallet backup
+   and recovery](managing-wallets.md), port and activation changes, known
+   limitations, testing priorities, target platforms and planned signing.
+   For later candidates also summarize changes since the previous one.
+   Archive previous release notes when replacing them. Coordinate any
+   security advisories before publishing.
+3. Follow the [local translation process](translation_process.md#before-a-release).
+   Review extraction changes, catalog validation, coverage and pending drafts.
+4. Use a fresh build directory with release features, wallet, GUI, tests,
+   all seven programs and `INSTALL_MAN=ON`. Record compiler, dependencies,
+   build options and warnings. Check the generated `bitcoin-build-config.h`
+   against the intended version. From the repository root, an example
+   [Unix build](build-unix.md) with the default tools is
 
-To tag the version (or release candidate) in git, use the `make-tag.py` script from [bitcoin-maintainer-tools](https://github.com/bitcoin-core/bitcoin-maintainer-tools). From the root of the repository run:
+   ```bash
+   export VERSION=4.0.0rc1
+   export BUILDDIR="$PWD/build-release"
+   cmake -S . -B "$BUILDDIR" -DCMAKE_BUILD_TYPE=Release -DBUILD_GUI=ON \
+       -DENABLE_WALLET=ON -DBUILD_TESTS=ON -DBUILD_GUI_TESTS=ON -DINSTALL_MAN=ON
+   cmake --build "$BUILDDIR" --parallel
+   ```
 
-    ../bitcoin-maintainer-tools/make-tag.py v(new version, e.g. 25.0)
+5. [Stage and compare the manuals and example configuration](/contrib/devtools/README.md#gen-manpagespy)
+   twice with that build. Require the exact version from `bells`, `bellsd`,
+   `bells-cli`, `bells-qt`, `bells-tx`, `bells-util` and `bells-wallet`.
+   Check the options, dates, rendering and differences against the tree.
+   Copy only reviewed changes to `doc/man/` and `share/examples/bells.conf`.
+   Check the installed files as described in the same guide.
+6. Inspect Windows file and installer display versions and the macOS
+   human-readable version for the full suffix. Keep numeric version fields
+   numeric. Check the packaged applications again after building.
+7. Review and commit the source and documentation. Rebuild and repeat the
+   generation checks on the clean commit. Run the tests from this build.
 
-This will perform a few last-minute consistency checks in the build system files, and if they pass, create a signed tag.
+   ```bash
+   ctest --test-dir "$BUILDDIR" --output-on-failure
+   python3 "$BUILDDIR/test/functional/test_runner.py"
+   python3 contrib/devtools/test_release_docs.py
+   python3 contrib/devtools/check_pq_vendor.py
+   ```
+
+   Confirm wallet and Qt tests ran. Review skipped tests, lint, sanitizers,
+   fuzzing, upgrade and recovery tests, GUI and external signer checks,
+   network synchronization, activation tests and script validation timings.
+   Record any unresolved issues and the release decision.
+8. Check the release branch CI run for the **exact commit** to be tagged,
+   including any late fixes. Review all jobs and rerun affected checks
+   after changes. Repeat this procedure for the final release with RC zero.
+
+### Tagging a release (candidate)
+
+After approval, set `RELEASE_COMMIT` to the full reviewed commit ID from CI
+and `VERSION` to the version without `v`. From a clean source checkout,
+create and verify a signed tag. Stop if the tag already exists.
+
+```bash
+set -eu
+tag="v${VERSION:?}"
+test -z "$(git status --porcelain)"
+test "$(git rev-parse HEAD)" = "${RELEASE_COMMIT:?}"
+git tag -s "$tag" "$RELEASE_COMMIT" -m "Bells Core $VERSION"
+git verify-tag "$tag"
+test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$RELEASE_COMMIT"
+```
+
+When publishing the tag, push just that reference with
+`git push origin "refs/tags/$tag"`. Check the peeled commit on the remote
+with `git ls-remote origin "refs/tags/$tag^{}"`. Verify version output from
+the tagged checkout and source archive. Preserve published tags and build
+new candidates under distinct versions.
 
 ## Building
 
@@ -107,11 +142,6 @@ Builders publish signed checksum manifests and public builder keys in
 Platform signers publish public signatures and notarization tickets in
 [BellsChain/bellscoin-detached-sigs](https://github.com/BellsChain/bellscoin-detached-sigs).
 An unsigned build needs only the source checkout.
-
-### Write the release notes
-
-Prepare the release notes in `doc/release-notes.md` before tagging the source.
-Identify the supported platforms and indicate which packages carry platform signatures.
 
 ### Setup and perform Guix builds
 
@@ -237,7 +267,9 @@ Combine only signatures over those exact bytes into `SHA256SUMS.asc`.
 Verify the signatures and each selected asset against the manifest before
 publishing the packages, checksums and release notes on
 [BellsChain/bellscoin releases](https://github.com/BellsChain/bellscoin/releases).
-Identify which platform packages are signed.
+Identify which platform packages are signed. Review the asset list and links
+in a draft. For a candidate, mark it as a prerelease and disable “latest”.
+After publication, verify the release status, downloads, hashes and signatures.
 
 ### Additional information
 
@@ -247,14 +279,12 @@ Both variables are used as a guideline for how much space the user needs on thei
 Note that all values should be taken from a **fully synced** node and have an overhead of 5-10% added on top of its base value.
 
 To calculate `m_assumed_blockchain_size`, take the size in GiB of these directories:
-- For `mainnet` -> the data directory, excluding the `/testnet`, `/signet`, and `/regtest` directories and any overly large files, e.g. a huge `debug.log`
+- For `mainnet` -> the data directory, excluding the `/testnet` and `/regtest` directories and any overly large files, e.g. a huge `debug.log`
 - For `testnet` -> `/testnet`
-- For `signet` -> `/signet`
 
 To calculate `m_assumed_chain_state_size`, take the size in GiB of these directories:
 - For `mainnet` -> `/chainstate`
 - For `testnet` -> `/testnet/chainstate`
-- For `signet` -> `/signet/chainstate`
 
 Notes:
 - When taking the size for `m_assumed_blockchain_size`, there's no need to exclude the `/chainstate` directory since it's a guideline value and an overhead will be added anyway.

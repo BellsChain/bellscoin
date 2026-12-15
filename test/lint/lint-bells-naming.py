@@ -42,8 +42,6 @@ PATHS = (
 EXCLUDE_PATHSPECS = (
     # Release notes of Bitcoin Core and of Bells 3.x: history, not to be rewritten.
     ":(exclude)doc/release-notes/**",
-    # The release process of Bitcoin Core, kept as a reference and marked as such.
-    ":(exclude)doc/release-process.md",
     # The rules of the renaming hold the old names.
     ":(exclude)contrib/bells/rebrand.py",
     # Developer tools that keep their upstream names.

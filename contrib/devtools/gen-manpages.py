@@ -2,112 +2,101 @@
 # Copyright (c) 2022-present The Bitcoin Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
+import argparse
 import os
+from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
-import argparse
 
-BINARIES = [
-'bin/bells',
-'bin/bellsd',
-'bin/bells-cli',
-'bin/bells-tx',
-'bin/bells-wallet',
-'bin/bells-util',
-'bin/bells-qt',
-]
+BINARIES = ('bells', 'bellsd', 'bells-cli', 'bells-tx', 'bells-wallet', 'bells-util', 'bells-qt')
 
-parser = argparse.ArgumentParser(
-    formatter_class=argparse.RawDescriptionHelpFormatter,
-)
-parser.add_argument(
-    "-s",
-    "--skip-missing-binaries",
-    action="store_true",
-    default=False,
-    help="skip generation for binaries that are not found in the build path",
-)
-args = parser.parse_args()
 
-# Paths to external utilities.
-git = os.getenv('GIT', 'git')
-help2man = os.getenv('HELP2MAN', 'help2man')
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate Bells Core manual pages from a single build.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('-s', '--skip-missing-binaries', action='store_true',
+                      help='skip executables absent from a partial development build')
+    mode.add_argument('--expected-version', metavar='VERSION',
+                      help='require all seven binaries at this exact release version, e.g. v4.0.0rc1')
+    args = parser.parse_args()
+    if args.expected_version is not None and not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:rc[1-9][0-9]*)?', args.expected_version):
+        parser.error('expected a version such as v4.0.0 or v4.0.0rc1')
 
-# If not otherwise specified, get top directory from git.
-topdir = os.getenv('TOPDIR')
-if not topdir:
-    r = subprocess.run([git, 'rev-parse', '--show-toplevel'], stdout=subprocess.PIPE, check=True, text=True)
-    topdir = r.stdout.rstrip()
+    topdir = os.getenv('TOPDIR') or subprocess.check_output(
+        [os.getenv('GIT', 'git'), 'rev-parse', '--show-toplevel'], text=True).rstrip()
+    bindir = Path(os.getenv('BUILDDIR', os.path.join(topdir, 'build'))).absolute() / 'bin'
+    mandir = Path(os.getenv('MANDIR', os.path.join(topdir, 'doc/man'))).absolute()
+    help2man = os.getenv('HELP2MAN', 'help2man')
+    if os.path.dirname(help2man):
+        help2man = os.path.abspath(help2man)
 
-# Get input and output directories.
-builddir = os.getenv('BUILDDIR', os.path.join(topdir, 'build'))
-mandir = os.getenv('MANDIR', os.path.join(topdir, 'doc/man'))
+    with tempfile.TemporaryDirectory(prefix='bells-manpages-') as datadir:
+        env = dict(os.environ, XDG_CONFIG_HOME=datadir, XDG_DATA_HOME=datadir, LC_ALL='C.UTF-8')
+        programs: dict[str, list[str]] = {}
+        version = args.expected_version
+        copyright_text = ''
+        for name in BINARIES:
+            binary = bindir / name
+            if not binary.is_file() or not os.access(binary, os.X_OK):
+                if args.skip_missing_binaries:
+                    print(f'{binary} missing or not executable. Skipping...', file=sys.stderr)
+                    continue
+                sys.exit(f'{binary} missing or not executable')
 
-# Verify that all the required binaries are usable, and extract copyright
-# message in a first pass.
-versions = []
-for relpath in BINARIES:
-    abspath = os.path.join(builddir, relpath)
-    # Prevent QT from emitting a localized version string for --version and --help
-    is_qt = relpath == "bin/bells-qt"
-    try:
-        cmd_args = ["--version"]
-        if is_qt:
-            cmd_args.append("--lang=en")
-        r = subprocess.run([abspath, *cmd_args], stdout=subprocess.PIPE, check=True, text=True)
-    except IOError:
-        if(args.skip_missing_binaries):
-            print(f'{abspath} not found or not an executable. Skipping...', file=sys.stderr)
-            continue
-        else:
-            print(f'{abspath} not found or not an executable', file=sys.stderr)
-            sys.exit(1)
-    # take first line (which must contain version)
-    output = r.stdout.splitlines()[0]
-    # find the version e.g. v30.99.0-ce771726f3e7
-    search = re.search(r"v[0-9]\S+", output)
-    assert search
-    verstr = search.group(0)
-    # remaining lines are copyright
-    copyright = r.stdout.split('\n')[1:]
-    assert copyright[0].startswith('Copyright (C)')
+            options = []
+            if name in ('bellsd', 'bells-qt'):
+                options = [f'-datadir={datadir}', '-noconf', '-nosettings']
+            if name == 'bells-qt':
+                options.append('--lang=en')
+            output = subprocess.check_output([binary, *options, '--version'], env=env, text=True)
+            first_line, _, copyright_block = output.partition('\n')
+            # bellsd prints the executable name after its version.
+            match = re.search(r'\bv[0-9]\S+', first_line)
+            if not match or not copyright_block.startswith('Copyright (C)'):
+                sys.exit(f'Unexpected --version output from {binary}: {first_line!r}')
+            if version is None:
+                version = match.group()
+            if match.group() != version:
+                sys.exit(f'{binary} reports {match.group()}, expected {version}')
+            if not copyright_text:
+                copyright_text = copyright_block.strip()
+            programs[name] = options
 
-    versions.append((abspath, verstr, copyright, is_qt))
+        if not programs:
+            sys.exit(f'No binaries found in {bindir}')
+        if version.endswith('-dirty'):
+            print('WARNING: Do not commit manual pages generated from dirty binaries.', file=sys.stderr)
 
-if not versions:
-    print(f'No binaries found in {builddir}. Please ensure the binaries are present in {builddir}, or set another build path using the BUILDDIR env variable.')
-    sys.exit(1)
+        footer = Path(datadir) / 'footer.h2m'
+        references = ', '.join(f'{name}(1)' for name in BINARIES)
+        footer.write_text(f'[COPYRIGHT]\n{copyright_text}\n[SEE ALSO]\n{references}\n', encoding='utf8')
 
-if any(verstr.endswith('-dirty') for (_, verstr, _, _) in versions):
-    print("WARNING: Binaries were built from a dirty tree.")
-    print('man pages generated from dirty binaries should NOT be committed.')
-    print('To properly generate man pages, please commit your changes (or discard them), rebuild, then run this script again.')
-    print()
+        # Finish the entire set before replacing any existing page.
+        mandir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=mandir) as staging:
+            for name, options in programs.items():
+                page = Path(staging) / f'{name}.1'
+                print(f'Generating {mandir / page.name}…')
+                # help2man can accept partial stdout from a failed program.
+                # Check the exit status directly for release builds.
+                if args.expected_version:
+                    subprocess.run([bindir / name, *options, '--help'], env=env, stdout=subprocess.DEVNULL, check=True)
+                # help2man runs a shell command. Use the fixed relative name
+                # so the build path never needs to be interpreted by a shell.
+                subprocess.run([
+                    help2man, '-N', '--version-string=' + version, f'--include={footer}',
+                    '-o', page, '--help-option=' + shlex.join([*options, '--help']), f'./{name}',
+                ], cwd=bindir, env=env, check=True)
+                content = page.read_text(encoding='utf8')
+                if f'"{name} {version}"' not in content or '.SH OPTIONS' not in content:
+                    sys.exit(f'Incomplete or incorrectly versioned manual page for {name}')
+            for name in programs:
+                page = Path(staging) / f'{name}.1'
+                page.replace(mandir / page.name)
 
-with tempfile.NamedTemporaryFile('w', suffix='.h2m') as footer:
-    # Create copyright footer, and write it to a temporary include file.
-    # Copyright is the same for all binaries, so just use the first.
-    footer.write('[COPYRIGHT]\n')
-    footer.write('\n'.join(versions[0][2]).strip())
-    # Create SEE ALSO section
-    footer.write('\n[SEE ALSO]\n')
-    footer.write(', '.join(s.rpartition('/')[2] + '(1)' for s in BINARIES))
-    footer.write('\n')
-    footer.flush()
 
-    # Call the binaries through help2man to produce a manual page for each of them.
-    for (abspath, verstr, _, is_qt) in versions:
-        outname = os.path.join(mandir, os.path.basename(abspath) + '.1')
-        help_option = '--help-option=--help' + (' --lang=en' if is_qt else '')
-        print(f'Generating {outname}…')
-        subprocess.run([
-            help2man,
-            '-N',
-            '--version-string=' + verstr,
-            '--include=' + footer.name,
-            '-o', outname,
-            help_option,
-            abspath,
-        ], check=True)
+if __name__ == '__main__':
+    main()
