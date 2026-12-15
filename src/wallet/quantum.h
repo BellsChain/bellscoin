@@ -17,11 +17,22 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace wallet {
 
 /** The PQ scheme of the descriptors that a wallet creates when no scheme is asked for. */
 inline constexpr uint8_t DEFAULT_QUANTUM_SCHEME{pq::kSchemePrefixMLDSA44};
+
+//! Facts about the backup before the wallet catches up or adds missing keys.
+struct QuantumRestoreInfo {
+    bool has_quantum{false};
+    bool encrypted{false};
+    std::optional<int> height;
+    bool pruned{false};
+
+    void AppendWarnings(std::vector<bilingual_str>& warnings) const;
+};
 
 //! The reason why no address of a post-quantum address type is given before the deployment quantum_bells is active.
 bilingual_str QuantumNotActiveError();

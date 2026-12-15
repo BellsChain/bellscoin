@@ -85,7 +85,8 @@ std::shared_ptr<CWallet> GetWalletForJSONRPCRequest(const JSONRPCRequest& reques
 
 const std::string HELP_QUANTUM_SCHEME{"Options are " + FormatAllQuantumSchemes() + ". A scheme that the address type does not use yet gets its own descriptor, "
                                       "from the same seed: the wallet must be unlocked for that, and it takes time for the Falcon schemes, "
-                                      "because the keys of the key pool are derived at once."};
+                                      "because the keys of the key pool are derived at once. "
+                                      "If new keys are added for a scheme, make a new backup. Earlier backups do not contain these keys."};
 
 uint8_t ParseQuantumSchemeParam(const UniValue& value)
 {
@@ -96,7 +97,7 @@ uint8_t ParseQuantumSchemeParam(const UniValue& value)
     return *scheme;
 }
 
-DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputType type, bool internal, uint8_t scheme_prefix)
+DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputType type, bool internal, uint8_t scheme_prefix, std::set<uint8_t>* added_schemes)
 {
     AssertLockHeld(wallet.cs_wallet);
     if (!wallet.GetScriptPubKeyMan(type, internal)) {
@@ -107,7 +108,7 @@ DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputT
     if (*found) return **found;
     // It must be made, with keys from the seed.
     EnsureWalletIsUnlocked(wallet);
-    const auto made{wallet.GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/true)};
+    const auto made{wallet.GetQuantumScriptPubKeyMan(type, internal, scheme_prefix, /*create=*/true, added_schemes)};
     if (!made) throw JSONRPCError(RPC_WALLET_ERROR, util::ErrorString(made).original);
     return *CHECK_NONFATAL(*made);
 }

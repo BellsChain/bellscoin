@@ -4304,6 +4304,14 @@ Go to File &gt; Open Wallet to load a wallet.
         <translation>Export the data in the current tab to a file</translation>
     </message>
     <message>
+        <source>Post-quantum keys were added for %1. Earlier backups do not contain these keys. Make a new backup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Signature scheme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The wallet data was successfully saved to %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5088,6 +5096,10 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Post-quantum addresses of a signature scheme first used after this backup are found only after that scheme is selected again (&quot;setquantumscheme&quot;) and the blockchain is scanned again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Post-quantum keys could not be added to the wallet &quot;%s&quot; (%s). The wallet is unchanged.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5345,6 +5357,18 @@ Unable to restore backup of wallet.</source>
     </message>
     <message>
         <source>This is the transaction fee you may pay when fee estimates are not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This node has pruned the blocks needed for that scan; use a node that still has them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run &quot;rescanblockchain %d&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run &quot;rescanblockchain&quot; from the wallet&apos;s first block.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

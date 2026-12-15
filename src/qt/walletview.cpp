@@ -98,6 +98,10 @@ WalletView::WalletView(WalletModel* wallet_model, const PlatformStyle* _platform
 
     // Receive and pass through messages from wallet model
     connect(walletModel, &WalletModel::message, this, &WalletView::message);
+    connect(walletModel, &WalletModel::quantumKeysAdded, this, [this](const QString& schemes) {
+        Q_EMIT message(tr("Signature scheme"), tr("Post-quantum keys were added for %1. Earlier backups do not contain these keys. Make a new backup.").arg(schemes),
+                       CClientUIInterface::MSG_INFORMATION);
+    });
 
     // Handle changes in encryption status
     connect(walletModel, &WalletModel::encryptionStatusChanged, this, &WalletView::encryptionStatusChanged);

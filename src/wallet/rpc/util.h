@@ -12,6 +12,7 @@
 #include <any>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -50,7 +51,7 @@ void EnsureWalletIsUnlocked(const CWallet&);
 uint8_t ParseQuantumSchemeParam(const UniValue& value);
 //! Bells: the descriptor that gives the addresses of a PQ address type in a scheme, made if the wallet
 //! does not have it yet (see CWallet::GetQuantumScriptPubKeyMan). Throws the RPC error otherwise.
-DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputType type, bool internal, uint8_t scheme_prefix) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet);
+DescriptorScriptPubKeyMan& EnsureQuantumScriptPubKeyMan(CWallet& wallet, OutputType type, bool internal, uint8_t scheme_prefix, std::set<uint8_t>* added_schemes = nullptr) EXCLUSIVE_LOCKS_REQUIRED(wallet.cs_wallet);
 //! Bells: the sentence of the help texts about what a scheme argument costs.
 extern const std::string HELP_QUANTUM_SCHEME;
 WalletContext& EnsureWalletContext(const std::any& context);

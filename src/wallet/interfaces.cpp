@@ -174,21 +174,21 @@ public:
         LOCK(m_wallet->cs_wallet);
         return m_wallet->QuantumSchemeNeedsKeys(type, scheme);
     }
-    util::Result<bool> setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes) override
+    util::Result<bool> setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes, std::set<uint8_t>& added_schemes) override
     {
         LOCK(m_wallet->cs_wallet);
-        return m_wallet->SetActiveQuantumSchemes(schemes);
+        return m_wallet->SetActiveQuantumSchemes(schemes, &added_schemes);
     }
     bool quantumDescriptorMissing(OutputType type, uint8_t scheme) override
     {
         LOCK(m_wallet->cs_wallet);
         return m_wallet->QuantumDescriptorMissing(type, scheme);
     }
-    util::Result<void> createQuantumDescriptor(OutputType type, uint8_t scheme) override
+    util::Result<void> createQuantumDescriptor(OutputType type, uint8_t scheme, std::set<uint8_t>& added_schemes) override
     {
         LOCK(m_wallet->cs_wallet);
         if (!m_wallet->QuantumDescriptorMissing(type, scheme)) return {};
-        const auto spk_man{m_wallet->GetQuantumScriptPubKeyMan(type, /*internal=*/false, scheme, /*create=*/true)};
+        const auto spk_man{m_wallet->GetQuantumScriptPubKeyMan(type, /*internal=*/false, scheme, /*create=*/true, &added_schemes)};
         if (!spk_man) return util::Error{util::ErrorString(spk_man)};
         return {};
     }

@@ -126,6 +126,83 @@ struct MainNetQuantumWalletSetup : QuantumWalletSetup {
 
 BOOST_AUTO_TEST_SUITE(quantum_wallet_tests)
 
+BOOST_AUTO_TEST_CASE(quantum_restore_warnings)
+{
+    for (const bool has_quantum : {false, true}) {
+        for (const bool encrypted : {false, true}) {
+            for (const std::optional<int> height : {std::optional<int>{}, std::optional<int>{0}, std::optional<int>{123}}) {
+                for (const bool pruned : {false, true}) {
+                    std::vector<bilingual_str> warnings{Untranslated("existing")};
+                    QuantumRestoreInfo{has_quantum, encrypted, height, pruned}.AppendWarnings(warnings);
+                    BOOST_CHECK_EQUAL(warnings.front().original, "existing");
+                    size_t next{1};
+                    if (has_quantum && encrypted) {
+                        const std::string command{height ? strprintf("\"rescanblockchain %d\"", *height) : "\"rescanblockchain\" from the wallet's first block"};
+                        BOOST_CHECK(warnings.at(next++).original.find("unlock the wallet, then run " + command) != std::string::npos);
+                        if (pruned) BOOST_CHECK(warnings.at(next++).original.find("use a node that still has them") != std::string::npos);
+                    }
+                    if (has_quantum) BOOST_CHECK(warnings.at(next++).original.find("\"setquantumscheme\"") != std::string::npos);
+                    BOOST_CHECK_EQUAL(warnings.size(), next);
+                }
+            }
+        }
+    }
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_restore_at_genesis, TestingSetup)
+{
+    WalletContext context;
+    context.args = &m_args;
+    context.chain = m_node.chain.get();
+    m_args.ForceSetArg("-keypool", "3");
+    auto wallet{TestCreateWallet(context)};
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    BOOST_REQUIRE(context.chain->getHeight() == 0);
+    // Both locators resolve to height zero. Only one actually contains genesis.
+    for (const bool empty : {false, true}) {
+        const std::string name{empty ? "empty_locator" : "genesis_locator"};
+        const fs::path backup{GetWalletDir() / fs::u8path(name + ".bak")};
+        if (empty) {
+            BOOST_REQUIRE(WalletBatch(wallet->GetDatabase()).WriteBestBlock(CBlockLocator{}));
+            BOOST_REQUIRE(wallet->GetDatabase().Backup(fs::PathToString(backup)));
+        } else {
+            BOOST_REQUIRE(wallet->BackupWallet(fs::PathToString(backup)));
+        }
+        DatabaseStatus status;
+        bilingual_str error;
+        std::vector<bilingual_str> warnings;
+        auto restored{RestoreWallet(context, backup, name, std::nullopt, status, error, warnings)};
+        BOOST_REQUIRE_MESSAGE(restored, error.original);
+        BOOST_REQUIRE_EQUAL(warnings.size(), 2U);
+        BOOST_CHECK(warnings[0].original.find(empty ? "\"rescanblockchain\"" : "\"rescanblockchain 0\"") != std::string::npos);
+        BOOST_CHECK(RemoveWallet(context, restored, std::nullopt));
+        TestUnloadWallet(std::move(restored));
+    }
+    TestUnloadWallet(std::move(wallet));
+}
+
+BOOST_FIXTURE_TEST_CASE(quantum_scheme_backup_advice, NewWalletSetup)
+{
+    LOCK(wallet->cs_wallet);
+    int messages{0};
+    DebugLogHelper log{"Post-quantum keys of the scheme falcon-512 were added.", [&](const std::string* line) {
+        if (line) ++messages;
+        return false;
+    }};
+    const std::vector<std::pair<OutputType, uint8_t>> schemes{
+        {OutputType::QUANTUM, pq::kSchemePrefixFalcon512},
+        {OutputType::QUANTUM_HYBRID, pq::kSchemePrefixFalcon512},
+    };
+    std::set<uint8_t> added;
+    BOOST_REQUIRE(wallet->SetActiveQuantumSchemes(schemes, &added));
+    BOOST_CHECK(added == std::set<uint8_t>{pq::kSchemePrefixFalcon512});
+    BOOST_CHECK_EQUAL(messages, 1);
+    added.clear();
+    BOOST_REQUIRE(wallet->SetActiveQuantumSchemes(schemes, &added));
+    BOOST_CHECK(added.empty());
+    BOOST_CHECK_EQUAL(messages, 1);
+}
+
 BOOST_FIXTURE_TEST_CASE(imported_qsh_spend_size, NewWalletSetup)
 {
     CCoinControl control;

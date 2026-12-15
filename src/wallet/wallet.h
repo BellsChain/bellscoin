@@ -84,6 +84,7 @@ struct bilingual_str;
 
 namespace wallet {
 struct WalletContext;
+struct QuantumRestoreInfo;
 
 //! Explicitly delete the wallet.
 //! Blocks the current thread until the wallet is destructed.
@@ -95,7 +96,7 @@ bool RemoveWallet(WalletContext& context, const std::shared_ptr<CWallet>& wallet
 std::vector<std::shared_ptr<CWallet>> GetWallets(WalletContext& context);
 std::shared_ptr<CWallet> GetDefaultWallet(WalletContext& context, size_t& count);
 std::shared_ptr<CWallet> GetWallet(WalletContext& context, const std::string& name);
-std::shared_ptr<CWallet> LoadWallet(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, const DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings);
+std::shared_ptr<CWallet> LoadWallet(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, const DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore = nullptr);
 std::shared_ptr<CWallet> CreateWallet(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings);
 std::shared_ptr<CWallet> RestoreWallet(WalletContext& context, const fs::path& backup_file, const std::string& wallet_name, std::optional<bool> load_on_start, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings, bool load_after_restore = true, bool allow_unnamed = false);
 std::unique_ptr<interfaces::Handler> HandleLoadWallet(WalletContext& context, LoadWalletFn load_wallet);
@@ -451,7 +452,7 @@ private:
      * block locator and m_last_block_processed, and registering for
      * notifications about new blocks and transactions.
      */
-    static bool AttachChain(const std::shared_ptr<CWallet>& wallet, interfaces::Chain& chain, bool rescan_required, bilingual_str& error, std::vector<bilingual_str>& warnings);
+    static bool AttachChain(const std::shared_ptr<CWallet>& wallet, interfaces::Chain& chain, bool rescan_required, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore = nullptr);
 
     static NodeClock::time_point GetDefaultNextResend();
 
@@ -961,7 +962,7 @@ public:
      * (SetActiveScriptPubKeyMans). Descriptors that were made stay in the wallet when the last
      * step fails.
      */
-    util::Result<bool> SetActiveQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    util::Result<bool> SetActiveQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes, std::set<uint8_t>* added_schemes = nullptr) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     //! The title of the progress of a wallet that is being created
     std::string CreationProgressTitle() const;
     //! The number of keys that the wallet makes when it is created: none for one that makes no keys of its own
@@ -997,7 +998,7 @@ public:
     static std::shared_ptr<CWallet> CreateNew(WalletContext& context, const std::string& name, std::unique_ptr<WalletDatabase> database, uint64_t wallet_creation_flags, bool born_encrypted, bilingual_str& error, std::vector<bilingual_str>& warnings);
 
     /* Initializes, loads, and returns a CWallet from an existing wallet; returns a null pointer in case of an error */
-    static std::shared_ptr<CWallet> LoadExisting(WalletContext& context, const std::string& name, std::unique_ptr<WalletDatabase> database, bilingual_str& error, std::vector<bilingual_str>& warnings);
+    static std::shared_ptr<CWallet> LoadExisting(WalletContext& context, const std::string& name, std::unique_ptr<WalletDatabase> database, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore = nullptr);
 
     /**
      * Wallet post-init setup
@@ -1273,8 +1274,9 @@ public:
      * from the seed (and, for quantum-hybrid, the HD key) of the active one, which must be a
      * descriptor that the wallet made. If the wallet does not have it: with create it is made,
      * which needs an unlocked wallet, and is not made active; without create the result is null.
+     * Share added_schemes across one operation to report each new scheme only once.
      */
-    util::Result<DescriptorScriptPubKeyMan*> GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+    util::Result<DescriptorScriptPubKeyMan*> GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create, std::set<uint8_t>* added_schemes = nullptr) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
     /**
      * Bells: a new seed of PQ keys and, from it, the descriptors of the address types quantum and
      * quantum-hybrid for receiving and for change. They become the descriptors in use. A side

@@ -40,6 +40,20 @@ std::string Normalized(std::string_view text)
 }
 } // namespace
 
+void QuantumRestoreInfo::AppendWarnings(std::vector<bilingual_str>& warnings) const
+{
+    if (!has_quantum) return;
+    if (encrypted) {
+        if (height) {
+            warnings.push_back(strprintf(_("This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run \"rescanblockchain %d\"."), *height));
+        } else {
+            warnings.push_back(_("This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run \"rescanblockchain\" from the wallet's first block."));
+        }
+        if (pruned) warnings.push_back(_("This node has pruned the blocks needed for that scan; use a node that still has them."));
+    }
+    warnings.push_back(_("Post-quantum addresses of a signature scheme first used after this backup are found only after that scheme is selected again (\"setquantumscheme\") and the blockchain is scanned again."));
+}
+
 bilingual_str QuantumNotActiveError()
 {
     return _("Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them");

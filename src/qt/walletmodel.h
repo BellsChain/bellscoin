@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -195,7 +196,7 @@ private:
     QPointer<QThread> m_key_thread;
     std::unique_ptr<UnlockContext> m_key_unlock;
     //! Runs work on that thread, and done on this one after it. unlock: ask for the passphrase of a locked wallet first.
-    bool startKeyThread(bool unlock, std::function<void()> work, std::function<void()> done);
+    bool startKeyThread(bool unlock, std::function<void(std::set<uint8_t>&)> work, std::function<void()> done);
 
     bool fForceCheckBalanceChanged{false};
 
@@ -223,6 +224,8 @@ Q_SIGNALS:
     // Bells: the thread of makeQuantumKeys is done. Whether it made the keys shows when an
     // address of the scheme is asked for.
     void quantumKeysMade();
+    //! New descriptors were saved by the receive or options dialog.
+    void quantumKeysAdded(const QString& schemes);
     // Bells: the thread of setQuantumSchemes is done. error is empty when the schemes are set;
     // otherwise it is what the wallet said, and it was sent as a message too.
     void quantumSchemesSet(const QString& error);

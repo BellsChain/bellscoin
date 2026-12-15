@@ -286,7 +286,7 @@ void WaitForDeleteWallet(std::shared_ptr<CWallet>&& wallet)
 }
 
 namespace {
-std::shared_ptr<CWallet> LoadWalletInternal(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, const DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings)
+std::shared_ptr<CWallet> LoadWalletInternal(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, const DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore)
 {
     try {
         std::unique_ptr<WalletDatabase> database = MakeWalletDatabase(name, options, status, error);
@@ -296,7 +296,7 @@ std::shared_ptr<CWallet> LoadWalletInternal(WalletContext& context, const std::s
         }
 
         context.chain->initMessage(_("Loading wallet…"));
-        std::shared_ptr<CWallet> wallet = CWallet::LoadExisting(context, name, std::move(database), error, warnings);
+        std::shared_ptr<CWallet> wallet = CWallet::LoadExisting(context, name, std::move(database), error, warnings, restore);
         if (!wallet) {
             error = Untranslated("Wallet loading failed.") + Untranslated(" ") + error;
             status = DatabaseStatus::FAILED_LOAD;
@@ -376,7 +376,7 @@ private:
 };
 } // namespace
 
-std::shared_ptr<CWallet> LoadWallet(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, const DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings)
+std::shared_ptr<CWallet> LoadWallet(WalletContext& context, const std::string& name, std::optional<bool> load_on_start, const DatabaseOptions& options, DatabaseStatus& status, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore)
 {
     auto result = WITH_LOCK(g_loading_wallet_mutex, return g_loading_wallet_set.insert(name));
     if (!result.second) {
@@ -384,7 +384,7 @@ std::shared_ptr<CWallet> LoadWallet(WalletContext& context, const std::string& n
         status = DatabaseStatus::FAILED_LOAD;
         return nullptr;
     }
-    auto wallet = LoadWalletInternal(context, name, load_on_start, options, status, error, warnings);
+    auto wallet = LoadWalletInternal(context, name, load_on_start, options, status, error, warnings, restore);
     WITH_LOCK(g_loading_wallet_mutex, g_loading_wallet_set.erase(result.first));
     return wallet;
 }
@@ -480,6 +480,7 @@ std::shared_ptr<CWallet> RestoreWallet(WalletContext& context, const fs::path& b
     const fs::path wallet_path = fsbridge::AbsPathJoin(GetWalletDir(), fs::u8path(wallet_name));
     auto wallet_file = wallet_path / "wallet.dat";
     std::shared_ptr<CWallet> wallet;
+    QuantumRestoreInfo restore;
     bool wallet_file_copied = false;
     bool created_parent_dir = false;
 
@@ -520,13 +521,15 @@ std::shared_ptr<CWallet> RestoreWallet(WalletContext& context, const fs::path& b
         wallet_file_copied = true;
 
         if (load_after_restore) {
-            wallet = LoadWallet(context, wallet_name, load_on_start, options, status, error, warnings);
+            wallet = LoadWallet(context, wallet_name, load_on_start, options, status, error, warnings, &restore);
         }
     } catch (const std::exception& e) {
         assert(!wallet);
         if (!error.empty()) error += Untranslated("\n");
         error += Untranslated(strprintf("Unexpected exception: %s", e.what()));
     }
+
+    if (wallet) restore.AppendWarnings(warnings);
 
     // Remove created wallet path only when loading fails
     if (load_after_restore && !wallet) {
@@ -3248,7 +3251,7 @@ std::shared_ptr<CWallet> CWallet::CreateNew(WalletContext& context, const std::s
     return walletInstance;
 }
 
-std::shared_ptr<CWallet> CWallet::LoadExisting(WalletContext& context, const std::string& name, std::unique_ptr<WalletDatabase> database, bilingual_str& error, std::vector<bilingual_str>& warnings)
+std::shared_ptr<CWallet> CWallet::LoadExisting(WalletContext& context, const std::string& name, std::unique_ptr<WalletDatabase> database, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore)
 {
     interfaces::Chain* chain = context.chain;
     const std::string& walletFile = database->Filename();
@@ -3281,7 +3284,7 @@ std::shared_ptr<CWallet> CWallet::LoadExisting(WalletContext& context, const std
     // Try to top up keypool. No-op if the wallet is locked.
     walletInstance->TopUpKeyPool();
 
-    if (chain && !AttachChain(walletInstance, *chain, rescan_required, error, warnings)) {
+    if (chain && !AttachChain(walletInstance, *chain, rescan_required, error, warnings, restore)) {
         walletInstance->DisconnectChainNotifications();
         return nullptr;
     }
@@ -3292,7 +3295,7 @@ std::shared_ptr<CWallet> CWallet::LoadExisting(WalletContext& context, const std
 }
 
 
-bool CWallet::AttachChain(const std::shared_ptr<CWallet>& walletInstance, interfaces::Chain& chain, const bool rescan_required, bilingual_str& error, std::vector<bilingual_str>& warnings)
+bool CWallet::AttachChain(const std::shared_ptr<CWallet>& walletInstance, interfaces::Chain& chain, const bool rescan_required, bilingual_str& error, std::vector<bilingual_str>& warnings, QuantumRestoreInfo* restore)
 {
     LOCK(walletInstance->cs_wallet);
     // allow setting the chain if it hasn't been set already but prevent changing it
@@ -3321,15 +3324,39 @@ bool CWallet::AttachChain(const std::shared_ptr<CWallet>& walletInstance, interf
     // so the wallet will only be completeley synced after the notifications delivery.
     walletInstance->m_chain_notifications_handler = walletInstance->chain().handleNotifications(walletInstance);
 
+    // Include inactive descriptors and check before AddMissingQuantumKeys can upgrade the wallet.
+    if (restore) {
+        restore->encrypted = walletInstance->HasEncryptionKeys();
+        restore->has_quantum = std::ranges::any_of(walletInstance->m_spk_managers, [](const auto& entry) {
+            const auto* desc{dynamic_cast<const DescriptorScriptPubKeyMan*>(entry.second.get())};
+            if (!desc) return false;
+            // A seed also identifies mixed descriptors without a single output type.
+            if (!desc->GetQuantumSeedIDs().empty()) return true;
+            LOCK(desc->cs_desc_man);
+            const auto type{desc->GetWalletDescriptor().descriptor->GetOutputType()};
+            return type && IsQuantumOutputType(*type);
+        });
+    }
+
+    const bool need_height{restore && restore->has_quantum && restore->encrypted};
     // If rescan_required = true, rescan_height remains equal to 0
     int rescan_height = 0;
-    if (!rescan_required)
+    if (!rescan_required || need_height)
     {
         WalletBatch batch(walletInstance->GetDatabase());
         CBlockLocator locator;
         if (batch.ReadBestBlock(locator)) {
             if (const std::optional<int> fork_height = chain.findLocatorFork(locator)) {
-                rescan_height = *fork_height;
+                if (!rescan_required) rescan_height = *fork_height;
+                // findLocatorFork can return genesis or the current tip without a matching
+                // entry. Only name a height if the locator shares a block with this chain.
+                const auto on_chain = [&chain](const uint256& hash) {
+                    bool active{false};
+                    return chain.findBlock(hash, FoundBlock().inActiveChain(active)) && active;
+                };
+                if (need_height && std::ranges::any_of(locator.vHave, on_chain)) {
+                    restore->height = *fork_height;
+                }
             }
         }
     }
@@ -3337,6 +3364,9 @@ bool CWallet::AttachChain(const std::shared_ptr<CWallet>& walletInstance, interf
     const std::optional<int> tip_height = chain.getHeight();
     if (tip_height) {
         walletInstance->SetLastBlockProcessedInMem(*tip_height, chain.getBlockHash(*tip_height));
+        if (need_height && chain.havePruned()) {
+            restore->pruned = !chain.hasBlocks(walletInstance->GetLastBlockHash(), restore->height.value_or(0));
+        }
     } else {
         walletInstance->SetLastBlockProcessedInMem(-1, uint256());
     }
@@ -3845,7 +3875,7 @@ util::Result<bool> CWallet::SetActiveQuantumScheme(OutputType type, uint8_t sche
     return SetActiveQuantumSchemes({{type, scheme_prefix}});
 }
 
-util::Result<bool> CWallet::SetActiveQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes)
+util::Result<bool> CWallet::SetActiveQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes, std::set<uint8_t>* added_schemes)
 {
     AssertLockHeld(cs_wallet);
     struct Side {
@@ -3881,8 +3911,9 @@ util::Result<bool> CWallet::SetActiveQuantumSchemes(const std::vector<std::pair<
                               strprintf("[%s] %s", DisplayName(), _("Generating post-quantum keys…")), KeyProgress::WALLET};
     // All descriptors first, so that nothing is switched when one of them cannot be had.
     std::vector<ActiveScriptPubKeyMan> changes;
+    std::set<uint8_t> added;
     for (const Side& side : sides) {
-        const auto spk_man{GetQuantumScriptPubKeyMan(side.type, side.internal, side.scheme_prefix, /*create=*/true)};
+        const auto spk_man{GetQuantumScriptPubKeyMan(side.type, side.internal, side.scheme_prefix, /*create=*/true, added_schemes ? added_schemes : &added)};
         if (!spk_man) return util::Error{util::ErrorString(spk_man)};
         if (GetScriptPubKeyMan(side.type, side.internal) == Assert(*spk_man)) continue;
         changes.push_back({(*spk_man)->GetID(), side.type, side.internal});
@@ -5176,7 +5207,7 @@ std::vector<CWallet::QuantumDescriptorKind> CWallet::GetActiveQuantumTypes() con
     return kinds;
 }
 
-util::Result<DescriptorScriptPubKeyMan*> CWallet::GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create)
+util::Result<DescriptorScriptPubKeyMan*> CWallet::GetQuantumScriptPubKeyMan(OutputType type, bool internal, uint8_t scheme_prefix, bool create, std::set<uint8_t>* added_schemes)
 {
     AssertLockHeld(cs_wallet);
     Assert(IsQuantumOutputType(type));
@@ -5218,6 +5249,10 @@ util::Result<DescriptorScriptPubKeyMan*> CWallet::GetQuantumScriptPubKeyMan(Outp
     const auto created{CreateQuantumScriptPubKeyMans(seed_id, *seed, {{type, internal, scheme_prefix}}, hd_key ? &*hd_key : nullptr, QuantumActivation::NO)};
     if (!created) return util::Error{util::ErrorString(created)};
     CHECK_NONFATAL(created->size() == 1);
+    // A single choice can create both sides of both address types. Report each scheme once.
+    if (!added_schemes || added_schemes->insert(scheme_prefix).second) {
+        WalletLogPrintf("Post-quantum keys of the scheme %s were added. Backups made before do not contain them: make a new backup.\n", QuantumSchemeName(scheme_prefix));
+    }
     return &created->front().get();
 }
 

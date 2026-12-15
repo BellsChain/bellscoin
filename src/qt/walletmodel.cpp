@@ -23,6 +23,7 @@
 #include <psbt.h>
 #include <util/translation.h>
 #include <wallet/coincontrol.h>
+#include <wallet/quantum.h>
 #include <wallet/types.h>
 #include <wallet/wallet.h>
 
@@ -34,6 +35,7 @@
 #include <QDebug>
 #include <QMessageBox>
 #include <QSet>
+#include <QStringList>
 #include <QTimer>
 
 using wallet::CCoinControl;
@@ -66,7 +68,7 @@ WalletModel::~WalletModel()
     unsubscribeFromCoreSignals();
 }
 
-bool WalletModel::startKeyThread(bool unlock, std::function<void()> work, std::function<void()> done)
+bool WalletModel::startKeyThread(bool unlock, std::function<void(std::set<uint8_t>&)> work, std::function<void()> done)
 {
     if (m_key_thread) return false;
     if (unlock) {
@@ -76,11 +78,17 @@ bool WalletModel::startKeyThread(bool unlock, std::function<void()> work, std::f
             return false;
         }
     }
-    m_key_thread = QThread::create(std::move(work));
-    connect(m_key_thread, &QThread::finished, this, [this, done = std::move(done)] {
+    const auto added{std::make_shared<std::set<uint8_t>>()};
+    m_key_thread = QThread::create([work = std::move(work), added] { work(*added); });
+    connect(m_key_thread, &QThread::finished, this, [this, added, done = std::move(done)] {
         QThread* const thread{m_key_thread};
         m_key_thread.clear();
         thread->deleteLater();
+        if (!added->empty()) {
+            QStringList names;
+            for (const uint8_t scheme : *added) names.append(QString::fromStdString(wallet::QuantumSchemeName(scheme)));
+            Q_EMIT quantumKeysAdded(names.join(", "));
+        }
         done();
         m_key_unlock.reset();
     });
@@ -91,11 +99,11 @@ bool WalletModel::startKeyThread(bool unlock, std::function<void()> work, std::f
 bool WalletModel::makeQuantumKeys(OutputType type, uint8_t scheme)
 {
     interfaces::Wallet* const wallet{m_wallet.get()};
-    return startKeyThread(/*unlock=*/true, [wallet, type, scheme] {
+    return startKeyThread(/*unlock=*/true, [wallet, type, scheme](std::set<uint8_t>& added) {
         // A failure shows when an address of the scheme is asked for. An exception must not
         // leave the thread: that would end the program.
         try {
-            (void)wallet->createQuantumDescriptor(type, scheme);
+            (void)wallet->createQuantumDescriptor(type, scheme, added);
         } catch (const std::exception& e) {
             qWarning() << "Making post-quantum keys failed:" << e.what();
         }
@@ -112,12 +120,12 @@ bool WalletModel::setQuantumSchemes(const std::vector<std::pair<OutputType, uint
     }
     interfaces::Wallet* const wallet{m_wallet.get()};
     const auto error{std::make_shared<QString>()};
-    return startKeyThread(needs_keys, [wallet, schemes, error] {
+    return startKeyThread(needs_keys, [wallet, schemes, error](std::set<uint8_t>& added) {
         // All of them or none. A failure of the wallet file while keys are written comes as an
         // exception; it must not leave the thread (that would end the program) and is reported
         // as what the wallet refuses is.
         try {
-            if (const auto result{wallet->setQuantumSchemes(schemes)}; !result) {
+            if (const auto result{wallet->setQuantumSchemes(schemes, added)}; !result) {
                 *error = QString::fromStdString(util::ErrorString(result).translated);
             }
         } catch (const std::exception& e) {

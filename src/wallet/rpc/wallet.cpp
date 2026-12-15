@@ -931,8 +931,9 @@ static RPCMethod setquantumscheme()
             // All descriptors first, so that nothing is switched when one of them cannot be had.
             std::vector<DescriptorScriptPubKeyMan*> spkms;
             spkms.reserve(sides.size());
+            std::set<uint8_t> added_schemes;
             for (const auto& [type, internal] : sides) {
-                spkms.push_back(&EnsureQuantumScriptPubKeyMan(*pwallet, type, internal, scheme));
+                spkms.push_back(&EnsureQuantumScriptPubKeyMan(*pwallet, type, internal, scheme, &added_schemes));
             }
             // And then all of them or none
             std::vector<bool> changes;

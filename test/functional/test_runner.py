@@ -323,6 +323,7 @@ BASE_SCRIPTS = [
     'wallet_quantum_imported_fee.py',
     'wallet_quantum_new_wallet.py',
     'wallet_quantum_existing_wallet.py',
+    'wallet_quantum_restore.py',
     'rpc_psbt_quantum.py',
     'rpc_psbt_quantum_completion.py',
     'rpc_psbt_quantum_origin.py',

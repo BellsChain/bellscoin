@@ -81,7 +81,7 @@ public:
 
     //! Bells: makes those keys (the descriptor of the scheme). Reports its progress through
     //! handleShowProgress. Meant for a thread other than the one of the GUI.
-    virtual util::Result<void> createQuantumDescriptor(OutputType type, uint8_t scheme) = 0;
+    virtual util::Result<void> createQuantumDescriptor(OutputType type, uint8_t scheme, std::set<uint8_t>& added_schemes) = 0;
 
     //! Bells: the signature scheme of a post-quantum address of this wallet, see CWallet::GetQuantumSchemeOf.
     virtual std::optional<uint8_t> getAddressQuantumScheme(const CTxDestination& dest) = 0;
@@ -92,7 +92,7 @@ public:
     //! Bells: sets the signature schemes of the addresses of post-quantum address types, all of
     //! them or none, see CWallet::SetActiveQuantumSchemes. Reports the progress of keys it makes
     //! through handleShowProgress. Meant for a thread other than the one of the GUI.
-    virtual util::Result<bool> setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes) = 0;
+    virtual util::Result<bool> setQuantumSchemes(const std::vector<std::pair<OutputType, uint8_t>>& schemes, std::set<uint8_t>& added_schemes) = 0;
 
     //! Bells: warnings gets what the user must be told when unlocking changed the wallet.
     virtual util::Expected<void, wallet::WalletError> unlock(const SecureString& wallet_passphrase, std::vector<bilingual_str>& warnings) = 0;
