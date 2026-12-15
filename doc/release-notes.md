@@ -97,7 +97,8 @@ The deployment enables:
 - The post-quantum output type: witness version 2 with the SHA256 of a
   script. Scripts of this type check signatures of Falcon-512, Falcon-1024,
   ML-DSA-44, ML-DSA-65 and ML-DSA-87 keys, against a signature hash made with
-  SHA-512. A post-quantum signature check counts as 8 signature operations.
+  SHA-512. Each signature operation in a post-quantum script counts as 8
+  signature operations, including those that use elliptic-curve keys.
   `OP_SHA512`, `OP_CAT` and `OP_CHECKSIGFROMSTACK` are available in these
   scripts.
 - The opcodes `OP_CAT`, `OP_CHECKTEMPLATEVERIFY`, `OP_INTERNALKEY`,

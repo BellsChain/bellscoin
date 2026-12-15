@@ -44,6 +44,7 @@
 #include <rpc/server_util.h>
 #include <rpc/util.h>
 #include <script/descriptor.h>
+#include <script/interpreter.h>
 #include <script/script.h>
 #include <script/signingprovider.h>
 #include <serialize.h>
@@ -248,6 +249,18 @@ static bool getScriptFromDescriptor(std::string_view descriptor, CScript& script
     return true;
 }
 
+static void CheckMiningPayout(const ChainstateManager& chainman, const CScript& script)
+{
+    int version;
+    std::vector<unsigned char> program;
+    if (!script.IsWitnessProgram(version, program) || version != 2 || program.size() != WITNESS_V2_SCRIPTHASH_SIZE) return;
+
+    LOCK(chainman.GetMutex());
+    if (!DeploymentActiveAfter(chainman.ActiveTip(), chainman, Consensus::DEPLOYMENT_QUANTUM_BELLS)) {
+        throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Error: Cannot mine to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them");
+    }
+}
+
 static RPCMethod generatetodescriptor()
 {
     return RPCMethod{
@@ -281,6 +294,7 @@ static RPCMethod generatetodescriptor()
     Mining& miner = EnsureMining(node);
     ChainstateManager& chainman = EnsureChainman(node);
 
+    CheckMiningPayout(chainman, coinbase_output_script);
     return generateBlocks(chainman, miner, coinbase_output_script, num_blocks, max_tries);
 },
     };
@@ -329,6 +343,7 @@ static RPCMethod generatetoaddress()
 
     CScript coinbase_output_script = GetScriptForDestination(destination);
 
+    CheckMiningPayout(chainman, coinbase_output_script);
     return generateBlocks(chainman, miner, coinbase_output_script, num_blocks, max_tries);
 },
     };
@@ -377,6 +392,8 @@ static RPCMethod generateblock()
     }
 
     NodeContext& node = EnsureAnyNodeContext(request.context);
+    ChainstateManager& chainman = EnsureChainman(node);
+    CheckMiningPayout(chainman, coinbase_output_script);
     Mining& miner = EnsureMining(node);
     const CTxMemPool& mempool = EnsureMemPool(node);
 
@@ -405,7 +422,6 @@ static RPCMethod generateblock()
     const bool process_new_block{request.params[2].isNull() ? true : request.params[2].get_bool()};
     CBlock block;
 
-    ChainstateManager& chainman = EnsureChainman(node);
     {
         LOCK(chainman.GetMutex());
         {
@@ -1203,6 +1219,7 @@ static void CheckAuxMiningAllowed(const node::NodeContext& node, ChainstateManag
 UniValue CreateAuxBlock(node::NodeContext& node, const CScript& coinbase_script)
 {
     ChainstateManager& chainman{EnsureChainman(node)};
+    CheckMiningPayout(chainman, coinbase_script);
     CheckAuxMiningAllowed(node, chainman);
     return CHECK_NONFATAL(node.auxpow_miner)->CreateAuxBlock(chainman, EnsureMining(node), EnsureMemPool(node), coinbase_script);
 }

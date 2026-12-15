@@ -522,6 +522,8 @@ typedef uint8_t belk_ScriptVerifyStatus;
 
 /**
  * Script verification flags that may be composed with each other.
+ * Even belk_ScriptVerificationFlags_ALL omits the `quantum_bells` rules for
+ * witness version 2 outputs and the opcodes added by Bells.
  */
 typedef uint32_t belk_ScriptVerificationFlags;
 #define belk_ScriptVerificationFlags_NONE ((belk_ScriptVerificationFlags)(0))
@@ -771,6 +773,12 @@ BELLSKERNEL_API belk_ScriptPubkey* BELLSKERNEL_WARN_UNUSED_RESULT belk_script_pu
  * `belk_ScriptVerificationFlags_WITNESS` flag is set in the flags bitfield, the
  * amount parameter is used. If the taproot flag is set, the precomputed data
  * must contain the spent outputs.
+ *
+ * @warning Even with `belk_ScriptVerificationFlags_ALL`, `belk_script_pubkey_verify`
+ * does not enforce the `quantum_bells` rules for 32-byte witness version 2
+ * programs or the opcodes added by Bells. It can accept a post-quantum spend
+ * without checking the witness. The chainstate manager applies all active
+ * consensus rules when validating blocks and their transactions.
  *
  * @param[in] script_pubkey      Non-null, script pubkey to be spent.
  * @param[in] amount             Amount of the script pubkey's associated output. May be zero if

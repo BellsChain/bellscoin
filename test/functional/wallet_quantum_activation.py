@@ -2,7 +2,7 @@
 # Copyright (c) 2026-present The Bells Core developers
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or https://opensource.org/license/mit/.
-"""The wallet gives no PQ address, and pays to none, before the deployment quantum_bells is active.
+"""The wallet and mining RPCs avoid PQ payouts before the deployment quantum_bells is active.
 
 Before that, an output of the post-quantum output type can be spent by anyone.
 The wallet makes and keeps PQ descriptors at any time, and gives their addresses
@@ -12,7 +12,9 @@ transactions are not the wallet's: createrawtransaction and the signing of
 its result are as ever.
 """
 
+from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.descriptors import descsum_create
+from test_framework.messages import create_auxpow
 from test_framework.quantum_wallet import create_wallet_without_quantum_keys
 from test_framework.test_framework import BitcoinTestFramework
 from test_framework.util import (
@@ -25,6 +27,7 @@ SCHEDULE = "-vbparams=quantum_bells:0:9223372036854775807:432"
 NEVER_ACTIVE = "-vbparams=quantum_bells:-2:9223372036854775807"
 REFUSAL = "Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them"
 PAY_REFUSAL = "Error: The wallet does not pay to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them"
+MINE_REFUSAL = "Error: Cannot mine to post-quantum addresses before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them"
 SEED = "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f"
 
 
@@ -71,6 +74,45 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
 
     def next_indexes(self, wallet):
         return {d["desc"]: d["next_index"] for d in wallet.listdescriptors()["descriptors"] if d["desc"].startswith("qsh(")}
+
+    def check_mining_boundary(self, payouts, *, active):
+        """Check all four RPCs on the same tip, without advancing it."""
+        node = self.nodes[0]
+        for address, desc in payouts:
+            script = node.validateaddress(address)["scriptPubKey"]
+            # At activation use maxtries=0 to build templates without solving them.
+            maxtries = 0 if active else 1
+            for rpc, args in (
+                (self.generatetoaddress, (node, 1, address, maxtries)),
+                (self.generatetodescriptor, (node, 1, desc, maxtries)),
+                (self.generatetodescriptor, (node, 1, f"addr({address})", maxtries)),
+                (self.generateblock, (node, address, [], False)),
+                (self.generateblock, (node, desc, [], False)),
+                (self.generateblock, (node, f"raw({script})", [], False)),
+                (node.createauxblock, (address,)),
+            ):
+                if active:
+                    rpc(*args)
+                else:
+                    assert_raises_rpc_error(-5, MINE_REFUSAL, rpc, *args)
+
+    def mine_payouts(self, address, desc):
+        """Mine and check the coinbase of each block, including a merged-mined block."""
+        node = self.nodes[0]
+        hashes = self.generatetoaddress(node, 1, address)
+        hashes.extend(self.generatetodescriptor(node, 1, desc))
+        hashes.append(self.generateblock(node, address, [])["hash"])
+        hashes.append(self.generateblock(node, desc, [])["hash"])
+        work = node.createauxblock(address)
+        target = int.from_bytes(bytes.fromhex(work["_target"]), "little")
+        proof = create_auxpow(work["hash"], target)
+        assert_equal(node.submitauxblock(work["hash"], proof.serialize().hex()), True)
+        assert_equal(node.getbestblockhash(), work["hash"])
+        hashes.append(work["hash"])
+        assert_equal(len(hashes), 5)
+        for block_hash in hashes:
+            coinbase = node.getblock(block_hash, 2)["tx"][0]
+            assert_equal(coinbase["vout"][0]["scriptPubKey"]["address"], address)
 
     def run_test(self):
         node = self.nodes[0]
@@ -121,6 +163,21 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
         assert_raises_rpc_error(-4, REFUSAL, w.send, outputs=[{w.getnewaddress(): 1}], change_type="quantum")
         assert_raises_rpc_error(-4, REFUSAL, w.walletcreatefundedpsbt, [], [{w.getnewaddress(): 1}], 0, {"change_type": "quantum-hybrid"})
 
+        self.log.info("Before activation all mining RPCs still pay to bech32")
+        bech32 = w.getnewaddress("", "bech32")
+        self.mine_payouts(bech32, f"addr({bech32})")
+        # A version 2 program of another length is not a PQ output.
+        self.generateblock(node, "raw(5202abcd)", [], False)
+
+        # Derive both address types without asking the wallet to give them out.
+        # The first key belongs to the imported wallet above.
+        pubkey = w.getaddressinfo(bech32)["pubkey"]
+        quantum = descsum_create(f"qsh(pk(pqhdseed({SEED})/10002h/1h/9h/0h/0h/0h))")
+        hybrid = descsum_create(f"qsh(and({pubkey},pqhdseed({SEED})/10003h/1h/9h/0h/0h/0h))")
+        quantum_address = node.deriveaddresses(quantum)[0]
+        payouts = [(quantum_address, quantum), (node.deriveaddresses(hybrid)[0], hybrid)]
+        assert_equal(other.getaddressinfo(quantum_address)["ismine"], True)
+
         self.log.info("Block by block to the activation")
         refused_at = []
         given_at = []
@@ -135,7 +192,13 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
                 assert_raises_rpc_error(-6, PAY_REFUSAL, w.sendtoaddress, pq_address, 1)
                 refused_at.append(height)
             assert height < 600
-            if height < 420:
+            if height == 430:
+                self.check_mining_boundary(payouts, active=False)
+                self.generatetoaddress(node, 1, bech32)
+            elif height == 431:
+                self.check_mining_boundary(payouts, active=True)
+                self.generatetoaddress(node, 1, quantum_address)
+            elif height < 420:
                 # In parts: one call for all of them is too long for a slow node.
                 self.generatetoaddress(node, min(10, 420 - height), coinbase_address)
             else:
@@ -167,12 +230,25 @@ class WalletQuantumActivationTest(BitcoinTestFramework):
         self.generatetoaddress(node, 1, coinbase_address)
         assert_equal(w.gettransaction(paid["txid"])["confirmations"], 1)
 
+        self.log.info("After activation mine to both PQ types and spend the first protected coinbase")
+        for address, desc in payouts:
+            self.mine_payouts(address, desc)
+        coinbase = node.getblock(node.getblockhash(432), 2)["tx"][0]
+        assert_equal(coinbase["vout"][0]["scriptPubKey"]["address"], quantum_address)
+        mature_height = 432 + COINBASE_MATURITY
+        for height in range(node.getblockcount(), mature_height, 10):
+            self.generatetoaddress(node, min(10, mature_height - height), bech32)
+        spent = other.sendall(recipients=[bech32], inputs=[{"txid": coinbase["txid"], "vout": 0}], fee_rate=25)
+        self.generatetoaddress(node, 1, bech32)
+        assert_equal(other.gettransaction(spent["txid"])["confirmations"], 1)
+
         self.log.info("A chain that falls back below the activation: no addresses again")
         tip_height = node.getblockcount()
         fork_point = node.getblockhash(431)
         node.invalidateblock(fork_point)
         assert_equal(node.getblockcount(), 430)
         assert_equal(self.active(), False)
+        self.check_mining_boundary(payouts, active=False)
         self.assert_refused(w)
         assert_raises_rpc_error(-12, REFUSAL, other.getnewaddress, "", "quantum")
         self.assert_no_payment(w, pq_address)

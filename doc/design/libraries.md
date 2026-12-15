@@ -15,6 +15,14 @@
 | *libbitcoin_wallet_tool* | Lower-level wallet functionality used by *bells-wallet* executable. |
 | *libbitcoin_zmq*         | [ZeroMQ](../zmq.md) functionality used by *bellsd* and *bells-qt* executables. |
 
+## Script verification in the experimental kernel library
+
+Even with `belk_ScriptVerificationFlags_ALL`, `belk_script_pubkey_verify`
+does not enforce the `quantum_bells` rules for 32-byte witness version 2
+programs or the opcodes added by Bells. It can accept a post-quantum spend
+without checking the witness. The chainstate manager applies all active
+consensus rules when validating blocks and their transactions.
+
 ## Conventions
 
 - Most libraries are internal libraries and have APIs which are completely unstable! There are few or no restrictions on backwards compatibility or rules about external dependencies. An exception is *libbitcoin_kernel*, which, at some future point, will have a documented external interface.
