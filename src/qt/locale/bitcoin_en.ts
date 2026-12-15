@@ -5096,11 +5096,11 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Please contribute if you find %s useful. Visit %s for further information about the software.</source>
+        <source>Payments to post-quantum addresses given out after this backup with a signature scheme that is not the selected one may be missing. To find them, note the selected schemes, select that scheme (&quot;setquantumscheme&quot;), refill its key pool (&quot;keypoolrefill&quot;), select the noted schemes again and scan the blockchain again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Post-quantum addresses given out after this backup with a signature scheme that is not the selected one are found only after that scheme is selected (&quot;setquantumscheme&quot;), its key pool is refilled (&quot;keypoolrefill&quot;) and the blockchain is scanned again.</source>
+        <source>Please contribute if you find %s useful. Visit %s for further information about the software.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

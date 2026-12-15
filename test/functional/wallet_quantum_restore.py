@@ -16,9 +16,9 @@ KEYPOOL = 4
 TYPES = ("quantum", "quantum-hybrid")
 PREFERRED = "ml-dsa-44"
 FALCON = "falcon-512"
-SCHEME_WARNING = ('Post-quantum addresses given out after this backup with a signature scheme that is not the selected one '
-                  'are found only after that scheme is selected ("setquantumscheme"), its key pool is refilled '
-                  '("keypoolrefill") and the blockchain is scanned again.')
+SCHEME_WARNING = ('Payments to post-quantum addresses given out after this backup with a signature scheme that is not the selected one '
+                  'may be missing. To find them, note the selected schemes, select that scheme ("setquantumscheme"), refill its '
+                  'key pool ("keypoolrefill"), select the noted schemes again and scan the blockchain again.')
 ADVICE = "Post-quantum keys of the scheme {} were added. Backups made before do not contain them: make a new backup."
 
 

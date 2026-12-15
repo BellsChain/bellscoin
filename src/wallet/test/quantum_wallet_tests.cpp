@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE(quantum_restore_warnings)
                         BOOST_CHECK(warnings.at(next++).original.find("unlock the wallet, then run " + command) != std::string::npos);
                         if (pruned) BOOST_CHECK(warnings.at(next++).original.find("use a node that still has them") != std::string::npos);
                     }
-                    if (has_quantum) BOOST_CHECK(warnings.at(next++).original.find("that scheme is selected (\"setquantumscheme\"), its key pool is refilled (\"keypoolrefill\")") != std::string::npos);
+                    if (has_quantum) BOOST_CHECK(warnings.at(next++).original.find("may be missing. To find them, note the selected schemes, select that scheme (\"setquantumscheme\"), refill its key pool (\"keypoolrefill\")") != std::string::npos);
                     BOOST_CHECK_EQUAL(warnings.size(), next);
                 }
             }

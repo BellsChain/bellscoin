@@ -51,7 +51,7 @@ void QuantumRestoreInfo::AppendWarnings(std::vector<bilingual_str>& warnings) co
         }
         if (pruned) warnings.push_back(_("This node has pruned the blocks needed for that scan; use a node that still has them."));
     }
-    warnings.push_back(_("Post-quantum addresses given out after this backup with a signature scheme that is not the selected one are found only after that scheme is selected (\"setquantumscheme\"), its key pool is refilled (\"keypoolrefill\") and the blockchain is scanned again."));
+    warnings.push_back(_("Payments to post-quantum addresses given out after this backup with a signature scheme that is not the selected one may be missing. To find them, note the selected schemes, select that scheme (\"setquantumscheme\"), refill its key pool (\"keypoolrefill\"), select the noted schemes again and scan the blockchain again."));
 }
 
 bilingual_str QuantumNotActiveError()
