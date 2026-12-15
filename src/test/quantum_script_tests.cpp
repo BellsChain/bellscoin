@@ -1033,6 +1033,7 @@ BOOST_AUTO_TEST_CASE(hash_budget_intended_uses)
 {
     // The eight-key proof from one_of_many_keys, with the Falcon-512 key.
     std::vector<Bytes> leaves;
+    leaves.reserve(keys.size() + 1);
     for (const TestKey& key : keys) leaves.push_back(Sha256Of(Sha256Of(key.pubkey)));
     leaves.push_back(Sha256Of(Sha256Of(MakeECKey(0x33, /*schnorr=*/false).pubkey)));
     const KeyTree tree{leaves};
