@@ -1188,6 +1188,7 @@ static RPCMethod exportwatchonlywallet()
             std::string dest = request.params[0].get_str();
 
             LOCK(pwallet->cs_wallet);
+            if (WatchOnlyExportNeedsUnlock(*pwallet)) EnsureWalletIsUnlocked(*pwallet);
             pwallet->TopUpKeyPool();
             util::Result<std::string> exported = ExportWatchOnlyWallet(*pwallet, fs::PathFromString(dest), context);
             if (!exported) {

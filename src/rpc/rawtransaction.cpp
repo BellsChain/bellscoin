@@ -628,7 +628,9 @@ static RPCMethod combinerawtransaction()
         "combinerawtransaction",
         "Combine multiple partially signed transactions into one transaction.\n"
                 "The combined transaction may be another partially signed transaction or a \n"
-                "fully signed transaction.",
+                "fully signed transaction.\n"
+                "Witnesses for PQ and Taproot inputs are not merged. If different parties sign these inputs,\n"
+                "combine the partially signed transactions as PSBTs with combinepsbt.",
                 {
                     {"txs", RPCArg::Type::ARR, RPCArg::Optional::NO, "The hex strings of partially signed transactions",
                         {
@@ -1744,7 +1746,9 @@ static RPCMethod finalizepsbt()
                 "Finalize the inputs of a PSBT. If the transaction is fully signed, it will produce a\n"
                 "network serialized transaction which can be broadcast with sendrawtransaction. Otherwise a PSBT will be\n"
                 "created which has the final_scriptSig and final_scriptwitness fields filled for inputs that are complete.\n"
-                "Implements the Finalizer and Extractor roles.\n",
+                "Implements the Finalizer and Extractor roles.\n"
+                "Signatures in already finalized inputs are not verified. Use testmempoolaccept on the extracted\n"
+                "transaction before relying on the result.\n",
                 {
                     {"psbt", RPCArg::Type::STR, RPCArg::Optional::NO, "A base64 string of a PSBT"},
                     {"extract", RPCArg::Type::BOOL, RPCArg::Default{true}, "If true and the transaction is complete,\n"

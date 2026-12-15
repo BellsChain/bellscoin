@@ -257,6 +257,20 @@ class WalletExportedWatchOnly(BitcoinTestFramework):
         # But it still has all of the public descriptors
         assert_equal(offline_wallet.listdescriptors()["descriptors"], online_wallet.listdescriptors()["descriptors"])
 
+        self.log.info("Export needs the passphrase to replenish the PQ keypool")
+        address = offline_wallet.getnewaddress(address_type="quantum")
+        export_path = os.path.join(self.export_path, "encrypted_pq.dat")
+        assert_raises_rpc_error(-13, "Error: Please enter the wallet passphrase with walletpassphrase first.",
+                                offline_wallet.exportwatchonlywallet, export_path)
+        assert not os.path.exists(export_path)
+
+        offline_wallet.walletpassphrase("pass", 600)
+        pq_wallet = self.export_and_restore(offline_wallet, "encrypted_pq")
+        txid = self.funder.sendtoaddress(address, 1)
+        self.generate(self.online, 1, sync_fun=self.no_op)
+        assert_equal(pq_wallet.listunspent(addresses=[address])[0]["txid"], txid)
+        pq_wallet.unloadwallet()
+
         offline_wallet.unloadwallet()
         online_wallet.unloadwallet()
 

@@ -13,6 +13,7 @@
 #include <wallet/wallet.h>
 
 #include <fstream>
+#include <limits>
 
 namespace wallet {
 util::Expected<std::vector<WalletDescInfo>, std::string> ExportDescriptors(const CWallet& wallet, bool export_private)
@@ -42,6 +43,30 @@ util::Expected<std::vector<WalletDescInfo>, std::string> ExportDescriptors(const
         );
     }
     return wallet_descriptors;
+}
+
+bool WatchOnlyExportNeedsUnlock(const CWallet& wallet)
+{
+    AssertLockHeld(wallet.cs_wallet);
+    if (!wallet.IsLocked()) return false;
+
+    // Import into the watchonly wallet tops up every descriptor, including inactive ones.
+    // Check the extra range requested by TopUpWithDB while only the cache is available.
+    const auto target_size{static_cast<unsigned int>(wallet.m_keypool_size)};
+    for (const auto* spkm : wallet.GetAllScriptPubKeyMans()) {
+        const auto* desc_man{dynamic_cast<const DescriptorScriptPubKeyMan*>(spkm)};
+        if (!desc_man || desc_man->GetKeyPoolSize() >= target_size || desc_man->GetQuantumSeedIDs().empty()) continue;
+        LOCK(desc_man->cs_desc_man);
+        const auto desc{desc_man->GetWalletDescriptor()};
+        const int64_t target_end{int64_t{desc.GetNext()} + target_size};
+        if (!desc.descriptor->IsRange() || target_end > std::numeric_limits<int32_t>::max()) continue;
+        for (int32_t i = desc.GetEnd(); i < target_end; ++i) {
+            FlatSigningProvider keys;
+            std::vector<CScript> scripts;
+            if (!desc.descriptor->ExpandFromCache(i, desc.cache, scripts, keys)) return true;
+        }
+    }
+    return false;
 }
 
 util::Result<std::string> ExportWatchOnlyWallet(const CWallet& wallet, const fs::path& destination, WalletContext& context)

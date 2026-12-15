@@ -24,6 +24,7 @@
 #include <wallet/coincontrol.h>
 #include <wallet/context.h>
 #include <wallet/crypter.h>
+#include <wallet/export.h>
 #include <wallet/quantum.h>
 #include <wallet/scriptpubkeyman.h>
 #include <wallet/spend.h>
@@ -448,6 +449,28 @@ BOOST_FIXTURE_TEST_CASE(setup_and_query, QuantumWalletSetup)
     BOOST_CHECK((wallet->GetQuantumSeedIDs(/*active_only=*/false) == std::set<uint256>{seed_id, SeedID(other)}));
     BOOST_CHECK(wallet->GetQuantumSeedIDs(/*active_only=*/true) == std::set<uint256>{seed_id});
     BOOST_CHECK(wallet->GetQuantumSeed(SeedID(other)) == other);
+}
+
+BOOST_FIXTURE_TEST_CASE(watchonly_export_needs_unlock, NewWalletSetup)
+{
+    const auto needs_unlock = [&] {
+        LOCK(wallet->cs_wallet);
+        return WatchOnlyExportNeedsUnlock(*wallet);
+    };
+    BOOST_REQUIRE(wallet->EncryptWallet("passphrase"));
+    BOOST_REQUIRE(wallet->IsLocked());
+    BOOST_CHECK(!needs_unlock());
+    BOOST_REQUIRE(wallet->GetNewDestination(OutputType::BECH32, ""));
+    BOOST_CHECK(!needs_unlock());
+    BOOST_REQUIRE(wallet->GetNewDestination(OutputType::QUANTUM, ""));
+    BOOST_CHECK(needs_unlock());
+    BOOST_REQUIRE(wallet->Unlock("passphrase"));
+    BOOST_CHECK(!needs_unlock());
+    BOOST_REQUIRE(wallet->TopUpKeyPool());
+    BOOST_REQUIRE(wallet->Lock());
+    BOOST_CHECK(!needs_unlock());
+    BOOST_REQUIRE(wallet->GetNewChangeDestination(OutputType::QUANTUM_HYBRID));
+    BOOST_CHECK(needs_unlock());
 }
 
 BOOST_FIXTURE_TEST_CASE(locked_wallet, QuantumWalletSetup)

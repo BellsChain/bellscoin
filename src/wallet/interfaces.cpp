@@ -557,6 +557,9 @@ public:
 
     util::Result<std::string> exportWatchOnlyWallet(const fs::path& destination) override {
         LOCK(m_wallet->cs_wallet);
+        if (WatchOnlyExportNeedsUnlock(*m_wallet)) {
+            return util::Error{_("Error: Please enter the wallet passphrase with walletpassphrase first.")};
+        }
         m_wallet->TopUpKeyPool();
         return ExportWatchOnlyWallet(*m_wallet, destination, m_context);
     }

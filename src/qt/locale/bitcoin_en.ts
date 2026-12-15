@@ -4667,6 +4667,10 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Error: Please enter the wallet passphrase with walletpassphrase first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Error: Post-quantum addresses are not given before the deployment quantum_bells is active on the block chain. Until then anyone could spend the coins sent to them</source>
         <translation type="unfinished"></translation>
     </message>

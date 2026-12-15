@@ -27,7 +27,9 @@ constexpr const char* PQHD_SEEDID_TAG = "Bells PQHD seedid v1";
 KeygenStreamKey64 HmacSha512(std::span<const uint8_t> key, std::span<const uint8_t> msg)
 {
     KeygenStreamKey64 out;
-    CHMAC_SHA512(key.data(), key.size()).Write(msg.data(), msg.size()).Finalize(out.data());
+    CHMAC_SHA512 hmac(key.data(), key.size());
+    const ScopedMemoryCleanse cleanse_hmac{&hmac, sizeof(hmac)};
+    hmac.Write(msg.data(), msg.size()).Finalize(out.data());
     return out;
 }
 
@@ -151,6 +153,7 @@ std::optional<LeafMaterialV1> DeriveLeafMaterialV1(std::span<const uint8_t, 32> 
 
     const auto ser_scheme = Ser32BE(static_cast<uint32_t>(scheme_id));
     CHMAC_SHA512 hmac(prk_full.data(), prk_full.size());
+    const ScopedMemoryCleanse cleanse_hmac{&hmac, sizeof(hmac)};
     hmac.Write(reinterpret_cast<const uint8_t*>(PQHD_STREAM_INFO), std::strlen(PQHD_STREAM_INFO));
     hmac.Write(ser_scheme.data(), ser_scheme.size());
     for (const uint32_t elem : path_hardened) {
@@ -179,8 +182,9 @@ KeygenStreamBlock64 DeriveKeygenStreamBlock(std::span<const uint8_t, 64> stream_
     const auto ser = Ser32BE(ctr);
 
     KeygenStreamBlock64 out{};
-    CHMAC_SHA512(stream_key.data(), stream_key.size())
-        .Write(reinterpret_cast<const uint8_t*>(PQHD_RNG_PREFIX), std::strlen(PQHD_RNG_PREFIX))
+    CHMAC_SHA512 hmac(stream_key.data(), stream_key.size());
+    const ScopedMemoryCleanse cleanse_hmac{&hmac, sizeof(hmac)};
+    hmac.Write(reinterpret_cast<const uint8_t*>(PQHD_RNG_PREFIX), std::strlen(PQHD_RNG_PREFIX))
         .Write(ser.data(), ser.size())
         .Finalize(out.data());
     return out;
