@@ -12,9 +12,9 @@ from test_framework.util import assert_equal, assert_not_equal
 from test_framework.wallet_util import generate_keypair
 
 SIG_PREFIX = b"\xfc\x05bells\x01"
-UPDATER = ("updater", [])
-FINALIZER = ("finalizer", [])
-EXTRACTOR = ("extractor", [])
+UPDATER: tuple[str, list[str]] = ("updater", [])
+FINALIZER: tuple[str, list[str]] = ("finalizer", [])
+EXTRACTOR: tuple[str, list[str]] = ("extractor", [])
 
 
 def signer(keys):
