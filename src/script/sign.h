@@ -125,6 +125,9 @@ struct SignatureData {
     void MergeSignatureData(SignatureData sigdata);
 };
 
+/** Discard PQ signatures that fail verification when the spending script is known. */
+void RemoveInvalidQuantumSignatures(const SigningProvider& provider, const BaseSignatureChecker& checker, const CScript& scriptPubKey, SignatureData& sigdata);
+
 /** Produce a script signature using a generic signature creator. */
 bool ProduceSignature(const SigningProvider& provider, const BaseSignatureCreator& creator, const CScript& scriptPubKey, SignatureData& sigdata);
 

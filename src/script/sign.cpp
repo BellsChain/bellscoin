@@ -347,6 +347,20 @@ static bool CreateSig(const BaseSignatureCreator& creator, SignatureData& sigdat
     return false;
 }
 
+void RemoveInvalidQuantumSignatures(const SigningProvider& provider, const BaseSignatureChecker& checker, const CScript& scriptPubKey, SignatureData& sigdata)
+{
+    int version;
+    std::vector<unsigned char> program;
+    if (!scriptPubKey.IsWitnessProgram(version, program) || version != 2 || program.size() != WITNESS_V2_SCRIPTHASH_SIZE) return;
+
+    // Resolve the script just as SignStep does, including scripts supplied only by the signer.
+    CScript script;
+    if (!GetCScript(provider, sigdata, CScriptID{RIPEMD160(program)}, script) || !std::ranges::equal(WitnessV2ScriptHash{script}, program)) return;
+    std::erase_if(sigdata.quantum_signatures, [&](const auto& entry) {
+        return !checker.CheckQuantumSignature(entry.second, entry.first, script);
+    });
+}
+
 /** A signature for one key of a PQ script: from sigdata if it is there, otherwise made with the creator. */
 static bool CreateQuantumSig(const BaseSignatureCreator& creator, SignatureData& sigdata, const SigningProvider& provider, std::vector<unsigned char>& sig_out, const std::vector<unsigned char>& pubkey, const CScript& script)
 {

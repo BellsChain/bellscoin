@@ -190,6 +190,8 @@ bool PartiallySignedTransaction::AddInput(const PSBTInput& psbtin)
         // This is a v0 psbt, so do the v0 AddInput
         inputs.push_back(psbtin);
         inputs.back().partial_sigs.clear();
+        // Clear PQ signatures along with the ECDSA signatures of the original transaction.
+        std::erase_if(inputs.back().m_proprietary, [](const auto& entry) { return bells_psbt::DecodeQuantumSig(entry).has_value(); });
         inputs.back().final_script_sig.clear();
         inputs.back().final_script_witness.SetNull();
         return true;
@@ -531,9 +533,12 @@ void PSBTInput::FromSignatureData(const SignatureData& sigdata)
         hd_keypaths.clear();
         redeem_script.clear();
         witness_script.clear();
-        // Bells: the signatures for the keys of a PQ script are in the final witness now
-        // and the origins of its keys have served, as the BIP 32 derivations above
-        std::erase_if(m_proprietary, [](const PSBTProprietary& entry) { return bells_psbt::DecodeQuantumSig(entry).has_value() || bells_psbt::IsQuantumOriginRecord(entry); });
+        // Remove the PQ signatures and origins used for finalization. Leave rejected
+        // records in the PSBT unless the signer supplied a replacement for that key.
+        std::erase_if(m_proprietary, [&](const PSBTProprietary& entry) {
+            const auto sig{bells_psbt::DecodeQuantumSig(entry)};
+            return (sig && sigdata.quantum_signatures.contains(sig->first)) || bells_psbt::IsQuantumOriginRecord(entry);
+        });
 
         if (!sigdata.scriptSig.empty()) {
             final_script_sig = sigdata.scriptSig;
@@ -545,9 +550,13 @@ void PSBTInput::FromSignatureData(const SignatureData& sigdata)
     }
 
     partial_sigs.insert(sigdata.signatures.begin(), sigdata.signatures.end());
-    // Bells: the signatures for the keys of a PQ script. One that is there already stays.
+    // A new signature for the same key replaces a rejected record. Other records stay.
     for (const auto& [pubkey, sig] : sigdata.quantum_signatures) {
-        m_proprietary.insert(bells_psbt::MakeQuantumSig(pubkey, sig));
+        auto entry{bells_psbt::MakeQuantumSig(pubkey, sig)};
+        const auto it{m_proprietary.find(entry)};
+        if (it != m_proprietary.end() && it->value == sig) continue;
+        if (it != m_proprietary.end()) m_proprietary.erase(it);
+        m_proprietary.insert(std::move(entry));
     }
     // Bells: and where its PQ keys come from. A record that is there already stays; whoever
     // fills a PSBT compares the records with what it knows before (QuantumOriginsMatchProvider).
@@ -890,6 +899,15 @@ util::Expected<void, PSBTError> SignPSBTInput(const SigningProvider& provider, P
         input.sighash_type = sighash;
     }
 
+    // PQ records are untrusted. Only verified signatures may constrain the mode or
+    // count towards a witness. Filter the working copy so the signer can replace
+    // its own bad records. Keep the old behaviour when verification data is missing.
+    if (!sigdata.quantum_signatures.empty() && txdata && txdata->m_quantum_ready &&
+        txdata->m_spent_outputs_ready && txdata->m_spent_outputs.size() == tx.vin.size()) {
+        const MutableTransactionSignatureChecker checker{&tx, static_cast<unsigned int>(index), utxo.nValue, *txdata, MissingDataBehavior::FAIL};
+        RemoveInvalidQuantumSignatures(provider, checker, utxo.scriptPubKey, sigdata);
+    }
+
     // Check all existing signatures use the sighash type
     if (sighash == SIGHASH_DEFAULT) {
         if (!input.m_tap_key_sig.empty() && input.m_tap_key_sig.size() != 64) {
@@ -948,6 +966,7 @@ util::Expected<void, PSBTError> SignPSBTInput(const SigningProvider& provider, P
     if (out_sigdata) {
         out_sigdata->missing_pubkeys = sigdata.missing_pubkeys;
         out_sigdata->missing_sigs = sigdata.missing_sigs;
+        out_sigdata->quantum_signatures = std::move(sigdata.quantum_signatures);
         out_sigdata->missing_redeem_script = sigdata.missing_redeem_script;
         out_sigdata->missing_witness_script = sigdata.missing_witness_script;
     }

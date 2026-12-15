@@ -90,6 +90,15 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx, bool use_max_pq_sig)
                 input_analysis.missing_witness_script = outdata.missing_witness_script;
                 input_analysis.missing_sigs = outdata.missing_sigs;
 
+                // The dummy pass cannot check signatures. Exclude rejected records
+                // from this local copy so their sizes do not fix witness slots.
+                if (sign_result.error() == PSBTError::INCOMPLETE) {
+                    std::erase_if(input.m_proprietary, [&](const PSBTProprietary& entry) {
+                        const auto sig{bells_psbt::DecodeQuantumSig(entry)};
+                        return sig && !outdata.quantum_signatures.contains(sig->first);
+                    });
+                }
+
                 // If we are only missing signatures and nothing else, then next is signer
                 if (outdata.missing_pubkeys.empty() && outdata.missing_redeem_script.IsNull() && outdata.missing_witness_script.IsNull() && !outdata.missing_sigs.empty()) {
                     input_analysis.next = PSBTRole::SIGNER;
