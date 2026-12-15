@@ -138,11 +138,11 @@ BOOST_AUTO_TEST_CASE(quantum_restore_warnings)
                     BOOST_CHECK_EQUAL(warnings.front().original, "existing");
                     size_t next{1};
                     if (has_quantum && encrypted) {
-                        const std::string command{height ? strprintf("\"rescanblockchain %d\"", *height) : "\"rescanblockchain\" from the wallet's first block"};
+                        const std::string command{height ? strprintf("\"rescanblockchain %d\"", *height) : "\"rescanblockchain\"; without a height it scans the whole blockchain."};
                         BOOST_CHECK(warnings.at(next++).original.find("unlock the wallet, then run " + command) != std::string::npos);
                         if (pruned) BOOST_CHECK(warnings.at(next++).original.find("use a node that still has them") != std::string::npos);
                     }
-                    if (has_quantum) BOOST_CHECK(warnings.at(next++).original.find("\"setquantumscheme\"") != std::string::npos);
+                    if (has_quantum) BOOST_CHECK(warnings.at(next++).original.find("that scheme is selected (\"setquantumscheme\"), its key pool is refilled (\"keypoolrefill\")") != std::string::npos);
                     BOOST_CHECK_EQUAL(warnings.size(), next);
                 }
             }

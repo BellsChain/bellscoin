@@ -16,8 +16,9 @@ KEYPOOL = 4
 TYPES = ("quantum", "quantum-hybrid")
 PREFERRED = "ml-dsa-44"
 FALCON = "falcon-512"
-SCHEME_WARNING = ('Post-quantum addresses of a signature scheme first used after this backup are found only after '
-                  'that scheme is selected again ("setquantumscheme") and the blockchain is scanned again.')
+SCHEME_WARNING = ('Post-quantum addresses given out after this backup with a signature scheme that is not the selected one '
+                  'are found only after that scheme is selected ("setquantumscheme"), its key pool is refilled '
+                  '("keypoolrefill") and the blockchain is scanned again.')
 ADVICE = "Post-quantum keys of the scheme {} were added. Backups made before do not contain them: make a new backup."
 
 
@@ -134,6 +135,78 @@ class WalletQuantumRestoreTest(BitcoinTestFramework):
         assert_equal({d["scheme"] for d in wallet.getwalletinfo()["quantum"]}, {PREFERRED})
         node.unloadwallet(restored)
 
+    def test_inactive_scheme(self):
+        def select_original_schemes(wallet):
+            wallet.setquantumscheme(PREFERRED, "quantum")
+            wallet.setquantumscheme("ml-dsa-65", "quantum-hybrid")
+
+        def selected_schemes(wallet):
+            return {(d["address_type"], d["internal"]): d["scheme"] for d in wallet.getwalletinfo()["quantum"]}
+
+        def issue_falcon(wallet):
+            addresses = []
+            for kind in TYPES:
+                addresses.append(wallet.getnewaddress("", kind, FALCON))
+                addresses.append(wallet.getrawchangeaddress(kind, FALCON))
+            return addresses
+
+        def check_exhausted(wallet):
+            pools = [(d["range"][1], d["next_index"]) for d in wallet.listdescriptors()["descriptors"]
+                     if d["desc"] in falcon_descs]
+            assert_equal(pools, [(KEYPOOL - 1, KEYPOOL)] * 4)
+
+        def outpoints(wallet):
+            return {(u["txid"], u["vout"]) for u in wallet.listunspent()}
+
+        node = self.nodes[0]
+        node.createwallet(wallet_name="inactive", passphrase=PASSPHRASE)
+        wallet = node.get_wallet_rpc("inactive")
+        wallet.walletpassphrase(PASSPHRASE, 600)
+        falcon_descs = {d["desc"] for d in wallet.setquantumscheme(FALCON)}
+        select_original_schemes(wallet)
+        wallet.walletlock()
+        for _ in range(KEYPOOL):
+            issue_falcon(wallet)
+        check_exhausted(wallet)
+        backup = self.backup("inactive")
+
+        wallet.walletpassphrase(PASSPHRASE, 600)
+        first = issue_falcon(wallet)
+        second = issue_falcon(wallet)
+        expected_next = issue_falcon(wallet)
+        self.pay(second)
+        self.pay(first)
+        self.check_payments(wallet, first + second)
+        paid = outpoints(wallet)
+        assert_equal(len(paid), 8)
+        node.unloadwallet("inactive")
+
+        # Selecting an existing scheme does not refill its exhausted pools.
+        wallet, start = self.restore("inactive_control", backup)
+        wallet.setquantumscheme(FALCON)
+        select_original_schemes(wallet)
+        wallet.rescanblockchain(start)
+        self.check_payments(wallet, [])
+        check_exhausted(wallet)
+        node.unloadwallet("inactive_control")
+
+        wallet, start = self.restore("inactive_restored", backup)
+        original = selected_schemes(wallet)
+        wallet.setquantumscheme(FALCON)
+        wallet.keypoolrefill()
+        select_original_schemes(wallet)
+        wallet.rescanblockchain(start)
+        assert_equal(outpoints(wallet), paid)
+        assert_equal(selected_schemes(wallet), original)
+        assert_equal(issue_falcon(wallet), expected_next)
+        sent = wallet.sendall(recipients=[self.sink], fee_rate=25)
+        self.generatetoaddress(node, 1, self.sink)
+        assert_equal(wallet.gettransaction(sent["txid"])["confirmations"], 1)
+        assert_equal(wallet.getbalance(), 0)
+        node.unloadwallet("inactive_restored")
+        assert_equal(node.loadwallet("inactive_restored").get("warnings", []), [])
+        node.unloadwallet("inactive_restored")
+
     def test_warnings(self):
         node = self.nodes[0]
         node.createwallet(wallet_name="blank", blank=True, passphrase=PASSPHRASE)
@@ -187,7 +260,7 @@ class WalletQuantumRestoreTest(BitcoinTestFramework):
             conn.close()
             warnings = node.restorewallet(name, path)["warnings"]
             assert_equal(len(warnings), 2)
-            assert 'run "rescanblockchain" from the wallet\'s first block' in warnings[0]
+            assert 'run "rescanblockchain"; without a height it scans the whole blockchain.' in warnings[0]
             assert_equal(warnings[1], SCHEME_WARNING)
             node.unloadwallet(name)
 
@@ -204,6 +277,8 @@ class WalletQuantumRestoreTest(BitcoinTestFramework):
         self.test_scheme("switched", switch=True)
         self.test_scheme("single")
         self.test_scheme("gap", beyond_pool=True)
+        self.log.info("Recover payments beyond the exhausted pools of an inactive scheme in the backup")
+        self.test_inactive_scheme()
         self.log.info("Check the scope of restore warnings and backup advice")
         self.test_warnings()
         self.test_unknown_height()

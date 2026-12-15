@@ -47,11 +47,11 @@ void QuantumRestoreInfo::AppendWarnings(std::vector<bilingual_str>& warnings) co
         if (height) {
             warnings.push_back(strprintf(_("This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run \"rescanblockchain %d\"."), *height));
         } else {
-            warnings.push_back(_("This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run \"rescanblockchain\" from the wallet's first block."));
+            warnings.push_back(_("This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run \"rescanblockchain\"; without a height it scans the whole blockchain."));
         }
         if (pruned) warnings.push_back(_("This node has pruned the blocks needed for that scan; use a node that still has them."));
     }
-    warnings.push_back(_("Post-quantum addresses of a signature scheme first used after this backup are found only after that scheme is selected again (\"setquantumscheme\") and the blockchain is scanned again."));
+    warnings.push_back(_("Post-quantum addresses given out after this backup with a signature scheme that is not the selected one are found only after that scheme is selected (\"setquantumscheme\"), its key pool is refilled (\"keypoolrefill\") and the blockchain is scanned again."));
 }
 
 bilingual_str QuantumNotActiveError()

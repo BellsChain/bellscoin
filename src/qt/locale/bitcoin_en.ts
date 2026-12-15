@@ -5100,7 +5100,7 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Post-quantum addresses of a signature scheme first used after this backup are found only after that scheme is selected again (&quot;setquantumscheme&quot;) and the blockchain is scanned again.</source>
+        <source>Post-quantum addresses given out after this backup with a signature scheme that is not the selected one are found only after that scheme is selected (&quot;setquantumscheme&quot;), its key pool is refilled (&quot;keypoolrefill&quot;) and the blockchain is scanned again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5372,7 +5372,7 @@ Unable to restore backup of wallet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run &quot;rescanblockchain&quot; from the wallet&apos;s first block.</source>
+        <source>This wallet has post-quantum addresses and is encrypted. Payments to post-quantum addresses given out after this backup may be missing until the wallet is unlocked and the blockchain is scanned again: unlock the wallet, then run &quot;rescanblockchain&quot;; without a height it scans the whole blockchain.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
