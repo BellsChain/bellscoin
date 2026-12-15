@@ -21,13 +21,40 @@ from test_framework.util import (
 class WalletQuantumImportedFeeTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
-        self.num_nodes = 1
+        self.num_nodes = 2
         self.uses_wallet = True
         # Keep the fallback below the first bump so the wallet's default increment applies.
-        self.extra_args = [["-keypool=4", "-fallbackfee=0.00002"]]
+        args = ["-keypool=4", "-fallbackfee=0.00002"]
+        self.extra_args = [args, [*args, "-bytespersigop=40"]]
 
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()
+
+    def import_qsh(self, node, name, script):
+        desc = descsum_create(f"qsh({script})")
+        node.createwallet(wallet_name=name, blank=True)
+        wallet = node.get_wallet_rpc(name)
+        (result,) = wallet.importdescriptors([{"desc": desc, "timestamp": "now"}])
+        assert result["success"], result
+        return node.deriveaddresses(desc)[0]
+
+    def check_bytes_per_sigop(self, coin, outputs, change):
+        self.log.info("Fund the same 1-of-17 EC qsh spend with default and doubled bytes per sigop")
+        rate = 2
+        fees = []
+        for node in self.nodes:
+            wallet = node.get_wallet_rpc("ec_1_of_17")
+            signed = wallet.send(
+                outputs=outputs, inputs=[coin], change_address=change, change_position=1, fee_rate=rate, add_to_wallet=False,
+            )
+            assert_equal(signed["complete"], True)
+            (result,) = node.testmempoolaccept([signed["hex"]])
+            assert result["allowed"], result
+            assert_greater_than(result["vsize"], result["vsize_bip141"])
+            fee = result["fees"]["base"] * COIN
+            assert_equal(fee, rate * result["vsize"])
+            fees.append(fee)
+        assert_greater_than(fees[1], fees[0])
 
     def check_spend(self, signed, rate, estimate):
         assert_equal(signed["complete"], True)
@@ -90,19 +117,18 @@ class WalletQuantumImportedFeeTest(BitcoinTestFramework):
             ("ml44_first", multi(1, [ml44, ec[0]])),
             ("ml44_last", multi(1, [ec[0], ml44])),
         ]
-        addresses = {}
-        for name, script in cases:
-            desc = descsum_create(f"qsh({script})")
-            node.createwallet(wallet_name=name, blank=True)
-            wallet = node.get_wallet_rpc(name)
-            (result,) = wallet.importdescriptors([{"desc": desc, "timestamp": "now"}])
-            assert result["success"], result
-            addresses[name] = node.deriveaddresses(desc)[0]
-        miner.sendmany("", {address: 1 for address in addresses.values()})
+        addresses = {name: self.import_qsh(node, name, script) for name, script in cases}
+        shared = multi(1, ec[:17])
+        shared_address = self.import_qsh(node, "ec_1_of_17", shared)
+        assert_equal(self.import_qsh(self.nodes[1], "ec_1_of_17", shared), shared_address)
+        addresses["ec_1_of_17"] = shared_address
+        funding = miner.sendmany("", {address: 1 for address in addresses.values()})
+        coin = {"txid": funding, "vout": find_vout_for_address(node, funding, shared_address)}
         self.generatetoaddress(node, 1, sink)
 
         # Reuse the same confirmed coin without broadcasting either spend.
         outputs = [{sink: Decimal("0.4")}]
+        self.check_bytes_per_sigop(coin, outputs, change)
         for name, _ in cases:
             self.log.info("Check fees for %s", name)
             wallet = node.get_wallet_rpc(name)

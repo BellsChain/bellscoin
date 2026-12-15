@@ -5,9 +5,12 @@
 #ifndef BITCOIN_TEST_UTIL_TXMEMPOOL_H
 #define BITCOIN_TEST_UTIL_TXMEMPOOL_H
 
+#include <interfaces/handler.h>
 #include <policy/packages.h>
 #include <txmempool.h>
 #include <util/time.h>
+
+#include <memory>
 
 namespace node {
 struct NodeContext;
@@ -15,6 +18,9 @@ struct NodeContext;
 struct PackageMempoolAcceptResult;
 
 CTxMemPool::Options MemPoolOptionsForTest(const node::NodeContext& node);
+
+//! Override -bytespersigop until the returned handler is destroyed.
+[[nodiscard]] std::unique_ptr<interfaces::Handler> MockBytesPerSigOp(unsigned int value);
 
 struct TestMemPoolEntryHelper {
     // Default values

@@ -8,6 +8,7 @@
 #include <node/context.h>
 #include <node/mempool_args.h>
 #include <policy/rbf.h>
+#include <policy/settings.h>
 #include <policy/truc_policy.h>
 #include <txmempool.h>
 #include <test/util/transaction_utils.h>
@@ -29,6 +30,13 @@ CTxMemPool::Options MemPoolOptionsForTest(const NodeContext& node)
     const auto result{ApplyArgsManOptions(*node.args, ::Params(), mempool_opts)};
     Assert(result);
     return mempool_opts;
+}
+
+std::unique_ptr<interfaces::Handler> MockBytesPerSigOp(unsigned int value)
+{
+    auto restore{interfaces::MakeCleanupHandler([saved = ::nBytesPerSigOp] { ::nBytesPerSigOp = saved; })};
+    ::nBytesPerSigOp = value;
+    return restore;
 }
 
 CTxMemPoolEntry TestMemPoolEntryHelper::FromTx(const CMutableTransaction& tx) const

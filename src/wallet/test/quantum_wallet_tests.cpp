@@ -7,7 +7,6 @@
 #include <key_io.h>
 #include <node/interface_ui.h>
 #include <outputtype.h>
-#include <policy/settings.h>
 #include <pq/pq_key.h>
 #include <pq/pqhd_kdf.h>
 #include <pq/pqhd_keygen.h>
@@ -17,6 +16,7 @@
 #include <test/util/common.h>
 #include <test/util/logging.h>
 #include <test/util/setup_common.h>
+#include <test/util/txmempool.h>
 #include <tinyformat.h>
 #include <util/btcsignals.h>
 #include <util/strencodings.h>
@@ -223,7 +223,7 @@ BOOST_FIXTURE_TEST_CASE(imported_qsh_spend_size, NewWalletSetup)
         const CTxOut prevout{COIN, script};
         const auto size{CalculateMaximumSignedTxSize(CTransaction{tx}, wallet.get(), {prevout}, &control)};
         const auto solving{wallet->GetSolvingProvider(script)};
-        const auto input{CalculateMaximumSignedInputSize(prevout, {}, solving ? solving.get() : &provider, /*can_grind_r=*/true, &control)};
+        const auto input{CalculateMaximumSignedInputSize(wallet->chain(), prevout, {}, solving ? solving.get() : &provider, /*can_grind_r=*/true, &control)};
         BOOST_CHECK_EQUAL(size.weight, weight);
         BOOST_CHECK_EQUAL(size.vsize, vsize);
         BOOST_CHECK_EQUAL(input, input_size);
@@ -261,7 +261,7 @@ BOOST_FIXTURE_TEST_CASE(imported_qsh_spend_size, NewWalletSetup)
     // The sigop floor is 800 vB for qsh, 100 for P2WSH and 20 for the P2PKH output.
     BOOST_CHECK_EQUAL(size.vsize, 920);
     for (auto& input : tx.vin) input.scriptWitness.stack.push_back(ToByteVector(multi));
-    BOOST_CHECK_EQUAL(GetSignedTxVirtualSize(CTransaction{tx}, prevouts), size.vsize);
+    BOOST_CHECK_EQUAL(GetSignedTxVirtualSize(wallet->chain(), CTransaction{tx}, prevouts), size.vsize);
 
     // At 100 bytes per sigop even the two P2PKH outputs cost more
     // than their serialized size. The difference comes out of change.
@@ -269,10 +269,8 @@ BOOST_FIXTURE_TEST_CASE(imported_qsh_spend_size, NewWalletSetup)
     control.m_allow_other_inputs = false;
     control.m_feerate.emplace(1000);
     control.destChange = PKHash{keys[1]};
-    const auto saved{::nBytesPerSigOp};
-    ::nBytesPerSigOp = 100;
+    const auto restore{MockBytesPerSigOp(100)};
     const auto funded{CreateTransaction(*wallet, {{PKHash{keys[0]}, COIN / 2, false}}, std::nullopt, control, /*sign=*/false)};
-    ::nBytesPerSigOp = saved;
     BOOST_REQUIRE(funded);
     BOOST_CHECK_EQUAL(funded->fee, 4200);
 }

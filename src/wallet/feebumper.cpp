@@ -295,7 +295,7 @@ Result CreateRateBumpTransaction(CWallet& wallet, const Txid& txid, const CCoinC
     } else {
         // The user did not provide a feeRate argument
         // Bells: the original may have paid for qsh sigops as well.
-        new_coin_control.m_feerate = EstimateFeeRate(wallet, GetSignedTxVirtualSize(*tx, txdata.m_spent_outputs), old_fee, new_coin_control);
+        new_coin_control.m_feerate = EstimateFeeRate(wallet, GetSignedTxVirtualSize(wallet.chain(), *tx, txdata.m_spent_outputs), old_fee, new_coin_control);
     }
 
     // Fill in required inputs we are double-spending(all of them)

@@ -8,7 +8,6 @@
 #include <common/messages.h>
 #include <common/system.h>
 #include <consensus/amount.h>
-#include <consensus/tx_verify.h>
 #include <consensus/validation.h>
 #include <hash.h>
 #include <interfaces/chain.h>
@@ -16,10 +15,10 @@
 #include <numeric>
 #include <outputtype.h>
 #include <policy/policy.h>
-#include <policy/settings.h>
 #include <policy/truc_policy.h>
 #include <primitives/transaction.h>
 #include <primitives/transaction_identifier.h>
+#include <script/interpreter.h>
 #include <script/script.h>
 #include <script/signingprovider.h>
 #include <script/solver.h>
@@ -87,10 +86,10 @@ static void SetSigOpScripts(CTxIn& input, const CScript& script, const SigningPr
 }
 
 // Bells: a qsh input can cost more in sigops than in serialized weight.
-static int64_t QshInputSize(int64_t weight, const CTxIn& input, const CScript& script)
+static int64_t QshInputSize(interfaces::Chain& chain, int64_t weight, const CTxIn& input, const CScript& script)
 {
     const auto cost{CountWitnessSigOps(input.scriptSig, script, input.scriptWitness, STANDARD_SCRIPT_VERIFY_FLAGS)};
-    return GetVirtualTransactionSize(weight, cost, ::nBytesPerSigOp);
+    return GetVirtualTransactionSize(weight, cost, chain.bytesPerSigOp());
 }
 
 /** Whether the descriptor represents, directly or not, a witness program. */
@@ -138,7 +137,7 @@ static std::optional<int64_t> MaxInputWeight(const Descriptor& desc, const CScri
     return {};
 }
 
-int CalculateMaximumSignedInputSize(const CTxOut& txout, const COutPoint outpoint, const SigningProvider* provider, bool can_grind_r, const CCoinControl* coin_control)
+int CalculateMaximumSignedInputSize(interfaces::Chain& chain, const CTxOut& txout, const COutPoint outpoint, const SigningProvider* provider, bool can_grind_r, const CCoinControl* coin_control)
 {
     if (!provider) return -1;
 
@@ -147,7 +146,7 @@ int CalculateMaximumSignedInputSize(const CTxOut& txout, const COutPoint outpoin
         if (const auto weight = MaxInputWeight(*desc, txout.scriptPubKey, input, coin_control, true, can_grind_r)) {
             if (IsQsh(txout.scriptPubKey)) {
                 SetSigOpScripts(input, txout.scriptPubKey, *provider);
-                return static_cast<int>(QshInputSize(*weight, input, txout.scriptPubKey));
+                return static_cast<int>(QshInputSize(chain, *weight, input, txout.scriptPubKey));
             }
             return static_cast<int>(GetVirtualTransactionSize(*weight, 0, 0));
         }
@@ -159,7 +158,7 @@ int CalculateMaximumSignedInputSize(const CTxOut& txout, const COutPoint outpoin
 int CalculateMaximumSignedInputSize(const CTxOut& txout, const CWallet* wallet, const CCoinControl* coin_control)
 {
     const std::unique_ptr<SigningProvider> provider = wallet->GetSolvingProvider(txout.scriptPubKey);
-    return CalculateMaximumSignedInputSize(txout, COutPoint(), provider.get(), wallet->CanGrindR(), coin_control);
+    return CalculateMaximumSignedInputSize(wallet->chain(), txout, COutPoint(), provider.get(), wallet->CanGrindR(), coin_control);
 }
 
 // Bells: use the same providers for the descriptor and the scripts counted by policy.
@@ -196,19 +195,10 @@ static std::optional<int64_t> GetSignedTxinWeight(const CWallet* wallet, const C
 
 // Bells: policy takes the larger of weight and sigop cost once for the
 // whole transaction, including other inputs and the output scripts.
-static int64_t SigOpCost(const CTransaction& tx, const std::vector<CTxOut>& txouts)
-{
-    CCoinsViewCache view{&CoinsViewEmpty::Get()};
-    for (size_t i{0}; i < txouts.size(); ++i) {
-        view.AddCoin(tx.vin[i].prevout, Coin{txouts[i], 1, false}, /*possible_overwrite=*/true);
-    }
-    return GetTransactionSigOpCost(tx, view, STANDARD_SCRIPT_VERIFY_FLAGS);
-}
-
-int64_t GetSignedTxVirtualSize(const CTransaction& tx, const std::vector<CTxOut>& txouts)
+int64_t GetSignedTxVirtualSize(interfaces::Chain& chain, const CTransaction& tx, const std::vector<CTxOut>& txouts)
 {
     if (!HasQshInput(txouts)) return GetVirtualTransactionSize(tx);
-    return GetVirtualTransactionSize(tx, SigOpCost(tx, txouts), ::nBytesPerSigOp);
+    return GetVirtualTransactionSize(tx, chain.transactionSigOpCost(tx, txouts), chain.bytesPerSigOp());
 }
 
 // txouts needs to be in the order of tx.vin
@@ -241,8 +231,9 @@ TxSize CalculateMaximumSignedTxSize(const CTransaction &tx, const CWallet *walle
     }
 
     if (sigop_tx) {
-        const auto cost{SigOpCost(CTransaction{std::move(*sigop_tx)}, txouts)};
-        return TxSize{GetVirtualTransactionSize(weight, cost, ::nBytesPerSigOp), weight};
+        auto& chain{wallet->chain()};
+        const auto cost{chain.transactionSigOpCost(CTransaction{std::move(*sigop_tx)}, txouts)};
+        return TxSize{GetVirtualTransactionSize(weight, cost, chain.bytesPerSigOp()), weight};
     }
     // It's ok to use 0 as the number of sigops since we never create any pathological transaction.
     return TxSize{GetVirtualTransactionSize(weight, 0, 0), weight};
@@ -382,12 +373,12 @@ util::Result<CoinsResult> FetchSelectedInputs(const CWallet& wallet, const CCoin
                 CTxIn input{outpoint};
                 input.scriptWitness = coin_control.GetScripts(outpoint).second.value_or(CScriptWitness{});
                 SetSigOpScripts(input, txout.scriptPubKey, GetSolvingProviders(&wallet, &coin_control, txout.scriptPubKey));
-                input_bytes = QshInputSize(*weight, input, txout.scriptPubKey);
+                input_bytes = QshInputSize(wallet.chain(), *weight, input, txout.scriptPubKey);
             } else {
                 input_bytes = GetVirtualTransactionSize(*weight, 0, 0);
             }
         } else if (input_bytes == -1) {
-            input_bytes = CalculateMaximumSignedInputSize(txout, outpoint, &coin_control.m_external_provider, can_grind_r, &coin_control);
+            input_bytes = CalculateMaximumSignedInputSize(wallet.chain(), txout, outpoint, &coin_control.m_external_provider, can_grind_r, &coin_control);
         }
 
         if (input_bytes == -1) {
@@ -534,7 +525,7 @@ CoinsResult AvailableCoins(const CWallet& wallet,
 
         std::unique_ptr<SigningProvider> provider = wallet.GetSolvingProvider(output.scriptPubKey);
 
-        int input_bytes = CalculateMaximumSignedInputSize(output, COutPoint(), provider.get(), can_grind_r, coinControl);
+        int input_bytes = CalculateMaximumSignedInputSize(wallet.chain(), output, COutPoint(), provider.get(), can_grind_r, coinControl);
         // Because CalculateMaximumSignedInputSize infers a solvable descriptor to get the satisfaction size,
         // it is safe to assume that this input is solvable if input_bytes is greater than -1.
         bool solvable = input_bytes > -1;

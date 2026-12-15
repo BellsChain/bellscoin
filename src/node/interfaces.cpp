@@ -14,6 +14,7 @@
 #include <consensus/amount.h>
 #include <consensus/merkle.h>
 #include <consensus/params.h>
+#include <consensus/tx_verify.h>
 #include <consensus/validation.h>
 #include <external_signer.h>
 #include <httprpc.h>
@@ -50,6 +51,7 @@
 #include <policy/fees/estimator_man.h>
 #include <policy/policy.h>
 #include <policy/rbf.h>
+#include <policy/settings.h>
 #include <primitives/block.h>
 #include <primitives/transaction.h>
 #include <rpc/auxpow_miner.h>
@@ -772,6 +774,16 @@ public:
     {
         if (!m_node.mempool) return CFeeRate{DUST_RELAY_TX_FEE};
         return m_node.mempool->m_opts.dust_relay_feerate;
+    }
+    unsigned int bytesPerSigOp() override { return ::nBytesPerSigOp; }
+    int64_t transactionSigOpCost(const CTransaction& tx, const std::vector<CTxOut>& spent_outputs) override
+    {
+        assert(spent_outputs.size() == tx.vin.size());
+        CCoinsViewCache view{&CoinsViewEmpty::Get()};
+        for (size_t i{0}; i < spent_outputs.size(); ++i) {
+            view.AddCoin(tx.vin[i].prevout, Coin{spent_outputs[i], 1, false}, /*possible_overwrite=*/true);
+        }
+        return GetTransactionSigOpCost(tx, view, STANDARD_SCRIPT_VERIFY_FLAGS);
     }
     bool havePruned() override
     {

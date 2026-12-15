@@ -274,6 +274,12 @@ public:
     //! Relay dust fee setting (-dustrelayfee), reflecting lowest rate it's economical to spend.
     virtual CFeeRate relayDustFee() = 0;
 
+    //! Return the node's bytes per signature operation (-bytespersigop).
+    virtual unsigned int bytesPerSigOp() = 0;
+
+    //! Count signature operation cost under standard script flags, with spent outputs in input order.
+    virtual int64_t transactionSigOpCost(const CTransaction& tx, const std::vector<CTxOut>& spent_outputs) = 0;
+
     //! Check if any block has been pruned.
     virtual bool havePruned() = 0;
 
