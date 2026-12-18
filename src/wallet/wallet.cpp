@@ -3284,9 +3284,17 @@ std::shared_ptr<CWallet> CWallet::LoadExisting(WalletContext& context, const std
     // Try to top up keypool. No-op if the wallet is locked.
     walletInstance->TopUpKeyPool();
 
-    if (chain && !AttachChain(walletInstance, *chain, rescan_required, error, warnings, restore)) {
-        walletInstance->DisconnectChainNotifications();
-        return nullptr;
+    if (chain) {
+        // Qt only receives the wallet after AttachChain finishes. Forward each change
+        // in the scan percentage until then, including for a wallet being restored.
+        const btcsignals::scoped_connection progress{walletInstance->ShowProgress.connect(
+            [&context, &name, last = -1](const std::string& title, int percent) mutable {
+                if (std::exchange(last, percent) != percent) context.wallet_load_progress(name, title, percent);
+            })};
+        if (!AttachChain(walletInstance, *chain, rescan_required, error, warnings, restore)) {
+            walletInstance->DisconnectChainNotifications();
+            return nullptr;
+        }
     }
 
     WITH_LOCK(walletInstance->cs_wallet, walletInstance->LogStats());

@@ -371,6 +371,10 @@ public:
     using LoadWalletFn = std::function<void(std::unique_ptr<Wallet> wallet)>;
     virtual std::unique_ptr<Handler> handleLoadWallet(LoadWalletFn fn) = 0;
 
+    //! Progress of a rescan during wallet loading. The name is independent of the translated title.
+    using LoadWalletProgressFn = std::function<void(const std::string& name, const std::string& title, int percent)>;
+    virtual std::unique_ptr<Handler> handleLoadWalletProgress(LoadWalletProgressFn fn) = 0;
+
     //! Return pointer to internal context, useful for testing.
     virtual wallet::WalletContext* context() { return nullptr; }
 };

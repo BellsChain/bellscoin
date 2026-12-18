@@ -10,7 +10,9 @@
 
 #include <wallet/coincontrol.h>
 #include <addresstype.h>
+#include <index/blockfilterindex.h>
 #include <interfaces/chain.h>
+#include <interfaces/handler.h>
 #include <interfaces/node.h>
 #include <node/interface_ui.h>
 #include <key_io.h>
@@ -61,6 +63,8 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QObject>
+#include <QPointer>
+#include <QProgressBar>
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QRadioButton>
@@ -1022,6 +1026,97 @@ void TestQuantumKeysAtClose(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(wallet->QuantumDescriptorMissing(OutputType::QUANTUM, pq::kSchemePrefixFalcon512));
 }
 
+//! Open a wallet that missed blocks and restore its backup with the filter index enabled.
+void TestLoadWalletProgress(interfaces::Node& node, TestChain100Setup& test)
+{
+    const std::string name{"catch-up"};
+    const auto backup = test.m_path_root / "catch-up.dat";
+    {
+        std::vector<bilingual_str> warnings;
+        auto wallet = node.walletLoader().createWallet(name, {}, WALLET_FLAG_DESCRIPTORS, warnings);
+        QVERIFY(wallet);
+        QVERIFY((*wallet)->backupWallet(fs::PathToString(backup)));
+        (*wallet)->remove();
+    }
+    // Cross a multiple of 100, where the scanner reports an intermediate percentage.
+    test.mineBlocks(110);
+
+    std::unique_ptr<const PlatformStyle> style{PlatformStyle::instantiate("other")};
+    MiniGUI gui(node, style.get());
+    WalletController controller(*gui.clientModel, style.get(), nullptr);
+    enum class Load { OPEN, CURRENT, SHORT, MISSING, RESTORE };
+    for (const auto load : {Load::OPEN, Load::CURRENT, Load::SHORT, Load::MISSING, Load::RESTORE}) {
+        if (load == Load::SHORT) test.mineBlocks(1);
+        std::unique_ptr<interfaces::Handler> cleanup;
+        if (load == Load::RESTORE) {
+            QVERIFY(InitBlockFilterIndex([&] { return interfaces::MakeChain(test.m_node); }, BlockFilterType::BASIC, 1_MiB, /*f_memory=*/true));
+            cleanup = interfaces::MakeCleanupHandler([] { DestroyBlockFilterIndex(BlockFilterType::BASIC); });
+            auto* index = GetBlockFilterIndex(BlockFilterType::BASIC);
+            QVERIFY(index->Init());
+            index->Sync();
+            QVERIFY(index->BlockUntilSyncedToCurrentChain());
+        }
+        QWidget parent;
+        std::vector<int> reports;
+        QObject::connect(&controller, &WalletController::walletLoadProgress, &parent, [&](const QString& wallet, const QString&, int percent) {
+            if (wallet != "other") reports.push_back(percent);
+        }, Qt::QueuedConnection);
+        QPointer<WalletModel> model;
+        WalletControllerActivity* activity;
+        if (load == Load::RESTORE) {
+            auto* restore = new RestoreWalletActivity(&controller, &parent);
+            activity = restore;
+            QObject::connect(restore, &RestoreWalletActivity::restored, &parent, [&](WalletModel* wallet) { model = wallet; });
+            restore->restore(backup, "restored");
+        } else {
+            auto* open = new OpenWalletActivity(&controller, &parent);
+            activity = open;
+            QObject::connect(open, &OpenWalletActivity::opened, &parent, [&](WalletModel* wallet) { model = wallet; });
+            open->open(load == Load::MISSING ? "missing" : name);
+        }
+        QPointer<QProgressDialog> dialog = parent.findChild<QProgressDialog*>();
+        QVERIFY(dialog);
+        QCOMPARE(dialog->maximum(), 0);
+        const QString original = dialog->labelText();
+        bool saw_progress{false}, finished{false};
+        QObject::connect(dialog->findChild<QProgressBar*>(), &QProgressBar::valueChanged, &parent, [&](int value) {
+            if (value <= 0) return;
+            QCOMPARE(dialog->maximum(), 100);
+            QVERIFY(value < 100);
+            QVERIFY(dialog->labelText().contains(load == Load::RESTORE ? "[restored] Rescanning…" : "[catch-up] Rescanning…"));
+            saw_progress = true;
+        });
+        QObject::connect(activity, &WalletControllerActivity::finished, &parent, [&] {
+            finished = true;
+            QCOMPARE(dialog->maximum(), 0);
+            QCOMPARE(dialog->labelText(), original);
+        });
+        // Progress for a different wallet must not change this dialog.
+        Q_EMIT controller.walletLoadProgress("other", "unrelated", 42);
+        QTimer dismiss;
+        bool error{false};
+        QObject::connect(&dismiss, &QTimer::timeout, [&] {
+            if (auto* box = parent.findChild<QMessageBox*>()) {
+                error = box->icon() == QMessageBox::Critical;
+                box->accept();
+                if (load == Load::RESTORE) QVERIFY(dialog && dialog->isVisible());
+            }
+        });
+        dismiss.start(10);
+        QTRY_VERIFY_WITH_TIMEOUT(finished, 30000);
+        QTRY_VERIFY(!dialog);
+        QCOMPARE(error, load == Load::MISSING);
+        if (load == Load::SHORT) QCOMPARE(reports, (std::vector<int>{0, 100}));
+        if (load == Load::CURRENT || load == Load::MISSING) QVERIFY(reports.empty());
+        QCOMPARE(saw_progress, load == Load::OPEN || load == Load::RESTORE);
+        QCOMPARE(bool(model), load != Load::MISSING);
+        if (model) {
+            model->wallet().remove();
+            QTRY_VERIFY(!model);
+        }
+    }
+}
+
 //! Bells: what the GUI shows while a wallet is created. For one that makes keys: what the wallet
 //! reports, which the main window shows with a bar. For one that makes none: a window without an end.
 void TestCreateWalletProgress(interfaces::Node& node)
@@ -1369,6 +1464,7 @@ void TestGUI(interfaces::Node& node)
 
     // Bells: the progress of a wallet that is created
     TestCreateWalletProgress(node);
+    TestLoadWalletProgress(node, test);
 }
 
 } // namespace

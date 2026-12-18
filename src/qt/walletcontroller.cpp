@@ -49,6 +49,10 @@ WalletController::WalletController(ClientModel& client_model, const PlatformStyl
     m_handler_load_wallet = m_node.walletLoader().handleLoadWallet([this](std::unique_ptr<interfaces::Wallet> wallet) {
         getOrCreateWallet(std::move(wallet));
     });
+    m_handler_load_progress = m_node.walletLoader().handleLoadWalletProgress(
+        [this](const std::string& name, const std::string& title, int percent) {
+            Q_EMIT walletLoadProgress(QString::fromStdString(name), QString::fromStdString(title), percent);
+        });
 
     m_activity_worker->moveToThread(m_activity_thread);
     m_activity_thread->start();
@@ -196,7 +200,8 @@ WalletControllerActivity::WalletControllerActivity(WalletController* wallet_cont
     connect(this, &WalletControllerActivity::finished, this, &QObject::deleteLater);
 }
 
-void WalletControllerActivity::showProgressDialog(const QString& title_text, const QString& label_text, bool show_minimized)
+void WalletControllerActivity::showProgressDialog(const QString& title_text, const QString& label_text, bool show_minimized,
+                                                  const std::optional<std::string>& loading_wallet)
 {
     auto progress_dialog = new QProgressDialog(m_parent_widget);
     progress_dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -208,6 +213,25 @@ void WalletControllerActivity::showProgressDialog(const QString& title_text, con
     progress_dialog->setCancelButton(nullptr);
     progress_dialog->setWindowModality(Qt::ApplicationModal);
     GUIUtil::PolishProgressDialog(progress_dialog);
+    if (loading_wallet) {
+        // A rescan is only one part of loading. Keep the same dialog until finished(),
+        // and leave it indeterminate for scans with no intermediate reports.
+        connect(m_wallet_controller, &WalletController::walletLoadProgress, progress_dialog,
+                [progress_dialog, name = QString::fromStdString(*loading_wallet), label_text](const QString& wallet, const QString& title, int percent) {
+            if (wallet != name) return;
+            if (percent > 0 && percent < 100) {
+                if (progress_dialog->maximum() == 0) {
+                    progress_dialog->setLabelText(QStringLiteral("<span>%1</span>").arg(title.toHtmlEscaped()));
+                    progress_dialog->setRange(0, 100);
+                }
+                progress_dialog->setValue(percent);
+            } else if (progress_dialog->maximum() != 0) {
+                progress_dialog->setLabelText(label_text);
+                // The range alone gives the busy bar. A value of 0 would equal the maximum and hide the dialog.
+                progress_dialog->setRange(0, 0);
+            }
+        }, Qt::QueuedConnection);
+    }
     // The setValue call forces QProgressDialog to start the internal duration estimation.
     // See details in https://bugreports.qt.io/browse/QTBUG-47042.
     progress_dialog->setValue(0);
@@ -360,7 +384,7 @@ void OpenWalletActivity::open(const std::string& path)
         tr("Open Wallet"),
         /*: Descriptive text of the open wallet progress window which indicates
             to the user which wallet is currently being opened. */
-        tr("Opening Wallet <b>%1</b>…").arg(name.toHtmlEscaped()));
+        tr("Opening Wallet <b>%1</b>…").arg(name.toHtmlEscaped()), /*show_minimized=*/false, path);
 
     QTimer::singleShot(0, worker(), [this, path] {
         auto wallet{node().walletLoader().loadWallet(path, m_warning_message)};
@@ -413,7 +437,7 @@ void RestoreWalletActivity::restore(const fs::path& backup_file, const std::stri
         tr("Restore Wallet"),
         /*: Descriptive text of the restore wallets progress window which indicates to
             the user that wallets are currently being restored.*/
-        tr("Restoring Wallet <b>%1</b>…").arg(name.toHtmlEscaped()));
+        tr("Restoring Wallet <b>%1</b>…").arg(name.toHtmlEscaped()), /*show_minimized=*/false, wallet_name);
 
     QTimer::singleShot(0, worker(), [this, backup_file, wallet_name] {
         auto wallet{node().walletLoader().restoreWallet(backup_file, wallet_name, m_warning_message, /*load_after_restore=*/true)};

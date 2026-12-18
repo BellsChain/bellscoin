@@ -6,10 +6,12 @@
 #define BITCOIN_WALLET_CONTEXT_H
 
 #include <sync.h>
+#include <util/btcsignals.h>
 
 #include <functional>
 #include <list>
 #include <memory>
+#include <string>
 #include <vector>
 
 class ArgsManager;
@@ -42,6 +44,8 @@ struct WalletContext {
     Mutex wallets_mutex;
     std::vector<std::shared_ptr<CWallet>> wallets GUARDED_BY(wallets_mutex);
     std::list<LoadWalletFn> wallet_load_fns GUARDED_BY(wallets_mutex);
+    //! Rescan progress before a wallet is available to the load handlers.
+    btcsignals::signal<void(const std::string& name, const std::string& title, int percent)> wallet_load_progress;
 
     //! Declare default constructor and destructor that are not inline, so code
     //! instantiating the WalletContext struct doesn't need to #include class

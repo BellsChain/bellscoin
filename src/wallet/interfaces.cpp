@@ -703,6 +703,10 @@ public:
     {
         return HandleLoadWallet(m_context, std::move(fn));
     }
+    std::unique_ptr<Handler> handleLoadWalletProgress(LoadWalletProgressFn fn) override
+    {
+        return MakeSignalHandler(m_context.wallet_load_progress.connect(std::move(fn)));
+    }
     WalletContext* context() override  { return &m_context; }
 
     WalletContext m_context;

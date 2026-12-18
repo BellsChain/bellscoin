@@ -12,6 +12,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,7 @@ public:
 Q_SIGNALS:
     void walletAdded(WalletModel* wallet_model);
     void walletRemoved(WalletModel* wallet_model);
+    void walletLoadProgress(const QString& name, const QString& title, int percent);
 
     void coinsSent(WalletModel* wallet_model, SendCoinsRecipient recipient, QByteArray transaction);
 
@@ -82,6 +84,7 @@ private:
     mutable QMutex m_mutex;
     std::vector<WalletModel*> m_wallets;
     std::unique_ptr<interfaces::Handler> m_handler_load_wallet;
+    std::unique_ptr<interfaces::Handler> m_handler_load_progress;
 
     friend class WalletControllerActivity;
     friend class MigrateWalletActivity;
@@ -105,7 +108,8 @@ protected:
     interfaces::Node& node() const { return m_wallet_controller->m_node; }
     QObject* worker() const { return m_wallet_controller->m_activity_worker; }
 
-    void showProgressDialog(const QString& title_text, const QString& label_text, bool show_minimized=false);
+    void showProgressDialog(const QString& title_text, const QString& label_text, bool show_minimized = false,
+                            const std::optional<std::string>& loading_wallet = std::nullopt);
 
     WalletController* const m_wallet_controller;
     QWidget* const m_parent_widget;
