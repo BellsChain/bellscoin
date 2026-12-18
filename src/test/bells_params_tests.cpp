@@ -284,7 +284,7 @@ BOOST_AUTO_TEST_CASE(opcat_deployment)
         BOOST_CHECK(cache.IsActiveAfter(nullptr, params->GetConsensus(), pos));
     }
 
-    // Mainnet: votes from 2026-12-25 to 2028-12-25, 9576 of 10,080 blocks, not active
+    // Mainnet: votes from 2026-12-25 to 2028-12-25, 9072 of 10,080 blocks (90%), not active
     // before height 1,421,280.
     {
         const auto params{CreateChainParams(*m_node.args, ChainType::MAIN)};
@@ -294,7 +294,7 @@ BOOST_AUTO_TEST_CASE(opcat_deployment)
         BOOST_CHECK_EQUAL(deployment.nTimeout, 1861315200);
         BOOST_CHECK_EQUAL(deployment.min_activation_height, 1421280);
         BOOST_CHECK_EQUAL(deployment.period, 10080U);
-        BOOST_CHECK_EQUAL(deployment.threshold, 9576U);
+        BOOST_CHECK_EQUAL(deployment.threshold, 9072U);
         // The first period start at or after the height that was chosen
         BOOST_CHECK_GE(deployment.min_activation_height, 1420691);
         BOOST_CHECK_LT(deployment.min_activation_height - 1420691, static_cast<int>(deployment.period));

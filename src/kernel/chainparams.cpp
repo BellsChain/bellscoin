@@ -166,7 +166,7 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nStartTime = 1798156800; // 2026-12-25 00:00:00 UTC
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].nTimeout = 1861315200; // 2028-12-25 00:00:00 UTC
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].min_activation_height = 1421280;
-        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 9576; // 95%
+        consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].threshold = 9072; // 90%
         consensus.vDeployments[Consensus::DEPLOYMENT_QUANTUM_BELLS].period = 10080;
 
         ApplyDeploymentOptions(opts.dep_opts);

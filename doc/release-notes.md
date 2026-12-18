@@ -108,7 +108,7 @@ network:
 | Signaling bit | 3 |
 | Start (median time past) | December 25, 2026, 00:00 UTC (`1798156800`) |
 | Timeout (median time past) | December 25, 2028, 00:00 UTC (`1861315200`) |
-| Threshold | 9,576 of 10,080 blocks (95%) |
+| Threshold | 9,072 of 10,080 blocks (90%) |
 | Minimum activation height | 1,421,280 |
 
 Signaling can start as early as December 25, 2026.
