@@ -9,10 +9,14 @@ Bells Core [BEL]
 
 </div>
 
-## Bells Core 4.0.0rc1
+## Bells Core 4.0.0rc2
 
-**First release candidate for testing only.** Use a separate data directory
+**Second release candidate for testing only.** Use a separate data directory
 and test wallets. Keep your production node on a stable release.
+
+**RC1 users should upgrade before mainnet signaling begins.** RC2 lowers
+the `quantum_bells` lock-in threshold from 95% to 90%. Signaling can start
+as early as December 25, 2026.
 
 Read the [release notes](doc/release-notes.md) before testing an upgrade
 from 3.x. They cover the new RPC ports, wallet backups and activation of

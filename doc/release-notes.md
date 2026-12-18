@@ -1,11 +1,32 @@
-Bells Core 4.0.0rc1 release notes
+Bells Core 4.0.0rc2 release notes
 =================================
 
-**This first release candidate is for testing only.** Use a separate
+**This second release candidate is for testing only.** Use a separate
 data directory and test wallets. Keep the original 3.x data directory and
-backups available. These notes describe the changes since the 3.x series.
+backups available.
 
-Bells Core 4.0.0rc1 is built on Bitcoin Core v32.1. The 3.x series was built on
+Changes since RC1
+-----------------
+
+**If you run RC1, upgrade to RC2 before mainnet signaling begins.**
+RC2 requires 9,072 of 10,080 blocks (90%) to signal for `quantum_bells`.
+RC1 requires 9,576 (95%). A voting period with 9,072 to 9,575 signals
+can therefore lock in the deployment on RC2 alone. RC1 could miss
+activation and continue validating blocks without enforcing the new rules.
+Signaling can start as early as December 25, 2026. The start time, timeout
+and minimum activation height are unchanged.
+
+- Coin Control no longer crashes when you select a post-quantum coin.
+- The Receive page shows newly available post-quantum address types after
+  you unlock a wallet and keeps your current selection.
+- Open Wallet and Restore Wallet show rescan progress in the existing dialog.
+- Two fixes prevent the GUI from freezing when a wallet loads while another
+  wallet receives a transaction or while you use Close All Wallets.
+
+Changes since 3.x
+-----------------
+
+Bells Core 4.0.0rc2 is built on Bitcoin Core v32.1. The 3.x series was built on
 v28.0. It keeps the consensus rules of Bells (scrypt and merged-mining proof
 of work, the Bells difficulty algorithms, subsidy and version rules) and adds
 post-quantum signatures, a post-quantum key exchange for connections between
@@ -25,8 +46,9 @@ Include the version, operating system, network and steps to reproduce in
 [bug reports](https://github.com/BellsChain/bellscoin/issues). Follow the
 [security policy](../SECURITY.md) for private reports.
 
-The planned packages cover Linux (x86-64 and ARM64), Windows (x86-64)
-and macOS (Intel and Apple silicon). Check the
+The planned downloads cover Linux (x86-64 and ARM64), Windows (x86-64)
+and macOS (Apple silicon). As in RC1, the plan is to sign the macOS
+packages and distribute unsigned Windows binaries. Check the
 [release page](https://github.com/BellsChain/bellscoin/releases) for
 available files, signed checksums and the platform signing status of
 each package. A signature on the checksum list and a platform signature
@@ -36,7 +58,20 @@ How to upgrade
 ==============
 
 Back up each wallet. Shut down the running node and wait for it to exit
-before copying any files. To test an upgrade, start RC1 with
+before copying any files or replacing the binaries.
+
+From RC1
+--------
+
+Replace the RC1 binaries with RC2. Check that `bellsd --version` or
+`bells-qt --version` reports `v4.0.0rc2`. Restart with the same test data
+directory and settings. Run `bells-cli getdeploymentinfo` with the same
+data directory and network options to check the deployment state.
+
+From 3.x
+--------
+
+To test an upgrade, start RC2 with
 `-datadir=<path-to-test-copy>` pointing to a separate copy of the 3.x data
 directory. Keep the 3.x binaries available for comparison.
 
