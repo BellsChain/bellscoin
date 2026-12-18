@@ -261,6 +261,9 @@ public:
     //! Return wallet transaction output information.
     virtual std::vector<WalletTxOut> getCoins(const std::vector<COutPoint>& outputs) = 0;
 
+    //! Bells: virtual size of the input that spends the output, once it is signed; -1 if the wallet cannot tell.
+    virtual int getSignedInputSize(const CTxOut& txout) = 0;
+
     //! Get required fee.
     virtual CAmount getRequiredFee(unsigned int tx_bytes) = 0;
 

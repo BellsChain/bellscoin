@@ -93,11 +93,10 @@ void ReceiveCoinsDialog::setModel(WalletModel *_model)
             &ReceiveCoinsDialog::recentRequestsView_selectionChanged);
 
         // Populate address type dropdown and select default
-        auto add_address_type = [&](OutputType type, const QString& text, const QString& tooltip) {
+        auto add_address_type = [this](OutputType type, const QString& text, const QString& tooltip) {
             const auto index = ui->addressType->count();
             ui->addressType->addItem(text, (int) type);
             ui->addressType->setItemData(index, tooltip, Qt::ToolTipRole);
-            if (model->wallet().getDefaultAddressType() == type) ui->addressType->setCurrentIndex(index);
         };
         add_address_type(OutputType::LEGACY, tr("Base58 (Legacy)"), tr("Not recommended due to higher fees and less protection against typos."));
         add_address_type(OutputType::P2SH_SEGWIT, tr("Base58 (P2SH-SegWit)"), tr("Generates an address compatible with older wallets."));
@@ -106,12 +105,22 @@ void ReceiveCoinsDialog::setModel(WalletModel *_model)
             add_address_type(OutputType::BECH32M, tr("Bech32m (Taproot)"), tr("Bech32m (BIP-350) is an upgrade to Bech32, wallet support is still limited."));
         }
         // Bells: the post-quantum address types, if the wallet has a descriptor in use for them.
-        if (model->wallet().getQuantumScheme(OutputType::QUANTUM)) {
-            add_address_type(OutputType::QUANTUM, tr("Post-quantum"), tr("Generates an address whose coins are spent with a post-quantum signature."));
+        // Unlocking a wallet from before them adds the descriptors while this page is open, so the
+        // types that are not listed yet are added then as well.
+        const auto add_quantum_types = [this, add_address_type] {
+            if (ui->addressType->findData((int)OutputType::QUANTUM) < 0 && model->wallet().getQuantumScheme(OutputType::QUANTUM)) {
+                add_address_type(OutputType::QUANTUM, tr("Post-quantum"), tr("Generates an address whose coins are spent with a post-quantum signature."));
+            }
+            if (ui->addressType->findData((int)OutputType::QUANTUM_HYBRID) < 0 && model->wallet().getQuantumScheme(OutputType::QUANTUM_HYBRID)) {
+                add_address_type(OutputType::QUANTUM_HYBRID, tr("Post-quantum hybrid"), tr("Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together."));
+            }
+        };
+        add_quantum_types();
+        // The default is selected once: a type that is added later leaves the selection as it is.
+        if (const int index{ui->addressType->findData((int)model->wallet().getDefaultAddressType())}; index >= 0) {
+            ui->addressType->setCurrentIndex(index);
         }
-        if (model->wallet().getQuantumScheme(OutputType::QUANTUM_HYBRID)) {
-            add_address_type(OutputType::QUANTUM_HYBRID, tr("Post-quantum hybrid"), tr("Generates an address whose coins are spent with an ECDSA signature and a post-quantum signature together."));
-        }
+        connect(model, &WalletModel::encryptionStatusChanged, this, add_quantum_types);
         connect(ui->addressType, qOverload<int>(&QComboBox::currentIndexChanged), this, &ReceiveCoinsDialog::updateSchemeList);
         updateSchemeList();
 

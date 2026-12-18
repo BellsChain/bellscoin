@@ -499,6 +499,11 @@ public:
         }
         return result;
     }
+    int getSignedInputSize(const CTxOut& txout) override
+    {
+        LOCK(m_wallet->cs_wallet);
+        return CalculateMaximumSignedInputSize(txout, m_wallet.get(), /*coin_control=*/nullptr);
+    }
     CAmount getRequiredFee(unsigned int tx_bytes) override { return GetRequiredFee(*m_wallet, tx_bytes); }
     CAmount getMinimumFee(unsigned int tx_bytes,
         const CCoinControl& coin_control,

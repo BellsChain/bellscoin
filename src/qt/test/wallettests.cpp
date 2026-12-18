@@ -22,6 +22,7 @@
 #include <qt/bitcoinamountfield.h>
 #include <qt/bitcoinunits.h>
 #include <qt/clientmodel.h>
+#include <qt/coincontroldialog.h>
 #include <qt/createwalletdialog.h>
 #include <qt/optionsdialog.h>
 #include <qt/optionsmodel.h>
@@ -62,11 +63,13 @@
 #include <QObject>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QStringList>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QTextEdit>
 #include <QThread>
+#include <QTreeWidget>
 #include <QListView>
 #include <QDialogButtonBox>
 
@@ -485,6 +488,80 @@ QString TakeRequestedAddress(QString* scheme = nullptr)
     }
     qApp->processEvents();
     return address;
+}
+
+//! Bells: coin control takes the size of a post-quantum input from the wallet. A witness version
+//! that Bells does not have is refused as before.
+void TestQuantumCoinControl(interfaces::Node& node, TestChain100Setup& test)
+{
+    const auto wallet = SetupDescriptorsWallet(node, test);
+    std::unique_ptr<const PlatformStyle> platformStyle(PlatformStyle::instantiate("other"));
+    MiniGUI mini_gui(node, platformStyle.get());
+    mini_gui.initModelForWallet(node, wallet, platformStyle.get());
+    WalletModel& walletModel = *mini_gui.walletModel;
+    SendCoinsDialog& send = mini_gui.sendCoinsDialog;
+    wallet::CCoinControl& control = *send.getCoinControl();
+
+    // One coin for each scheme of both post-quantum address types, then one of another type.
+    WITH_LOCK(wallet->cs_wallet, wallet->m_keypool_size = 2);
+    std::vector<CTxDestination> destinations;
+    for (const auto scheme : {pq::kSchemePrefixMLDSA44, pq::kSchemePrefixMLDSA65, pq::kSchemePrefixMLDSA87,
+                              pq::kSchemePrefixFalcon512, pq::kSchemePrefixFalcon1024}) {
+        for (const auto type : {OutputType::QUANTUM, OutputType::QUANTUM_HYBRID}) {
+            const auto dest = walletModel.wallet().getNewDestination(type, "", scheme);
+            QVERIFY(dest);
+            destinations.push_back(*dest);
+        }
+    }
+    const size_t quantum_coins{destinations.size()};
+    const auto other = walletModel.wallet().getNewDestination(OutputType::BECH32, "", std::nullopt);
+    QVERIFY(other);
+    destinations.push_back(*other);
+
+    CMutableTransaction funding;
+    funding.vin.emplace_back(COutPoint{Txid{}, 0});
+    for (const auto& dest : destinations) funding.vout.emplace_back(COIN, GetScriptForDestination(dest));
+    // An output of a witness version that Bells does not have
+    funding.vout.emplace_back(COIN, CScript{} << OP_3 << std::vector<unsigned char>(32, 1));
+    const auto tx = MakeTransactionRef(funding);
+    {
+        LOCK(wallet->cs_wallet);
+        QVERIFY(wallet->AddToWallet(tx, wallet::TxStateConfirmed{wallet->GetLastBlockHash(), wallet->GetLastBlockHeight(), /*index=*/1}));
+    }
+
+    CoinControlDialog dialog(control, &walletModel, platformStyle.get());
+    dialog.findChild<QRadioButton*>("radioListMode")->click();
+    auto* tree = dialog.findChild<QTreeWidget*>("treeWidget");
+    const auto bytes = [](QWidget& widget) {
+        const QString text{widget.findChild<QLabel*>("labelCoinControlBytes")->text()};
+        return text.startsWith(ASYMP_UTF8) ? text.mid(1).toInt() : -1;
+    };
+    int previous{0};
+    for (size_t i = 0; i < destinations.size(); ++i) {
+        const auto items = tree->findItems(QString::fromStdString(EncodeDestination(destinations[i])), Qt::MatchExactly, /*address column=*/3);
+        QCOMPARE(items.size(), 1);
+        items.front()->setCheckState(/*checkbox column=*/0, Qt::Checked); // threw for a post-quantum coin
+        QVERIFY(control.IsSelected(COutPoint(tx->GetHash(), i)));
+        const int size{bytes(dialog)};
+        if (i < quantum_coins) {
+            // What the wallet says of the input, and the byte for the number of its witness items
+            const int input{walletModel.wallet().getSignedInputSize(tx->vout[i])};
+            QVERIFY(input > 32 + 4 + 1 + 4); // more than the skeleton
+            if (i == 0) QVERIFY(size > input);
+            if (i > 0) QCOMPARE(size - previous, input + 1);
+        } else {
+            QVERIFY(size > previous);
+        }
+        previous = size;
+    }
+    // The send dialog shows the same
+    QVERIFY(QMetaObject::invokeMethod(&send, "coinControlUpdateLabels"));
+    QCOMPARE(bytes(send), previous);
+
+    // Witness version 3
+    control.Select(COutPoint(tx->GetHash(), destinations.size()));
+    QVERIFY_THROWS_EXCEPTION(std::runtime_error, CoinControlDialog::updateLabels(control, &walletModel, &dialog));
+    control.UnSelectAll();
 }
 
 //! Bells: the post-quantum address types and the list of signature schemes in the receive dialog.
@@ -1030,6 +1107,16 @@ void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
     WalletModel& walletModel = *mini_gui.walletModel;
     QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Locked);
 
+    // The receive page of the wallet view exists before the wallet is unlocked for the first time.
+    // Its default type is one that the unlock adds: the selection has to stay as it is then.
+    const OutputType default_type{wallet->m_default_address_type};
+    wallet->m_default_address_type = OutputType::QUANTUM;
+    ReceiveCoinsDialog open_page(platformStyle.get());
+    open_page.setModel(&walletModel);
+    auto* open_types = open_page.findChild<QComboBox*>("addressType");
+    QCOMPARE(open_types->count(), 4);
+    const auto open_type = open_types->currentData();
+
     // Fills in the dialog and confirms it. message: the text of the message box that it showed, if any.
     const QString no_box{"no message box"};
     const auto unlock{[&](const QString& passphrase, QString& message) {
@@ -1055,6 +1142,9 @@ void TestQuantumUnlock(interfaces::Node& node, TestChain100Setup& test)
     QVERIFY(message.endsWith(".pre-quantum.bak\"."));
     QCOMPARE(walletModel.getEncryptionStatus(), WalletModel::Unlocked);
     QCOMPARE(WITH_LOCK(wallet->cs_wallet, return wallet->GetActiveQuantumTypes().size()), size_t{4});
+    QCOMPARE(open_types->count(), 6);
+    QCOMPARE(open_types->currentData(), open_type);
+    wallet->m_default_address_type = default_type;
     {
         // The receive dialog offers the types now
         ReceiveCoinsDialog dialog(platformStyle.get());
@@ -1263,6 +1353,7 @@ void TestGUI(interfaces::Node& node)
 
     // Bells: post-quantum address types in the receive dialog
     TestQuantumReceive(node, test);
+    TestQuantumCoinControl(node, test);
 
     // Bells: post-quantum keys for an encrypted wallet from before them
     TestQuantumUnlock(node, test);

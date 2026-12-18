@@ -422,6 +422,11 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
             } else if (witnessversion == 1) { // P2TR key-path spend
                 // 1 WU (witness item count) + 65 WU (Schnorr signature with len byte)
                 nBytesInputs += 66 / WITNESS_SCALE_FACTOR;
+            } else if (witnessversion == 2) { // Bells: post-quantum script hash
+                // The size of the witness depends on the signature scheme, which the wallet knows. Its
+                // size is of the whole input, of which the skeleton bytes are added above. If the wallet
+                // cannot tell, only the skeleton is counted.
+                nBytesInputs += std::max(model->wallet().getSignedInputSize(out.txout) - (32 + 4 + 1 + 4), 0);
             } else {
                 // not supported, should be unreachable
                 throw std::runtime_error("Trying to spend future segwit version script");
