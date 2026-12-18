@@ -1147,6 +1147,50 @@ void TestLoadWalletWithoutGuiThread(interfaces::Node& node)
     }
 }
 
+//! Bells: Close All Wallets does not keep the controller locked while it closes a wallet. A thread
+//! that gives a wallet to the GUI has the list of wallets locked and waits for the controller, and
+//! closing a wallet waits for that list.
+void TestCloseAllWalletsDuringLoad(interfaces::Node& node)
+{
+    const auto flags{WALLET_FLAG_DESCRIPTORS | wallet::WALLET_FLAG_BLANK_WALLET};
+    std::unique_ptr<const PlatformStyle> style{PlatformStyle::instantiate("other")};
+    MiniGUI gui(node, style.get());
+    WalletController controller(*gui.clientModel, style.get(), nullptr);
+    int models{0};
+    QObject::connect(&controller, &WalletController::walletAdded, &controller, [&] { ++models; });
+    QObject::connect(&controller, &WalletController::walletRemoved, &controller, [&] { --models; });
+    std::vector<bilingual_str> warnings;
+    auto open{node.walletLoader().createWallet("open", {}, flags, warnings)};
+    QVERIFY(open);
+    QTRY_COMPARE(models, 1);
+
+    // Called by the GUI thread while it closes the wallet, with the list of wallets released: another
+    // thread gives a wallet to the GUI, which needs the controller.
+    std::future<bool> load;
+    bool loaded{false};
+    const auto unload = (*open)->handleUnload([&] {
+        load = std::async(std::launch::async, [&] {
+            std::vector<bilingual_str> ignored;
+            return bool(node.walletLoader().createWallet("loading", {}, flags, ignored));
+        });
+        loaded = load.wait_for(std::chrono::seconds{20}) == std::future_status::ready;
+    });
+    ConfirmMessage(nullptr, 0ms);
+    QWidget parent;
+    controller.closeAllWallets(&parent);
+    QVERIFY(load.valid());
+    QVERIFY(load.get());
+    QVERIFY(loaded);
+
+    // The wallet that was open is closed, and the one that was given meanwhile is open.
+    auto wallets{node.walletLoader().getWallets()};
+    QCOMPARE(wallets.size(), size_t{1});
+    QCOMPARE(wallets[0]->getWalletName(), std::string{"loading"});
+    QTRY_COMPARE(models, 1);
+    wallets[0]->remove();
+    QTRY_COMPARE(models, 0);
+}
+
 //! Bells: what the GUI shows while a wallet is created. For one that makes keys: what the wallet
 //! reports, which the main window shows with a bar. For one that makes none: a window without an end.
 void TestCreateWalletProgress(interfaces::Node& node)
@@ -1496,6 +1540,7 @@ void TestGUI(interfaces::Node& node)
     TestCreateWalletProgress(node);
     TestLoadWalletProgress(node, test);
     TestLoadWalletWithoutGuiThread(node);
+    TestCloseAllWalletsDuringLoad(node);
 }
 
 } // namespace

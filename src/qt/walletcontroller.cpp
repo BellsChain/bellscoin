@@ -118,8 +118,14 @@ void WalletController::closeAllWallets(QWidget* parent)
         QMessageBox::Yes);
     if (button != QMessageBox::Yes) return;
 
-    QMutexLocker locker(&m_mutex);
-    for (WalletModel* wallet_model : m_wallets) {
+    // Bells: the wallets are closed without m_mutex. Closing one waits for the list of wallets,
+    // and a thread that gives a wallet to the GUI has that list locked while it waits for m_mutex.
+    std::vector<WalletModel*> wallets;
+    {
+        QMutexLocker locker(&m_mutex);
+        wallets = m_wallets;
+    }
+    for (WalletModel* wallet_model : wallets) {
         removeWallet(wallet_model);
     }
 }
