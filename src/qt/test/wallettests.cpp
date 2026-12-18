@@ -50,6 +50,7 @@
 #include <wallet/wallet.h>
 
 #include <chrono>
+#include <future>
 #include <memory>
 #include <tuple>
 
@@ -1117,6 +1118,35 @@ void TestLoadWalletProgress(interfaces::Node& node, TestChain100Setup& test)
     }
 }
 
+//! Bells: a wallet that another thread loads is given to the GUI without a wait for the GUI thread.
+//! That thread has the list of wallets locked then, and the GUI thread may be waiting for the list.
+void TestLoadWalletWithoutGuiThread(interfaces::Node& node)
+{
+    const std::string name{"other-thread"};
+    std::unique_ptr<const PlatformStyle> style{PlatformStyle::instantiate("other")};
+    MiniGUI gui(node, style.get());
+    QPointer<WalletModel> model;
+    {
+        WalletController controller(*gui.clientModel, style.get(), nullptr);
+        QObject::connect(&controller, &WalletController::walletAdded, &controller, [&](WalletModel* added) { model = added; });
+        auto load = std::async(std::launch::async, [&] {
+            std::vector<bilingual_str> warnings;
+            return bool(node.walletLoader().createWallet(name, {}, WALLET_FLAG_DESCRIPTORS | wallet::WALLET_FLAG_BLANK_WALLET, warnings));
+        });
+        // No Qt event is processed during this wait.
+        const bool loaded{load.wait_for(std::chrono::seconds{20}) == std::future_status::ready};
+        while (load.wait_for(std::chrono::milliseconds{10}) != std::future_status::ready) QCoreApplication::processEvents();
+        QVERIFY(loaded);
+        QVERIFY(load.get());
+        QTRY_VERIFY(model);
+    }
+    // The controller deletes the models that it still has.
+    QVERIFY(!model);
+    for (auto& wallet : node.walletLoader().getWallets()) {
+        if (wallet->getWalletName() == name) wallet->remove();
+    }
+}
+
 //! Bells: what the GUI shows while a wallet is created. For one that makes keys: what the wallet
 //! reports, which the main window shows with a bar. For one that makes none: a window without an end.
 void TestCreateWalletProgress(interfaces::Node& node)
@@ -1465,6 +1495,7 @@ void TestGUI(interfaces::Node& node)
     // Bells: the progress of a wallet that is created
     TestCreateWalletProgress(node);
     TestLoadWalletProgress(node, test);
+    TestLoadWalletWithoutGuiThread(node);
 }
 
 } // namespace

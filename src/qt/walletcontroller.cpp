@@ -68,6 +68,11 @@ WalletController::~WalletController()
     m_activity_thread->quit();
     m_activity_thread->wait();
     delete m_activity_worker;
+    // Bells: the wallet models have no Qt parent, see getOrCreateWallet(). Once the load
+    // handlers are gone no other thread adds a model, and the ones that are left are deleted.
+    m_handler_load_wallet.reset();
+    m_handler_load_progress.reset();
+    for (WalletModel* wallet_model : m_wallets) delete wallet_model;
 }
 
 std::map<std::string, std::pair<bool, std::string>> WalletController::listWalletDir() const
@@ -143,10 +148,9 @@ WalletModel* WalletController::getOrCreateWallet(std::unique_ptr<interfaces::Wal
     // This ensures queued signals sent to the WalletModel object will be
     // handled on the GUI event loop.
     wallet_model->moveToThread(thread());
-    // setParent(parent) must be called in the thread which created the parent object. More details in #18948.
-    QMetaObject::invokeMethod(this, [wallet_model, this] {
-        wallet_model->setParent(this);
-    }, GUIUtil::blockingGUIThreadConnection());
+    // Bells: the model gets no Qt parent. setParent() must be called in the GUI thread, and this
+    // thread, whose caller has locked the list of wallets, must not wait for it: the GUI thread
+    // may be waiting for that list or for m_mutex. The destructor deletes the models.
 
     m_wallets.push_back(wallet_model);
 
