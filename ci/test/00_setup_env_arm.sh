@@ -16,6 +16,7 @@ export CI_IMAGE_PLATFORM="linux/arm64"
 # The machine runs the 32-bit programs in an emulator, which is too slow
 # for the functional tests.
 export RUN_FUNCTIONAL_TESTS=false
+export QTEST_FUNCTION_TIMEOUT=600000
 export GOAL="install"
 export CI_LIMIT_STACK_SIZE=1
 # -Wno-psabi is to disable ABI warnings: "note: parameter passing for argument of type ... changed in GCC 7.1"
