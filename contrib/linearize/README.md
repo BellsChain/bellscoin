@@ -26,23 +26,31 @@ JSON-RPC server. Running `bellsd` or `bells-qt -server` will be sufficient.
 
     $ ./linearize-data.py linearize.cfg
 
+`genesis` and `netmagic` default to Bells mainnet. Testnet shares the mainnet
+genesis block but needs `netmagic=c3c3c3c3`. For regtest, set both values.
+See [example-linearize.cfg](example-linearize.cfg) for the network settings.
+
+Use a fresh destination. A missing genesis hash, a short block read or a
+missing input file causes a nonzero exit. Discard partial output after a
+failed run. The script copies records without validating consensus rules.
+
 Required configuration file settings:
 * `output_file`: The file that will contain the final blockchain.
       or
-* `output`: Output directory for linearized `blocks/blkNNNNN.dat` output.
+* `output`: Directory for numbered `blkNNNNN.dat` files. Takes precedence
+over `output_file`.
 
 Optional config file setting for linearize-data:
 * `debug_output`: Some printouts may not always be desired. If true, such output
 will be printed.
-* `file_timestamp`: Set each file's last-accessed and last-modified times,
-respectively, to the current time and to the timestamp of the most recent block
-written to the script's blockchain.
+* `file_timestamp`: Set each file's access time to the current time and
+its modification time to the highest block timestamp in that file.
 * `genesis`: The hash of the genesis block in the blockchain.
 * `input`: bellsd blocks/ directory containing blkNNNNN.dat
 * `hashlist`: text file containing list of block hashes created by
 linearize-hashes.py.
-* `max_out_sz`: Maximum size for files created by the `output_file` option.
-(Default: `1000*1000*1000 bytes`)
+* `max_out_sz`: Target file size in bytes for directory output. An individual
+block that exceeds the limit gets its own file. The default is 1,000,000,000.
 * `netmagic`: Network magic number.
 * `out_of_order_cache_sz`: If out-of-order blocks are being read, the block can
 be written to a cache so that the blockchain doesn't have to be sought again.
@@ -50,5 +58,8 @@ This option specifies the cache size. (Default: `100*1000*1000 bytes`)
 * `rev_hash_bytes`: If true, the block hash list written by linearize-hashes.py
 will be byte-reversed when read by linearize-data.py. See the linearize-hashes
 entry for more information.
-* `split_timestamp`: Split blockchain files when a new month is first seen, in
-addition to reaching a maximum file size (`max_out_sz`).
+* `split_timestamp`: Start a new file when a later month is first seen.
+This requires directory output. A single `output_file` cannot be split.
+
+Run the offline regression tests from this directory with
+`python3 test_linearize.py`.
