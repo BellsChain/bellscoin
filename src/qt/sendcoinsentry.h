@@ -76,6 +76,7 @@ private:
     WalletModel* model{nullptr};
     const PlatformStyle *platformStyle;
 
+    void setMessage(const QString& message);
     bool updateLabel(const QString &address);
 };
 

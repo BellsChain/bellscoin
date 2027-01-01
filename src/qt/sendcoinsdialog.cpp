@@ -289,12 +289,17 @@ bool SendCoinsDialog::PrepareSendText(QString& question_string, QString& informa
 
     CAmount txFee = m_current_transaction->getTransactionFee();
     QStringList formatted;
-    for (const SendCoinsRecipient &rcp : m_current_transaction->getRecipients())
+    // One recipient appears in the rich text question. Show Details is plain text.
+    const auto recipients_to_show = m_current_transaction->getRecipients();
+    const auto display = [rich_text = recipients_to_show.size() == 1](const QString& text) {
+        return rich_text ? GUIUtil::HtmlEscape(text) : text;
+    };
+    for (const SendCoinsRecipient& rcp : recipients_to_show)
     {
         // generate amount string with wallet name in case of multiwallet
         QString amount = BitcoinUnits::formatWithUnit(model->getOptionsModel()->getDisplayUnit(), rcp.amount);
         if (model->isMultiwallet()) {
-            amount = tr("%1 from wallet '%2'").arg(amount, GUIUtil::HtmlEscape(model->getWalletName()));
+            amount = tr("%1 from wallet '%2'").arg(amount, display(model->getWalletName()));
         }
 
         // generate address string
@@ -305,7 +310,7 @@ bool SendCoinsDialog::PrepareSendText(QString& question_string, QString& informa
         {
             if(rcp.label.length() > 0) // label with address
             {
-                recipientElement.append(tr("%1 to '%2'").arg(amount, GUIUtil::HtmlEscape(rcp.label)));
+                recipientElement.append(tr("%1 to '%2'").arg(amount, display(rcp.label)));
                 recipientElement.append(QString(" (%1)").arg(address));
             }
             else // just address
