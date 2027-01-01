@@ -70,6 +70,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QStringList>
+#include <QTableView>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QTextEdit>
@@ -140,6 +141,51 @@ QModelIndex FindTx(const QAbstractItemModel& model, const Txid& txid)
         }
     }
     return {};
+}
+
+void TestAmountFilter(TransactionView& view, OptionsModel& options)
+{
+    auto* const minimum = view.findChild<QLineEdit*>("amountWidget");
+    auto* const table = view.findChild<QTableView*>("transactionView");
+    QVERIFY(minimum && table && table->model());
+    const auto unit = options.getDisplayUnit();
+    options.setDisplayUnit(QVariant::fromValue(BitcoinUnit::BTC));
+    const int total{table->model()->rowCount()};
+    minimum->setText("3.00000001");
+    view.changedAmount();
+    const int matches{table->model()->rowCount()};
+
+    // Switch units with a pending edit, before the typing delay expires.
+    minimum->clear();
+    view.changedAmount();
+    minimum->setText("3.00000001");
+    options.setDisplayUnit(QVariant::fromValue(BitcoinUnit::mBTC));
+    const auto converted = minimum->text();
+    const int converted_matches{table->model()->rowCount()};
+    // Unsupported precision and exponents must not silently remove the filter.
+    minimum->selectAll();
+    minimum->insert("3000.000010");
+    view.changedAmount();
+    const auto after_extra_digit = minimum->text();
+    const int filtered{table->model()->rowCount()};
+    options.setDisplayUnit(QVariant::fromValue(BitcoinUnit::SAT));
+    const auto sats = minimum->text();
+    minimum->selectAll();
+    minimum->insert("3e8");
+    const auto after_exponent = minimum->text();
+    minimum->clear();
+    view.changedAmount();
+    options.setDisplayUnit(QVariant::fromValue(unit));
+
+    QVERIFY(matches > 0 && matches < total);
+    QCOMPARE(converted, QString{"3000.00001"});
+    QCOMPARE(converted_matches, matches);
+    QCOMPARE(after_extra_digit, converted);
+    QCOMPARE(filtered, matches);
+    QCOMPARE(sats, QString{"300000001"});
+    QCOMPARE(after_exponent, sats);
+    QVERIFY(minimum->text().isEmpty());
+    QCOMPARE(table->model()->rowCount(), total);
 }
 
 //! Invoke bumpfee on txid and check results.
@@ -309,6 +355,8 @@ void TestGUI(interfaces::Node& node, const std::shared_ptr<CWallet>& wallet)
     WalletModel& walletModel = *mini_gui.walletModel;
     SendCoinsDialog& sendCoinsDialog = mini_gui.sendCoinsDialog;
     TransactionView& transactionView = mini_gui.transactionView;
+
+    TestAmountFilter(transactionView, mini_gui.optionsModel);
 
     // Update walletModel cached balance which will trigger an update for the 'labelBalance' QLabel.
     walletModel.pollBalanceChanged();
