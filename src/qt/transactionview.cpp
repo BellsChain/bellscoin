@@ -94,17 +94,13 @@ TransactionView::TransactionView(const PlatformStyle *platformStyle, QWidget *pa
     hlayout->addWidget(search_widget);
 
     amountWidget = new QLineEdit(this);
+    amountWidget->setObjectName("amountWidget");
     amountWidget->setPlaceholderText(tr("Min amount"));
     if (platformStyle->getUseExtraSpacing()) {
         amountWidget->setFixedWidth(97);
     } else {
         amountWidget->setFixedWidth(100);
     }
-    QDoubleValidator *amountValidator = new QDoubleValidator(0, 1e20, 8, this);
-    QLocale amountLocale(QLocale::C);
-    amountLocale.setNumberOptions(QLocale::RejectGroupSeparator);
-    amountValidator->setLocale(amountLocale);
-    amountWidget->setValidator(amountValidator);
     hlayout->addWidget(amountWidget);
 
     // Delay before filtering transactions
@@ -212,6 +208,29 @@ void TransactionView::setModel(WalletModel *_model)
 
         if (_model->getOptionsModel())
         {
+            auto* options = _model->getOptionsModel();
+            // The filter parser requires fixed-point amounts in the selected unit.
+            auto* const validator = new QDoubleValidator(0, 1e20, BitcoinUnits::decimals(options->getDisplayUnit()), amountWidget);
+            validator->setNotation(QDoubleValidator::StandardNotation);
+            QLocale locale{QLocale::C};
+            locale.setNumberOptions(QLocale::RejectGroupSeparator);
+            validator->setLocale(locale);
+            amountWidget->setValidator(validator);
+
+            // Keep the same minimum when the transaction amounts change units.
+            connect(options, &OptionsModel::displayUnitChanged, this, [this, validator, unit = options->getDisplayUnit()](BitcoinUnit next) mutable {
+                if (unit == next) return;
+                validator->setDecimals(BitcoinUnits::decimals(next));
+                CAmount minimum{0};
+                if (BitcoinUnits::parse(unit, amountWidget->text(), &minimum)) {
+                    amountWidget->setText(BitcoinUnits::format(next, minimum, false, BitcoinUnits::SeparatorStyle::NEVER));
+                } else {
+                    amountWidget->clear();
+                }
+                unit = next;
+                changedAmount();
+            });
+
             // Add third party transaction URLs to context menu
             QStringList listUrls = _model->getOptionsModel()->getThirdPartyTxUrls().split("|", Qt::SkipEmptyParts);
             bool actions_created = false;
