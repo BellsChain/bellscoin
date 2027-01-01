@@ -133,6 +133,9 @@ public:
     //! Add or update address.
     virtual bool setAddressBook(const CTxDestination& dest, const std::string& name, const std::optional<wallet::AddressPurpose>& purpose) = 0;
 
+    //! Create or edit a sending contact in a single database transaction.
+    virtual bool saveSendingAddress(const std::optional<CTxDestination>& previous, const CTxDestination& address, const std::string& label) = 0;
+
     // Remove address.
     virtual bool delAddressBook(const CTxDestination& dest) = 0;
 

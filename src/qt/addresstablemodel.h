@@ -49,6 +49,7 @@ public:
         NO_CHANGES,             /**< No changes were made during edit operation */
         INVALID_ADDRESS,        /**< Unparseable address */
         DUPLICATE_ADDRESS,      /**< Address already in address book */
+        WRITE_FAILURE,          /**< The wallet could not save a sending contact */
         WALLET_UNLOCK_FAILURE,  /**< Wallet could not be unlocked to create new receiving address */
         KEY_GENERATION_FAILURE  /**< Generating a new public key for a receiving address failed */
     };
@@ -74,6 +75,9 @@ public:
     /* Bells: scheme is the prefix of the PQ signature scheme for a new receiving address of a post-quantum address type.
      */
     QString addRow(const QString& type, const QString& label, const QString& address, OutputType address_type, std::optional<uint8_t> scheme = std::nullopt);
+
+    /** Validate both fields before changing a sending contact. */
+    bool editSendingAddress(int row, const QString& label, const QString& address);
 
     /** Look up label for address in address book, if not found return empty string. */
     QString labelForAddress(const QString &address) const;

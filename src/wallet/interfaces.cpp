@@ -213,6 +213,10 @@ public:
     {
         return m_wallet->SetAddressBook(dest, name, purpose);
     }
+    bool saveSendingAddress(const std::optional<CTxDestination>& previous, const CTxDestination& address, const std::string& label) override
+    {
+        return m_wallet->SaveSendingAddress(previous, address, label);
+    }
     bool delAddressBook(const CTxDestination& dest) override
     {
         return m_wallet->DelAddressBook(dest);
