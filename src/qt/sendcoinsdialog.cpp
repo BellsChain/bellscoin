@@ -837,10 +837,12 @@ void SendCoinsDialog::updateSmartFeeLabel()
     if(!model || !model->getOptionsModel())
         return;
     updateCoinControlState();
-    m_coin_control->m_feerate.reset(); // Explicitly use only fee estimation rate for smart fee labels
+    // Estimating the recommended fee must not reset the custom rate used by coin control.
+    CCoinControl estimate{*m_coin_control};
+    estimate.m_feerate.reset();
     std::optional<int> returned_target;
     FeeReason reason;
-    CFeeRate feeRate = CFeeRate(model->wallet().getMinimumFee(1000, *m_coin_control, &returned_target, &reason));
+    CFeeRate feeRate = CFeeRate(model->wallet().getMinimumFee(1000, estimate, &returned_target, &reason));
 
     ui->labelSmartFee->setText(tr("%1/kvB").arg(BitcoinUnits::formatWithUnit(model->getOptionsModel()->getDisplayUnit(), feeRate.GetFeePerK())));
 
@@ -908,6 +910,8 @@ void SendCoinsDialog::coinControlFeatureChanged(bool checked)
     ui->frameCoinControl->setVisible(checked);
 
     if (!checked && model) { // coin control features disabled
+        ui->checkBoxCoinControlChange->setChecked(false);
+        ui->lineEditCoinControlChange->clear();
         m_coin_control = std::make_unique<CCoinControl>();
     }
 
@@ -917,7 +921,7 @@ void SendCoinsDialog::coinControlFeatureChanged(bool checked)
 // Coin Control: button inputs -> show actual coin control dialog
 void SendCoinsDialog::coinControlButtonClicked()
 {
-    auto dlg = new CoinControlDialog(*m_coin_control, model, platformStyle);
+    auto dlg = new CoinControlDialog(*m_coin_control, model, platformStyle, coinControlPayment());
     connect(dlg, &QDialog::finished, this, &SendCoinsDialog::coinControlUpdateLabels);
     GUIUtil::ShowModalDialogAsynchronously(dlg);
 }
@@ -995,6 +999,20 @@ void SendCoinsDialog::coinControlChangeEdited(const QString& text)
     }
 }
 
+CoinControlPayment SendCoinsDialog::coinControlPayment() const
+{
+    CoinControlPayment payment;
+    for (int i = 0; i < ui->entries->count(); ++i) {
+        auto* entry = qobject_cast<SendCoinsEntry*>(ui->entries->itemAt(i)->widget());
+        if (!entry || entry->isHidden()) continue;
+        const auto recipient = entry->getValue();
+        payment.amount += recipient.amount;
+        ++payment.recipients;
+        payment.subtract_fee |= recipient.fSubtractFeeFromAmount;
+    }
+    return payment;
+}
+
 // Coin Control: update labels
 void SendCoinsDialog::coinControlUpdateLabels()
 {
@@ -1003,26 +1021,10 @@ void SendCoinsDialog::coinControlUpdateLabels()
 
     updateCoinControlState();
 
-    // set pay amounts
-    CoinControlDialog::payAmounts.clear();
-    CoinControlDialog::fSubtractFeeFromAmount = false;
-
-    for(int i = 0; i < ui->entries->count(); ++i)
-    {
-        SendCoinsEntry *entry = qobject_cast<SendCoinsEntry*>(ui->entries->itemAt(i)->widget());
-        if(entry && !entry->isHidden())
-        {
-            SendCoinsRecipient rcp = entry->getValue();
-            CoinControlDialog::payAmounts.append(rcp.amount);
-            if (rcp.fSubtractFeeFromAmount)
-                CoinControlDialog::fSubtractFeeFromAmount = true;
-        }
-    }
-
     if (m_coin_control->HasSelected())
     {
         // actual coin control calculation
-        CoinControlDialog::updateLabels(*m_coin_control, model, this);
+        CoinControlDialog::updateLabels(*m_coin_control, model, this, coinControlPayment());
 
         // show coin control stats
         ui->labelCoinControlAutomaticallySelected->hide();

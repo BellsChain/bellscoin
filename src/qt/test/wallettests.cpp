@@ -49,6 +49,7 @@
 #include <wallet/test/util.h>
 #include <wallet/wallet.h>
 
+#include <algorithm>
 #include <chrono>
 #include <future>
 #include <memory>
@@ -175,12 +176,90 @@ void CompareBalance(WalletModel& walletModel, CAmount expected_balance, QLabel* 
     QCOMPARE(balance_label_to_check->text().trimmed(), balanceComparison);
 }
 
+void TestCustomFee(SendCoinsDialog& dialog)
+{
+    auto* const custom = dialog.findChild<BitcoinAmountField*>("customFee");
+    auto* const estimate = dialog.findChild<QLabel*>("labelSmartFee");
+    const QString recommended{estimate->text()};
+    const CAmount previous{custom->value()};
+    dialog.findChild<QRadioButton*>("radioCustomFee")->click();
+    custom->setValue(previous + 12345);
+    const auto rate = dialog.getCoinControl()->m_feerate;
+    QVERIFY(rate);
+    QVERIFY(QMetaObject::invokeMethod(&dialog, "updateSmartFeeLabel"));
+    QCOMPARE(estimate->text(), recommended);
+    const auto refreshed = dialog.getCoinControl()->m_feerate;
+    custom->setValue(previous);
+    dialog.findChild<QRadioButton*>("radioSmartFee")->click();
+    QVERIFY(!dialog.getCoinControl()->m_feerate);
+    QVERIFY(refreshed == rate);
+}
+
+void TestCustomChange(SendCoinsDialog& dialog, WalletModel& wallet)
+{
+    auto* const check = dialog.findChild<QCheckBox*>("checkBoxCoinControlChange");
+    auto* const address = dialog.findChild<QValidatedLineEdit*>("lineEditCoinControlChange");
+    auto* const label = dialog.findChild<QLabel*>("labelCoinControlChangeLabel");
+    QVERIFY(check && address && label);
+    auto* const options = wallet.getOptionsModel();
+    const bool enabled{options->getCoinControlFeatures()};
+    QVERIFY(options->setOption(OptionsModel::CoinControlFeatures, true));
+    const auto destination = wallet.wallet().getNewDestination(OutputType::BECH32, "Change");
+    QVERIFY(destination);
+    address->setText(QString::fromStdString(EncodeDestination(*destination)));
+    check->setChecked(true);
+    QVERIFY(dialog.getCoinControl()->destChange == *destination);
+    QVERIFY(options->setOption(OptionsModel::CoinControlFeatures, false));
+    QVERIFY(options->setOption(OptionsModel::CoinControlFeatures, true));
+    QVERIFY(!IsValidDestination(dialog.getCoinControl()->destChange));
+    QVERIFY(!check->isChecked());
+    QVERIFY(!address->isEnabled());
+    QVERIFY(address->text().isEmpty());
+    QVERIFY(label->text().isEmpty());
+    QVERIFY(options->setOption(OptionsModel::CoinControlFeatures, enabled));
+}
+
+void TestCoinControlAmounts(WalletModel& wallet, const PlatformStyle* style)
+{
+    SendCoinsDialog first{style}, second{style};
+    first.setModel(&wallet);
+    second.setModel(&wallet);
+    const auto coins = wallet.wallet().listCoins();
+    QVERIFY(!coins.empty() && !coins.begin()->second.empty());
+    const auto& [outpoint, coin] = coins.begin()->second.front();
+    first.getCoinControl()->Select(outpoint);
+    first.findChild<SendCoinsEntry*>()->setAmount(coin.txout.nValue / 2);
+    const auto change = first.findChild<QLabel*>("labelCoinControlChange")->text();
+    QVERIFY(!change.isEmpty());
+    QVERIFY(!change.startsWith("-"));
+    const auto bytes = first.findChild<QLabel*>("labelCoinControlBytes")->text();
+    const auto fee = first.findChild<QLabel*>("labelCoinControlFee")->text();
+    // Editing another Send form should not change the first form's estimate.
+    auto* const extra = second.addEntry();
+    extra->findChild<QCheckBox*>("checkboxSubtractFeeFromAmount")->setChecked(true);
+    extra->setAmount(COIN);
+    second.findChild<SendCoinsEntry*>()->setAmount(coin.txout.nValue + COIN);
+    first.findChild<QPushButton*>("pushButtonCoinControl")->click();
+    QPointer<CoinControlDialog> inputs;
+    for (auto* widget : QApplication::topLevelWidgets()) {
+        if (auto* dialog = qobject_cast<CoinControlDialog*>(widget); dialog && dialog->isVisible()) inputs = dialog;
+    }
+    QVERIFY(inputs);
+    const auto estimate = inputs->findChild<QLabel*>("labelCoinControlChange")->text();
+    const auto input_bytes = inputs->findChild<QLabel*>("labelCoinControlBytes")->text();
+    const auto input_fee = inputs->findChild<QLabel*>("labelCoinControlFee")->text();
+    inputs->close();
+    QCOMPARE(estimate, change);
+    QCOMPARE(input_bytes, bytes);
+    QCOMPARE(input_fee, fee);
+}
+
 // Verify the 'useAvailableBalance' functionality. With and without manually selected coins.
 // Case 1: No coin control selected coins.
 // 'useAvailableBalance' should fill the amount edit box with the total available balance
 // Case 2: With coin control selected coins.
 // 'useAvailableBalance' should fill the amount edit box with the sum of the selected coins values.
-void VerifyUseAvailableBalance(SendCoinsDialog& sendCoinsDialog, const WalletModel& walletModel)
+void VerifyUseAvailableBalance(SendCoinsDialog& sendCoinsDialog, const WalletModel& walletModel, COutPoint& unspent)
 {
     // Verify first entry amount and "useAvailableBalance" button
     QVBoxLayout* entries = sendCoinsDialog.findChild<QVBoxLayout*>("entries");
@@ -198,7 +277,12 @@ void VerifyUseAvailableBalance(SendCoinsDialog& sendCoinsDialog, const WalletMod
     CAmount sum_selected_coins = 0;
     int selected = 0;
     QVERIFY(coins.size() == 1); // context check, coins received only on one destination
-    for (const auto& [outpoint, tx_out] : coins.begin()->second) {
+    // Reserve the lowest outpoint so that it precedes the spent ones in coin control.
+    auto& outputs = coins.begin()->second;
+    QVERIFY(outputs.size() > 2);
+    std::sort(outputs.begin(), outputs.end(), [](const auto& a, const auto& b) { return std::get<0>(b) < std::get<0>(a); });
+    unspent = std::get<0>(outputs.back());
+    for (const auto& [outpoint, tx_out] : outputs) {
         sendCoinsDialog.getCoinControl()->Select(outpoint);
         sum_selected_coins += tx_out.txout.nValue;
         if (++selected == COINS_TO_SELECT) break;
@@ -312,11 +396,16 @@ void TestGUI(interfaces::Node& node, const std::shared_ptr<CWallet>& wallet)
 
     // Update walletModel cached balance which will trigger an update for the 'labelBalance' QLabel.
     walletModel.pollBalanceChanged();
+    TestCustomFee(sendCoinsDialog);
+    TestCustomChange(sendCoinsDialog, walletModel);
+    TestCoinControlAmounts(walletModel, platformStyle.get());
+
     // Check balance in send dialog
     CompareBalance(walletModel, walletModel.wallet().getBalance(), sendCoinsDialog.findChild<QLabel*>("labelBalance"));
 
     // Check 'UseAvailableBalance' functionality
-    VerifyUseAvailableBalance(sendCoinsDialog, walletModel);
+    COutPoint unspent;
+    VerifyUseAvailableBalance(sendCoinsDialog, walletModel, unspent);
 
     // Send two transactions, and verify they are added to transaction list.
     TransactionTableModel* transactionTableModel = walletModel.getTransactionTableModel();
@@ -325,6 +414,18 @@ void TestGUI(interfaces::Node& node, const std::shared_ptr<CWallet>& wallet)
     // they are 2 BEL each (Bitcoin's test sends 5 and 10 from two outputs of 50), so
     // the first payment must fit into 4 BEL. The dialog clears the selection after it.
     Txid txid1 = SendCoins(*wallet.get(), sendCoinsDialog, PKHash(), 1 * COIN);
+
+    // Simulate a selection with a missing output, an unspent one, and a spent one, in that order.
+    const auto sent = walletModel.wallet().getTx(txid1);
+    QVERIFY(sent && !sent->vin.empty());
+    wallet::CCoinControl stale;
+    stale.Select(COutPoint{});
+    stale.Select(unspent);
+    stale.Select(sent->vin.front().prevout);
+    CoinControlDialog::updateLabels(stale, &walletModel, &sendCoinsDialog);
+    QVERIFY(stale.IsSelected(unspent));
+    QCOMPARE(stale.ListSelected().size(), 1U);
+
     Txid txid2 = SendCoins(*wallet.get(), sendCoinsDialog, PKHash(), 3 * COIN);
     // Transaction table model updates on a QueuedConnection, so process events to ensure it's updated.
     qApp->processEvents();
