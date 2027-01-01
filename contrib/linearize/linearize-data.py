@@ -108,7 +108,7 @@ class BlockDataCopier:
         self.xor_key = read_xor_key(self.settings['input'])
 
         self.lastDate = datetime.datetime(2000, 1, 1)
-        self.highTS = 1408893517 - 315360000
+        self.highTS = 0
         self.timestampSplit = False
         self.fileOutput = True
         self.setFileTime = False
@@ -124,36 +124,35 @@ class BlockDataCopier:
         self.outOfOrderData = {}
         self.outOfOrderSize = 0 # running total size for items in outOfOrderData
 
-    def read_xored(self, f, size):
+    def read_xored(self, f, size: int, *, allow_short: bool = False) -> bytes:
         offset = f.tell()
         data = bytearray(f.read(size))
+        if not allow_short and len(data) != size:
+            sys.exit(f"Premature end of block data in {f.name} at offset {offset}: "
+                     f"expected {size} bytes, got {len(data)}")
         for i in range(len(data)):
             data[i] ^= self.xor_key[(i + offset) % len(self.xor_key)]
         return bytes(data)
 
+    def close_output(self) -> None:
+        self.outF.close()
+        if self.setFileTime:
+            os.utime(self.outFname, (int(time.time()), self.highTS))
+        self.outF = None
+        self.outFn += 1
+        self.outsz = 0
+        self.highTS = 0
+
     def writeBlock(self, inhdr, blk_hdr, rawblock):
         blockSizeOnDisk = len(inhdr) + len(blk_hdr) + len(rawblock)
-        if not self.fileOutput and ((self.outsz + blockSizeOnDisk) > self.maxOutSz):
-            self.outF.close()
-            if self.setFileTime:
-                os.utime(self.outFname, (int(time.time()), self.highTS))
-            self.outF = None
-            self.outFname = None
-            self.outFn = self.outFn + 1
-            self.outsz = 0
-
         (blkDate, blkTS) = get_blk_dt(blk_hdr)
-        if self.timestampSplit and (blkDate > self.lastDate):
-            print("New month " + blkDate.strftime("%Y-%m") + " @ " + self.hash_str)
+        new_month = self.timestampSplit and blkDate > self.lastDate
+        if new_month:
+            print(f"New month {blkDate:%Y-%m} @ {calc_hash_str(blk_hdr)}")
             self.lastDate = blkDate
-            if self.outF:
-                self.outF.close()
-                if self.setFileTime:
-                    os.utime(self.outFname, (int(time.time()), self.highTS))
-                self.outF = None
-                self.outFname = None
-                self.outFn = self.outFn + 1
-                self.outsz = 0
+        # Rotate at most once per record. An oversized block gets its own file.
+        if self.outF and not self.fileOutput and (new_month or self.outsz + blockSizeOnDisk > self.maxOutSz):
+            self.close_output()
 
         if not self.outF:
             if self.fileOutput:
@@ -166,7 +165,7 @@ class BlockDataCopier:
         self.outF.write(inhdr)
         self.outF.write(blk_hdr)
         self.outF.write(rawblock)
-        self.outsz = self.outsz + len(inhdr) + len(blk_hdr) + len(rawblock)
+        self.outsz += blockSizeOnDisk
 
         self.blkCountOut = self.blkCountOut + 1
         if blkTS > self.highTS:
@@ -198,18 +197,28 @@ class BlockDataCopier:
         self.writeBlock(extent.inhdr, extent.blkhdr, rawblock)
 
     def run(self):
+        try:
+            self.copy_blocks()
+        finally:
+            if self.inF:
+                self.inF.close()
+            if self.outF:
+                self.close_output()
+        print(f"Done ({self.blkCountOut} blocks written)")
+
+    def copy_blocks(self) -> None:
         while self.blkCountOut < len(self.blkindex):
             if not self.inF:
                 fname = self.inFileName(self.inFn)
                 print("Input file " + fname)
                 try:
                     self.inF = open(fname, "rb")
-                except IOError:
-                    print("Premature end of block data")
-                    return
+                except OSError as e:
+                    sys.exit(f"Premature end of block data: {e}")
 
-            inhdr = self.read_xored(self.inF, 8)
-            if (not inhdr or (inhdr[0] == "\0")):
+            inhdr = self.read_xored(self.inF, 8, allow_short=True)
+            # Seeking back seven bytes after a short read would revisit the same bytes.
+            if len(inhdr) < 8:
                 self.inF.close()
                 self.inF = None
                 self.inFn = self.inFn + 1
@@ -222,22 +231,23 @@ class BlockDataCopier:
                 # found.
                 self.inF.seek(-7, os.SEEK_CUR)
                 continue
-            inLenLE = inhdr[4:]
-            su = struct.unpack("<I", inLenLE)
-            inLen = su[0] - 80 # length without header
+            block_size, = struct.unpack("<I", inhdr[4:])
+            if block_size < 80:
+                sys.exit(f"Invalid block size {block_size} in {self.inF.name} at offset {self.inF.tell() - 8}")
+            inLen = block_size - 80  # length without header
             blk_hdr = self.read_xored(self.inF, 80)
             inExtent = BlockExtent(self.inFn, self.inF.tell(), inhdr, blk_hdr, inLen)
 
-            self.hash_str = calc_hash_str(blk_hdr)
-            if self.hash_str not in blkmap:
+            hash_str = calc_hash_str(blk_hdr)
+            if hash_str not in self.blkmap:
                 # Because blocks can be written to files out-of-order as of 0.10, the script
                 # may encounter blocks it doesn't know about. Treat as debug output.
-                if settings['debug_output'] == 'true':
-                    print("Skipping unknown block " + self.hash_str)
+                if self.settings['debug_output'] == 'true':
+                    print(f"Skipping unknown block {hash_str}")
                 self.inF.seek(inLen, os.SEEK_CUR)
                 continue
 
-            blkHeight = self.blkmap[self.hash_str]
+            blkHeight = self.blkmap[hash_str]
             self.blkCountIn += 1
 
             if self.blkCountOut == blkHeight:
@@ -259,8 +269,6 @@ class BlockDataCopier:
                     self.outOfOrderSize += inLen
                 else: # If no space in cache, seek forward
                     self.inF.seek(inLen, os.SEEK_CUR)
-
-        print("Done (%i blocks written)" % (self.blkCountOut))
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:
@@ -287,9 +295,9 @@ if __name__ == '__main__':
     settings['rev_hash_bytes'] = settings['rev_hash_bytes'].lower()
 
     if 'netmagic' not in settings:
-        settings['netmagic'] = 'f9beb4d9'
+        settings['netmagic'] = 'c0c0c0c0'
     if 'genesis' not in settings:
-        settings['genesis'] = '000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f'
+        settings['genesis'] = 'e5be24df57c43a82d15c2f06bda961296948f8f8eb48501bed1efb929afe0698'
     if 'input' not in settings:
         settings['input'] = 'input'
     if 'hashlist' not in settings:
@@ -315,12 +323,14 @@ if __name__ == '__main__':
     if 'output_file' not in settings and 'output' not in settings:
         print("Missing output file / directory")
         sys.exit(1)
+    # Reopening output_file for the next month would truncate the previous one.
+    if settings['split_timestamp'] and 'output' not in settings:
+        sys.exit("split_timestamp requires an output directory (output=...), not output_file")
 
     blkindex = get_block_hashes(settings)
     blkmap = mkblockmap(blkindex)
 
     # Block hash map won't be byte-reversed. Neither should the genesis hash.
     if settings['genesis'] not in blkmap:
-        print("Genesis block not found in hashlist")
-    else:
-        BlockDataCopier(settings, blkindex, blkmap).run()
+        sys.exit("Genesis block not found in hashlist")
+    BlockDataCopier(settings, blkindex, blkmap).run()
