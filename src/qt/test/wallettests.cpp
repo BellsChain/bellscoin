@@ -110,6 +110,69 @@ void ConfirmSend(QString* text = nullptr, QMessageBox::StandardButton confirm_ty
     });
 }
 
+void TestRecipientChange(WalletModel& wallet, const PlatformStyle* style)
+{
+    SendCoinsEntry entry{style};
+    entry.setModel(&wallet);
+    const auto saved = wallet.wallet().getNewDestination(OutputType::BECH32, "Saved contact");
+    QVERIFY(saved);
+    const QString known{QString::fromStdString(EncodeDestination(*saved))};
+    const QString other{QString::fromStdString(EncodeDestination(PKHash{}))};
+    entry.setAddress(known);
+    QCOMPARE(entry.getValue().label, QString{"Saved contact"});
+    entry.setAddress(other);
+    QVERIFY(entry.getValue().label.isEmpty());
+
+    entry.setValue(SendCoinsRecipient{known, "Invoice", COIN, "Order 1"});
+    QCOMPARE(entry.getValue().label, QString{"Invoice"});
+    QCOMPARE(entry.getValue().message, QString{"Order 1"});
+    entry.setAddress(other);
+    QVERIFY(entry.getValue().label.isEmpty());
+    QVERIFY(entry.getValue().message.isEmpty());
+
+    // Replacing a request for the same address should restore its saved label.
+    entry.setValue(SendCoinsRecipient{known, "Invoice", COIN, "Order 1"});
+    entry.setValue(SendCoinsRecipient{known, {}, COIN, {}});
+    QCOMPARE(entry.getValue().label, QString{"Saved contact"});
+    QVERIFY(entry.getValue().message.isEmpty());
+
+    // A label typed before the destination is still the user's input.
+    entry.clear();
+    QTest::keyClicks(entry.findChild<QLineEdit*>("addAsLabel"), "My label");
+    entry.setAddress(other);
+    QCOMPARE(entry.getValue().label, QString{"My label"});
+}
+
+void TestConfirmationLabels(SendCoinsDialog& dialog, WalletModel& wallet)
+{
+    const auto first = wallet.wallet().getNewDestination(OutputType::BECH32, "First");
+    const auto second = wallet.wallet().getNewDestination(OutputType::BECH32, "Second");
+    QVERIFY(first && second);
+    const QString label{"A & B <invoice>"};
+    dialog.pasteEntry(SendCoinsRecipient{QString::fromStdString(EncodeDestination(*first)), label, COIN, {}});
+    const auto preview = [&] {
+        QString text;
+        QObject context;
+        QTimer::singleShot(0, &context, [&] {
+            auto* confirm = qobject_cast<SendConfirmationDialog*>(QApplication::activeModalWidget());
+            if (!confirm) {
+                if (auto* modal = qobject_cast<QDialog*>(QApplication::activeModalWidget())) modal->reject();
+                QFAIL("Expected the send confirmation");
+            }
+            text = confirm->detailedText().isEmpty() ? confirm->text() : confirm->detailedText();
+            confirm->button(QMessageBox::Cancel)->click();
+        });
+        dialog.findChild<QPushButton*>("sendButton")->click();
+        return text;
+    };
+    QVERIFY(preview().contains(label.toHtmlEscaped()));
+    dialog.pasteEntry(SendCoinsRecipient{QString::fromStdString(EncodeDestination(*second)), "Second", COIN, {}});
+    const QString details{preview()};
+    dialog.clear();
+    QVERIFY(details.contains(label));
+    QVERIFY(details.contains("Second"));
+}
+
 //! Send coins to address and return txid.
 Txid SendCoins(CWallet& wallet, SendCoinsDialog& sendCoinsDialog, const CTxDestination& address, CAmount amount,
                   QMessageBox::StandardButton confirm_type = QMessageBox::Yes)
@@ -314,6 +377,9 @@ void TestGUI(interfaces::Node& node, const std::shared_ptr<CWallet>& wallet)
     walletModel.pollBalanceChanged();
     // Check balance in send dialog
     CompareBalance(walletModel, walletModel.wallet().getBalance(), sendCoinsDialog.findChild<QLabel*>("labelBalance"));
+
+    TestRecipientChange(walletModel, platformStyle.get());
+    TestConfirmationLabels(sendCoinsDialog, walletModel);
 
     // Check 'UseAvailableBalance' functionality
     VerifyUseAvailableBalance(sendCoinsDialog, walletModel);

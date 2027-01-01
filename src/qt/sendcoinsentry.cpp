@@ -64,7 +64,10 @@ void SendCoinsEntry::on_addressBookButton_clicked()
 
 void SendCoinsEntry::on_payTo_textChanged(const QString &address)
 {
-    updateLabel(address);
+    // A label filled in by the wallet and a request memo belong to the
+    // previous destination. Keep a label the user is typing.
+    if (!updateLabel(address) && !ui->addAsLabel->isModified()) ui->addAsLabel->clear();
+    setMessage({});
 }
 
 void SendCoinsEntry::setModel(WalletModel *_model)
@@ -86,9 +89,7 @@ void SendCoinsEntry::clear()
     if (model && model->getOptionsModel()) {
         ui->checkboxSubtractFeeFromAmount->setChecked(model->getOptionsModel()->getSubFeeFromAmount());
     }
-    ui->messageTextLabel->clear();
-    ui->messageTextLabel->hide();
-    ui->messageLabel->hide();
+    setMessage({});
 
     // update the display unit, to not use the default ("BEL")
     updateDisplayUnit();
@@ -167,21 +168,26 @@ QWidget *SendCoinsEntry::setupTabChain(QWidget *prev)
     return ui->deleteButton;
 }
 
+void SendCoinsEntry::setMessage(const QString& message)
+{
+    ui->messageTextLabel->setText(message);
+    ui->messageTextLabel->setVisible(!message.isEmpty());
+    ui->messageLabel->setVisible(!message.isEmpty());
+}
+
 void SendCoinsEntry::setValue(const SendCoinsRecipient &value)
 {
     recipient = value;
-    {
-        // message
-        ui->messageTextLabel->setText(recipient.message);
-        ui->messageTextLabel->setVisible(!recipient.message.isEmpty());
-        ui->messageLabel->setVisible(!recipient.message.isEmpty());
-
-        ui->addAsLabel->clear();
-        ui->payTo->setText(recipient.address); // this may set a label from addressbook
-        if (!recipient.label.isEmpty()) // if a label had been set from the addressbook, don't overwrite with an empty label
-            ui->addAsLabel->setText(recipient.label);
-        ui->payAmount->setValue(recipient.amount);
+    ui->addAsLabel->clear();
+    ui->payTo->setText(value.address);
+    if (!value.label.isEmpty()) {
+        ui->addAsLabel->setText(value.label);
+    } else if (ui->addAsLabel->text().isEmpty()) {
+        // The address may already have been in the field.
+        updateLabel(value.address);
     }
+    setMessage(value.message);
+    ui->payAmount->setValue(value.amount);
 }
 
 void SendCoinsEntry::setAddress(const QString &address)
