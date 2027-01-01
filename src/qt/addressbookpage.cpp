@@ -202,7 +202,9 @@ void AddressBookPage::on_deleteAddress_clicked()
     QModelIndexList indexes = table->selectionModel()->selectedRows();
     if(!indexes.isEmpty())
     {
-        table->model()->removeRow(indexes.at(0).row());
+        if (!table->model()->removeRow(indexes.at(0).row())) {
+            QMessageBox::warning(this, windowTitle(), tr("Could not delete the sending address."));
+        }
     }
 }
 

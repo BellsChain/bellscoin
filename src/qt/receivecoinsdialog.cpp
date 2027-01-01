@@ -257,6 +257,7 @@ void ReceiveCoinsDialog::requestAddress(OutputType address_type, std::optional<u
     // These aren't valid return values for our action
     case AddressTableModel::EditStatus::INVALID_ADDRESS:
     case AddressTableModel::EditStatus::DUPLICATE_ADDRESS:
+    case AddressTableModel::EditStatus::WRITE_FAILURE:
     case AddressTableModel::EditStatus::NO_CHANGES:
         assert(false);
     }

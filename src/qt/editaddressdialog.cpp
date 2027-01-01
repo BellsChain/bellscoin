@@ -8,6 +8,7 @@
 #include <qt/addresstablemodel.h>
 #include <qt/guiutil.h>
 
+#include <key_io.h>
 #include <wallet/types.h>
 
 #include <QDataWidgetMapper>
@@ -82,8 +83,17 @@ bool EditAddressDialog::saveCurrentRow()
                 ui->addressEdit->text(),
                 model->GetDefaultAddressType());
         break;
+    case EditSendingAddress: {
+        // Submitting the label through the mapper first refreshes the address
+        // field, losing any change the user made to it.
+        const QString destination{ui->addressEdit->text()};
+        if (!model->editSendingAddress(mapper->currentIndex(), ui->labelEdit->text(), destination) &&
+            model->getEditStatus() != AddressTableModel::NO_CHANGES) return false;
+        // Match the spelling in the address book, including for uppercase Bech32 input.
+        address = QString::fromStdString(EncodeDestination(DecodeDestination(destination.toStdString())));
+        break;
+    }
     case EditReceivingAddress:
-    case EditSendingAddress:
         if(mapper->submit())
         {
             address = ui->addressEdit->text();
@@ -117,6 +127,9 @@ void EditAddressDialog::accept()
             QMessageBox::warning(this, windowTitle(),
                 getDuplicateAddressWarning(),
                 QMessageBox::Ok, QMessageBox::Ok);
+            break;
+        case AddressTableModel::WRITE_FAILURE:
+            QMessageBox::warning(this, windowTitle(), tr("Could not save the sending address."));
             break;
         case AddressTableModel::WALLET_UNLOCK_FAILURE:
             QMessageBox::critical(this, windowTitle(),

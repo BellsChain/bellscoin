@@ -9,6 +9,7 @@
 #include <interfaces/chain.h>
 #include <interfaces/node.h>
 #include <qt/addressbookpage.h>
+#include <qt/addresstablemodel.h>
 #include <qt/clientmodel.h>
 #include <qt/editaddressdialog.h>
 #include <qt/optionsmodel.h>
@@ -18,8 +19,9 @@
 
 #include <key.h>
 #include <key_io.h>
-#include <wallet/wallet.h>
 #include <wallet/test/util.h>
+#include <wallet/wallet.h>
+#include <wallet/walletdb.h>
 #include <walletinitinterface.h>
 
 #include <chrono>
@@ -32,7 +34,6 @@
 
 using wallet::AddWallet;
 using wallet::CWallet;
-using wallet::CreateMockableWalletDatabase;
 using wallet::RemoveWallet;
 using wallet::WALLET_FLAG_DESCRIPTORS;
 using wallet::WalletContext;
@@ -58,6 +59,81 @@ void EditAddressAndSubmit(
     QCOMPARE(warning_text, expected_msg);
 }
 
+// Check the table, wallet and SQLite separately. A failed replacement must
+// leave the old contact usable and allow a retry with the same destination.
+void TestContactWriteFailures(AddressTableModel& model, wallet::FaultInjectingDatabase& db,
+                              const QString& original, const QString& label, const QString& next)
+{
+    const int row{model.lookupAddress(original)};
+    QVERIFY(row >= 0);
+    const auto old_key = original.toStdString();
+    const auto new_key = next.toStdString();
+    const auto unchanged = [&] {
+        QVERIFY(!db.HasPendingFailure());
+        QCOMPARE(model.lookupAddress(original), row);
+        QCOMPARE(model.lookupAddress(next), -1);
+        QCOMPARE(model.labelForAddress(original), label);
+        QVERIFY(!model.purposeForAddress(next));
+        auto batch = db.MakeBatch();
+        std::string name;
+        QVERIFY(batch->Read(std::make_pair(wallet::DBKeys::NAME, old_key), name));
+        QCOMPARE(name, label.toStdString());
+        QVERIFY(batch->Exists(std::make_pair(wallet::DBKeys::PURPOSE, old_key)));
+        QVERIFY(!batch->Exists(std::make_pair(wallet::DBKeys::NAME, new_key)));
+        QVERIFY(!batch->Exists(std::make_pair(wallet::DBKeys::PURPOSE, new_key)));
+    };
+
+    db.FailNextWrite(wallet::DBKeys::NAME);
+    QVERIFY(model.addRow(AddressTableModel::Send, "Added", next, model.GetDefaultAddressType()).isEmpty());
+    unchanged();
+    db.FailNextWrite(wallet::DBKeys::NAME);
+    QVERIFY(!model.setData(model.index(row, AddressTableModel::Label, {}), "Edited", Qt::EditRole));
+    unchanged();
+
+    const auto replace = [&] {
+        QVERIFY(!model.editSendingAddress(row, "Edited", next));
+        QCOMPARE(model.getEditStatus(), AddressTableModel::WRITE_FAILURE);
+        unchanged();
+    };
+    db.FailNextWrite(wallet::DBKeys::PURPOSE);
+    replace();
+    db.FailNextWrite(wallet::DBKeys::NAME);
+    replace();
+    db.FailNextErase(wallet::DBKeys::NAME);
+    replace();
+    db.FailNextCommit();
+    replace();
+
+    db.FailNextErase(wallet::DBKeys::NAME);
+    QVERIFY(!model.removeRow(row));
+    unchanged();
+    db.FailNextCommit();
+    QVERIFY(!model.removeRow(row));
+    unchanged();
+
+    QVERIFY(model.editSendingAddress(row, "Edited", next));
+    QCOMPARE(model.lookupAddress(original), -1);
+    QCOMPARE(model.labelForAddress(next), QString{"Edited"});
+    const int edited{model.lookupAddress(next)};
+    QVERIFY(edited >= 0);
+    {
+        auto batch = db.MakeBatch();
+        std::string name;
+        QVERIFY(batch->Read(std::make_pair(wallet::DBKeys::NAME, new_key), name));
+        QCOMPARE(name, std::string{"Edited"});
+        QVERIFY(batch->Exists(std::make_pair(wallet::DBKeys::PURPOSE, new_key)));
+        QVERIFY(!batch->Exists(std::make_pair(wallet::DBKeys::NAME, old_key)));
+        QVERIFY(!batch->Exists(std::make_pair(wallet::DBKeys::PURPOSE, old_key)));
+    }
+    QVERIFY(model.removeRow(edited));
+    QCOMPARE(model.lookupAddress(next), -1);
+    auto batch = db.MakeBatch();
+    for (const auto& key : {old_key, new_key}) {
+        QVERIFY(!batch->Exists(std::make_pair(wallet::DBKeys::NAME, key)));
+        QVERIFY(!batch->Exists(std::make_pair(wallet::DBKeys::PURPOSE, key)));
+    }
+}
+
 /**
  * Test adding various send addresses to the address book.
  *
@@ -76,7 +152,9 @@ void TestAddAddressesToSendBook(interfaces::Node& node)
     auto wallet_loader = interfaces::MakeWalletLoader(*test.m_node.chain, *Assert(test.m_node.args));
     test.m_node.wallet_loader = wallet_loader.get();
     node.setContext(&test.m_node);
-    const std::shared_ptr<CWallet> wallet = std::make_shared<CWallet>(node.context()->chain.get(), "", CreateMockableWalletDatabase());
+    auto database = std::make_unique<wallet::FaultInjectingDatabase>();
+    auto& db = *database;
+    const std::shared_ptr<CWallet> wallet = std::make_shared<CWallet>(node.context()->chain.get(), "", std::move(database));
     wallet->SetWalletFlag(WALLET_FLAG_DESCRIPTORS);
     {
         LOCK(wallet->cs_wallet);
@@ -206,6 +284,47 @@ void TestAddAddressesToSendBook(interfaces::Node& node)
 
     search_line->setText("");
     QCOMPARE(table_view->model()->rowCount(), 3);
+
+    auto* const addresses = walletModel.getAddressTableModel();
+
+    // A duplicate must leave both fields of the original contact alone.
+    {
+        EditAddressDialog dialog{EditAddressDialog::EditSendingAddress};
+        dialog.setModel(addresses);
+        dialog.loadRow(addresses->lookupAddress(preexisting_s_address));
+        EditAddressAndSubmit(&dialog, "Different label", preexisting_r_address,
+            QString("Address \"%1\" already exists as a receiving address with label "
+                    "\"%2\" and so cannot be added as a sending address.").arg(preexisting_r_address).arg(r_label));
+        QCOMPARE(addresses->labelForAddress(preexisting_s_address), s_label);
+        QCOMPARE(dialog.result(), int{QDialog::Rejected});
+    }
+
+    // Editing a destination keeps its label, including a label edited at the same time.
+    const auto edit = [&](const QString& from, const QString& label, const QString& to) {
+        EditAddressDialog dialog{EditAddressDialog::EditSendingAddress};
+        dialog.setModel(addresses);
+        const int row{addresses->lookupAddress(from)};
+        QVERIFY(row >= 0);
+        dialog.loadRow(row);
+        dialog.findChild<QLineEdit*>("labelEdit")->setText(label);
+        dialog.findChild<QValidatedLineEdit*>("addressEdit")->setText(to);
+        dialog.accept();
+        QCOMPARE(dialog.result(), int{QDialog::Accepted});
+        QCOMPARE(addresses->lookupAddress(from), -1);
+        QCOMPARE(addresses->labelForAddress(to), label);
+        check_addbook_size(4);
+    };
+    edit(new_address_a, "io - new A", build_address().second);
+    edit(new_address_b, "Updated B", build_address().second);
+
+    // An inline address edit has no separate label field.
+    const auto replacement = build_address().second;
+    const int row = addresses->lookupAddress(preexisting_s_address);
+    QVERIFY(addresses->setData(addresses->index(row, AddressTableModel::Address, {}), replacement, Qt::EditRole));
+    QCOMPARE(addresses->labelForAddress(replacement), s_label);
+    QCOMPARE(addresses->lookupAddress(preexisting_s_address), -1);
+
+    TestContactWriteFailures(*addresses, db, replacement, s_label, build_address().second);
 }
 
 } // namespace

@@ -389,6 +389,8 @@ private:
 
     bool SetAddressBookWithDB(WalletBatch& batch, const CTxDestination& address, const std::string& strName, const std::optional<AddressPurpose>& strPurpose);
 
+    bool EraseAddressBookEntry(WalletBatch& batch, const CTxDestination& address) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
+
     //! Unsets a wallet flag and saves it to disk
     void UnsetWalletFlagWithDB(WalletBatch& batch, uint64_t flag);
 
@@ -866,6 +868,9 @@ public:
     util::Result<void> RemoveTxs(WalletBatch& batch, std::vector<Txid>& txs_to_remove) EXCLUSIVE_LOCKS_REQUIRED(cs_wallet);
 
     bool SetAddressBook(const CTxDestination& address, const std::string& strName, const std::optional<AddressPurpose>& purpose);
+
+    //! A missing previous destination means the contact must be new.
+    bool SaveSendingAddress(const std::optional<CTxDestination>& previous, const CTxDestination& address, const std::string& label);
 
     bool DelAddressBook(const CTxDestination& address);
     bool DelAddressBookWithDB(WalletBatch& batch, const CTxDestination& address);
