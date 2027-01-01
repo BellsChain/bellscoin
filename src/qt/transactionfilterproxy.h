@@ -25,7 +25,7 @@ public:
 
     static quint32 TYPE(int type) { return 1<<type; }
 
-    /** Filter transactions between date range. Use std::nullopt for open range. */
+    /** Include the start and exclude the end of the date range. Use std::nullopt for open range. */
     void setDateRange(const std::optional<QDateTime>& from, const std::optional<QDateTime>& to);
     void setSearchString(const QString &);
     /**

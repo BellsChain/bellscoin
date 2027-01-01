@@ -558,7 +558,7 @@ void TransactionView::dateRangeChanged()
         return;
     transactionProxyModel->setDateRange(
             GUIUtil::StartOfDay(dateFrom->date()),
-            GUIUtil::StartOfDay(dateTo->date()).addDays(1));
+            GUIUtil::StartOfDay(dateTo->date().addDays(1)));
 }
 
 void TransactionView::focusTransaction(const QModelIndex &idx)

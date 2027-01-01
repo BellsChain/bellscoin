@@ -36,6 +36,7 @@
 #include <qt/recentrequeststablemodel.h>
 #include <qt/sendcoinsdialog.h>
 #include <qt/sendcoinsentry.h>
+#include <qt/transactionfilterproxy.h>
 #include <qt/transactiontablemodel.h>
 #include <qt/transactionview.h>
 #include <qt/walletcontroller.h>
@@ -69,6 +70,7 @@
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QStandardItemModel>
 #include <QStringList>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -1544,6 +1546,26 @@ void TestGUI(interfaces::Node& node)
 }
 
 } // namespace
+
+void WalletTests::transactionDateRange()
+{
+    // A transaction at midnight should appear in only the later of two adjacent ranges.
+    const auto midnight = QDate(2026, 2, 1).startOfDay();
+    QStandardItemModel rows{3, 1};
+    for (int i = 0; i < 3; ++i) {
+        rows.setData(rows.index(i, 0), midnight.addSecs(i - 1), TransactionTableModel::DateRole);
+    }
+    TransactionFilterProxy filter;
+    filter.setSourceModel(&rows);
+    filter.setDateRange(midnight.addDays(-1), midnight);
+    QCOMPARE(filter.rowCount(), 1);
+    QCOMPARE(filter.mapToSource(filter.index(0, 0)).row(), 0);
+    filter.setDateRange(midnight, midnight.addDays(1));
+    QCOMPARE(filter.rowCount(), 2);
+    QCOMPARE(filter.mapToSource(filter.index(0, 0)).row(), 1);
+    filter.setDateRange(std::nullopt, std::nullopt);
+    QCOMPARE(filter.rowCount(), 3);
+}
 
 void WalletTests::walletTests()
 {
