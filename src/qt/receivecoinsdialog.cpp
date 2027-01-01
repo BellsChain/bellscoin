@@ -18,6 +18,8 @@
 #include <qt/recentrequeststablemodel.h>
 #include <qt/walletmodel.h>
 
+#include <algorithm>
+
 #include <QAction>
 #include <QComboBox>
 #include <QCursor>
@@ -297,11 +299,14 @@ void ReceiveCoinsDialog::on_removeRequestButton_clicked()
     if(!model || !model->getRecentRequestsTableModel() || !ui->recentRequestsView->selectionModel())
         return;
     QModelIndexList selection = ui->recentRequestsView->selectionModel()->selectedRows();
-    if(selection.empty())
-        return;
-    // correct for selection mode ContiguousSelection
-    QModelIndex firstIndex = selection.at(0);
-    model->getRecentRequestsTableModel()->removeRows(firstIndex.row(), selection.length(), firstIndex.parent());
+    // Sorting or inserting a request can split a contiguous selection.
+    // Remove from the bottom so earlier row numbers remain valid.
+    std::sort(selection.begin(), selection.end(), [](const QModelIndex& a, const QModelIndex& b) {
+        return a.row() > b.row();
+    });
+    for (const auto& index : selection) {
+        if (!model->getRecentRequestsTableModel()->removeRow(index.row())) break;
+    }
 }
 
 QModelIndex ReceiveCoinsDialog::selectedRow()
@@ -311,9 +316,7 @@ QModelIndex ReceiveCoinsDialog::selectedRow()
     QModelIndexList selection = ui->recentRequestsView->selectionModel()->selectedRows();
     if(selection.empty())
         return QModelIndex();
-    // correct for selection mode ContiguousSelection
-    QModelIndex firstIndex = selection.at(0);
-    return firstIndex;
+    return selection.first();
 }
 
 // copy column of selected row to clipboard

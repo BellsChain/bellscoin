@@ -70,6 +70,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QStringList>
+#include <QTableView>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QTextEdit>
@@ -287,6 +288,65 @@ public:
 
 };
 
+//! Sorting and adding requests must keep actions on the selected requests.
+void TestRequestHistory(ReceiveCoinsDialog& dialog, WalletModel& wallet, const QString& address)
+{
+    using Model = RecentRequestsTableModel;
+    auto* const requests = wallet.getRecentRequestsTableModel();
+    auto* const table = dialog.findChild<QTableView*>("recentRequestsView");
+    QVERIFY(table);
+    auto* const selection = table->selectionModel();
+    const auto label = [table](int row) { return table->model()->index(row, Model::Label).data().toString(); };
+    const auto add = [&](const QString& name, CAmount amount) {
+        requests->addNewRequest(SendCoinsRecipient{address, name, amount, {}});
+    };
+    add("Alpha", 2 * COIN);
+    add("Bravo", 11 * COIN);
+    add("Charlie", 7 * COIN);
+    table->sortByColumn(Model::Label, Qt::AscendingOrder);
+    QCOMPARE(label(1), QString{"Bravo"});
+    table->selectRow(1);
+    table->sortByColumn(Model::Amount, Qt::AscendingOrder);
+    QCOMPARE(label(2), QString{"Bravo"});
+    QCOMPARE(selection->selectedRows().size(), 1);
+    QVERIFY(selection->isRowSelected(2));
+    QCOMPARE(table->currentIndex().row(), 2);
+    QVERIFY(QMetaObject::invokeMethod(&dialog, "copyLabel"));
+    QCOMPARE(QApplication::clipboard()->text(), QString{"Bravo"});
+
+    // Adjacent selections can end up apart when the order changes.
+    table->sortByColumn(Model::Label, Qt::AscendingOrder);
+    selection->select(table->model()->index(0, 0), QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    table->sortByColumn(Model::Amount, Qt::AscendingOrder);
+    add("Delta", 9 * COIN);
+    QCOMPARE(label(0), QString{"Alpha"});
+    QCOMPARE(label(1), QString{"Charlie"});
+    QCOMPARE(label(2), QString{"Delta"});
+    QCOMPARE(label(3), QString{"Bravo"});
+    QCOMPARE(selection->selectedRows().size(), 2);
+    QVERIFY(selection->isRowSelected(0));
+    QVERIFY(selection->isRowSelected(3));
+
+    auto* const remove = dialog.findChild<QPushButton*>("removeRequestButton");
+    QVERIFY(remove && remove->isEnabled());
+    remove->click();
+    QCOMPARE(requests->rowCount({}), 2);
+    QCOMPARE(label(0), QString{"Charlie"});
+    QCOMPARE(label(1), QString{"Delta"});
+    RecentRequestsTableModel reloaded{&wallet};
+    QCOMPARE(reloaded.rowCount({}), 2);
+    QStringList remaining{reloaded.entry(0).recipient.label, reloaded.entry(1).recipient.label};
+    remaining.sort();
+    QCOMPARE(remaining, (QStringList{"Charlie", "Delta"}));
+
+    // A second request with an equal sort key must not take over the selection.
+    table->sortByColumn(Model::Amount, Qt::DescendingOrder);
+    table->selectRow(0);
+    add("Echo", 9 * COIN);
+    QCOMPARE(selection->selectedRows().size(), 1);
+    QCOMPARE(label(selection->selectedRows().front().row()), QString{"Delta"});
+}
+
 //! Simple qt wallet tests.
 //
 // Test widgets can be debugged interactively calling show() on them and
@@ -425,6 +485,7 @@ void TestGUI(interfaces::Node& node, const std::shared_ptr<CWallet>& wallet)
 
     // Check removal from wallet
     QCOMPARE(walletModel.wallet().getAddressReceiveRequests().size(), size_t{0});
+    TestRequestHistory(receiveCoinsDialog, walletModel, address);
 }
 
 void TestGUIWatchOnly(interfaces::Node& node, TestChain100Setup& test)

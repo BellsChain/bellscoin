@@ -15,7 +15,10 @@
 #include <streams.h>
 #include <util/string.h>
 
+#include <algorithm>
+#include <numeric>
 #include <utility>
+#include <vector>
 
 #include <QLatin1Char>
 #include <QLatin1String>
@@ -135,13 +138,6 @@ QString RecentRequestsTableModel::getAmountTitle()
            QLatin1Char(')');
 }
 
-QModelIndex RecentRequestsTableModel::index(int row, int column, const QModelIndex &parent) const
-{
-    Q_UNUSED(parent);
-
-    return createIndex(row, column);
-}
-
 bool RecentRequestsTableModel::removeRows(int row, int count, const QModelIndex &parent)
 {
     Q_UNUSED(parent);
@@ -166,6 +162,7 @@ bool RecentRequestsTableModel::removeRows(int row, int count, const QModelIndex 
 
 Qt::ItemFlags RecentRequestsTableModel::flags(const QModelIndex &index) const
 {
+    if (!index.isValid()) return Qt::NoItemFlags;
     return Qt::ItemIsSelectable | Qt::ItemIsEnabled;
 }
 
@@ -206,15 +203,46 @@ void RecentRequestsTableModel::addNewRequest(const std::string &recipient)
 // actually add to table in GUI
 void RecentRequestsTableModel::addNewRequest(RecentRequestEntry &recipient)
 {
-    beginInsertRows(QModelIndex(), 0, 0);
-    list.prepend(recipient);
+    // The constructor loads the requests before the view chooses a sort order.
+    int row{0};
+    if (m_sort) {
+        row = std::lower_bound(list.cbegin(), list.cend(), recipient, *m_sort) - list.cbegin();
+    }
+    beginInsertRows({}, row, row);
+    list.insert(row, recipient);
     endInsertRows();
 }
 
 void RecentRequestsTableModel::sort(int column, Qt::SortOrder order)
 {
-    std::sort(list.begin(), list.end(), RecentRequestEntryLessThan(column, order));
-    Q_EMIT dataChanged(index(0, 0, QModelIndex()), index(list.size() - 1, NUMBER_OF_COLUMNS - 1, QModelIndex()));
+    m_sort.emplace(column, order);
+    if (std::is_sorted(list.cbegin(), list.cend(), *m_sort)) return;
+
+    // Sort row numbers so that the selection follows each request, including
+    // requests with the same label, amount or timestamp.
+    std::vector<int> rows(list.size());
+    std::iota(rows.begin(), rows.end(), 0);
+    std::stable_sort(rows.begin(), rows.end(), [this](int a, int b) {
+        return (*m_sort)(list.at(a), list.at(b));
+    });
+
+    Q_EMIT layoutAboutToBeChanged({}, VerticalSortHint);
+    const QModelIndexList before = persistentIndexList();
+    std::vector<int> new_rows(list.size());
+    QList<RecentRequestEntry> sorted;
+    sorted.reserve(list.size());
+    for (int row : rows) {
+        new_rows[row] = sorted.size();
+        sorted.append(std::move(list[row]));
+    }
+    list.swap(sorted);
+    QModelIndexList after;
+    after.reserve(before.size());
+    for (const auto& idx : before) {
+        after.append(index(new_rows[idx.row()], idx.column()));
+    }
+    changePersistentIndexList(before, after);
+    Q_EMIT layoutChanged({}, VerticalSortHint);
 }
 
 void RecentRequestsTableModel::updateDisplayUnit()
