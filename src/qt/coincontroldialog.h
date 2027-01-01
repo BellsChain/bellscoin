@@ -10,7 +10,6 @@
 #include <QAbstractButton>
 #include <QAction>
 #include <QDialog>
-#include <QList>
 #include <QMenu>
 #include <QPoint>
 #include <QString>
@@ -39,19 +38,23 @@ public:
 };
 
 
+/** Amounts from the Send form that opened coin control. */
+struct CoinControlPayment {
+    CAmount amount{0};
+    int recipients{0};
+    bool subtract_fee{false};
+};
+
 class CoinControlDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit CoinControlDialog(wallet::CCoinControl& coin_control, WalletModel* model, const PlatformStyle *platformStyle, QWidget *parent = nullptr);
+    explicit CoinControlDialog(wallet::CCoinControl& coin_control, WalletModel* model, const PlatformStyle* platformStyle, const CoinControlPayment& payment = {}, QWidget* parent = nullptr);
     ~CoinControlDialog();
 
     // static because also called from sendcoinsdialog
-    static void updateLabels(wallet::CCoinControl& m_coin_control, WalletModel*, QDialog*);
-
-    static QList<CAmount> payAmounts;
-    static bool fSubtractFeeFromAmount;
+    static void updateLabels(wallet::CCoinControl& m_coin_control, WalletModel*, QDialog*, const CoinControlPayment& payment = {});
 
 protected:
     void changeEvent(QEvent* e) override;
@@ -59,6 +62,7 @@ protected:
 private:
     Ui::CoinControlDialog *ui;
     wallet::CCoinControl& m_coin_control;
+    const CoinControlPayment m_payment;
     WalletModel *model;
     int sortColumn;
     Qt::SortOrder sortOrder;

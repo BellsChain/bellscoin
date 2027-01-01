@@ -14,6 +14,7 @@
 #include <QString>
 #include <QTimer>
 
+struct CoinControlPayment;
 class PlatformStyle;
 class SendCoinsEntry;
 class SendCoinsRecipient;
@@ -94,6 +95,7 @@ private:
     bool signWithExternalSigner(PartiallySignedTransaction& psbt, CMutableTransaction& mtx, bool& complete);
     void updateFeeMinimizedLabel();
     void updateCoinControlState();
+    CoinControlPayment coinControlPayment() const;
 
 private Q_SLOTS:
     void sendButtonClicked(bool checked);

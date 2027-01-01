@@ -30,9 +30,6 @@
 
 using wallet::CCoinControl;
 
-QList<CAmount> CoinControlDialog::payAmounts;
-bool CoinControlDialog::fSubtractFeeFromAmount = false;
-
 bool CCoinControlWidgetItem::operator<(const QTreeWidgetItem &other) const {
     int column = treeWidget()->sortColumn();
     if (column == CoinControlDialog::COLUMN_AMOUNT || column == CoinControlDialog::COLUMN_DATE || column == CoinControlDialog::COLUMN_CONFIRMATIONS)
@@ -40,10 +37,11 @@ bool CCoinControlWidgetItem::operator<(const QTreeWidgetItem &other) const {
     return QTreeWidgetItem::operator<(other);
 }
 
-CoinControlDialog::CoinControlDialog(CCoinControl& coin_control, WalletModel* _model, const PlatformStyle *_platformStyle, QWidget *parent) :
+CoinControlDialog::CoinControlDialog(CCoinControl& coin_control, WalletModel* _model, const PlatformStyle* _platformStyle, const CoinControlPayment& payment, QWidget* parent) :
     QDialog(parent, GUIUtil::dialog_flags),
     ui(new Ui::CoinControlDialog),
     m_coin_control(coin_control),
+    m_payment(payment),
     model(_model),
     platformStyle(_platformStyle)
 {
@@ -122,7 +120,7 @@ CoinControlDialog::CoinControlDialog(CCoinControl& coin_control, WalletModel* _m
     {
         updateView();
         updateLabelLocked();
-        CoinControlDialog::updateLabels(m_coin_control, _model, this);
+        CoinControlDialog::updateLabels(m_coin_control, _model, this, m_payment);
     }
 }
 
@@ -162,7 +160,7 @@ void CoinControlDialog::buttonSelectAllClicked()
     ui->treeWidget->setEnabled(true);
     if (state == Qt::Unchecked)
         m_coin_control.UnSelectAll(); // just to be sure
-    CoinControlDialog::updateLabels(m_coin_control, model, this);
+    CoinControlDialog::updateLabels(m_coin_control, model, this, m_payment);
 }
 
 // context menu
@@ -349,7 +347,7 @@ void CoinControlDialog::viewItemChanged(QTreeWidgetItem* item, int column)
 
         // selection changed -> update labels
         if (ui->treeWidget->isEnabled()) // do not update on every click for (un)select all
-            CoinControlDialog::updateLabels(m_coin_control, model, this);
+            CoinControlDialog::updateLabels(m_coin_control, model, this, m_payment);
     }
 }
 
@@ -366,17 +364,12 @@ void CoinControlDialog::updateLabelLocked()
     else ui->labelLocked->setVisible(false);
 }
 
-void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *model, QDialog* dialog)
+void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel* model, QDialog* dialog, const CoinControlPayment& payment)
 {
     if (!model)
         return;
 
-    // nPayAmount
-    CAmount nPayAmount = 0;
-    for (const CAmount &amount : CoinControlDialog::payAmounts) {
-        nPayAmount += amount;
-    }
-
+    const CAmount nPayAmount{payment.amount};
     CAmount nAmount             = 0;
     CAmount nPayFee             = 0;
     CAmount nAfterFee           = 0;
@@ -390,13 +383,9 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
 
     size_t i = 0;
     for (const auto& out : model->wallet().getCoins(vCoinControl)) {
-        if (out.depth_in_main_chain < 0) continue;
-
-        // unselect already spent, very unlikely scenario, this could happen
-        // when selected are spent elsewhere, like rpc or another computer
         const COutPoint& outpt = vCoinControl[i++];
-        if (out.is_spent)
-        {
+        // A selected output can disappear, conflict or be spent since selection.
+        if (out.depth_in_main_chain < 0 || out.is_spent) {
             m_coin_control.UnSelect(outpt);
             continue;
         }
@@ -451,7 +440,7 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
     if (nQuantity > 0)
     {
         // Bytes
-        nBytes = nBytesInputs + ((CoinControlDialog::payAmounts.size() > 0 ? CoinControlDialog::payAmounts.size() + 1 : 2) * 34) + 10; // always assume +1 output for change here
+        nBytes = nBytesInputs + ((payment.recipients > 0 ? payment.recipients + 1 : 2) * 34) + 10; // always assume +1 output for change here
         if (fWitness)
         {
             // there is some fudging in these numbers related to the actual virtual transaction size calculation that will keep this estimate from being exact.
@@ -462,7 +451,7 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
         }
 
         // in the subtract fee from amount case, we can tell if zero change already and subtract the bytes, so that fee calculation afterwards is accurate
-        if (CoinControlDialog::fSubtractFeeFromAmount)
+        if (payment.subtract_fee)
             if (nAmount - nPayAmount == 0)
                 nBytes -= 34;
 
@@ -472,7 +461,7 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
         if (nPayAmount > 0)
         {
             nChange = nAmount - nPayAmount;
-            if (!CoinControlDialog::fSubtractFeeFromAmount)
+            if (!payment.subtract_fee)
                 nChange -= nPayFee;
 
             if (nChange > 0) {
@@ -483,12 +472,12 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
                 {
                     nPayFee += nChange;
                     nChange = 0;
-                    if (CoinControlDialog::fSubtractFeeFromAmount)
+                    if (payment.subtract_fee)
                         nBytes -= 34; // we didn't detect lack of change above
                 }
             }
 
-            if (nChange == 0 && !CoinControlDialog::fSubtractFeeFromAmount)
+            if (nChange == 0 && !payment.subtract_fee)
                 nBytes -= 34;
         }
 
@@ -523,7 +512,7 @@ void CoinControlDialog::updateLabels(CCoinControl& m_coin_control, WalletModel *
     {
         l3->setText(ASYMP_UTF8 + l3->text());
         l4->setText(ASYMP_UTF8 + l4->text());
-        if (nChange > 0 && !CoinControlDialog::fSubtractFeeFromAmount)
+        if (nChange > 0 && !payment.subtract_fee)
             l8->setText(ASYMP_UTF8 + l8->text());
     }
 
